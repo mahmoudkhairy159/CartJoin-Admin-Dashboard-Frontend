@@ -1,0 +1,37 @@
+@let current = record();
+<app-summary-strip [label]="'detailPresentation.summary' | translate">
+  <div class="app-summary-strip__fact">
+    <dt>
+      <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+      {{ 'coupons.columns.value' | translate }}
+    </dt>
+    <dd>
+      <bdi dir="ltr"
+        >{{ valueDisplay() }}
+        @if (currencyCode(); as code) {
+          <span> {{ code }}</span>
+        }
+      </bdi>
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>
+      <i class="ri-pie-chart-2-line" aria-hidden="true"></i>
+      {{ 'coupons.detail.usageGlobal' | translate }}
+    </dt>
+    <dd>
+      <bdi dir="ltr">{{ current.used_count }} / {{ current.usage_limit_global ?? '∞' }}</bdi>
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>
+      <i class="ri-stop-circle-line" aria-hidden="true"></i>
+      {{ 'coupons.form.fields.endsAt' | translate }}
+    </dt>
+    <dd>
+      <bdi dir="ltr">
+        <app-relative-date [value]="current.ends_at" [empty]="'coupons.noEnd' | translate" />
+      </bdi>
+    </dd>
+  </div>
+</app-summary-strip>

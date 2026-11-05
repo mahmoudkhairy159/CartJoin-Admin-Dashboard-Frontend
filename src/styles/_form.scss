@@ -14,7 +14,7 @@ input[type='file'] {
     margin-inline-end: 14px;
     padding: 10px 20px;
     color: var(--whiteColor);
-    background-color: var(--heraBlueColor);
+    background-color: var(--appAccentFillColor);
     border: none;
     border-radius: var(--appRadiusButton);
     font-family: var(--fontFamily);
@@ -25,7 +25,7 @@ input[type='file'] {
   }
 
   &:hover::file-selector-button {
-    background-color: var(--aareRiverColor);
+    background-color: var(--appAccentHoverFillColor);
   }
 
   &:focus-visible::file-selector-button {
@@ -125,7 +125,7 @@ input[type='file'] {
   .mdc-text-field {
     &:not(.mdc-text-field--disabled) {
       .mdc-floating-label {
-        color: #a9a9c8;
+        color: var(--appMutedTextColor);
       }
     }
   }
@@ -134,7 +134,7 @@ input[type='file'] {
     top: 15px;
     left: -38px;
     line-height: 1;
-    color: #a9a9c8;
+    color: var(--appMutedTextColor);
     position: absolute;
     font: {
       size: 25px;
@@ -142,15 +142,15 @@ input[type='file'] {
     }
 
     &.ri-facebook-fill {
-      color: #3b5998;
+      color: var(--appAccentFillColor);
     }
 
     &.ri-twitter-fill {
-      color: #00acee;
+      color: var(--appInfoColor);
     }
 
     &.ri-linkedin-fill {
-      color: #0072b1;
+      color: var(--appAccentFillColor);
     }
   }
 
@@ -221,7 +221,7 @@ input[type='file'] {
     .mat-mdc-text-field-wrapper {
       border: none;
       border-radius: 0 0 8px 8px;
-      border-bottom: 1px solid #d9d9d9;
+      border-bottom: 1px solid var(--appBorderColor);
       background-color: var(--whiteColor);
       padding: {
         left: 0;
@@ -283,7 +283,7 @@ input[type='file'] {
 
     .mat-calendar-content {
       padding: 25px 10px 10px 10px;
-      background: #f4f5fa;
+      background: var(--appMutedSurfaceColor);
     }
 
     .mat-calendar-table-header {
@@ -304,7 +304,7 @@ input[type='file'] {
     .mat-calendar-body-today {
       &:not(.mat-calendar-body-selected) {
         &:not(.mat-calendar-body-comparison-identical) {
-          background-color: var(--heraBlueColor) !important;
+          background-color: var(--appAccentFillColor) !important;
           border-color: var(--heraBlueColor) !important;
           color: var(--whiteColor) !important;
         }
@@ -317,7 +317,7 @@ input[type='file'] {
   position: relative;
 
   .input-search {
-    background-color: #f5f7fa;
+    background-color: var(--appMutedSurfaceColor);
     font-size: var(--fontSize);
     color: var(--blackColor);
     outline: 0 !important;
@@ -341,7 +341,7 @@ input[type='file'] {
     }
 
     &::placeholder {
-      color: #a9a9c8;
+      color: var(--appMutedTextColor);
     }
   }
 
@@ -366,7 +366,7 @@ input[type='file'] {
       margin-top: 0;
       border-radius: 50%;
       color: var(--whiteColor);
-      background-color: var(--heraBlueColor);
+      background-color: var(--appAccentFillColor);
 
       i {
         left: 0;
@@ -378,7 +378,7 @@ input[type='file'] {
 
       &:hover {
         color: var(--whiteColor);
-        background-color: var(--aareRiverColor);
+        background-color: var(--appAccentHoverFillColor);
       }
     }
 
@@ -407,7 +407,7 @@ input[type='file'] {
     padding: 0;
 
     .mat-step-icon {
-      background-color: #f3f3ff;
+      background-color: var(--appTintSurfaceColor);
       color: var(--heraBlueColor);
       margin-right: 0;
       height: 45px;
@@ -444,7 +444,7 @@ input[type='file'] {
     .mat-step-icon-selected,
     .mat-step-icon-state-done,
     .mat-step-icon-state-edit {
-      background-color: var(--heraBlueColor);
+      background-color: var(--appAccentFillColor);
       color: var(--whiteColor);
     }
   }
@@ -471,7 +471,7 @@ input[type='file'] {
     }
 
     .mat-step-icon {
-      background-color: #f3f3ff;
+      background-color: var(--appTintSurfaceColor);
       color: var(--heraBlueColor);
       height: 45px;
       width: 45px;
@@ -484,7 +484,7 @@ input[type='file'] {
     .mat-step-icon-selected,
     .mat-step-icon-state-done,
     .mat-step-icon-state-edit {
-      background-color: var(--heraBlueColor);
+      background-color: var(--appAccentFillColor);
       color: var(--whiteColor);
     }
 
@@ -506,7 +506,7 @@ input[type='file'] {
     }
 
     .mdc-form-field {
-      color: #a9a9c8;
+      color: var(--appMutedTextColor);
     }
 
     .mdc-button__ripple,
@@ -545,7 +545,7 @@ input[type='file'] {
 .dark-theme {
   .tagus-form-group {
     .mat-mdc-text-field-wrapper {
-      border-color: rgba(255, 255, 255, 0.1);
+      border-color: color-mix(in srgb, var(--whiteColor) 10%, transparent);
     }
 
     // Restated so it beats the dark border above; the tokens themselves
@@ -558,29 +558,29 @@ input[type='file'] {
     .mdc-text-field {
       &:not(.mdc-text-field--disabled) {
         .mdc-floating-label {
-          color: #a9a9c8;
+          color: var(--appMutedTextColor);
         }
       }
     }
 
     i {
-      color: #a9a9c8;
+      color: var(--appMutedTextColor);
     }
 
     input[type='file'] {
-      border-color: #1f2226;
+      border-color: var(--appBorderColor);
     }
 
     &.custom-style {
       .mat-mdc-text-field-wrapper {
-        border-bottom-color: #1f2226;
-        background-color: #14171c;
+        border-bottom-color: var(--appBorderColor);
+        background-color: var(--appSurfaceColor);
       }
     }
 
     .mat-calendar {
       .mat-calendar-content {
-        background: #1e2227;
+        background: var(--appElevatedSurfaceColor);
       }
 
       .mat-calendar-table-header {
@@ -593,17 +593,17 @@ input[type='file'] {
 
   .tagus-search-box {
     .input-search {
-      background-color: #1e2227;
+      background-color: var(--appElevatedSurfaceColor);
       color: var(--whiteColor);
 
       &::placeholder {
-        color: #828690;
+        color: var(--appMutedTextColor);
       }
     }
 
     button {
       &.bg-color {
-        background-color: var(--heraBlueColor) !important;
+        background-color: var(--appAccentFillColor) !important;
       }
     }
   }
@@ -611,22 +611,22 @@ input[type='file'] {
   .tagus-wizard {
     &.mat-stepper-horizontal,
     &.mat-stepper-vertical {
-      background-color: #14171c;
+      background-color: var(--appSurfaceColor);
     }
 
     .mat-horizontal-stepper-header {
       .mat-step-icon {
-        background-color: #1e2227;
+        background-color: var(--appElevatedSurfaceColor);
       }
     }
 
     .mat-step-text-label {
-      background: #14171c;
+      background: var(--appSurfaceColor);
     }
 
     &.mat-stepper-vertical {
       .mat-step-icon {
-        background-color: #1e2227;
+        background-color: var(--appElevatedSurfaceColor);
       }
     }
   }
@@ -641,7 +641,7 @@ input[type='file'] {
       }
 
       .mdc-form-field {
-        color: #a9a9c8;
+        color: var(--appMutedTextColor);
       }
 
       .mdc-button__ripple,

@@ -24,12 +24,14 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [routerLink]="editLink(current)"
         >
           {{ 'colors.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <app-action-button
           *appHasPermission="permissions.destroy"
           variant="danger"
@@ -45,16 +47,46 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="color-detail__grid">
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'colors.columns.code' | translate }}</dt>
+            <dd class="gray-color"><app-color-swatch [code]="current.code" /></dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'colors.columns.title' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="auto">{{ current.title }}</bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'colors.detail.translations' | translate }}</dt>
+            <dd>{{ translations().length }}</dd>
+          </div></app-summary-strip
+        >
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="color-detail__grid app-detail-main-stack">
+                <app-info-card [title]="'colors.detail.translations' | translate">
+                  <ng-container infoCardRow>
+                    @for (entry of translations(); track entry.locale) {
+                      <div>
+                        <dt class="fw-semibold">{{ localeLabel(entry.locale) }}</dt>
+                        <dd class="gray-color">
+                          <bdi [attr.dir]="entry.locale === 'ar' ? 'rtl' : 'ltr'">
+                            {{ entry.title ?? ('colors.emptyValue' | translate) }}
+                          </bdi>
+                        </dd>
+                      </div>
+                    }
+                  </ng-container>
+                </app-info-card>
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
             <app-info-card [title]="'colors.detail.identity' | translate">
               <ng-container infoCardRow>
-                <div>
-                  <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                  <dd class="gray-color">
-                    <bdi dir="ltr">{{ current.id }}</bdi>
-                  </dd>
-                </div>
                 <div>
                   <dt class="fw-semibold">{{ 'colors.columns.code' | translate }}</dt>
                   <dd class="gray-color"><app-color-swatch [code]="current.code" /></dd>
@@ -67,23 +99,9 @@
                 </div>
               </ng-container>
             </app-info-card>
-
-            <app-info-card [title]="'colors.detail.translations' | translate">
-              <ng-container infoCardRow>
-                @for (entry of translations(); track entry.locale) {
-                  <div>
-                    <dt class="fw-semibold">{{ localeLabel(entry.locale) }}</dt>
-                    <dd class="gray-color">
-                      <bdi [attr.dir]="entry.locale === 'ar' ? 'rtl' : 'ltr'">
-                        {{ entry.title ?? ('colors.emptyValue' | translate) }}
-                      </bdi>
-                    </dd>
-                  </div>
-                }
-              </ng-container>
-            </app-info-card>
-          </div>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
     </app-detail-tabs>
   }

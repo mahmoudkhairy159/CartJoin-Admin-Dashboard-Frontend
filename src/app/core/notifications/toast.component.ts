@@ -32,9 +32,9 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       .app-toast-card {
-        --toast-accent: var(--heraBlueColor, #3454d1);
-        --toast-accent-soft: rgba(52, 84, 209, 0.11);
-        --toast-border: rgba(52, 84, 209, 0.2);
+        --toast-accent: var(--heraBlueColor, var(--appLinkColor));
+        --toast-accent-soft: color-mix(in srgb, var(--appAccentFillColor) 11%, transparent);
+        --toast-border: color-mix(in srgb, var(--appAccentFillColor) 20%, transparent);
 
         position: relative;
         display: grid;
@@ -44,16 +44,16 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
         min-width: min(360px, calc(100vw - 32px));
         max-width: min(520px, calc(100vw - 32px));
         padding: 13px 16px;
-        color: var(--blackColor, #260944);
+        color: var(--blackColor, var(--appHeadingColor));
         background:
           linear-gradient(135deg, var(--appNeutralSoftColor), transparent 42%),
-          var(--whiteColor, #ffffff);
+          var(--whiteColor, var(--appSurfaceColor));
         border: 1px solid var(--toast-border);
         border-inline-start: 4px solid var(--toast-accent);
         border-radius: 10px;
         box-shadow:
-          0 14px 34px rgba(52, 84, 209, 0.18),
-          0 6px 18px rgba(38, 9, 68, 0.08);
+          0 14px 34px color-mix(in srgb, var(--appAccentFillColor) 18%, transparent),
+          0 6px 18px color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent);
       }
 
       .app-toast-card--success {
@@ -69,9 +69,9 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       .app-toast-card--info {
-        --toast-accent: var(--heraBlueColor, #3454d1);
-        --toast-accent-soft: rgba(52, 84, 209, 0.11);
-        --toast-border: rgba(52, 84, 209, 0.22);
+        --toast-accent: var(--heraBlueColor, var(--appLinkColor));
+        --toast-accent-soft: color-mix(in srgb, var(--appAccentFillColor) 11%, transparent);
+        --toast-border: color-mix(in srgb, var(--appAccentFillColor) 22%, transparent);
       }
 
       .app-toast-card::after {
@@ -103,7 +103,7 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
 
       .app-toast-card__message {
         min-width: 0;
-        color: var(--blackColor, #260944);
+        color: var(--blackColor, var(--appHeadingColor));
         font-size: 14px;
         font-weight: 700;
         line-height: 1.45;
@@ -117,22 +117,22 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       :host-context(body.dark-theme) .app-toast-card {
-        color: var(--whiteColor, #ffffff);
+        color: var(--whiteColor, var(--appSurfaceColor));
         background:
           linear-gradient(
             135deg,
             color-mix(in srgb, var(--toast-accent) 16%, transparent),
             transparent 42%
           ),
-          #1f232c;
+          var(--appElevatedSurfaceColor);
         border-color: color-mix(in srgb, var(--toast-accent) 30%, var(--appBorderColor));
         box-shadow:
-          0 16px 40px rgba(0, 0, 0, 0.38),
-          0 6px 18px rgba(0, 0, 0, 0.22);
+          0 16px 40px color-mix(in srgb, var(--appShadowBaseColor) 38%, transparent),
+          0 6px 18px color-mix(in srgb, var(--appShadowBaseColor) 22%, transparent);
       }
 
       :host-context(body.dark-theme) .app-toast-card__message {
-        color: var(--whiteColor, #ffffff);
+        color: var(--whiteColor, var(--appSurfaceColor));
       }
 
       @keyframes app-toast-progress {

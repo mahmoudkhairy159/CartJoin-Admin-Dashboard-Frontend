@@ -103,7 +103,7 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
           position: relative;
           border-radius: 30px;
           display: inline-block;
-          border: 1px solid #ededed;
+          border: 1px solid var(--appControlBorderColor);
           background-color: transparent;
 
           &::before {
@@ -114,7 +114,7 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
             height: 22px;
             border-radius: 50%;
             position: absolute;
-            background-color: #dad9d9;
+            background-color: var(--appMutedTextColor);
             transition:
               color var(--app-motion-duration) var(--app-motion-ease),
               background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -161,7 +161,7 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
       .settings-sidebar {
         .settings-body {
           .switch-btn {
-            border-color: #413e3e !important;
+            border-color: var(--appControlBorderColor) !important;
 
             &::before {
               background-color: var(--whiteColor);

@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { InvoiceDetailSummaryComponent } from './invoice-detail-summary.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -45,7 +48,6 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { VendorNamePipe } from '@shared/pipes/vendor-name.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
@@ -94,6 +96,9 @@ export interface InvoiceSnapshotEntry {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    InvoiceDetailSummaryComponent,
     NgTemplateOutlet,
     TranslatePipe,
     MatExpansionModule,
@@ -104,7 +109,6 @@ export interface InvoiceSnapshotEntry {
     DetailTabsComponent,
     EntityLinkComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     VendorNamePipe,
     StatusChipComponent,
     DataTableCellDirective,

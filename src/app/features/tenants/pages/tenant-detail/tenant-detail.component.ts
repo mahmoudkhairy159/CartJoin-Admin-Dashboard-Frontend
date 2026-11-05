@@ -1,3 +1,5 @@
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
@@ -53,6 +55,8 @@ import { createDetailPage } from '@shared/utils/detail-page';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     TranslatePipe,
     RouterLink,
     MatCardModule,

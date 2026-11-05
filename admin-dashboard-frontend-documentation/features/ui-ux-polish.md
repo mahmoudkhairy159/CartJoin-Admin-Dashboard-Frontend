@@ -1,5 +1,229 @@
 # Shared UI/UX polish and motion
 
+## Detail/dialog/theme redesign — 2026-11-05
+
+This section supersedes the older cobalt/Fraunces palette and the earlier exemption for
+literal colors in Tagus global sheets. The owner explicitly authorized a palette/font change
+inside the existing token system, unattended design decisions, and omission of screenshots
+and checks requiring a running app. Backend contracts, generated code, routing, and guards
+remain outside this work. The original specification remains at the repository root.
+
+### Research and decisions made instead of approval stops
+
+Research was available through web search and Context7. Sources consulted:
+
+- [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/):
+  retain a trapped modal focus sequence, accessible name, Escape handling, and focus return;
+  favor the least destructive initial action for irreversible confirmations.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/): normal text requires 4.5:1 contrast; large text
+  and meaningful non-text controls require 3:1. Status labels/icons supplement hue.
+- [Carbon productive typography](https://www.carbondesignsystem.com/building-blocks/foundations/typography/style-strategies):
+  use restrained typography for data-heavy tasks, reserving expressive type for other contexts.
+- [Angular Material dialog documentation](https://github.com/angular/components/blob/main/src/material/dialog/dialog.md),
+  retrieved via Context7 `/angular/components`: preserve MatDialog/CDK focus trap and restore;
+  `disableClose` affects both backdrop and Escape, so dirty-backdrop handling needs separate
+  Escape forwarding. Context7 did not expose a pinned v22 entry; installed Angular Material
+  22 declarations and the existing app implementation were also inspected.
+
+These are accessibility/implementation references, not alternative visual systems. Structural
+references remain Tagus order details, invoice details, product details, member-profile personal
+information/stats, task details, and form/confirmation dialogs. Existing card spacing, radii,
+table treatment, and mobile breakpoint are retained.
+
+Palette options considered (50 → 950):
+
+| Option    | Brand scale                                                                    | Light link / fill | Dark link | Decision                                                                               |
+| --------- | ------------------------------------------------------------------------------ | ----------------- | --------- | -------------------------------------------------------------------------------------- |
+| Deep teal | `f0fdfa ccfbf1 99f6e4 5eead4 2dd4bf 14b8a6 0d9488 0f766e 115e59 134e4a 042f2e` | `#115e59`         | `#99f6e4` | Selected: strong link contrast, clear distinction from violet progress and rose danger |
+| Indigo    | `eef2ff e0e7ff c7d2fe a5b4fc 818cf8 6366f1 4f46e5 4338ca 3730a3 312e81 1e1b4b` | `#3730a3`         | `#c7d2fe` | Viable alternative, closer to the previous cobalt identity                             |
+
+All eleven exact teal values are declared as `--appBrand50` through `--appBrand950` in `_tokens.scss`.
+Both options use the same slate neutral scale (50 → 950): `f8fafc f1f5f9 e2e8f0 cbd5e1
+94a3b8 64748b 475569 334155 1e293b 0f172a 020617`. Light surfaces are white/slate-100,
+dark canvas/card/raised surfaces are `#0b1320` / `#111c2b` / `#1e293b`. Text uses slate-900
+and slate-600 in light; `#f1f5f9`, `#d5deea`, and `#b6c4d5` in dark. Control borders are
+`#718096` / `#7b8ba2`. Both options retain semantic success, warning, danger, info, and
+progress roles rather than repurposing brand color to mean status.
+
+| Option contrast check | Link on light muted surface | Link on dark raised surface | White on brand fill |
+| --------------------- | --------------------------: | --------------------------: | ------------------: |
+| Teal                  |                      6.92:1 |                     11.60:1 |              7.58:1 |
+| Indigo                |                      9.07:1 |                      9.81:1 |              9.93:1 |
+
+Both clear AA on these base roles. Teal was selected for its stronger dark-surface contrast
+and separation from progress purple; the broader surface/tint regression matrix below applies
+to the implemented teal option. Alternatives were evaluated, not shipped as a second theme.
+
+Implemented semantic text colors (light / dark): success `#08663d` / `#14b8a6`, danger
+`#9d174d` / `#fda4af`, warning `#92400e` / `#fbbf24`, info `#075985` / `#7dd3fc`, progress
+`#5b21b6` / `#d8b4fe`, caution `#9a3412` / `#fb923c`. Filled primary/danger buttons remain
+`#115e59` / `#9d174d` with white text in both themes. Pale dark-theme label colors must
+never become white-text button fills. `--appLinkColor` / `--appLinkHoverColor` are the one
+link pair; a filled-primary link explicitly opts into the white foreground variant.
+
+Font options were (1) Public Sans + IBM Plex Sans Arabic + IBM Plex Mono and (2) IBM Plex
+Sans + IBM Plex Sans Arabic + IBM Plex Mono. Option 1 is selected because all required
+packages are already installed, Latin/Arabic interfaces share a restrained sans hierarchy,
+and IDs remain monospaced. `npm.cmd ping --fetch-retries=0 --fetch-timeout=15000` failed
+with network `EACCES`; no new font download was attempted. The unused Fraunces package
+was removed successfully with an offline npm uninstall, along with its global font imports.
+The active heading stack now follows the UI sans stack; Arabic still switches at the HTML
+language hook so Material and overlays inherit it. Type roles: 12/18px metadata, 13/20px
+dense data, 14/21px body, 15/22px sections, 20/28px figures, 24/32px page titles; weights
+400/500/600/700, Arabic leading up to 1.7 and no tracking. Existing Tagus responsive type
+rules continue to apply. Money/figures retain tabular numerals.
+
+Dialog anatomy chosen without the approval pause: Tagus title/icon/close header, a bounded
+scrollable projected body, and a sticky projected action footer with Cancel before the
+primary end-side action. Small/medium/large/mobile-fullscreen sizes and default/warning/danger
+tones are shell inputs. CDK remains responsible for modal semantics and focus containment;
+the shell does not create a second nested dialog. Long settlement/payout details remain
+modals with scrollable bodies to preserve their existing interaction and result contracts;
+a side sheet was considered but not selected in this behavior-preserving pass. The pilot
+approval stop was also bypassed under the explicit unattended instruction.
+
+Entity variants follow these Tagus compositions (stack columns below 768px):
+
+```text
+Transactional: [identity/status/actions] [money/status/date summary]
+               [Overview | existing lazy related tabs]
+               [items + financial sections (8)] [references/lifecycle (4)]
+               [collapsed technical details]
+People:        [avatar/name/status/actions] [account facts summary]
+               [Overview | existing lazy related tabs]
+               [identity/contact sections (8)] [organization/audit (4)]
+               [collapsed technical details]
+Catalog:       [identity/status/actions] [existing facts summary]
+               [Overview | existing lazy related tabs]
+               [media + EN/AR content (8)] [references/audit (4)]
+               [collapsed technical details]
+Configuration: [identity/status/actions] [configuration summary]
+               [Overview | existing lazy related tabs]
+               [compact definition sections (8)] [scope/audit (4)]
+               [collapsed technical details]
+```
+
+### Contrast evidence and limits
+
+`node scripts/check-theme-contrast.mjs` checks 382 combinations against actual token values:
+six surface roles, each status tint composited on those surfaces, link/hover pairs, semantic
+status labels, heading/body/muted text, and white text on primary/danger fills. Text pairs pass 4.5:1; focus rings and control borders pass 3:1.
+
+| Role (minimum across checked surfaces) |  Light |    Dark |
+| -------------------------------------- | -----: | ------: |
+| Link                                   | 5.82:1 |  7.43:1 |
+| Hover link                             | 7.27:1 |  8.31:1 |
+| Success                                | 5.66:1 |  4.64:1 |
+| Danger                                 | 6.08:1 |  6.11:1 |
+| Warning                                | 5.63:1 |  5.88:1 |
+| Info                                   | 5.82:1 |  6.42:1 |
+| Progress                               | 6.90:1 |  6.59:1 |
+| Body text                              | 6.92:1 | 10.77:1 |
+| Muted text                             | 5.68:1 |  8.25:1 |
+| White on primary fill                  | 7.58:1 |  7.58:1 |
+| White on danger fill                   | 7.88:1 |  7.88:1 |
+
+The token check caught and fixed success/danger colors that passed on a card but failed on a
+raised/tinted surface. It is not a claim that every rendered pixel has been verified. An informational secondary evaluation of the published
+[APCA-W3 0.0.98G-4g formula](https://apcaw3.myndex.com/docs/APCA-W3-LaTeX.html) produced
+Lc 79.7 for light links on the muted surface, -87.5 for dark links on the raised surface,
+80.0 / -82.4 for body text on those surfaces, and -90.8 for white on primary fill.
+Negative values indicate reverse polarity. This was a standalone equation calculation,
+not a font-size/weight certification or a bundled dependency. WCAG AA remains the gate.
+
+### Track inventory and reusable patterns
+
+Detailed preservation inventories, bug lists, and verification records are maintained in
+`review/detail-redesign-report.md`, `review/dialog-redesign-report.md`,
+`review/bug-link-redesign-report.md`, and `review/redesign-code-review.md`.
+Track A's ten concrete shared-UI fixes include link affordance/fallback/truncation, stable
+data rows, valid table headings, bidi isolation, mobile wrapping, 44px menu targets, a named
+loading spinner, and the flash-sale test navigation rejection. Track E additionally fixes
+legacy low-contrast placeholder/muted roles and separates dark labels from filled controls.
+External Maps-key rotation, broader duplicate-fixture cleanup, intentional Material override
+specificity, coverage policy, orphan build chunks, and runtime axe checks are deferred with
+reasons in the bug report. No API behavior is inferred from static UI findings.
+
+```html
+<app-entity-link type="currency" [id]="currency.id" [name]="currency.code" />
+<!-- Only when placed on a filled primary background: -->
+<app-entity-link type="tenant" [id]="tenant.id" [name]="tenant.name" surface="primary" />
+<app-technical-details [recordId]="record.id" />
+```
+
+Theme consumers include all Tagus global sheets, Material controls/menus/dialogs, sidebar,
+header, table cards, feature sections, and ApexCharts. Charts resolve the same runtime tokens;
+their non-browser fallback uses CSS system colors instead of a second hard-coded palette.
+Print-specific neutral roles remain fixed in `_tokens.scss`. Model color input values are
+data, not theme literals, and are intentionally retained.
+
+Further review separated Material's own `on-primary` / `on-error` foregrounds from the
+permanent Tagus button fill pair: white in light mode and deep teal/slate in dark mode.
+This keeps stock checked controls readable against Material's pale dark-theme primary/error
+roles, while explicit Tagus primary/destructive buttons retain white labels on dark fills.
+Those four additional combinations are included in the 382-check contrast gate.
+
+The rollout also includes 187 relative-date displays (full absolute tooltips and accessible
+labels, localized through `Intl.RelativeTimeFormat`; calendar dates stay absolute) and 32
+multi-action detail headers with a primary action and secondary disclosure. The remaining
+12 headers contain only a back action. The disclosure deliberately uses native disclosure
+and `role="group"` semantics with Tab, Escape/focus return, and outside dismissal. It does
+not claim ARIA menu arrow navigation: projecting existing custom action buttons into a
+generic menu would change their activation semantics. Original buttons, permission gates,
+disabled states, callbacks and results are preserved. This is a documented implementation
+choice in place of the proposal/pilot approval pauses.
+
+### Checks not performed
+
+Before/after screenshots and running-app visual checks were **not performed** by instruction:
+desktop/tablet/mobile, light/dark, EN/AR and RTL rendering, browser keyboard/focus-return,
+touch behavior, reduced-motion rendering, console/network inspection, and route-by-route
+axe checks. Web/Context7 research was performed; npm registry access was unavailable.
+No dev server, application build command, branch, commit, or `.git` operation was run.
+
+### Final verification record
+
+| Command | Result |
+| --- | --- |
+| `cmd /c npm run lint` | PASS, exit 0; zero errors/warnings |
+| `cmd /c npx ng test --watch=false` | BLOCKED/FAIL, exit 1 during bundle compilation; 0 tests executed (no pass/fail assertions reported) |
+| `npx.cmd ngc --noEmit -p tsconfig.spec.json` | PASS, exit 0; Angular template/spec type validation |
+| `npx.cmd sass --load-path=node_modules src/styles.scss .redesign-theme-check.css --no-source-map` | PASS, exit 0; temporary output removed |
+| `python review/check-detail-preservation.py` | PASS: 44 screens, 0 failures |
+| `node scripts/check-theme-contrast.mjs` | PASS: 382 contrast pairs, plus global stylesheet literal checks |
+
+The required test gate was attempted in full twice and also in focused agent runs. Each
+attempt stopped before execution with `Cannot read directory "../../../../../..": Access is
+denied. [plugin angular-compiler]`, followed by unresolved existing styles, fonts and Angular
+packages. The final full attempt failed after 19.159 seconds. This is a sandbox filesystem
+limitation, not a passing test suite; assertions and runtime behavior remain unverified.
+PowerShell blocks the `npm.ps1` / `npx.ps1` shims, so Windows `cmd /c` or `.cmd` executables
+were used without altering execution policy. No application configuration was weakened to
+hide the test failure. Approval escalation is unavailable in this environment.
+
+Migration coverage: **44/44 detail screens and 14/14 concrete dialogs**, with none omitted.
+Eight large features have summary children, orders have a separate money-details child,
+32 multi-action headers use the disclosure, and 12 headers correctly retain their only back
+action. Existing independent related-resource states remain intact; presentation checks do
+not establish visual equivalence. The requested reviewer-agent pass was performed and its
+concrete findings fixed; `/code-review` was unavailable, so that literal command was not run.
+
+### Resumed-run cleanup
+
+Relative dates and the secondary-action disclosure were already finished when the run resumed;
+no implementation was repeated. Removed `.redesign-theme-check.css` and the one-off
+`review/detail-format.log`, `detail-lint.log`, `detail-typecheck.log`, and
+`redesign-test-gate.log`. Their meaningful results are recorded above. Earlier migration
+scripts and the temporary npm cache were already removed.
+
+Kept the four track/reviewer reports and `detail-preservation-checklist.md` as the handoff
+record. Kept `review/check-detail-preservation.py`, `detail-presentation-baseline.json`, and
+`detail-date-migrations.json` together so the 44-screen content check remains reproducible;
+the baseline contains expressions/actions/states/tabs rather than copied full templates.
+Kept `scripts/check-theme-contrast.mjs` as a reusable regression check against the actual
+tokens and global stylesheet literals. Existing unrelated review history was left intact.
+The resumed run does not invoke Angular tests again; the orchestrator owns that runtime gate.
+
 Applies to the implemented dashboard and every future feature. This is an incremental
 presentation refinement: existing Angular templates, signals, permissions, navigation, form
 contracts, and services remain the implementation to reuse. Do not paste a parallel component

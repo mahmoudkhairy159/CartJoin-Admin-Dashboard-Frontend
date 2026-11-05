@@ -51,181 +51,211 @@
        slot, and a slot node only lands in it when it is the sole root of its
        control-flow block (NG8011). -->
   @if (record(); as current) {
-    <div class="support-ticket-detail__content">
-      <app-info-card [title]="'supportTickets.detail.report' | translate">
-        <ng-container infoCardRow>
-          <div>
-            <dt>{{ 'table.columns.id' | translate }}</dt>
+    <app-detail-tabs
+      [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]"
+      ><ng-template appDetailTabContent="overview">
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'supportTickets.columns.createdAt' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ current.id }}</bdi>
+              <bdi dir="ltr">
+                <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
+              </bdi>
             </dd>
           </div>
-
-          <!--
-            `tenant_id` is a NULLABLE FK and the model is not tenant-scoped, so
-            a ticket with no owner is a real state, not missing data. It gets an
-            explicit label — and no link, because there is nothing to link to.
-          -->
-          <div>
-            <dt>{{ 'supportTickets.columns.tenant' | translate }}</dt>
-            <dd data-testid="support-ticket-tenant">
-              @if (tenantId(); as owner) {
-                <app-entity-link type="tenant" [id]="owner">
-                  <bdi dir="auto">{{ tenantLabel() }}</bdi>
-                </app-entity-link>
-              } @else {
-                <bdi dir="auto">{{ tenantLabel() }}</bdi>
-              }
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">
+                <app-relative-date [value]="current.updated_at" [empty]="emptyValue()" />
+              </bdi>
             </dd>
           </div>
-
-          <!--
-            Customer-authored content in an unknown language: rendered as text
-            with `dir="auto"`, never `innerHTML`. `subject` is intentionally
-            read-only here — the backend accepts it, but rewriting the
-            customer's own wording leaves no audit trail.
-          -->
-          <div>
+          <div class="app-summary-strip__fact">
             <dt>{{ 'supportTickets.columns.subject' | translate }}</dt>
             <dd>
               <bdi dir="auto">{{ current.subject }}</bdi>
             </dd>
           </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="support-ticket-detail__content app-detail-main-stack">
+              <app-info-card [title]="'supportTickets.detail.report' | translate">
+                <ng-container infoCardRow>
+                  <!--
+            `tenant_id` is a NULLABLE FK and the model is not tenant-scoped, so
+            a ticket with no owner is a real state, not missing data. It gets an
+            explicit label — and no link, because there is nothing to link to.
+          -->
+                  <div>
+                    <dt>{{ 'supportTickets.columns.tenant' | translate }}</dt>
+                    <dd data-testid="support-ticket-tenant">
+                      @if (tenantId(); as owner) {
+                        <app-entity-link type="tenant" [id]="owner">
+                          <bdi dir="auto">{{ tenantLabel() }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="auto">{{ tenantLabel() }}</bdi>
+                      }
+                    </dd>
+                  </div>
 
-          <div>
-            <dt>{{ 'supportTickets.fields.description' | translate }}</dt>
-            <dd>
-              @if (current.description) {
-                <p class="support-ticket-detail__description mb-0" dir="auto">
-                  {{ current.description }}
-                </p>
-              } @else {
-                <bdi dir="ltr">{{ emptyValue() }}</bdi>
-              }
-            </dd>
-          </div>
+                  <!--
+            Customer-authored content in an unknown language: rendered as text
+            with `dir="auto"`, never `innerHTML`. `subject` is intentionally
+            read-only here — the backend accepts it, but rewriting the
+            customer's own wording leaves no audit trail.
+          -->
+                  <div>
+                    <dt>{{ 'supportTickets.columns.subject' | translate }}</dt>
+                    <dd>
+                      <bdi dir="auto">{{ current.subject }}</bdi>
+                    </dd>
+                  </div>
 
-          <!--
+                  <div>
+                    <dt>{{ 'supportTickets.fields.description' | translate }}</dt>
+                    <dd>
+                      @if (current.description) {
+                        <p class="support-ticket-detail__description mb-0" dir="auto">
+                          {{ current.description }}
+                        </p>
+                      } @else {
+                        <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                      }
+                    </dd>
+                  </div>
+
+                  <!--
             The `creator` union, through the shared actor treatment: a known
             morph links to its own detail route, an unknown one degrades to a
             neutral label — the raw class name never renders. Only the resolved
             label is shown: the User branch is a full UserResource carrying
             login-security fields that have no business on this screen.
           -->
-          <div>
-            <dt>{{ 'supportTickets.columns.creator' | translate }}</dt>
-            <dd data-testid="support-ticket-creator">
-              @if (creatorActor(); as actor) {
-                <app-actor-reference [actor]="actor" />
-              } @else {
-                <bdi dir="auto">{{ creatorLabel() }}</bdi>
-              }
-            </dd>
-          </div>
+                  <div>
+                    <dt>{{ 'supportTickets.columns.creator' | translate }}</dt>
+                    <dd data-testid="support-ticket-creator">
+                      @if (creatorActor(); as actor) {
+                        <app-actor-reference [actor]="actor" />
+                      } @else {
+                        <bdi dir="auto">{{ creatorLabel() }}</bdi>
+                      }
+                    </dd>
+                  </div>
 
-          @if (creatorContact(); as contact) {
-            <div>
-              <dt>{{ 'supportTickets.fields.creatorEmail' | translate }}</dt>
-              <!-- Addresses are LTR by nature even in an RTL layout. -->
-              <dd>
-                <bdi dir="ltr">{{ contact.email ?? emptyValue() }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'supportTickets.fields.creatorPhone' | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">{{ contact.phone ?? emptyValue() }}</bdi>
-              </dd>
-            </div>
-          }
+                  @if (creatorContact(); as contact) {
+                    <div>
+                      <dt>{{ 'supportTickets.fields.creatorEmail' | translate }}</dt>
+                      <!-- Addresses are LTR by nature even in an RTL layout. -->
+                      <dd>
+                        <bdi dir="ltr">{{ contact.email ?? emptyValue() }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'supportTickets.fields.creatorPhone' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ contact.phone ?? emptyValue() }}</bdi>
+                      </dd>
+                    </div>
+                  }
 
-          <div>
-            <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
-            <dd data-testid="support-ticket-assignee">
-              <app-actor-reference
-                [actor]="assigneeActor()"
-                [emptyLabel]="'supportTickets.assignee.unassigned' | translate"
-              />
-            </dd>
-          </div>
+                  <div>
+                    <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
+                    <dd data-testid="support-ticket-assignee">
+                      <app-actor-reference
+                        [actor]="assigneeActor()"
+                        [emptyLabel]="'supportTickets.assignee.unassigned' | translate"
+                      />
+                    </dd>
+                  </div>
 
-          <!-- Stamped server-side on any response/status save, so only ever
+                  <!-- Stamped server-side on any response/status save, so only ever
                visible after a refetch. -->
-          <div>
-            <dt>{{ 'supportTickets.fields.reviewedBy' | translate }}</dt>
-            <dd data-testid="support-ticket-reviewed-by">
-              @if (reviewerActor(); as actor) {
-                <app-actor-reference [actor]="actor" />
-              } @else {
-                <bdi dir="ltr">{{ emptyValue() }}</bdi>
-              }
-            </dd>
-          </div>
+                  <div>
+                    <dt>{{ 'supportTickets.fields.reviewedBy' | translate }}</dt>
+                    <dd data-testid="support-ticket-reviewed-by">
+                      @if (reviewerActor(); as actor) {
+                        <app-actor-reference [actor]="actor" />
+                      } @else {
+                        <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                      }
+                    </dd>
+                  </div>
 
-          <div>
-            <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
-            <dd data-testid="support-ticket-reviewed-at">
-              <bdi dir="ltr">
-                {{ current.reviewed_at ? (current.reviewed_at | localDateTime) : emptyValue() }}
-              </bdi>
-            </dd>
-          </div>
+                  <div>
+                    <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
+                    <dd data-testid="support-ticket-reviewed-at">
+                      <bdi dir="ltr">
+                        <app-relative-date [value]="current.reviewed_at" [empty]="emptyValue()" />
+                      </bdi>
+                    </dd>
+                  </div>
 
-          <div>
-            <dt>{{ 'supportTickets.columns.createdAt' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">
-                {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
-              </bdi>
-            </dd>
-          </div>
+                  <div>
+                    <dt>{{ 'supportTickets.columns.createdAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">
+                        <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
+                      </bdi>
+                    </dd>
+                  </div>
 
-          <div>
-            <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">
-                {{ current.updated_at ? (current.updated_at | localDateTime) : emptyValue() }}
-              </bdi>
-            </dd>
-          </div>
-        </ng-container>
+                  <div>
+                    <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">
+                        <app-relative-date [value]="current.updated_at" [empty]="emptyValue()" />
+                      </bdi>
+                    </dd>
+                  </div>
+                </ng-container>
 
-        <!--
+                <!--
           The customer's single attachment, read-only. `image_url` is a
           TEMPORARY signed S3 link that resolves to null when nothing was
           attached or generation failed — both render an informational
           "preview unavailable", never an error state. There is no attachment
           LIST here: `SupportTicketAttachment` is not serialized at all.
         -->
-        <section class="support-ticket-detail__attachment" data-testid="support-ticket-attachment">
-          <h6 class="support-ticket-detail__attachment-title">
-            {{ 'supportTickets.detail.attachment' | translate }}
-          </h6>
-          @if (current.image_url && !previewFailed()) {
-            <a
-              class="support-ticket-detail__attachment-link"
-              [href]="current.image_url"
-              target="_blank"
-              rel="noopener"
-            >
-              <img
-                class="support-ticket-detail__attachment-image"
-                [src]="current.image_url"
-                [alt]="'supportTickets.detail.attachmentAlt' | translate"
-                (error)="onPreviewError()"
-              />
-            </a>
-          } @else {
-            <p class="support-ticket-detail__attachment-empty gray-color mb-0">
-              {{ 'supportTickets.detail.previewUnavailable' | translate }}
-            </p>
-          }
-        </section>
-      </app-info-card>
+                <section
+                  class="support-ticket-detail__attachment"
+                  data-testid="support-ticket-attachment"
+                >
+                  <h3 class="support-ticket-detail__attachment-title">
+                    {{ 'supportTickets.detail.attachment' | translate }}
+                  </h3>
+                  @if (current.image_url && !previewFailed()) {
+                    <a
+                      class="support-ticket-detail__attachment-link"
+                      [href]="current.image_url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <img
+                        class="support-ticket-detail__attachment-image"
+                        [src]="current.image_url"
+                        [alt]="'supportTickets.detail.attachmentAlt' | translate"
+                        (error)="onPreviewError()"
+                      />
+                    </a>
+                  } @else {
+                    <p class="support-ticket-detail__attachment-empty gray-color mb-0">
+                      {{ 'supportTickets.detail.previewUnavailable' | translate }}
+                    </p>
+                  }
+                </section>
+              </app-info-card>
 
-      <app-entity-card [title]="'supportTickets.detail.moderation' | translate">
-        <app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()" />
-      </app-entity-card>
-    </div>
+              <app-detail-section [title]="'supportTickets.detail.moderation' | translate">
+                <app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()" />
+              </app-detail-section>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="current.id" />
+          </aside></div></ng-template
+    ></app-detail-tabs>
   }
 </app-detail-page>

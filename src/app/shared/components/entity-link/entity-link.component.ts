@@ -1,5 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterEveryRender,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -10,7 +21,8 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
 @Component({
   selector: 'app-entity-link',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, NgTemplateOutlet, EntityLabelComponent],
+  host: { '[class.app-entity-link--on-primary]': "surface() === 'primary'" },
+  imports: [RouterLink, NgTemplateOutlet, EntityLabelComponent, MatTooltipModule],
   template: `
     <ng-template #content><ng-content /></ng-template>
     <!-- The name+ID pattern: when a name is bound, the projected label is
@@ -28,20 +40,102 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
       <!-- draggable=false: a 1px drag on the anchor starts a link-drag and
            swallows the click (the "Redemption history did nothing" bug). -->
       <a
-        class="main-color"
+        class="app-entity-link"
+        [matTooltip]="tooltip()"
         [routerLink]="target"
         draggable="false"
         (click)="$event.stopPropagation()"
-        ><ng-container [ngTemplateOutlet]="labelOrContent"
-      /></a>
+        ><span #label class="app-entity-link__label" dir="auto"
+          ><ng-container [ngTemplateOutlet]="labelOrContent" /></span
+      ></a>
     } @else {
-      <ng-container [ngTemplateOutlet]="labelOrContent" />
+      <span class="app-entity-link__fallback" dir="auto"
+        ><ng-container [ngTemplateOutlet]="labelOrContent"
+      /></span>
+    }
+  `,
+  styles: `
+    :host {
+      display: inline-block;
+      min-width: 0;
+      max-width: 100%;
+      vertical-align: bottom;
+    }
+    :host(.app-entity-link--on-primary) {
+      --appLinkColor: var(--appOnPrimaryColor);
+      --appLinkHoverColor: var(--appOnPrimaryColor);
+      --appFocusRingColor: var(--appOnPrimaryColor);
+      --appTextColor: var(--appOnPrimaryColor);
+    }
+    .app-entity-link {
+      --appEntityIdColor: currentColor;
+      display: inline-block;
+      max-width: 100%;
+      color: var(--appLinkColor);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      border-radius: var(--appRadiusBadge);
+      vertical-align: bottom;
+      transition: color var(--app-motion-duration) var(--app-motion-ease);
+    }
+    .app-entity-link:hover,
+    .app-entity-link:focus-visible {
+      color: var(--appLinkHoverColor);
+      text-decoration-thickness: 2px;
+    }
+    .app-entity-link:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: 2px;
+    }
+    .app-entity-link__label {
+      display: block;
+      max-inline-size: min(100%, 36ch);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      unicode-bidi: isolate;
+    }
+    .app-entity-link__fallback {
+      --appEntityIdColor: var(--appTextColor);
+      color: var(--appTextColor);
+      overflow-wrap: anywhere;
+      unicode-bidi: isolate;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-entity-link {
+        transition: none;
+      }
     }
   `,
 })
 export class EntityLinkComponent {
+  private readonly label = viewChild<ElementRef<HTMLElement>>('label');
+  private readonly projectedText = signal('');
+
+  /**
+   * Bound names derive the tooltip from inputs, so it follows name/id changes
+   * synchronously. Only projected content falls back to the rendered text.
+   */
+  readonly tooltip = computed(() => {
+    const name = this.name();
+    if (name === undefined) return this.projectedText();
+    const id = this.id();
+    return [name, id != null ? `#${id}` : ''].filter(Boolean).join(' ');
+  });
+
+  constructor() {
+    // Projected labels can be translated components: read their rendered text
+    // after Angular finishes the view, never while checking template bindings.
+    afterEveryRender(() =>
+      this.projectedText.set(this.label()?.nativeElement.textContent?.trim() ?? ''),
+    );
+  }
+
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  /** Filled primary surfaces opt in; neutral and soft-tinted surfaces use the theme pair. */
+  readonly surface = input<'default' | 'primary'>('default');
   readonly type = input.required<EntityType>();
   readonly id = input<number | null | undefined>(null);
   /**

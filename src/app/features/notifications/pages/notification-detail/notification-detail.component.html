@@ -27,17 +27,19 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="primary"
+          icon="ri-edit-line"
+          testId="notification-edit"
+          [disabled]="busy()"
+          (clicked)="edit()"
+        >
+          {{ 'notifications.actions.edit' | translate }}
+        </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <ng-container *appHasPermission="permissions.update">
-          <app-action-button
-            variant="secondary"
-            icon="ri-edit-line"
-            testId="notification-edit"
-            [disabled]="busy()"
-            (clicked)="edit()"
-          >
-            {{ 'notifications.actions.edit' | translate }}
-          </app-action-button>
-
           @if (!isRead()) {
             <app-action-button
               variant="secondary"
@@ -107,198 +109,198 @@
 
     <app-detail-tabs [tabs]="tabs()" testId="notification-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="notification-detail__content">
-            <app-entity-card [title]="'notifications.detail.summary' | translate">
-              <dl class="entity-detail__facts notification-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'table.columns.id' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.id }}</bdi>
-                  </dd>
-                </div>
+        <app-notification-detail-summary
+          [record]="current"
+          [channelLabel]="channelLabel(current)"
+          [audienceLabel]="userTypeLabel(current.user_type)"
+          [emptyValue]="emptyValue()" />
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="notification-detail__content app-detail-main-stack">
+                <app-detail-section [title]="'notifications.detail.summary' | translate">
+                  <dl class="entity-detail__facts notification-detail__facts">
+                    <div class="entity-detail__fact notification-detail__fact--wide">
+                      <dt>
+                        <i class="ri-chat-1-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.message' | translate }}
+                      </dt>
+                      <dd dir="auto">{{ current.message || emptyValue() }}</dd>
+                    </div>
 
-                <div class="entity-detail__fact notification-detail__fact--wide">
-                  <dt>
-                    <i class="ri-chat-1-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.message' | translate }}
-                  </dt>
-                  <dd dir="auto">{{ current.message || emptyValue() }}</dd>
-                </div>
-
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-price-tag-3-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.type' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="auto">{{ typeLabel(current) }}</bdi>
-                  </dd>
-                </div>
-
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-send-plane-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.channel' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="auto">{{ channelLabel(current) }}</bdi>
-                  </dd>
-                </div>
-
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-group-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.audience' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="auto">{{ userTypeLabel(current.user_type) }}</bdi>
-                  </dd>
-                </div>
-
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-focus-3-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.target' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="auto">{{ targetLabel(current) }}</bdi>
-                  </dd>
-                </div>
-
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-broadcast-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.scope' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="auto">
-                      {{
-                        (isBroadcastRecord()
-                          ? 'notifications.scope.broadcast'
-                          : 'notifications.scope.direct'
-                        ) | translate
-                      }}
-                    </bdi>
-                  </dd>
-                </div>
-
-                @if (current.user; as owner) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-line" aria-hidden="true"></i>
-                      {{ 'notifications.detail.recipient' | translate }}
-                    </dt>
-                    <dd>
-                      @if (ownerEntityType(current); as ownerType) {
-                        <app-entity-link [type]="ownerType" [id]="owner.id">
-                          <bdi dir="auto">{{ owner.name || '#' + owner.id }}</bdi>
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ owner.name || '#' + owner.id }}</bdi>
-                      }
-                    </dd>
-                  </div>
-
-                  @if (owner.tenant; as tenant) {
                     <div class="entity-detail__fact">
                       <dt>
-                        <i class="ri-store-2-line" aria-hidden="true"></i>
-                        {{ 'notifications.detail.owningTenant' | translate }}
+                        <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.type' | translate }}
                       </dt>
                       <dd>
-                        <app-entity-link type="tenant" [id]="tenant.id">
-                          <bdi dir="auto">{{ tenant.name || '#' + tenant.id }}</bdi>
-                        </app-entity-link>
+                        <bdi dir="auto">{{ typeLabel(current) }}</bdi>
                       </dd>
                     </div>
-                  }
-                }
 
-                @if (current.topic; as topic) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-hashtag" aria-hidden="true"></i>
-                      {{ 'notifications.detail.topic' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="auto">{{ topic.name || topic.key }}</bdi>
-                    </dd>
-                  </div>
-                }
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-send-plane-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.channel' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="auto">{{ channelLabel(current) }}</bdi>
+                      </dd>
+                    </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-eye-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.readState' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{
-                        current.read_at
-                          ? (current.read_at | localDateTime)
-                          : ('notifications.readState.unread' | translate)
-                      }}
-                    </bdi>
-                  </dd>
-                </div>
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-group-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.audience' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="auto">{{ userTypeLabel(current.user_type) }}</bdi>
+                      </dd>
+                    </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.sentAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.sent_at ? (current.sent_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-focus-3-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.target' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="auto">{{ targetLabel(current) }}</bdi>
+                      </dd>
+                    </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'notifications.columns.createdAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-broadcast-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.scope' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="auto">
+                          {{
+                            (isBroadcastRecord()
+                              ? 'notifications.scope.broadcast'
+                              : 'notifications.scope.direct'
+                            ) | translate
+                          }}
+                        </bdi>
+                      </dd>
+                    </div>
 
-                @if (isBroadcastRecord()) {
-                  <div class="entity-detail__fact notification-detail__fact--wide">
-                    <dt>
-                      <i class="ri-team-line" aria-hidden="true"></i>
-                      {{ 'notifications.detail.recipientsCount' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.recipients_count ?? 0 }}</bdi>
-                      <!--
+                    @if (current.user; as owner) {
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-user-line" aria-hidden="true"></i>
+                          {{ 'notifications.detail.recipient' | translate }}
+                        </dt>
+                        <dd>
+                          @if (ownerEntityType(current); as ownerType) {
+                            <app-entity-link [type]="ownerType" [id]="owner.id">
+                              <bdi dir="auto">{{ owner.name || '#' + owner.id }}</bdi>
+                            </app-entity-link>
+                          } @else {
+                            <bdi dir="auto">{{ owner.name || '#' + owner.id }}</bdi>
+                          }
+                        </dd>
+                      </div>
+
+                      @if (owner.tenant; as tenant) {
+                        <div class="entity-detail__fact">
+                          <dt>
+                            <i class="ri-store-2-line" aria-hidden="true"></i>
+                            {{ 'notifications.detail.owningTenant' | translate }}
+                          </dt>
+                          <dd>
+                            <app-entity-link type="tenant" [id]="tenant.id">
+                              <bdi dir="auto">{{ tenant.name || '#' + tenant.id }}</bdi>
+                            </app-entity-link>
+                          </dd>
+                        </div>
+                      }
+                    }
+
+                    @if (current.topic; as topic) {
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-hashtag" aria-hidden="true"></i>
+                          {{ 'notifications.detail.topic' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="auto">{{ topic.name || topic.key }}</bdi>
+                        </dd>
+                      </div>
+                    }
+
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-eye-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.readState' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date
+                            [value]="current.read_at"
+                            [empty]="'notifications.readState.unread' | translate"
+                          />
+                        </bdi>
+                      </dd>
+                    </div>
+
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-calendar-check-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.sentAt' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.sent_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-calendar-line" aria-hidden="true"></i>
+                        {{ 'notifications.columns.createdAt' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+
+                    @if (isBroadcastRecord()) {
+                      <div class="entity-detail__fact notification-detail__fact--wide">
+                        <dt>
+                          <i class="ri-team-line" aria-hidden="true"></i>
+                          {{ 'notifications.detail.recipientsCount' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.recipients_count ?? 0 }}</bdi>
+                          <!--
                         LIM-OPEN-1: the resource reads `recipients_count` while
                         the repository counts `users_count`, so this number is
                         routinely 0 for a broadcast that did reach people. The
                         caveat is permanent copy, not a dismissible hint, and no
                         behaviour anywhere depends on the value.
                       -->
-                      <small
-                        class="notification-detail__caveat"
-                        data-testid="notification-recipients-caveat"
-                      >
-                        {{ 'notifications.detail.recipientsCountCaveat' | translate }}
-                      </small>
-                    </dd>
-                  </div>
-                }
-              </dl>
-            </app-entity-card>
+                          <small
+                            class="notification-detail__caveat"
+                            data-testid="notification-recipients-caveat"
+                          >
+                            {{ 'notifications.detail.recipientsCountCaveat' | translate }}
+                          </small>
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                </app-detail-section>
+              </div>
+            </div>
           </div>
-        </div>
-      </ng-template>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="current.id" />
+          </aside></div
+      ></ng-template>
 
       <ng-template appDetailTabContent="translations">
         <div class="app-detail-tabs__panel">
@@ -361,16 +363,16 @@
                   <bdi dir="auto">{{ recipientStatusLabel(row) }}</bdi>
                 </ng-template>
                 <ng-template appDataTableCell="read_at" let-row>
-                  <bdi dir="ltr">{{
-                    row.read_at
-                      ? (row.read_at | localDateTime)
-                      : ('notifications.readState.unread' | translate)
-                  }}</bdi>
+                  <bdi dir="ltr"
+                    ><app-relative-date
+                      [value]="row.read_at"
+                      [empty]="'notifications.readState.unread' | translate"
+                  /></bdi>
                 </ng-template>
                 <ng-template appDataTableCell="sent_at" let-row>
-                  <bdi dir="ltr">{{
-                    row.sent_at ? (row.sent_at | localDateTime) : emptyValue()
-                  }}</bdi>
+                  <bdi dir="ltr"
+                    ><app-relative-date [value]="row.sent_at" [empty]="emptyValue()"
+                  /></bdi>
                 </ng-template>
               </app-data-table>
             } @else {

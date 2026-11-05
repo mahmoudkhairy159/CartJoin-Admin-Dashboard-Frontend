@@ -48,17 +48,39 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="tabs()" testId="price-list-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="price-list-detail__content">
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'priceLists.columns.createdAt' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">
+                <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
+              </bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'priceLists.columns.updatedAt' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">
+                <app-relative-date [value]="current.updated_at" [empty]="emptyValue()" />
+              </bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'priceLists.columns.name' | translate }}</dt>
+            <dd>
+              <bdi dir="auto" class="price-list-detail__name">{{ current.name }}</bdi>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="price-list-detail__content app-detail-main-stack"></div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
             <app-info-card [title]="'priceLists.detail.summary' | translate">
               <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'table.columns.id' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.id }}</bdi>
-                  </dd>
-                </div>
-
                 <div>
                   <dt>{{ 'priceLists.columns.name' | translate }}</dt>
                   <dd>
@@ -119,7 +141,7 @@
                   <dt>{{ 'priceLists.columns.validFrom' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.valid_from ? (current.valid_from | localDateTime) : emptyValue() }}
+                      <app-relative-date [value]="current.valid_from" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
@@ -128,7 +150,7 @@
                   <dt>{{ 'priceLists.columns.validTo' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.valid_to ? (current.valid_to | localDateTime) : emptyValue() }}
+                      <app-relative-date [value]="current.valid_to" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
@@ -137,7 +159,7 @@
                   <dt>{{ 'priceLists.columns.createdAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
+                      <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
@@ -146,20 +168,21 @@
                   <dt>{{ 'priceLists.columns.updatedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.updated_at ? (current.updated_at | localDateTime) : emptyValue() }}
+                      <app-relative-date [value]="current.updated_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
               </ng-container>
             </app-info-card>
-          </div>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="items">
         <div class="app-detail-tabs__panel">
-          <div class="price-list-detail__content">
-            <app-entity-card
+          <div class="price-list-detail__content app-detail-main-stack">
+            <app-detail-section
               [title]="'priceLists.detail.tabs.items' | translate"
               [count]="items().items.length"
             >
@@ -200,7 +223,7 @@
                   [description]="'priceLists.detail.items.empty.description' | translate"
                 />
               }
-            </app-entity-card>
+            </app-detail-section>
           </div>
         </div>
       </ng-template>

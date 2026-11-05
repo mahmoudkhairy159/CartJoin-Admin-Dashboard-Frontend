@@ -86,7 +86,7 @@ describe('WebhookDeliveryDetailComponent', () => {
 
     const cards = [...host.querySelectorAll('app-info-card')];
     expect(cards.length).toBeGreaterThanOrEqual(3);
-    const titles = cards.map((card) => card.querySelector('h5')?.textContent ?? '');
+    const titles = cards.map((card) => card.querySelector('h2')?.textContent ?? '');
     expect(titles.some((title) => title.includes('webhooks.deliveries.detail.summary'))).toBe(true);
     expect(titles.some((title) => title.includes('webhooks.deliveries.detail.outcome'))).toBe(true);
     expect(titles.some((title) => title.includes('webhooks.deliveries.detail.timeline'))).toBe(

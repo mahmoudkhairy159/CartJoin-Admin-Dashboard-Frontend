@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,7 +7,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -29,9 +29,9 @@ export interface TypeToConfirmDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    DialogShellComponent,
     FormsModule,
     MatButtonModule,
-    MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
     MatFormFieldModule,
@@ -39,19 +39,16 @@ export interface TypeToConfirmDialogData {
     TranslatePipe,
   ],
   template: `
-    <div class="create-dialog-box app-dialog">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ data.title | translate }}</h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [attr.aria-label]="'dialog.close' | translate"
-          (click)="close(false)"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="app-dialog"
+      [title]="data.title | translate"
+      closeLabel="dialog.close"
+      (closeRequested)="close(false)"
+      size="sm"
+      tone="danger"
+      icon="ri-error-warning-line"
+      [dirty]="typed().length > 0"
+    >
       <div mat-dialog-content>
         <p>{{ data.prompt | translate }}</p>
 
@@ -86,7 +83,7 @@ export interface TypeToConfirmDialogData {
           {{ data.confirmLabel ?? 'profile.actions.closeAccount' | translate }}
         </button>
       </mat-dialog-actions>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .app-dialog [mat-dialog-content] > p {
@@ -96,12 +93,16 @@ export interface TypeToConfirmDialogData {
     /* Destructive confirms swap hera blue for Tagus's danger color. Specificity
        outranks the global .tagus.mat-unthemed token mapping. */
     .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--appNegativeColor);
-      --mat-button-filled-container-color: var(--appNegativeColor);
+      --mdc-filled-button-container-color: var(--appDangerFillColor);
+      --mat-button-filled-container-color: var(--appDangerFillColor);
+      --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
+      --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
 
       &:hover {
-        --mdc-filled-button-container-color: var(--appNegativeColor);
-        --mat-button-filled-container-color: var(--appNegativeColor);
+        --mdc-filled-button-container-color: var(--appDangerFillColor);
+        --mat-button-filled-container-color: var(--appDangerFillColor);
+        --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
+        --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
       }
     }
   `,

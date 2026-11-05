@@ -209,7 +209,7 @@ body.dark-theme {
   .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
     &[aria-current='true'] {
       color: var(--whiteColor);
-      background-color: var(--heraBlueColor);
+      background-color: var(--appAccentFillColor);
 
       i {
         color: var(--whiteColor);
@@ -315,7 +315,7 @@ body.dark-theme {
     overflow: hidden;
     border-radius: 50%;
     color: var(--whiteColor);
-    background-color: var(--heraBlueColor);
+    background-color: var(--appAccentFillColor);
     font-size: 11px;
     font-weight: 700;
     line-height: 1;
@@ -403,7 +403,7 @@ body.dark-theme {
 
       &.is-active {
         color: var(--whiteColor);
-        background-color: var(--heraBlueColor);
+        background-color: var(--appAccentFillColor);
 
         .tenant-scope-menu__check,
         .tenant-scope-menu__avatar--all {

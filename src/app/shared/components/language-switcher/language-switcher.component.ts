@@ -116,7 +116,7 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       color: var(--heraBlueColor);
       background-color: var(--whiteColor);
       font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 1px 3px color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent);
     }
 
     :host-context(body.dark-theme) {
@@ -134,7 +134,7 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
 
       .language-switcher .is-active {
         color: var(--whiteColor);
-        background-color: var(--heraBlueColor);
+        background-color: var(--appAccentFillColor);
       }
     }
 

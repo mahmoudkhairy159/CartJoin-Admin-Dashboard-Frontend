@@ -28,6 +28,15 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'wallet.actions.backToCases' | translate }}
+        </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <!--
           Freeze and unfreeze are independent grants declared per route, so each
           control filters on its own generated key rather than on one shared
@@ -52,44 +61,16 @@
         >
           {{ 'wallet.cases.actions.unfreeze' | translate }}
         </app-action-button>
-
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          (clicked)="backToList()"
-        >
-          {{ 'wallet.actions.backToCases' | translate }}
-        </app-action-button>
       </ng-container>
     </app-detail-header>
   }
 
   @if (record()) {
-    <div class="wallet-case-detail__content">
-      <app-info-card [title]="'wallet.cases.detail.summary' | translate">
-        <ng-container infoCardRow>
-          <div>
-            <dt>{{ 'wallet.cases.columns.reference' | translate }}</dt>
-            <dd>
-              <!-- A UUID reads left-to-right in every locale. -->
-              <bdi dir="ltr" class="wallet-case-detail__reference">{{ title() }}</bdi>
-            </dd>
-          </div>
-
-          <div>
-            <dt>{{ 'wallet.cases.columns.tenant' | translate }}</dt>
-            <dd>
-              @if (tenantId(); as owner) {
-                <app-entity-link type="tenant" [id]="owner">
-                  <bdi dir="auto">{{ tenantName() }}</bdi>
-                </app-entity-link>
-              } @else {
-                <bdi dir="auto">{{ emptyValue() }}</bdi>
-              }
-            </dd>
-          </div>
-
-          <div>
+    <app-detail-tabs
+      [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]"
+      ><ng-template appDetailTabContent="overview">
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
             <dt>{{ 'wallet.cases.columns.account' | translate }}</dt>
             <!--
               The internal `wallet_accounts.id`, not the account's UUID
@@ -103,15 +84,7 @@
               </span>
             </dd>
           </div>
-
-          <div>
-            <dt>{{ 'wallet.cases.columns.type' | translate }}</dt>
-            <dd>
-              <bdi dir="auto">{{ subtitle() }}</bdi>
-            </dd>
-          </div>
-
-          <div>
+          <div class="app-summary-strip__fact">
             <dt>{{ 'wallet.cases.columns.severity' | translate }}</dt>
             <dd>
               @if (severityValue(); as severity) {
@@ -121,8 +94,7 @@
               }
             </dd>
           </div>
-
-          <div>
+          <div class="app-summary-strip__fact">
             <dt>{{ 'wallet.cases.columns.status' | translate }}</dt>
             <dd>
               @if (statusValue(); as caseStatus) {
@@ -132,125 +104,220 @@
               }
             </dd>
           </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="wallet-case-detail__content app-detail-main-stack">
+              <app-info-card [title]="'wallet.cases.detail.amounts' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'wallet.cases.fields.expected' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr" class="wallet-case-detail__amount">{{
+                        money('expected_amount')
+                      }}</bdi>
+                    </dd>
+                  </div>
 
-          <div>
-            <dt>{{ 'wallet.cases.fields.assignee' | translate }}</dt>
-            <!--
-              `assigned_to_type` is a raw PHP FQCN — reduced to a known actor
-              kind by the shared actor treatment, never echoed. An unmapped
-              class or a missing assignee reads as neutral copy rather than a
-              namespace.
-            -->
-            <dd>
-              <app-actor-reference
-                [actor]="assigneeActor()"
-                [emptyLabel]="'wallet.cases.fields.unassigned' | translate"
-              />
-            </dd>
-          </div>
-        </ng-container>
-      </app-info-card>
+                  <div>
+                    <dt>{{ 'wallet.cases.fields.actual' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr" class="wallet-case-detail__amount">{{
+                        money('actual_amount')
+                      }}</bdi>
+                    </dd>
+                  </div>
 
-      <app-info-card [title]="'wallet.cases.detail.amounts' | translate">
-        <ng-container infoCardRow>
-          <div>
-            <dt>{{ 'wallet.cases.fields.expected' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr" class="wallet-case-detail__amount">{{ money('expected_amount') }}</bdi>
-            </dd>
-          </div>
+                  <div>
+                    <dt>{{ 'wallet.cases.columns.difference' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr" class="wallet-case-detail__amount">
+                        {{ money('difference_amount') }}
+                      </bdi>
+                    </dd>
+                  </div>
+                </ng-container>
 
-          <div>
-            <dt>{{ 'wallet.cases.fields.actual' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr" class="wallet-case-detail__amount">{{ money('actual_amount') }}</bdi>
-            </dd>
-          </div>
+                <!-- DECIMAL strings, rendered verbatim. Never parsed, never subtracted. -->
+                <p class="wallet-case-detail__note">
+                  {{ 'wallet.cases.detail.amountsHint' | translate }}
+                </p>
+              </app-info-card>
 
-          <div>
-            <dt>{{ 'wallet.cases.columns.difference' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr" class="wallet-case-detail__amount">
-                {{ money('difference_amount') }}
-              </bdi>
-            </dd>
-          </div>
-        </ng-container>
+              <app-info-card [title]="'wallet.cases.detail.timeline' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'wallet.cases.columns.detectedAt' | translate }}</dt>
+                    <dd>{{ dateTime('detected_at') }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'wallet.cases.fields.lastDetectedAt' | translate }}</dt>
+                    <dd>{{ dateTime('last_detected_at') }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'wallet.cases.fields.resolvedAt' | translate }}</dt>
+                    <dd>{{ dateTime('resolved_at') }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'wallet.cases.fields.createdAt' | translate }}</dt>
+                    <dd>{{ dateTime('created_at') }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'wallet.cases.fields.updatedAt' | translate }}</dt>
+                    <dd>{{ dateTime('updated_at') }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'wallet.cases.fields.resolutionNote' | translate }}</dt>
+                    <dd>
+                      <bdi dir="auto">{{ text('resolution_note') }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
 
-        <!-- DECIMAL strings, rendered verbatim. Never parsed, never subtracted. -->
-        <p class="wallet-case-detail__note">{{ 'wallet.cases.detail.amountsHint' | translate }}</p>
-      </app-info-card>
+              <app-detail-section
+                class="wallet-case-detail__wide"
+                [title]="'wallet.cases.detail.evidence' | translate"
+              >
+                <p class="wallet-case-detail__note">
+                  {{ 'wallet.cases.detail.evidenceHint' | translate }}
+                </p>
 
-      <app-info-card [title]="'wallet.cases.detail.timeline' | translate">
-        <ng-container infoCardRow>
-          <div>
-            <dt>{{ 'wallet.cases.columns.detectedAt' | translate }}</dt>
-            <dd>{{ dateTime('detected_at') }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'wallet.cases.fields.lastDetectedAt' | translate }}</dt>
-            <dd>{{ dateTime('last_detected_at') }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'wallet.cases.fields.resolvedAt' | translate }}</dt>
-            <dd>{{ dateTime('resolved_at') }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'wallet.cases.fields.createdAt' | translate }}</dt>
-            <dd>{{ dateTime('created_at') }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'wallet.cases.fields.updatedAt' | translate }}</dt>
-            <dd>{{ dateTime('updated_at') }}</dd>
-          </div>
-          <div>
-            <dt>{{ 'wallet.cases.fields.resolutionNote' | translate }}</dt>
-            <dd>
-              <bdi dir="auto">{{ text('resolution_note') }}</bdi>
-            </dd>
-          </div>
-        </ng-container>
-      </app-info-card>
-
-      <app-entity-card
-        class="wallet-case-detail__wide"
-        [title]="'wallet.cases.detail.evidence' | translate"
-      >
-        <p class="wallet-case-detail__note">{{ 'wallet.cases.detail.evidenceHint' | translate }}</p>
-
-        <!--
+                <!--
           `evidence` is free-form and coupled to the detector that wrote it, so
           the only safe rendering is a generic one. On this route it arrives as
           a raw JSON string (no model cast on `DB::table()`), which
           `walletCaseEvidence()` normalizes before it gets here.
         -->
-        <app-json-viewer
-          [title]="'wallet.cases.detail.evidence' | translate"
-          [data]="evidence()"
-          [initiallyExpanded]="true"
-          data-testid="wallet-case-evidence"
-        />
-      </app-entity-card>
+                <app-technical-details
+                  ><app-json-viewer
+                    [title]="'wallet.cases.detail.evidence' | translate"
+                    [data]="evidence()"
+                    [initiallyExpanded]="true"
+                    data-testid="wallet-case-evidence"
+                /></app-technical-details>
+              </app-detail-section>
 
-      <app-entity-card
-        class="wallet-case-detail__wide"
-        [title]="'wallet.cases.detail.raw' | translate"
-      >
-        <p class="wallet-case-detail__note">{{ 'wallet.cases.detail.rawHint' | translate }}</p>
+              <app-detail-section
+                class="wallet-case-detail__wide"
+                [title]="'wallet.cases.detail.raw' | translate"
+              >
+                <p class="wallet-case-detail__note">
+                  {{ 'wallet.cases.detail.rawHint' | translate }}
+                </p>
 
-        <!--
+                <!--
           The whole row, generically. The payload is the database table rather
           than a Resource, so a column added upstream must surface here as a
           labelled (or humanized) row instead of breaking the page — and nothing
           above is built by enumerating these keys.
         -->
-        <app-json-viewer
-          [title]="'wallet.cases.detail.raw' | translate"
-          [data]="record()"
-          [labels]="rawLabels()"
-          data-testid="wallet-case-raw"
-        />
-      </app-entity-card>
-    </div>
+                <app-technical-details
+                  ><app-json-viewer
+                    [title]="'wallet.cases.detail.raw' | translate"
+                    [data]="record()"
+                    [labels]="rawLabels()"
+                    data-testid="wallet-case-raw"
+                /></app-technical-details>
+              </app-detail-section>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-info-card [title]="'wallet.cases.detail.summary' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'wallet.cases.columns.tenant' | translate }}</dt>
+                  <dd>
+                    @if (tenantId(); as owner) {
+                      <app-entity-link type="tenant" [id]="owner">
+                        <bdi dir="auto">{{ tenantName() }}</bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi dir="auto">{{ emptyValue() }}</bdi>
+                    }
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>{{ 'wallet.cases.columns.account' | translate }}</dt>
+                  <!--
+              The internal `wallet_accounts.id`, not the account's UUID
+              `public_id` — no admin endpoint translates one into the other, so
+              this is shown and never linked.
+            -->
+                  <dd>
+                    <bdi dir="ltr">{{ accountLabel() }}</bdi>
+                    <span class="wallet-case-detail__hint">
+                      {{ 'wallet.cases.fields.accountHint' | translate }}
+                    </span>
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>{{ 'wallet.cases.columns.type' | translate }}</dt>
+                  <dd>
+                    <bdi dir="auto">{{ subtitle() }}</bdi>
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>{{ 'wallet.cases.columns.severity' | translate }}</dt>
+                  <dd>
+                    @if (severityValue(); as severity) {
+                      <app-status-chip
+                        [value]="severityLabel()"
+                        [variant]="severityVariant(severity)"
+                      />
+                    } @else {
+                      <bdi dir="auto">{{ emptyValue() }}</bdi>
+                    }
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>{{ 'wallet.cases.columns.status' | translate }}</dt>
+                  <dd>
+                    @if (statusValue(); as caseStatus) {
+                      <app-status-chip
+                        [value]="statusLabel()"
+                        [variant]="statusVariant(caseStatus)"
+                      />
+                    } @else {
+                      <bdi dir="auto">{{ emptyValue() }}</bdi>
+                    }
+                  </dd>
+                </div>
+
+                <div>
+                  <dt>{{ 'wallet.cases.fields.assignee' | translate }}</dt>
+                  <!--
+              `assigned_to_type` is a raw PHP FQCN — reduced to a known actor
+              kind by the shared actor treatment, never echoed. An unmapped
+              class or a missing assignee reads as neutral copy rather than a
+              namespace.
+            -->
+                  <dd>
+                    <app-actor-reference
+                      [actor]="assigneeActor()"
+                      [emptyLabel]="'wallet.cases.fields.unassigned' | translate"
+                    />
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+          </aside>
+        </div>
+        <app-technical-details
+          ><dl class="tagus-dl">
+            <div>
+              <dt>{{ 'wallet.cases.columns.reference' | translate }}</dt>
+              <dd>
+                <!-- A UUID reads left-to-right in every locale. -->
+                <bdi dir="ltr" class="wallet-case-detail__reference">{{ title() }}</bdi>
+                <app-copy-button [value]="title()" />
+              </dd>
+            </div></dl
+        ></app-technical-details> </ng-template
+    ></app-detail-tabs>
   }
 </app-detail-page>

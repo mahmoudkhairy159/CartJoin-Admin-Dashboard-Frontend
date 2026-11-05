@@ -104,6 +104,7 @@ describe('DataTableComponent', () => {
     expect(header).not.toBeNull();
     expect(header.textContent).toContain('Host table title');
     expect(header.textContent).toContain('Export');
+    expect(header.querySelector('h5 h2, h5 h3, h5 h5')).toBeNull();
     expect(
       hostFixture.nativeElement.querySelector('.tagus-mat-table table[mat-table]'),
     ).not.toBeNull();
@@ -220,45 +221,15 @@ describe('DataTableComponent', () => {
     expect(fixture.componentInstance.matSortDirection()).toBe('desc');
   });
 
-  it('staggers rows in on the first populated render only, never on a later data emission', () => {
-    vi.useFakeTimers();
-    try {
-      const staggered = TestBed.createComponent(DataTableComponent<Row>);
-      staggered.componentRef.setInput('columns', columns);
-      staggered.componentRef.setInput('data', null);
-      staggered.detectChanges();
-
-      const table = () => staggered.nativeElement.querySelector('table[mat-table]');
-      const cards = () => staggered.nativeElement.querySelector('.tagus-table-cards');
-      expect(table().classList).not.toContain('app-stagger-in');
-
-      staggered.componentRef.setInput('data', page);
-      staggered.detectChanges();
-
-      expect(table().classList).toContain('app-stagger-in');
-      expect(cards().classList).toContain('app-stagger-in');
-      expect(
-        staggered.nativeElement
-          .querySelector('tr[mat-row]')
-          .style.getPropertyValue('--app-stagger-index'),
-      ).toBe('0');
-
-      vi.advanceTimersByTime(700);
-      staggered.detectChanges();
-      expect(table().classList).not.toContain('app-stagger-in');
-
-      staggered.componentRef.setInput('data', {
-        ...page,
-        items: [{ id: 2, name: 'Second Page', email: 'second@example.com' }],
-      });
-      staggered.detectChanges();
-
-      expect(staggered.nativeElement.textContent).toContain('Second Page');
-      expect(table().classList).not.toContain('app-stagger-in');
-      expect(cards().classList).not.toContain('app-stagger-in');
-    } finally {
-      vi.useRealTimers();
-    }
+  it('keeps data rows stable on initial load and subsequent pages', () => {
+    expect(fixture.nativeElement.querySelector('.app-stagger-in')).toBeNull();
+    fixture.componentRef.setInput('data', {
+      ...page,
+      items: [{ id: 2, name: 'Second Page', email: 'second@example.com' }],
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Second Page');
+    expect(fixture.nativeElement.querySelector('.app-stagger-in')).toBeNull();
   });
 
   describe('rowLink', () => {

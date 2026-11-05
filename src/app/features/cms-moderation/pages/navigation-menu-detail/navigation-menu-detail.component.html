@@ -23,7 +23,6 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <!-- Navigation + moderate. No edit, delete, reorder or item CRUD exists. -->
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"
@@ -31,6 +30,9 @@
         >
           {{ 'cms.menus.actions.backToList' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
+        <!-- Navigation + moderate. No edit, delete, reorder or item CRUD exists. -->
 
         @if (canModerate(current)) {
           <app-action-button
@@ -52,11 +54,35 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="tabs()" testId="cms-menu-tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="cms-detail__layout">
-            <section>
-              <app-info-card [title]="'cms.menus.detail.items' | translate">
-                <!--
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'cms.columns.updatedAt' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
+            <dd class="gray-color cms-detail__value">
+              <app-entity-link type="tenant" [id]="current.tenant_id">
+                <bdi dir="auto">{{ tenantName(current) }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="cms-detail__layout app-detail-main-stack">
+                <section>
+                  <app-info-card [title]="'cms.menus.detail.items' | translate">
+                    <!--
                   The tree is built client-side from `parent_id` and preserves
                   the server's order at every depth — the items() relation
                   already guarantees it (`BaseNavigationMenuResource.php:23`).
@@ -66,80 +92,79 @@
                   null target on a page/category item therefore means the linked
                   entity was deleted, and is badged as a broken link.
                 -->
-                <app-menu-item-tree
-                  [items]="current.items ?? []"
-                  [linkTypeLabels]="linkTypeLabels()"
-                  [statusLabels]="statusLabels()"
-                  [emptyValue]="emptyValue()"
-                />
+                    <app-menu-item-tree
+                      [items]="current.items ?? []"
+                      [linkTypeLabels]="linkTypeLabels()"
+                      [statusLabels]="statusLabels()"
+                      [emptyValue]="emptyValue()"
+                    />
 
-                @if (brokenLinkCount() > 0) {
-                  <p class="cms-detail__notice mb-0" data-testid="cms-menu-broken-notice">
-                    {{
-                      'cms.menus.detail.brokenLinkNotice' | translate: { count: brokenLinkCount() }
-                    }}
-                  </p>
-                }
-              </app-info-card>
-            </section>
+                    @if (brokenLinkCount() > 0) {
+                      <p class="cms-detail__notice mb-0" data-testid="cms-menu-broken-notice">
+                        {{
+                          'cms.menus.detail.brokenLinkNotice'
+                            | translate: { count: brokenLinkCount() }
+                        }}
+                      </p>
+                    }
+                  </app-info-card>
+                </section>
 
-            <aside class="cms-detail__aside">
-              <app-info-card [title]="'cms.menus.detail.identity' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.id }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
-                    <dd class="gray-color cms-detail__value">
-                      <app-entity-link type="tenant" [id]="current.tenant_id">
-                        <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.menus.columns.location' | translate }}</dt>
-                    <dd class="gray-color cms-detail__value">
-                      <bdi dir="auto">{{ current.location || emptyValue() }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.menus.columns.slug' | translate }}</dt>
-                    <dd class="gray-color cms-detail__value">
-                      <bdi dir="ltr">{{ current.slug || emptyValue() }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.menus.columns.items' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.items?.length ?? 0 }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-
-              <app-info-card [title]="'cms.detail.timestamps' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.columns.updatedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </aside>
+                <aside class="cms-detail__aside">
+                  <app-info-card [title]="'cms.detail.timestamps' | translate">
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">{{ 'cms.columns.updatedAt' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                        </dd>
+                      </div>
+                    </ng-container>
+                  </app-info-card>
+                </aside>
+              </div>
+            </div>
           </div>
+          <aside class="app-detail-layout__aside">
+            <app-info-card [title]="'cms.menus.detail.identity' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
+                  <dd class="gray-color cms-detail__value">
+                    <app-entity-link type="tenant" [id]="current.tenant_id">
+                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'cms.menus.columns.location' | translate }}</dt>
+                  <dd class="gray-color cms-detail__value">
+                    <bdi dir="auto">{{ current.location || emptyValue() }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'cms.menus.columns.slug' | translate }}</dt>
+                  <dd class="gray-color cms-detail__value">
+                    <bdi dir="ltr">{{ current.slug || emptyValue() }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'cms.menus.columns.items' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ current.items?.length ?? 0 }}</bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="locale-en">

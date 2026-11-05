@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -18,7 +21,6 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { createResourceActions, ResourceActionTarget } from '@shared/utils/resource-actions';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -40,6 +42,9 @@ interface FaqCategoryActionTarget extends ResourceActionTarget {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     EntityLinkComponent,
     RouterLink,
     TranslatePipe,
@@ -51,7 +56,6 @@ interface FaqCategoryActionTarget extends ResourceActionTarget {
     FaqCategoryFaqsTabComponent,
     HasPermissionDirective,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './faq-category-detail.component.html',

@@ -28,7 +28,7 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="updatePermission"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'edit-tenant-role-' + currentRole.id"
           [routerLink]="['/tenant-roles', currentRole.id, 'edit']"
@@ -36,6 +36,8 @@
         >
           {{ 'tenantRoles.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <app-action-button
           *appHasPermission="destroyPermission"
           variant="danger"
@@ -52,65 +54,95 @@
   @if (role(); as currentRole) {
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <app-info-card [title]="currentRole.name">
-            <ng-container infoCardRow>
-              <div>
-                <dt>{{ 'tenantRoles.detail.fields.name' | translate }}</dt>
-                <dd>{{ currentRole.name }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'tenantRoles.detail.fields.description' | translate }}</dt>
-                <dd>
-                  {{ currentRole.description ?? ('tenantRoles.list.noDescription' | translate) }}
-                </dd>
-              </div>
-              <div>
-                <dt>{{ 'tenantRoles.detail.fields.permissionType' | translate }}</dt>
-                <dd>
-                  <app-status-chip
-                    [value]="currentRole.permission_type"
-                    [labelMap]="permissionTypeLabels()"
-                    [variant]="permissionTypeVariant(currentRole.permission_type)"
-                  />
-                </dd>
-              </div>
-              <div>
-                <dt>{{ 'tenantRoles.detail.fields.adminsCount' | translate }}</dt>
-                <dd>{{ currentRole.admins_count }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'tenantRoles.detail.fields.createdAt' | translate }}</dt>
-                <dd>{{ currentRole.created_at | localDateTime }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'tenantRoles.detail.fields.updatedAt' | translate }}</dt>
-                <dd>{{ currentRole.updated_at | localDateTime }}</dd>
-              </div>
-            </ng-container>
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'tenantRoles.detail.fields.permissionType' | translate }}</dt>
+            <dd>
+              <app-status-chip
+                [value]="currentRole.permission_type"
+                [labelMap]="permissionTypeLabels()"
+                [variant]="permissionTypeVariant(currentRole.permission_type)"
+              />
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'tenantRoles.detail.fields.adminsCount' | translate }}</dt>
+            <dd>{{ currentRole.admins_count }}</dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'tenantRoles.detail.fields.createdAt' | translate }}</dt>
+            <dd><app-relative-date [value]="currentRole.created_at" /></dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <app-info-card [title]="currentRole.name">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'tenantRoles.detail.fields.name' | translate }}</dt>
+                    <dd>{{ currentRole.name }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantRoles.detail.fields.description' | translate }}</dt>
+                    <dd>
+                      {{
+                        currentRole.description ?? ('tenantRoles.list.noDescription' | translate)
+                      }}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantRoles.detail.fields.permissionType' | translate }}</dt>
+                    <dd>
+                      <app-status-chip
+                        [value]="currentRole.permission_type"
+                        [labelMap]="permissionTypeLabels()"
+                        [variant]="permissionTypeVariant(currentRole.permission_type)"
+                      />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantRoles.detail.fields.adminsCount' | translate }}</dt>
+                    <dd>{{ currentRole.admins_count }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantRoles.detail.fields.createdAt' | translate }}</dt>
+                    <dd><app-relative-date [value]="currentRole.created_at" /></dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'tenantRoles.detail.fields.updatedAt' | translate }}</dt>
+                    <dd><app-relative-date [value]="currentRole.updated_at" /></dd>
+                  </div>
+                </ng-container>
 
-            <section class="tenant-role-detail__permissions">
-              <h5>{{ 'tenantRoles.detail.permissions.title' | translate }}</h5>
-              @if (currentRole.permission_type === rolePermissionType.ALL) {
-                <p class="tenant-role-detail__all-grant">
-                  <i class="ri-shield-check-line" aria-hidden="true"></i>
-                  {{ 'tenantRoles.detail.permissions.all' | translate }}
-                </p>
-              } @else if ((currentRole.permissions?.length ?? 0) > 0) {
-                <app-permission-matrix
-                  [groups]="permissionGroups()"
-                  [selectedKeys]="currentRole.permissions ?? []"
-                  [selectAllLabel]="'tenantRoles.form.permissions.selectAll' | translate"
-                  [unknownGroupLabel]="'tenantRoles.form.permissions.unknownGroup' | translate"
-                  [readOnly]="true"
-                />
-              } @else {
-                <p class="muted-color">{{ 'tenantRoles.detail.permissions.empty' | translate }}</p>
-              }
-            </section>
-          </app-info-card>
-        </div>
-      </ng-template>
+                <section class="tenant-role-detail__permissions">
+                  <h2>{{ 'tenantRoles.detail.permissions.title' | translate }}</h2>
+                  @if (currentRole.permission_type === rolePermissionType.ALL) {
+                    <p class="tenant-role-detail__all-grant">
+                      <i class="ri-shield-check-line" aria-hidden="true"></i>
+                      {{ 'tenantRoles.detail.permissions.all' | translate }}
+                    </p>
+                  } @else if ((currentRole.permissions?.length ?? 0) > 0) {
+                    <app-permission-matrix
+                      [groups]="permissionGroups()"
+                      [selectedKeys]="currentRole.permissions ?? []"
+                      [selectAllLabel]="'tenantRoles.form.permissions.selectAll' | translate"
+                      [unknownGroupLabel]="'tenantRoles.form.permissions.unknownGroup' | translate"
+                      [readOnly]="true"
+                    />
+                  } @else {
+                    <p class="muted-color">
+                      {{ 'tenantRoles.detail.permissions.empty' | translate }}
+                    </p>
+                  }
+                </section>
+              </app-info-card>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="currentRole.id" />
+          </aside></div
+      ></ng-template>
     </app-detail-tabs>
   }
 </app-detail-page>

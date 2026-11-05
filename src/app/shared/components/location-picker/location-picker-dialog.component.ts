@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +13,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { DecimalPipe } from '@angular/common';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -62,34 +62,28 @@ const PICKED_ZOOM = 15;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DialogShellComponent,
     DecimalPipe,
     GoogleMap,
     MapMarker,
     MatAutocompleteModule,
     MatProgressSpinnerModule,
     MatButtonModule,
-    MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
     TranslatePipe,
   ],
   template: `
-    <div class="create-dialog-box app-dialog location-picker-dialog">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">
-          <i class="ri-map-pin-line" aria-hidden="true"></i>
-          {{ 'locationPicker.title' | translate }}
-        </h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [attr.aria-label]="'dialog.close' | translate"
-          (click)="cancel()"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="app-dialog location-picker-dialog"
+      [title]="'locationPicker.title' | translate"
+      closeLabel="dialog.close"
+      (closeRequested)="cancel()"
+      icon="ri-map-pin-line"
+      size="fullscreen-on-mobile"
+      [busy]="confirming()"
+      [dirty]="marker() !== null"
+    >
       <div mat-dialog-content>
         @if (status() === 'ready') {
           <div class="location-picker-dialog__search">
@@ -104,7 +98,11 @@ const PICKED_ZOOM = 15;
               (input)="onSearchInput($event)"
             />
             @if (searching()) {
-              <mat-spinner class="location-picker-dialog__search-spinner" diameter="18" />
+              <mat-spinner
+                class="location-picker-dialog__search-spinner"
+                diameter="18"
+                [attr.aria-label]="'locationPicker.loading' | translate"
+              />
             }
 
             <mat-autocomplete
@@ -215,7 +213,13 @@ const PICKED_ZOOM = 15;
       </div>
 
       <div mat-dialog-actions class="d-flex justify-content-end">
-        <button mat-flat-button type="button" class="gray" (click)="cancel()">
+        <button
+          mat-flat-button
+          type="button"
+          class="gray"
+          (click)="cancel()"
+          [disabled]="confirming()"
+        >
           {{ 'actions.cancel' | translate }}
         </button>
         <button
@@ -229,7 +233,7 @@ const PICKED_ZOOM = 15;
           {{ 'locationPicker.confirm' | translate }}
         </button>
       </div>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .location-picker-dialog__search {

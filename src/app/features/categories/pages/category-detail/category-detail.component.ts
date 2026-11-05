@@ -1,3 +1,7 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   DetailTabsComponent,
@@ -16,8 +20,7 @@ import { Category } from '@domain/models/category.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { createResourceActions } from '@shared/utils/resource-actions';
@@ -32,6 +35,10 @@ import { categoryStatusLabels } from '../category-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     EntityLinkComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
@@ -41,8 +48,6 @@ import { categoryStatusLabels } from '../category-list-view';
     DetailHeaderComponent,
     DetailPageComponent,
     HasPermissionDirective,
-    EntityCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './category-detail.component.html',

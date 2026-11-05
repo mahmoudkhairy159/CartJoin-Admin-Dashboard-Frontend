@@ -54,6 +54,15 @@ describe('ImportDialogComponent', () => {
     vi.useRealTimers();
   });
 
+  it('names the file picker and uses the shared dialog shell', () => {
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('app-dialog-shell')).not.toBeNull();
+    expect(
+      root.querySelector('[data-testid="import-file-input"]')?.getAttribute('aria-label'),
+    ).toBe('export.import.file.label');
+  });
+
   it('rejects a wrong extension before any request is issued', () => {
     component.onFileChange(changeEvent(file('administrators.pdf', 1024)));
 

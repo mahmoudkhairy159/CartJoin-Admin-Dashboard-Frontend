@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -28,7 +31,6 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { personInitials } from '@shared/utils/person-initials';
@@ -42,6 +44,9 @@ import { userActiveLabels, userBlockedLabels, userVerifiedLabels } from '../../u
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     ActorReferenceComponent,
@@ -53,7 +58,6 @@ import { userActiveLabels, userBlockedLabels, userVerifiedLabels } from '../../u
     DetailHeaderComponent,
     DetailPageComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './user-detail.component.html',

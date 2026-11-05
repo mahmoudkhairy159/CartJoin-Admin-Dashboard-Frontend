@@ -213,7 +213,7 @@ export type ContentViewerMode = 'source' | 'rendered';
 
     .content-viewer__mode.is-active {
       color: var(--whiteColor);
-      background-color: var(--heraBlueColor);
+      background-color: var(--appAccentFillColor);
       border-color: var(--heraBlueColor);
     }
 

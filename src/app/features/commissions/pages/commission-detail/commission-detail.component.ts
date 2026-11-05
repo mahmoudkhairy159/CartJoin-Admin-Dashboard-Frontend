@@ -1,3 +1,11 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -10,14 +18,13 @@ import { Commission } from '@domain/models/commission.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { EmptyValuePipe } from '@shared/pipes/empty-value.pipe';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -59,18 +66,22 @@ import { CommissionsApiService } from '../../services/commissions-api.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     EmptyValuePipe,
-    EntityCardComponent,
     EntityLabelComponent,
     EntityLinkComponent,
     HasPermissionDirective,
     InfoCardComponent,
     JsonViewerComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './commission-detail.component.html',
@@ -183,6 +194,15 @@ export class CommissionDetailComponent {
   /** Plain display name — the muted `#id` comes from the shared label treatment. */
   currencyLabel(record: Commission): string | null {
     return this.currencyLookup.nameFor(record.currency_id) ?? null;
+  }
+
+  /**
+   * Currency CODE for money suffixes — the admin show eager-loads the
+   * currency, so the payload code leads and the cached dropdown's display
+   * name is the offline fallback. `null` hides the suffix.
+   */
+  currencyCode(record: Commission): string | null {
+    return record.currency_code?.trim() || this.currencyLookup.nameFor(record.currency_id) || null;
   }
 
   resolutionSourceLabel(record: Commission): string {

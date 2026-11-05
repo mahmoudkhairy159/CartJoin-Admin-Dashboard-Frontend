@@ -77,18 +77,18 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
 
     .alert-danger {
       border-inline-start-color: var(--dangerColor);
-      background-color: rgba(255, 84, 112, 0.1);
+      background-color: color-mix(in srgb, var(--appNegativeColor) 10%, transparent);
       color: var(--dangerColor);
     }
 
     .alert-warning {
-      border-inline-start-color: #ffb264;
-      background-color: rgba(255, 178, 100, 0.12);
-      color: #b46b12;
+      border-inline-start-color: var(--appWarningColor);
+      background-color: color-mix(in srgb, var(--appWarningColor) 12%, transparent);
+      color: var(--appWarningColor);
     }
 
     :host-context(body.dark-theme) .alert-warning {
-      color: #ffb264;
+      color: var(--appWarningColor);
     }
   `,
 })

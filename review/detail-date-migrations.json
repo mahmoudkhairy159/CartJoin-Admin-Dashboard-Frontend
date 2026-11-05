@@ -1,0 +1,937 @@
+[
+  {
+    "file": "src/app/features/admins/pages/admin-detail/admin-detail.component.html",
+    "original": " currentAdmin.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.created_at\" />"
+  },
+  {
+    "file": "src/app/features/admins/pages/admin-detail/admin-detail.component.html",
+    "original": " currentAdmin.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/admins/pages/admin-detail/admin-detail.component.html",
+    "original": " currentAdmin.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.created_at\" />"
+  },
+  {
+    "file": "src/app/features/admins/pages/admin-detail/admin-detail.component.html",
+    "original": " currentAdmin.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/audit-logs/pages/audit-log-detail/audit-log-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/audit-logs/pages/audit-log-detail/audit-log-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/audit-logs/pages/audit-log-detail/audit-log-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/audit-logs/pages/audit-log-detail/audit-log-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/banners/pages/banner-detail/banner-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/banners/pages/banner-detail/banner-detail.component.html",
+    "original": "\n                          current.starts_at\n                            ? (current.starts_at | localDateTime)\n                            : ('banners.always' | translate)\n                        ",
+    "markup": "<app-relative-date [value]=\"current.starts_at\" [empty]=\"('banners.always' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/banners/pages/banner-detail/banner-detail.component.html",
+    "original": "\n                          current.ends_at\n                            ? (current.ends_at | localDateTime)\n                            : ('banners.always' | translate)\n                        ",
+    "markup": "<app-relative-date [value]=\"current.ends_at\" [empty]=\"('banners.always' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/banners/pages/banner-detail/banner-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/brands/pages/brand-detail/brand-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/brands/pages/brand-detail/brand-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/brands/pages/brand-detail/brand-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/brands/pages/brand-detail/brand-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/categories/pages/category-detail/category-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/categories/pages/category-detail/category-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/categories/pages/category-detail/category-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/categories/pages/category-detail/category-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/cms-page-detail/cms-page-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/cms-page-detail/cms-page-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/cms-page-detail/cms-page-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/cms-page-detail/cms-page-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/cms-page-detail/cms-page-detail.component.html",
+    "original": " current.published_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.published_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/content-block-detail/content-block-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/content-block-detail/content-block-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/content-block-detail/content-block-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/content-block-detail/content-block-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/navigation-menu-detail/navigation-menu-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/navigation-menu-detail/navigation-menu-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/navigation-menu-detail/navigation-menu-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/cms-moderation/pages/navigation-menu-detail/navigation-menu-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/commissions/pages/commission-detail/commission-detail.component.html",
+    "original": " current.settled_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.settled_at\" />"
+  },
+  {
+    "file": "src/app/features/commissions/pages/commission-detail/commission-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/core/pages/tag-detail/tag-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/core/pages/tag-detail/tag-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/core/pages/tag-detail/tag-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/core/pages/tag-detail/tag-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/coupons/pages/coupon-detail/coupon-detail-summary.component.html",
+    "original": "\n                        current.ends_at\n                          ? (current.ends_at | localDateTime)\n                          : ('coupons.noEnd' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"current.ends_at\" [empty]=\"('coupons.noEnd' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/coupons/pages/coupon-detail/coupon-detail.component.html",
+    "original": "\n                        current.starts_at\n                          ? (current.starts_at | localDateTime)\n                          : ('coupons.noStart' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"current.starts_at\" [empty]=\"('coupons.noStart' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/coupons/pages/coupon-detail/coupon-detail.component.html",
+    "original": "\n                        current.ends_at\n                          ? (current.ends_at | localDateTime)\n                          : ('coupons.noEnd' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"current.ends_at\" [empty]=\"('coupons.noEnd' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/coupons/pages/coupon-detail/coupon-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/coupons/pages/coupon-detail/coupon-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/currencies/pages/currency-detail/currency-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/currencies/pages/currency-detail/currency-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/currencies/pages/currency-detail/currency-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/faqs/pages/faq-category-detail/faq-category-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/faqs/pages/faq-category-detail/faq-category-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/faqs/pages/faq-category-detail/faq-category-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/faqs/pages/faq-category-detail/faq-category-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/faqs/pages/faq-detail/faq-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/faqs/pages/faq-detail/faq-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/faqs/pages/faq-detail/faq-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/faqs/pages/faq-detail/faq-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/flash-sales/pages/flash-sale-detail/flash-sale-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/flash-sales/pages/flash-sale-detail/flash-sale-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/flash-sales/pages/flash-sale-detail/flash-sale-detail.component.html",
+    "original": "\n                        current.starts_at ? (current.starts_at | localDateTime) : '—'\n                      ",
+    "markup": "<app-relative-date [value]=\"current.starts_at\" [empty]=\"'—'\" />"
+  },
+  {
+    "file": "src/app/features/flash-sales/pages/flash-sale-detail/flash-sale-detail.component.html",
+    "original": "\n                        current.ends_at ? (current.ends_at | localDateTime) : '—'\n                      ",
+    "markup": "<app-relative-date [value]=\"current.ends_at\" [empty]=\"'—'\" />"
+  },
+  {
+    "file": "src/app/features/flash-sales/pages/flash-sale-detail/flash-sale-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/flash-sales/pages/flash-sale-detail/flash-sale-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/geo/pages/geo-detail/geo-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/geo/pages/geo-detail/geo-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/geo/pages/geo-detail/geo-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/geo/pages/geo-detail/geo-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/invoices/pages/invoice-detail/invoice-detail-summary.component.html",
+    "original": " current.due_at ? (current.due_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.due_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/invoices/pages/invoice-detail/invoice-detail.component.html",
+    "original": " current.issued_at ? (current.issued_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.issued_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/invoices/pages/invoice-detail/invoice-detail.component.html",
+    "original": " current.due_at ? (current.due_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.due_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/invoices/pages/invoice-detail/invoice-detail.component.html",
+    "original": " current.paid_at ? (current.paid_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.paid_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/invoices/pages/invoice-detail/invoice-detail.component.html",
+    "original": " current.created_at ? (current.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/invoices/pages/invoice-detail/invoice-detail.component.html",
+    "original": " current.updated_at ? (current.updated_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/invoices/pages/invoice-detail/invoice-detail.component.html",
+    "original": " current.issued_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.issued_at\" />"
+  },
+  {
+    "file": "src/app/features/notifications/pages/notification-detail/notification-detail-summary.component.html",
+    "original": " current.sent_at ? (current.sent_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.sent_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/notifications/pages/notification-detail/notification-detail.component.html",
+    "original": "\n                        current.read_at\n                          ? (current.read_at | localDateTime)\n                          : ('notifications.readState.unread' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"current.read_at\" [empty]=\"('notifications.readState.unread' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/notifications/pages/notification-detail/notification-detail.component.html",
+    "original": " current.sent_at ? (current.sent_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.sent_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/notifications/pages/notification-detail/notification-detail.component.html",
+    "original": " current.created_at ? (current.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/notifications/pages/notification-detail/notification-detail.component.html",
+    "original": "\n                    row.read_at\n                      ? (row.read_at | localDateTime)\n                      : ('notifications.readState.unread' | translate)\n                  ",
+    "markup": "<app-relative-date [value]=\"row.read_at\" [empty]=\"('notifications.readState.unread' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/notifications/pages/notification-detail/notification-detail.component.html",
+    "original": "\n                    row.sent_at ? (row.sent_at | localDateTime) : emptyValue()\n                  ",
+    "markup": "<app-relative-date [value]=\"row.sent_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/orders/pages/order-detail/order-detail.component.html",
+    "original": " current.placed_at ? (current.placed_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.placed_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/orders/pages/order-detail/order-detail.component.html",
+    "original": " current.paid_at ? (current.paid_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.paid_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/orders/pages/order-detail/order-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/orders/pages/order-detail/order-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/orders/pages/order-detail/order-detail.component.html",
+    "original": " note.created_at ? (note.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"note.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/orders/pages/order-detail/order-detail.component.html",
+    "original": " payment.paid_at ? (payment.paid_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"payment.paid_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/payments/pages/payment-detail/payment-detail.component.html",
+    "original": "\n              row.created_at ? (row.created_at | localDateTime) : emptyValue()\n            ",
+    "markup": "<app-relative-date [value]=\"row.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/payments/pages/payment-detail/payment-detail.component.html",
+    "original": " current.paid_at ? (current.paid_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.paid_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/payments/pages/payment-detail/payment-detail.component.html",
+    "original": " current.refunded_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.refunded_at\" />"
+  },
+  {
+    "file": "src/app/features/payments/pages/payment-detail/payment-detail.component.html",
+    "original": "\n                        intent.expires_at ? (intent.expires_at | localDateTime) : emptyValue()\n                      ",
+    "markup": "<app-relative-date [value]=\"intent.expires_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/payments/pages/payment-detail/payment-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/payments/pages/payment-detail/payment-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/price-lists/pages/price-list-detail/price-list-detail.component.html",
+    "original": " current.created_at ? (current.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/price-lists/pages/price-list-detail/price-list-detail.component.html",
+    "original": " current.updated_at ? (current.updated_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/price-lists/pages/price-list-detail/price-list-detail.component.html",
+    "original": " current.valid_from ? (current.valid_from | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.valid_from\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/price-lists/pages/price-list-detail/price-list-detail.component.html",
+    "original": " current.valid_to ? (current.valid_to | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.valid_to\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/price-lists/pages/price-list-detail/price-list-detail.component.html",
+    "original": " current.created_at ? (current.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/price-lists/pages/price-list-detail/price-list-detail.component.html",
+    "original": " current.updated_at ? (current.updated_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/products/pages/product-detail/product-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/products/pages/product-detail/product-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/products/pages/product-detail/product-detail.component.html",
+    "original": "\n                        current.published_at ? (current.published_at | localDateTime) : '—'\n                      ",
+    "markup": "<app-relative-date [value]=\"current.published_at\" [empty]=\"'—'\" />"
+  },
+  {
+    "file": "src/app/features/products/pages/product-detail/product-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/products/pages/product-detail/product-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/refunds/pages/refund-detail/refund-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/refunds/pages/refund-detail/refund-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/refunds/pages/refund-detail/refund-detail.component.html",
+    "original": " current.settled_at ? (current.settled_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.settled_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/refunds/pages/refund-detail/refund-detail.component.html",
+    "original": " current.withdrawn_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.withdrawn_at\" />"
+  },
+  {
+    "file": "src/app/features/refunds/pages/refund-detail/refund-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/refunds/pages/refund-detail/refund-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": " row.shipped_at ? (row.shipped_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"row.shipped_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": " row.received_at ? (row.received_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"row.received_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": " order.placed_at ? (order.placed_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"order.placed_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": " order.paid_at ? (order.paid_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"order.paid_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": "\n                        current.approved_at ? (current.approved_at | localDateTime) : emptyValue()\n                      ",
+    "markup": "<app-relative-date [value]=\"current.approved_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": "\n                        current.rejected_at ? (current.rejected_at | localDateTime) : emptyValue()\n                      ",
+    "markup": "<app-relative-date [value]=\"current.rejected_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": "\n                        current.received_at ? (current.received_at | localDateTime) : emptyValue()\n                      ",
+    "markup": "<app-relative-date [value]=\"current.received_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": "\n                        current.restocked_at ? (current.restocked_at | localDateTime) : emptyValue()\n                      ",
+    "markup": "<app-relative-date [value]=\"current.restocked_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": "\n                        current.refunded_at ? (current.refunded_at | localDateTime) : emptyValue()\n                      ",
+    "markup": "<app-relative-date [value]=\"current.refunded_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/returns/pages/return-detail/return-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/reviews/pages/review-detail/review-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/reviews/pages/review-detail/review-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/reviews/pages/review-detail/review-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/reviews/pages/review-detail/review-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/reviews/pages/review-detail/review-detail.component.html",
+    "original": " response.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"response.created_at\" />"
+  },
+  {
+    "file": "src/app/features/seo/pages/seo-redirect-detail/seo-redirect-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/seo/pages/seo-redirect-detail/seo-redirect-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/shipments/pages/shipment-detail/shipment-detail.component.html",
+    "original": "\n              row.created_at ? (row.created_at | localDateTime) : emptyValue()\n            ",
+    "markup": "<app-relative-date [value]=\"row.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/shipments/pages/shipment-detail/shipment-detail.component.html",
+    "original": "\n              row.expires_at ? (row.expires_at | localDateTime) : emptyValue()\n            ",
+    "markup": "<app-relative-date [value]=\"row.expires_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/shipments/pages/shipment-detail/shipment-detail.component.html",
+    "original": "\n                          current.shipped_at ? (current.shipped_at | localDateTime) : emptyValue()\n                        ",
+    "markup": "<app-relative-date [value]=\"current.shipped_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/shipments/pages/shipment-detail/shipment-detail.component.html",
+    "original": "\n                          current.delivered_at\n                            ? (current.delivered_at | localDateTime)\n                            : emptyValue()\n                        ",
+    "markup": "<app-relative-date [value]=\"current.delivered_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/shipments/pages/shipment-detail/shipment-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/shipments/pages/shipment-detail/shipment-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/shipping-providers/pages/shipping-provider-detail/shipping-provider-detail.component.html",
+    "original": " row.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"row.created_at\" />"
+  },
+  {
+    "file": "src/app/features/shipping-providers/pages/shipping-provider-detail/shipping-provider-detail.component.html",
+    "original": " row.expires_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"row.expires_at\" />"
+  },
+  {
+    "file": "src/app/features/shipping-providers/pages/shipping-provider-detail/shipping-provider-detail.component.html",
+    "original": " row.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"row.created_at\" />"
+  },
+  {
+    "file": "src/app/features/shipping-providers/pages/shipping-provider-detail/shipping-provider-detail.component.html",
+    "original": "\n                        current.last_label_at\n                          ? (current.last_label_at | localDateTime)\n                          : emptyValue()\n                      ",
+    "markup": "<app-relative-date [value]=\"current.last_label_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/shipping-providers/pages/shipping-provider-detail/shipping-provider-detail.component.html",
+    "original": "\n                        current.last_rate_quote_at\n                          ? (current.last_rate_quote_at | localDateTime)\n                          : emptyValue()\n                      ",
+    "markup": "<app-relative-date [value]=\"current.last_rate_quote_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/shipping-providers/pages/shipping-provider-detail/shipping-provider-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/shipping-providers/pages/shipping-provider-detail/shipping-provider-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/support-tickets/pages/support-ticket-detail/support-ticket-detail.component.html",
+    "original": " current.created_at ? (current.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/support-tickets/pages/support-ticket-detail/support-ticket-detail.component.html",
+    "original": " current.updated_at ? (current.updated_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/support-tickets/pages/support-ticket-detail/support-ticket-detail.component.html",
+    "original": " current.reviewed_at ? (current.reviewed_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.reviewed_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/support-tickets/pages/support-ticket-detail/support-ticket-detail.component.html",
+    "original": " current.created_at ? (current.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/support-tickets/pages/support-ticket-detail/support-ticket-detail.component.html",
+    "original": " current.updated_at ? (current.updated_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/taxes/pages/tax-detail/tax-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/taxes/pages/tax-detail/tax-detail.component.html",
+    "original": " current.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" />"
+  },
+  {
+    "file": "src/app/features/taxes/pages/tax-detail/tax-detail.component.html",
+    "original": " current.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-admins/pages/tenant-admin-detail/tenant-admin-detail.component.html",
+    "original": " currentAdmin.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.created_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-admins/pages/tenant-admin-detail/tenant-admin-detail.component.html",
+    "original": " currentAdmin.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.created_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-admins/pages/tenant-admin-detail/tenant-admin-detail.component.html",
+    "original": " currentAdmin.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-admins/pages/tenant-admin-detail/tenant-admin-detail.component.html",
+    "original": "\n                        currentAdmin.last_login_at\n                          ? (currentAdmin.last_login_at | localDateTime)\n                          : ('tenantAdmins.detail.emptyValue' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.last_login_at\" [empty]=\"('tenantAdmins.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/tenant-admins/pages/tenant-admin-detail/tenant-admin-detail.component.html",
+    "original": "\n                        currentAdmin.last_failed_login_at\n                          ? (currentAdmin.last_failed_login_at | localDateTime)\n                          : ('tenantAdmins.detail.emptyValue' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.last_failed_login_at\" [empty]=\"('tenantAdmins.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/tenant-roles/pages/tenant-role-detail/tenant-role-detail.component.html",
+    "original": " currentRole.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentRole.created_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-roles/pages/tenant-role-detail/tenant-role-detail.component.html",
+    "original": " currentRole.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentRole.created_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-roles/pages/tenant-role-detail/tenant-role-detail.component.html",
+    "original": " currentRole.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentRole.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-vendors/pages/tenant-vendor-detail/tenant-vendor-detail.component.html",
+    "original": " row.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"row.created_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-vendors/pages/tenant-vendor-detail/tenant-vendor-detail.component.html",
+    "original": " row.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"row.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-vendors/pages/tenant-vendor-detail/tenant-vendor-detail.component.html",
+    "original": " row.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"row.created_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-vendors/pages/tenant-vendor-detail/tenant-vendor-detail.component.html",
+    "original": " row.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"row.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/tenant-vendors/pages/tenant-vendor-detail/tenant-vendor-detail.component.html",
+    "original": "\n                        row.approved_at\n                          ? (row.approved_at | localDateTime)\n                          : ('tenantVendors.detail.emptyValue' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"row.approved_at\" [empty]=\"('tenantVendors.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/tenant-vendors/pages/tenant-vendor-detail/tenant-vendor-detail.component.html",
+    "original": "\n                        row.first_approved_at\n                          ? (row.first_approved_at | localDateTime)\n                          : ('tenantVendors.detail.emptyValue' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"row.first_approved_at\" [empty]=\"('tenantVendors.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/user-groups/pages/user-group-detail/user-group-detail.component.html",
+    "original": " current.created_at ? (current.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/user-groups/pages/user-group-detail/user-group-detail.component.html",
+    "original": " current.updated_at ? (current.updated_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/user-groups/pages/user-group-detail/user-group-detail.component.html",
+    "original": " current.created_at ? (current.created_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/user-groups/pages/user-group-detail/user-group-detail.component.html",
+    "original": " current.updated_at ? (current.updated_at | localDateTime) : emptyValue() ",
+    "markup": "<app-relative-date [value]=\"current.updated_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": "\n                        currentUser.verified_at\n                          ? (currentUser.verified_at | localDateTime)\n                          : ('users.status.unverified' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"currentUser.verified_at\" [empty]=\"('users.status.unverified' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": " currentUser.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentUser.created_at\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": " currentUser.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentUser.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": "\n                        currentUser.last_login_at\n                          ? (currentUser.last_login_at | localDateTime)\n                          : ('users.detail.emptyValue' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"currentUser.last_login_at\" [empty]=\"('users.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": "\n                        currentUser.last_failed_login_at\n                          ? (currentUser.last_failed_login_at | localDateTime)\n                          : ('users.detail.emptyValue' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"currentUser.last_failed_login_at\" [empty]=\"('users.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": "\n                        currentUser.verified_at\n                          ? (currentUser.verified_at | localDateTime)\n                          : ('users.status.unverified' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"currentUser.verified_at\" [empty]=\"('users.status.unverified' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": "\n                        currentUser.deleted_by_user_at\n                          ? (currentUser.deleted_by_user_at | localDateTime)\n                          : ('users.detail.emptyValue' | translate)\n                      ",
+    "markup": "<app-relative-date [value]=\"currentUser.deleted_by_user_at\" [empty]=\"('users.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": " currentUser.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentUser.created_at\" />"
+  },
+  {
+    "file": "src/app/features/users/pages/user-detail/user-detail.component.html",
+    "original": " currentUser.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentUser.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/vendor-admins/pages/vendor-admin-detail/vendor-admin-detail.component.html",
+    "original": " currentAdmin.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.created_at\" />"
+  },
+  {
+    "file": "src/app/features/vendor-admins/pages/vendor-admin-detail/vendor-admin-detail.component.html",
+    "original": " currentAdmin.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/vendor-admins/pages/vendor-admin-detail/vendor-admin-detail.component.html",
+    "original": " currentAdmin.created_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.created_at\" />"
+  },
+  {
+    "file": "src/app/features/vendor-admins/pages/vendor-admin-detail/vendor-admin-detail.component.html",
+    "original": " currentAdmin.updated_at | localDateTime ",
+    "markup": "<app-relative-date [value]=\"currentAdmin.updated_at\" />"
+  },
+  {
+    "file": "src/app/features/vendor-roles/pages/vendor-role-detail/vendor-role-detail.component.html",
+    "original": "\n                    currentRole.created_at\n                      ? (currentRole.created_at | localDateTime)\n                      : ('vendorRoles.detail.emptyValue' | translate)\n                  ",
+    "markup": "<app-relative-date [value]=\"currentRole.created_at\" [empty]=\"('vendorRoles.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/vendor-roles/pages/vendor-role-detail/vendor-role-detail.component.html",
+    "original": "\n                    currentRole.created_at\n                      ? (currentRole.created_at | localDateTime)\n                      : ('vendorRoles.detail.emptyValue' | translate)\n                  ",
+    "markup": "<app-relative-date [value]=\"currentRole.created_at\" [empty]=\"('vendorRoles.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/vendor-roles/pages/vendor-role-detail/vendor-role-detail.component.html",
+    "original": "\n                    currentRole.updated_at\n                      ? (currentRole.updated_at | localDateTime)\n                      : ('vendorRoles.detail.emptyValue' | translate)\n                  ",
+    "markup": "<app-relative-date [value]=\"currentRole.updated_at\" [empty]=\"('vendorRoles.detail.emptyValue' | translate)\" />"
+  },
+  {
+    "file": "src/app/features/webhooks/pages/webhook-delivery-detail/webhook-delivery-detail.component.html",
+    "original": "\n              row.started_at ? (row.started_at | localDateTime) : emptyValue()\n            ",
+    "markup": "<app-relative-date [value]=\"row.started_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/webhooks/pages/webhook-delivery-detail/webhook-delivery-detail.component.html",
+    "original": "\n              row.completed_at ? (row.completed_at | localDateTime) : emptyValue()\n            ",
+    "markup": "<app-relative-date [value]=\"row.completed_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/webhooks/pages/webhook-delivery-detail/webhook-delivery-detail.component.html",
+    "original": "\n                      current.occurred_at ? (current.occurred_at | localDateTime) : emptyValue()\n                    ",
+    "markup": "<app-relative-date [value]=\"current.occurred_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/webhooks/pages/webhook-delivery-detail/webhook-delivery-detail.component.html",
+    "original": "\n                      current.next_retry_at ? (current.next_retry_at | localDateTime) : emptyValue()\n                    ",
+    "markup": "<app-relative-date [value]=\"current.next_retry_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/webhooks/pages/webhook-delivery-detail/webhook-delivery-detail.component.html",
+    "original": "\n                      current.delivered_at ? (current.delivered_at | localDateTime) : emptyValue()\n                    ",
+    "markup": "<app-relative-date [value]=\"current.delivered_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/webhooks/pages/webhook-delivery-detail/webhook-delivery-detail.component.html",
+    "original": "\n                      current.exhausted_at ? (current.exhausted_at | localDateTime) : emptyValue()\n                    ",
+    "markup": "<app-relative-date [value]=\"current.exhausted_at\" [empty]=\"emptyValue()\" />"
+  },
+  {
+    "file": "src/app/features/webhooks/pages/webhook-delivery-detail/webhook-delivery-detail.component.html",
+    "original": "\n                      current.created_at ? (current.created_at | localDateTime) : emptyValue()\n                    ",
+    "markup": "<app-relative-date [value]=\"current.created_at\" [empty]=\"emptyValue()\" />"
+  }
+]

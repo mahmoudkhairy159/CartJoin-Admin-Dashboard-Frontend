@@ -1,3 +1,7 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { NotificationDetailSummaryComponent } from './notification-detail-summary.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -29,10 +33,9 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { NOTIFICATION_PERMISSIONS } from '../../notifications.permissions';
@@ -75,16 +78,18 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    NotificationDetailSummaryComponent,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
-    EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
-    LocalDateTimePipe,
     StatusChipComponent,
     DataTableCellDirective,
     DataTableComponent,

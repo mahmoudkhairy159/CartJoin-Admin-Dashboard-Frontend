@@ -12,7 +12,7 @@
   padding: 4px 12px;
   border-radius: 20px;
   background: rgba(247, 181, 57, 0.15);
-  color: #b7791f;
+  color: var(--appWarningColor);
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -51,8 +51,8 @@
   inset-inline-start: 8px;
   padding: 3px 10px;
   border-radius: 30px;
-  background-color: color-mix(in srgb, var(--heraBlueColor) 90%, transparent);
-  color: #fff;
+  background-color: color-mix(in srgb, var(--appAccentFillColor) 90%, transparent);
+  color: var(--appOnPrimaryColor);
   font-size: 11.5px;
   font-weight: 600;
 }

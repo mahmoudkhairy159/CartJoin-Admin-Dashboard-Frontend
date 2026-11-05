@@ -272,18 +272,18 @@ interface ClockParts {
 
     .time-field__panel {
       /*
-        --whiteColor is a fixed #fff and is never redefined for dark mode, so
+        --whiteColor is a fixed var(--appSurfaceColor) and is never redefined for dark mode, so
         hardcoding it produced a white panel with invisible white text. The app
         themes every popup surface through the menu token, which the dark theme
         does override — and CDK overlays sit under body, so the variable still
         resolves.
       */
-      background: var(--mat-menu-container-color, #fff);
+      background: var(--mat-menu-container-color, var(--appSurfaceColor));
       border-radius: 10px;
       overflow: hidden;
       min-width: 330px;
-      border: 1px solid rgba(128, 128, 128, 0.22);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      border: 1px solid color-mix(in srgb, var(--appTextColor) 22%, transparent);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--appShadowBaseColor) 18%, transparent);
     }
 
     .time-field__columns {
@@ -294,7 +294,7 @@ interface ClockParts {
     .time-field__column {
       flex: 1;
       min-width: 0;
-      border-inline-end: 1px solid rgba(128, 128, 128, 0.2);
+      border-inline-end: 1px solid color-mix(in srgb, var(--appTextColor) 20%, transparent);
     }
 
     .time-field__column:last-child {
@@ -354,11 +354,11 @@ interface ClockParts {
 
     .time-field__option:hover,
     .time-field__option:focus-visible {
-      background: rgba(128, 128, 128, 0.22);
+      background: color-mix(in srgb, var(--appTextColor) 22%, transparent);
     }
 
     .time-field__option--selected {
-      background: var(--heraBlueColor);
+      background: var(--appAccentFillColor);
       color: var(--whiteColor);
       font-weight: 600;
     }
@@ -368,7 +368,7 @@ interface ClockParts {
       justify-content: flex-end;
       gap: 8px;
       padding: 10px 12px;
-      border-top: 1px solid rgba(128, 128, 128, 0.2);
+      border-top: 1px solid color-mix(in srgb, var(--appTextColor) 20%, transparent);
     }
   `,
 })

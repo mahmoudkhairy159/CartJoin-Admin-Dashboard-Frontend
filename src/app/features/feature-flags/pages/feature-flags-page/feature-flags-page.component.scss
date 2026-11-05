@@ -90,7 +90,7 @@
 .feature-flags-page__key {
   overflow: hidden;
   color: var(--paragraphColor);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--appFontMono);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -8407,5 +8407,12 @@
       "aria": "Tenant scope: {{tenant}}",
       "scopedChip": "Tenant: {{tenant}}"
     }
+  },
+  "detailPresentation": {
+    "summary": "Summary",
+    "technicalDetails": "Technical details",
+    "copy": "Copy value",
+    "copied": "Copied",
+    "copyFailed": "Unable to copy"
   }
 }

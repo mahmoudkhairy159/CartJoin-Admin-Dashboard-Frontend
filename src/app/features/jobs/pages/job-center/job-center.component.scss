@@ -46,7 +46,7 @@
 
 /* A UUID must stay readable and must not stretch the row in Arabic. */
 .job-center__id {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--appFontMono);
   font-size: 12px;
   overflow-wrap: anywhere;
   max-width: 260px;

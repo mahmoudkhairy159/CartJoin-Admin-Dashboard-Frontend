@@ -1,3 +1,8 @@
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { OrderMoneyDetailsComponent } from './order-money-details.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { OrderDetailSummaryComponent } from './order-detail-summary.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -31,7 +36,7 @@ import {
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -39,7 +44,6 @@ import {
   StatusTimelineComponent,
   StatusTimelineEntry,
 } from '@shared/components/status-timeline/status-timeline.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
 import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
 import { createDetailPage } from '@shared/utils/detail-page';
@@ -80,6 +84,11 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailSectionComponent,
+    RelativeDateComponent,
+    OrderMoneyDetailsComponent,
+    TechnicalDetailsComponent,
+    OrderDetailSummaryComponent,
     NgTemplateOutlet,
     TranslatePipe,
     MatExpansionModule,
@@ -91,10 +100,8 @@ import {
     DetailTabContentDirective,
     DetailTabsComponent,
     ActorReferenceComponent,
-    EntityCardComponent,
     EntityLinkComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
     StatusTimelineComponent,
   ],

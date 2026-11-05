@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { ReturnDetailSummaryComponent } from './return-detail-summary.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -48,7 +51,6 @@ import {
   StatusTimelineComponent,
   StatusTimelineEntry,
 } from '@shared/components/status-timeline/status-timeline.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { actorLabelKey, resolveActorEntityType } from '@shared/utils/actor-label';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { EntityType } from '@shared/utils/entity-destinations';
@@ -93,6 +95,9 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    ReturnDetailSummaryComponent,
     NgTemplateOutlet,
     MatExpansionModule,
     TranslatePipe,
@@ -105,7 +110,6 @@ import {
     EntityLabelComponent,
     EntityLinkComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
     StatusTimelineComponent,
     DataTableCellDirective,

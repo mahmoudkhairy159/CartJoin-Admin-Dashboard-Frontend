@@ -122,7 +122,7 @@
 
   &.is-warning {
     background-color: var(--appWarningSoftColor);
-    color: #8a6100;
+    color: var(--appWarningColor);
   }
 }
 

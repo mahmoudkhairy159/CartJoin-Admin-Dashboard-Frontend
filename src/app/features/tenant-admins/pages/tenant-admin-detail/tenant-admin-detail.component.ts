@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import {
   DetailTabsComponent,
@@ -28,7 +31,6 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -42,6 +44,9 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     ActorReferenceComponent,
@@ -54,7 +59,6 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
     DetailHeaderComponent,
     DetailPageComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './tenant-admin-detail.component.html',

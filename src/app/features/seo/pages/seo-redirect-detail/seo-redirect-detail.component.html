@@ -45,79 +45,11 @@
     `[detailPageHeader]` (NG8011).
   -->
   @if (record(); as current) {
-    <div class="seo-redirect-detail__content">
-      <app-entity-card [title]="'seo.redirects.detail.summary' | translate">
-        <dl class="entity-detail__facts">
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-hashtag" aria-hidden="true"></i>
-              {{ 'table.columns.id' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.id }}</bdi>
-            </dd>
-          </div>
-
-          <!--
-            No tenant object is serialised, so the name comes from the cached
-            dropdown and degrades to `#id`. The link is permission-gated by
-            `app-entity-link` itself.
-          -->
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-building-line" aria-hidden="true"></i>
-              {{ 'seo.columns.tenant' | translate }}
-            </dt>
-            <dd>
-              <app-entity-link type="tenant" [id]="current.tenant_id"
-                ><bdi dir="auto">{{ tenantName(current) }}</bdi></app-entity-link
-              >
-            </dd>
-          </div>
-
-          <!--
-            Copy-to-clipboard is the one genuinely useful affordance on a
-            read-only SEO screen: it is how an operator gets the path into a
-            browser tab to see what the redirect actually does.
-          -->
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-links-line" aria-hidden="true"></i>
-              {{ 'seo.redirects.columns.fromPath' | translate }}
-            </dt>
-            <dd>
-              <app-path-cell
-                data-testid="seo-redirect-from-path"
-                [value]="current.from_path"
-                [emptyLabel]="emptyValue()"
-                [copyable]="true"
-                [copyLabel]="'seo.actions.copyPath' | translate"
-                [copiedLabel]="'seo.actions.copied' | translate"
-                copiedMessage="seo.actions.copiedToast"
-              />
-            </dd>
-          </div>
-
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-corner-down-right-line" aria-hidden="true"></i>
-              {{ 'seo.redirects.columns.toPath' | translate }}
-            </dt>
-            <dd>
-              <app-path-cell
-                data-testid="seo-redirect-to-path"
-                [value]="current.to_path"
-                [emptyLabel]="emptyValue()"
-                [copyable]="true"
-                [copyLabel]="'seo.actions.copyPath' | translate"
-                [copiedLabel]="'seo.actions.copied' | translate"
-                copiedMessage="seo.actions.copiedToast"
-              />
-            </dd>
-          </div>
-
-          <!-- Label only — it already reads "… (301)". -->
-          <div class="entity-detail__fact">
+    <app-detail-tabs
+      [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]"
+      ><ng-template appDetailTabContent="overview">
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
             <dt>
               <i class="ri-exchange-line" aria-hidden="true"></i>
               {{ 'seo.redirects.columns.type' | translate }}
@@ -126,8 +58,7 @@
               <bdi dir="auto">{{ typeLabel(current) }}</bdi>
             </dd>
           </div>
-
-          <div class="entity-detail__fact">
+          <div class="app-summary-strip__fact">
             <dt>
               <i class="ri-toggle-line" aria-hidden="true"></i>
               {{ 'seo.columns.status' | translate }}
@@ -136,8 +67,7 @@
               <app-status-chip [value]="activeValue(current)" [labelMap]="statusLabels()" />
             </dd>
           </div>
-
-          <div class="entity-detail__fact">
+          <div class="app-summary-strip__fact">
             <dt>
               <i class="ri-pulse-line" aria-hidden="true"></i>
               {{ 'seo.redirects.columns.hitCount' | translate }}
@@ -146,28 +76,127 @@
               <bdi dir="ltr">{{ current.hit_count }}</bdi>
             </dd>
           </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="seo-redirect-detail__content app-detail-main-stack">
+              <app-detail-section [title]="'seo.redirects.detail.summary' | translate">
+                <dl class="entity-detail__facts">
+                  <!--
+            No tenant object is serialised, so the name comes from the cached
+            dropdown and degrades to `#id`. The link is permission-gated by
+            `app-entity-link` itself.
+          -->
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-building-line" aria-hidden="true"></i>
+                      {{ 'seo.columns.tenant' | translate }}
+                    </dt>
+                    <dd>
+                      <app-entity-link type="tenant" [id]="current.tenant_id"
+                        ><bdi dir="auto">{{ tenantName(current) }}</bdi></app-entity-link
+                      >
+                    </dd>
+                  </div>
 
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-calendar-line" aria-hidden="true"></i>
-              {{ 'seo.columns.createdAt' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-            </dd>
-          </div>
+                  <!--
+            Copy-to-clipboard is the one genuinely useful affordance on a
+            read-only SEO screen: it is how an operator gets the path into a
+            browser tab to see what the redirect actually does.
+          -->
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-links-line" aria-hidden="true"></i>
+                      {{ 'seo.redirects.columns.fromPath' | translate }}
+                    </dt>
+                    <dd>
+                      <app-path-cell
+                        data-testid="seo-redirect-from-path"
+                        [value]="current.from_path"
+                        [emptyLabel]="emptyValue()"
+                        [copyable]="true"
+                        [copyLabel]="'seo.actions.copyPath' | translate"
+                        [copiedLabel]="'seo.actions.copied' | translate"
+                        copiedMessage="seo.actions.copiedToast"
+                      />
+                    </dd>
+                  </div>
 
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-time-line" aria-hidden="true"></i>
-              {{ 'seo.columns.updatedAt' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-            </dd>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-corner-down-right-line" aria-hidden="true"></i>
+                      {{ 'seo.redirects.columns.toPath' | translate }}
+                    </dt>
+                    <dd>
+                      <app-path-cell
+                        data-testid="seo-redirect-to-path"
+                        [value]="current.to_path"
+                        [emptyLabel]="emptyValue()"
+                        [copyable]="true"
+                        [copyLabel]="'seo.actions.copyPath' | translate"
+                        [copiedLabel]="'seo.actions.copied' | translate"
+                        copiedMessage="seo.actions.copiedToast"
+                      />
+                    </dd>
+                  </div>
+
+                  <!-- Label only — it already reads "… (301)". -->
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-exchange-line" aria-hidden="true"></i>
+                      {{ 'seo.redirects.columns.type' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="auto">{{ typeLabel(current) }}</bdi>
+                    </dd>
+                  </div>
+
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-toggle-line" aria-hidden="true"></i>
+                      {{ 'seo.columns.status' | translate }}
+                    </dt>
+                    <dd>
+                      <app-status-chip [value]="activeValue(current)" [labelMap]="statusLabels()" />
+                    </dd>
+                  </div>
+
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-pulse-line" aria-hidden="true"></i>
+                      {{ 'seo.redirects.columns.hitCount' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.hit_count }}</bdi>
+                    </dd>
+                  </div>
+
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-calendar-line" aria-hidden="true"></i>
+                      {{ 'seo.columns.createdAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                    </dd>
+                  </div>
+
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-time-line" aria-hidden="true"></i>
+                      {{ 'seo.columns.updatedAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                    </dd>
+                  </div>
+                </dl>
+              </app-detail-section>
+            </div>
           </div>
-        </dl>
-      </app-entity-card>
-    </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="current.id" />
+          </aside></div></ng-template
+    ></app-detail-tabs>
   }
 </app-detail-page>

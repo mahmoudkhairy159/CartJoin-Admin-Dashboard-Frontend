@@ -47,7 +47,7 @@
     color: var(--paragraphColor);
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 2px 8px rgba(47, 143, 232, 0.08);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--appAccentFillColor) 8%, transparent);
   }
 }
 
@@ -146,7 +146,7 @@
     min-width: 0;
   }
 
-  h6 {
+  h3 {
     margin: 0 0 3px;
     color: var(--appHeadingColor);
     font-size: 14px;
@@ -168,7 +168,7 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background-color: var(--heraBlueColor);
+  background-color: var(--appAccentFillColor);
   color: var(--whiteColor);
   font-size: 12px;
   font-weight: 700;

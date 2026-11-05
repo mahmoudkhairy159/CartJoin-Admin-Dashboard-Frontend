@@ -34,7 +34,10 @@ describe('SeoRedirectDetailComponent', () => {
         },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ id: options.id ?? '17' })) },
+          useValue: {
+            paramMap: of(convertToParamMap({ id: options.id ?? '17' })),
+            queryParamMap: of(convertToParamMap({})),
+          },
         },
       ],
     }).compileComponents();

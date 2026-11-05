@@ -1,7 +1,8 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityReference } from '@shared/utils/entity-destinations';
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * Tagus profile/products-customers identity composition scaled for a detail
@@ -11,7 +12,8 @@ import { MatCardModule } from '@angular/material/card';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, EntityLinkComponent],
+  imports: [MatCardModule, EntityLinkComponent, TranslatePipe],
+  host: { '(document:click)': 'closeOnOutsideClick($event)' },
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -33,7 +35,9 @@ import { MatCardModule } from '@angular/material/card';
             }
 
             <div class="app-detail-header__headline">
-              <h4 class="fw-semibold mb-0">{{ title() }}</h4>
+              <h1 class="fw-semibold mb-0 app-detail-header__title">
+                <bdi dir="auto">{{ title() }}</bdi>
+              </h1>
               @if (subtitle(); as supportingText) {
                 <p class="muted-color app-detail-header__subtitle mb-0">
                   @if (subtitleReference(); as reference) {
@@ -53,17 +57,110 @@ import { MatCardModule } from '@angular/material/card';
 
           <div class="app-detail-header__actions">
             <ng-content select="[detailHeaderActions]" />
+            <details
+              #overflow
+              class="app-detail-header__overflow"
+              tabindex="-1"
+              (keydown.escape)="closeOverflow(overflow, $event)"
+            >
+              <summary>
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+                {{ 'table.columns.actions' | translate }}
+              </summary>
+              <div
+                class="app-detail-header__overflow-body"
+                role="group"
+                [attr.aria-label]="'table.columns.actions' | translate"
+              >
+                <ng-content select="[detailHeaderSecondaryActions]" />
+              </div>
+            </details>
           </div>
         </div>
       </mat-card-content>
     </mat-card>
   `,
+  styles: `
+    .app-detail-header__overflow {
+      position: relative;
+    }
+    .app-detail-header__overflow:not(:has(button, a, input)) {
+      display: none;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 16px;
+      cursor: pointer;
+      list-style: none;
+      border: 1px solid var(--appControlBorderColor);
+      border-radius: var(--appRadiusButton);
+      color: var(--appHeadingColor);
+      background: var(--appSurfaceColor);
+      font-weight: 600;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary:focus-visible {
+      outline: 2px solid var(--heraBlueColor);
+      outline-offset: 2px;
+    }
+    summary:hover {
+      background: var(--appHoverSurfaceColor);
+    }
+    .app-detail-header__overflow-body {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-start: calc(100% + 8px);
+      z-index: 20;
+      display: grid;
+      gap: 8px;
+      min-inline-size: 200px;
+      max-inline-size: min(360px, calc(100vw - 32px));
+      padding: 12px;
+      border: 1px solid var(--appBorderColor);
+      border-radius: var(--appRadiusCard);
+      background: var(--appSurfaceColor);
+      box-shadow: var(--appOverlayShadow);
+    }
+    @media (max-width: 991px) {
+      .app-detail-header__overflow-body {
+        inset-inline-start: 0;
+        inset-inline-end: auto;
+      }
+    }
+    @media (max-width: 767px) {
+      .app-detail-header__overflow-body {
+        position: static;
+        margin-block-start: 8px;
+      }
+    }
+  `,
 })
 export class DetailHeaderComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly title = input.required<string>();
   readonly subtitleReference = input<EntityReference | null>(null);
   readonly subtitle = input<string | null>(null);
   readonly imageUrl = input<string | null>(null);
   readonly initials = input<string | null>(null);
   readonly icon = input<string | null>(null);
+
+  closeOverflow(overflow: HTMLDetailsElement, event: Event): void {
+    if (!overflow.open) return;
+    event.preventDefault();
+    event.stopPropagation();
+    overflow.open = false;
+    overflow.querySelector('summary')?.focus();
+  }
+
+  closeOnOutsideClick(event: Event): void {
+    const overflow = this.host.nativeElement.querySelector<HTMLDetailsElement>('details');
+    if (overflow?.open && event.target instanceof Node && !overflow.contains(event.target)) {
+      overflow.open = false;
+    }
+  }
 }

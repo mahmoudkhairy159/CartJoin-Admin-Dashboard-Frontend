@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,7 +15,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -63,12 +63,12 @@ export interface VendorDocumentDialogData {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DialogShellComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
     MatDialogActions,
     MatDialogContent,
-    MatDialogTitle,
     MatFormFieldModule,
     MatSelectModule,
     HasPermissionDirective,

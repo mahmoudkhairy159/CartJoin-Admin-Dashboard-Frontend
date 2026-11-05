@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -5,7 +6,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -29,21 +29,22 @@ export interface ConfirmDialogData {
   selector: 'app-confirm-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [MatButtonModule, MatDialogTitle, MatDialogContent, MatDialogActions, TranslatePipe],
+  imports: [
+    DialogShellComponent,
+    MatButtonModule,
+    MatDialogContent,
+    MatDialogActions,
+    TranslatePipe,
+  ],
   template: `
-    <div class="create-dialog-box app-dialog">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ data.title | translate }}</h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [attr.aria-label]="'dialog.close' | translate"
-          (click)="close(false)"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="app-dialog"
+      [title]="data.title | translate"
+      closeLabel="dialog.close"
+      (closeRequested)="close(false)"
+      size="sm"
+      [tone]="data.destructive ? 'danger' : 'default'"
+    >
       <div mat-dialog-content>
         <p class="mb-0">{{ data.body | translate: data.bodyParams }}</p>
       </div>
@@ -62,7 +63,7 @@ export interface ConfirmDialogData {
           {{ data.confirmLabel ?? 'dialog.confirm' | translate }}
         </button>
       </mat-dialog-actions>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .app-dialog [mat-dialog-content] {
@@ -74,12 +75,16 @@ export interface ConfirmDialogData {
        side by side. Specificity outranks the global .tagus.mat-unthemed
        token mapping. */
     .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--appNegativeColor);
-      --mat-button-filled-container-color: var(--appNegativeColor);
+      --mdc-filled-button-container-color: var(--appDangerFillColor);
+      --mat-button-filled-container-color: var(--appDangerFillColor);
+      --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
+      --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
 
       &:hover {
-        --mdc-filled-button-container-color: var(--appNegativeColor);
-        --mat-button-filled-container-color: var(--appNegativeColor);
+        --mdc-filled-button-container-color: var(--appDangerFillColor);
+        --mat-button-filled-container-color: var(--appDangerFillColor);
+        --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
+        --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
       }
     }
   `,

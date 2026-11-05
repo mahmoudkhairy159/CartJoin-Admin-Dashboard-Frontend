@@ -25,12 +25,14 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [routerLink]="editLink(current)"
         >
           {{ 'banners.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <app-action-button
           *appHasPermission="permissions.update"
           variant="secondary"
@@ -65,216 +67,252 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="banner-detail__content">
-            <app-entity-card [title]="'banners.detail.media' | translate">
-              <div class="entity-detail__overview banner-detail__overview">
-                <figure
-                  class="entity-detail__media"
-                  [class.entity-detail__media--empty]="!current.image_url"
-                >
-                  @if (current.image_url; as url) {
-                    <img [src]="url" [alt]="translation(current, 'en', 'title')" loading="lazy" />
-                  } @else {
-                    <span class="entity-detail__media-placeholder" aria-hidden="true">
-                      <i class="ri-image-line"></i>
-                    </span>
-                  }
-                  <figcaption>{{ 'banners.detail.desktopImage' | translate }}</figcaption>
-                </figure>
-
-                <dl class="entity-detail__facts">
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-hashtag" aria-hidden="true"></i>
-                      {{ 'table.columns.id' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-layout-top-2-line" aria-hidden="true"></i>
-                      {{ 'banners.columns.placement' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="auto">{{ placementLabel(current.placement) ?? '—' }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-store-2-line" aria-hidden="true"></i>
-                      {{ 'banners.columns.tenant' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="tenant" [id]="current.tenant_id">
-                        <bdi dir="auto">
-                          {{
-                            tenantName()
-                              ? tenantName() + ' (#' + current.tenant_id + ')'
-                              : '#' + current.tenant_id
-                          }}
-                        </bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-link" aria-hidden="true"></i>
-                      {{ 'banners.columns.link' | translate }}
-                    </dt>
-                    <dd>
-                      @if (current.link_url) {
-                        <a
-                          [href]="current.link_url"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          dir="ltr"
-                        >
-                          {{ current.link_url }}
-                        </a>
-                      } @else {
-                        <bdi>{{ 'banners.emptyValue' | translate }}</bdi>
-                      }
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-external-link-line" aria-hidden="true"></i>
-                      {{ 'banners.form.fields.linkTarget' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">
-                        {{
-                          (current.link_target === '_self'
-                            ? 'banners.form.sameTab'
-                            : 'banners.form.newTab'
-                          ) | translate
-                        }}
-                      </bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-sort-asc" aria-hidden="true"></i>
-                      {{ 'banners.columns.order' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-play-circle-line" aria-hidden="true"></i>
-                      {{ 'banners.form.fields.startsAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">
-                        {{
-                          current.starts_at
-                            ? (current.starts_at | localDateTime)
-                            : ('banners.always' | translate)
-                        }}
-                      </bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-stop-circle-line" aria-hidden="true"></i>
-                      {{ 'banners.form.fields.endsAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">
-                        {{
-                          current.ends_at
-                            ? (current.ends_at | localDateTime)
-                            : ('banners.always' | translate)
-                        }}
-                      </bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-refresh-line" aria-hidden="true"></i>
-                      {{ 'banners.columns.updatedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </app-entity-card>
-
-            <app-entity-card [title]="'banners.detail.media' | translate">
-              <figure
-                class="banner-detail__media--mobile"
-                [class.entity-detail__media--empty]="!current.mobile_image_url"
-              >
-                @if (current.mobile_image_url; as url) {
-                  <img [src]="url" [alt]="translation(current, 'en', 'title')" loading="lazy" />
-                } @else {
-                  <i class="ri-smartphone-line" aria-hidden="true"></i>
-                }
-                <figcaption>{{ 'banners.detail.mobileImage' | translate }}</figcaption>
-              </figure>
-            </app-entity-card>
-
-            <app-entity-card [title]="'banners.detail.translations' | translate">
-              <div class="entity-detail__locales">
-                <article class="entity-detail__locale" lang="en">
-                  <header class="entity-detail__locale-header">
-                    <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
-                    <div>
-                      <h6>{{ 'banners.form.locales.en' | translate }}</h6>
-                      <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
-                    </div>
-                  </header>
-                  <dl class="entity-detail__locale-fields">
-                    <div>
-                      <dt>{{ 'banners.form.fields.title' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'title') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'banners.form.fields.subtitle' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'subtitle') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'banners.form.fields.description' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
-                    </div>
-                  </dl>
-                </article>
-
-                <article class="entity-detail__locale" lang="ar">
-                  <header class="entity-detail__locale-header">
-                    <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
-                    <div>
-                      <h6>{{ 'banners.form.locales.ar' | translate }}</h6>
-                      <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
-                    </div>
-                  </header>
-                  <dl class="entity-detail__locale-fields">
-                    <div>
-                      <dt>{{ 'banners.form.fields.title' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'title') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'banners.form.fields.subtitle' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'subtitle') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'banners.form.fields.description' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
-                    </div>
-                  </dl>
-                </article>
-              </div>
-            </app-entity-card>
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-refresh-line" aria-hidden="true"></i>
+              {{ 'banners.columns.updatedAt' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+            </dd>
           </div>
-        </div>
-      </ng-template>
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-layout-top-2-line" aria-hidden="true"></i>
+              {{ 'banners.columns.placement' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="auto">{{ placementLabel(current.placement) ?? '—' }}</bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-store-2-line" aria-hidden="true"></i>
+              {{ 'banners.columns.tenant' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="tenant" [id]="current.tenant_id">
+                <bdi dir="auto">
+                  {{
+                    tenantName()
+                      ? tenantName() + ' (#' + current.tenant_id + ')'
+                      : '#' + current.tenant_id
+                  }}
+                </bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="banner-detail__content app-detail-main-stack">
+                <app-detail-section [title]="'banners.detail.media' | translate">
+                  <div class="entity-detail__overview banner-detail__overview">
+                    <figure
+                      class="entity-detail__media"
+                      [class.entity-detail__media--empty]="!current.image_url"
+                    >
+                      @if (current.image_url; as url) {
+                        <img
+                          [src]="url"
+                          [alt]="translation(current, 'en', 'title')"
+                          loading="lazy"
+                        />
+                      } @else {
+                        <span class="entity-detail__media-placeholder" aria-hidden="true">
+                          <i class="ri-image-line"></i>
+                        </span>
+                      }
+                      <figcaption>{{ 'banners.detail.desktopImage' | translate }}</figcaption>
+                    </figure>
+
+                    <dl class="entity-detail__facts">
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-layout-top-2-line" aria-hidden="true"></i>
+                          {{ 'banners.columns.placement' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="auto">{{ placementLabel(current.placement) ?? '—' }}</bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-store-2-line" aria-hidden="true"></i>
+                          {{ 'banners.columns.tenant' | translate }}
+                        </dt>
+                        <dd>
+                          <app-entity-link type="tenant" [id]="current.tenant_id">
+                            <bdi dir="auto">
+                              {{
+                                tenantName()
+                                  ? tenantName() + ' (#' + current.tenant_id + ')'
+                                  : '#' + current.tenant_id
+                              }}
+                            </bdi>
+                          </app-entity-link>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-link" aria-hidden="true"></i>
+                          {{ 'banners.columns.link' | translate }}
+                        </dt>
+                        <dd>
+                          @if (current.link_url) {
+                            <a
+                              [href]="current.link_url"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              dir="ltr"
+                            >
+                              {{ current.link_url }}
+                            </a>
+                          } @else {
+                            <bdi>{{ 'banners.emptyValue' | translate }}</bdi>
+                          }
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-external-link-line" aria-hidden="true"></i>
+                          {{ 'banners.form.fields.linkTarget' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">
+                            {{
+                              (current.link_target === '_self'
+                                ? 'banners.form.sameTab'
+                                : 'banners.form.newTab'
+                              ) | translate
+                            }}
+                          </bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-sort-asc" aria-hidden="true"></i>
+                          {{ 'banners.columns.order' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-play-circle-line" aria-hidden="true"></i>
+                          {{ 'banners.form.fields.startsAt' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">
+                            <app-relative-date
+                              [value]="current.starts_at"
+                              [empty]="'banners.always' | translate"
+                            />
+                          </bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-stop-circle-line" aria-hidden="true"></i>
+                          {{ 'banners.form.fields.endsAt' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">
+                            <app-relative-date
+                              [value]="current.ends_at"
+                              [empty]="'banners.always' | translate"
+                            />
+                          </bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-refresh-line" aria-hidden="true"></i>
+                          {{ 'banners.columns.updatedAt' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </app-detail-section>
+
+                <app-detail-section [title]="'banners.detail.media' | translate">
+                  <figure
+                    class="banner-detail__media--mobile"
+                    [class.entity-detail__media--empty]="!current.mobile_image_url"
+                  >
+                    @if (current.mobile_image_url; as url) {
+                      <img [src]="url" [alt]="translation(current, 'en', 'title')" loading="lazy" />
+                    } @else {
+                      <i class="ri-smartphone-line" aria-hidden="true"></i>
+                    }
+                    <figcaption>{{ 'banners.detail.mobileImage' | translate }}</figcaption>
+                  </figure>
+                </app-detail-section>
+
+                <app-detail-section [title]="'banners.detail.translations' | translate">
+                  <div class="entity-detail__locales">
+                    <article class="entity-detail__locale" lang="en">
+                      <header class="entity-detail__locale-header">
+                        <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
+                        <div>
+                          <h3>{{ 'banners.form.locales.en' | translate }}</h3>
+                          <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
+                        </div>
+                      </header>
+                      <dl class="entity-detail__locale-fields">
+                        <div>
+                          <dt>{{ 'banners.form.fields.title' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'title') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'banners.form.fields.subtitle' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'subtitle') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'banners.form.fields.description' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
+                        </div>
+                      </dl>
+                    </article>
+
+                    <article class="entity-detail__locale" lang="ar">
+                      <header class="entity-detail__locale-header">
+                        <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
+                        <div>
+                          <h3>{{ 'banners.form.locales.ar' | translate }}</h3>
+                          <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
+                        </div>
+                      </header>
+                      <dl class="entity-detail__locale-fields">
+                        <div>
+                          <dt>{{ 'banners.form.fields.title' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'title') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'banners.form.fields.subtitle' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'subtitle') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'banners.form.fields.description' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
+                        </div>
+                      </dl>
+                    </article>
+                  </div>
+                </app-detail-section>
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="current.id" />
+          </aside></div
+      ></ng-template>
     </app-detail-tabs>
   }
 </app-detail-page>

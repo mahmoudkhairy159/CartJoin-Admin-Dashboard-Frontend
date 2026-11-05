@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
@@ -37,7 +40,6 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantVendorsApiService } from '../../services/tenant-vendors-api.service';
@@ -55,6 +57,9 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     AlertComponent,
     EntityLinkComponent,
     DetailTabsComponent,
@@ -70,7 +75,6 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
     DetailHeaderComponent,
     DetailPageComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './tenant-vendor-detail.component.html',

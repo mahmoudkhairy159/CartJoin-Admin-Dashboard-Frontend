@@ -11,9 +11,8 @@
   grid-column: 1 / -1;
 }
 
-.refund-detail__amount {
-  font-weight: 600;
-}
+/* Money emphasis lives in the shared .app-money / .app-money-suffix
+   utilities (styles/_utilities.scss) — nothing per-page to restate here. */
 
 /* Secondary line under a fact's primary label (gateway reference, etc.). */
 .refund-detail__fact-meta {

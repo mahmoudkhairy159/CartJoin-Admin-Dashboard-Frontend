@@ -19,11 +19,13 @@ import { personInitials } from '@shared/utils/person-initials';
       }
       <div class="title">
         <h5 class="fw-semibold mb-5">
-          {{ name() }}
+          <bdi dir="auto">{{ name() }}</bdi>
           <ng-content />
         </h5>
         @if (subtitle()) {
-          <span class="d-block muted-color">{{ subtitle() }}</span>
+          <span class="d-block muted-color"
+            ><bdi dir="auto">{{ subtitle() }}</bdi></span
+          >
         }
       </div>
     </div>

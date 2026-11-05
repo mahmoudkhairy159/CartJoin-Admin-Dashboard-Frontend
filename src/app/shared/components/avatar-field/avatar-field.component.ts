@@ -102,7 +102,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       flex: 0 0 auto;
       place-items: center;
       overflow: hidden;
-      background: var(--heraBlueColor);
+      background: var(--appAccentFillColor);
       border: 1px solid var(--appControlBorderColor);
       border-radius: 50%;
     }
@@ -171,7 +171,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     .avatar-field__drop:has(.avatar-field__input:focus-visible),
     .avatar-field__drop.is-dragging {
       border-color: var(--heraBlueColor);
-      background: rgba(52, 84, 209, 0.06);
+      background: color-mix(in srgb, var(--appAccentFillColor) 6%, transparent);
     }
 
     .avatar-field__drop.is-invalid {

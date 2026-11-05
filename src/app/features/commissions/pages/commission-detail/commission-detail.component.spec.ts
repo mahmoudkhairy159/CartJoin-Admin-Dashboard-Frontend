@@ -40,8 +40,11 @@ describe('CommissionDetailComponent', () => {
         },
         {
           provide: ActivatedRoute,
+          // `queryParamMap` must be an observable: the detail-tabs contract
+          // pipes it for the ?tab= mirror.
           useValue: {
             paramMap,
+            queryParamMap: of(convertToParamMap({})),
             snapshot: { paramMap: convertToParamMap({ id }), queryParamMap: convertToParamMap({}) },
           },
         },

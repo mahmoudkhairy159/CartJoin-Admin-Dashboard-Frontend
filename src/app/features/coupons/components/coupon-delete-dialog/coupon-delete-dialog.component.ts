@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,7 +7,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -29,22 +29,24 @@ export type CouponDeleteDialogResult = { kind: 'deleted' } | { kind: 'not-found'
   selector: 'app-coupon-delete-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatDialogTitle, MatDialogContent, MatDialogActions, TranslatePipe],
+  imports: [
+    DialogShellComponent,
+    MatButtonModule,
+    MatDialogContent,
+    MatDialogActions,
+    TranslatePipe,
+  ],
   template: `
-    <div class="create-dialog-box app-dialog">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ 'coupons.delete.title' | translate }}</h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [disabled]="busy()"
-          [attr.aria-label]="'dialog.close' | translate"
-          (click)="cancel()"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="app-dialog"
+      [title]="'coupons.delete.title' | translate"
+      closeLabel="dialog.close"
+      (closeRequested)="cancel()"
+      size="sm"
+      tone="danger"
+      icon="ri-error-warning-line"
+      [busy]="busy()"
+    >
       <div mat-dialog-content>
         <p class="mb-0">{{ 'coupons.delete.prompt' | translate: { code: data.code } }}</p>
         @if (errorMessage(); as message) {
@@ -68,7 +70,7 @@ export type CouponDeleteDialogResult = { kind: 'deleted' } | { kind: 'not-found'
           {{ (busy() ? 'coupons.delete.deleting' : 'coupons.actions.delete') | translate }}
         </button>
       </mat-dialog-actions>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .coupon-delete-dialog__error {
@@ -80,8 +82,10 @@ export type CouponDeleteDialogResult = { kind: 'deleted' } | { kind: 'not-found'
     }
 
     .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--dangerColor);
-      --mat-button-filled-container-color: var(--dangerColor);
+      --mdc-filled-button-container-color: var(--appDangerFillColor);
+      --mat-button-filled-container-color: var(--appDangerFillColor);
+      --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
+      --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
     }
   `,
 })

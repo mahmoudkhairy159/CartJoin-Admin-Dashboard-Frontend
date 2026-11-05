@@ -8407,5 +8407,12 @@
       "aria": "نطاق المستأجر: {{tenant}}",
       "scopedChip": "المستأجر: {{tenant}}"
     }
+  },
+  "detailPresentation": {
+    "summary": "الملخص",
+    "technicalDetails": "التفاصيل التقنية",
+    "copy": "نسخ القيمة",
+    "copied": "تم النسخ",
+    "copyFailed": "تعذر النسخ"
   }
 }

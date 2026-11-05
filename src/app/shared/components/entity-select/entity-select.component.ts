@@ -123,7 +123,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           (blur)="markTouched()"
         />
         @if (loading()) {
-          <mat-spinner matSuffix diameter="18" />
+          <mat-spinner matSuffix diameter="18" [attr.aria-label]="'loading.skeleton' | translate" />
         } @else {
           <!-- Same caret family as mat-select; toggles the panel closed without a pick. -->
           <i

@@ -216,7 +216,7 @@ export interface JsonViewerRow {
       background-color: var(--appElevatedSurfaceColor);
       border: 1px solid var(--appBorderColor);
       color: var(--appHeadingColor);
-      font-family: var(--fontFamilyMono, monospace);
+      font-family: var(--appFontMono);
       font-size: 12px;
       line-height: 1.6;
       white-space: pre-wrap;

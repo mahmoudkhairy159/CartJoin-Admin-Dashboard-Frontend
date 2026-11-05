@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -30,7 +33,6 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -44,6 +46,9 @@ import { TENANT_ROLE_PERMISSIONS } from '../../tenant-roles.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     RouterLink,
@@ -53,7 +58,6 @@ import { TENANT_ROLE_PERMISSIONS } from '../../tenant-roles.permissions';
     DetailHeaderComponent,
     DetailPageComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     PermissionMatrixComponent,
     StatusChipComponent,
   ],

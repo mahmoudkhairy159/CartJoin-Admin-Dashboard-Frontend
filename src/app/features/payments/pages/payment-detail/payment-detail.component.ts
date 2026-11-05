@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { PaymentDetailSummaryComponent } from './payment-detail-summary.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
@@ -46,7 +49,6 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { VendorNamePipe } from '@shared/pipes/vendor-name.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
@@ -79,6 +81,9 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    PaymentDetailSummaryComponent,
     NgTemplateOutlet,
     TranslatePipe,
     MatExpansionModule,
@@ -92,7 +97,6 @@ import {
     EntityLinkComponent,
     InfoCardComponent,
     JsonViewerComponent,
-    LocalDateTimePipe,
     StatCardComponent,
     StatusChipComponent,
     VendorNamePipe,

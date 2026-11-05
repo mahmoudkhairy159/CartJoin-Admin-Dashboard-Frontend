@@ -79,7 +79,7 @@
   height: 4px;
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(52, 84, 209, 0.14);
+  background: color-mix(in srgb, var(--appAccentFillColor) 14%, transparent);
 
   span {
     display: block;

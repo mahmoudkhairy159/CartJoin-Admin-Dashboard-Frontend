@@ -29,7 +29,7 @@
 }
 
 .color-list__item:hover {
-  border-color: rgba(52, 84, 209, 0.35);
+  border-color: color-mix(in srgb, var(--appAccentFillColor) 35%, transparent);
   box-shadow: var(--appHoverShadow);
   transform: translateY(-2px);
 
@@ -49,7 +49,7 @@
 
 .color-list__main:focus-visible {
   border-radius: 8px;
-  box-shadow: 0 0 0 3px rgba(52, 84, 209, 0.18);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--appAccentFillColor) 18%, transparent);
 }
 
 .color-list__sample {

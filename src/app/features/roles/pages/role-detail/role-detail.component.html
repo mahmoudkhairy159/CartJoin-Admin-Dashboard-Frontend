@@ -42,13 +42,17 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="rolesUpdatePermission"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'edit-role-' + currentRole.id"
           [routerLink]="['/roles', currentRole.id, 'edit']"
         >
           {{ 'roles.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+    }
+    @if (role(); as currentRole) {
+      <ng-container detailHeaderSecondaryActions>
         @if (currentRole.id !== superAdminRoleId) {
           <app-action-button
             *appHasPermission="rolesDestroyPermission"
@@ -67,72 +71,92 @@
   @if (role(); as currentRole) {
     <app-detail-tabs [tabs]="detailTabs()" testId="role-detail-tabs">
       <ng-template appDetailTabContent="details">
-        <div class="app-detail-tabs__panel">
-          <dl class="tagus-dl mb-25">
-            <div>
-              <dt class="fw-semibold">{{ 'roles.detail.fields.name' | translate }}</dt>
-              <dd class="gray-color">{{ currentRole.name }}</dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'roles.detail.fields.description' | translate }}</dt>
-              <dd class="gray-color">
-                {{ currentRole.description ?? ('roles.detail.noDescription' | translate) }}
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">
-                {{ 'roles.detail.fields.permissionType' | translate }}
-              </dt>
-              <dd class="gray-color">{{ permissionTypeLabel(currentRole) }}</dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'roles.detail.fields.adminsCount' | translate }}</dt>
-              <dd class="gray-color">{{ currentRole.admins_count ?? 0 }}</dd>
-            </div>
-          </dl>
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'roles.detail.fields.adminsCount' | translate }}</dt>
+            <dd class="gray-color">{{ currentRole.admins_count ?? 0 }}</dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'roles.detail.fields.name' | translate }}</dt>
+            <dd class="gray-color">{{ currentRole.name }}</dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'roles.detail.fields.permissionType' | translate }}</dt>
+            <dd>{{ permissionTypeLabel(currentRole) }}</dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <dl class="tagus-dl mb-25">
+                <div>
+                  <dt class="fw-semibold">{{ 'roles.detail.fields.name' | translate }}</dt>
+                  <dd class="gray-color">{{ currentRole.name }}</dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'roles.detail.fields.description' | translate }}</dt>
+                  <dd class="gray-color">
+                    {{ currentRole.description ?? ('roles.detail.noDescription' | translate) }}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'roles.detail.fields.permissionType' | translate }}
+                  </dt>
+                  <dd class="gray-color">{{ permissionTypeLabel(currentRole) }}</dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'roles.detail.fields.adminsCount' | translate }}</dt>
+                  <dd class="gray-color">{{ currentRole.admins_count ?? 0 }}</dd>
+                </div>
+              </dl>
 
-          <section class="role-detail__permissions">
-            <h5 class="fw-semibold mb-0">
-              {{ 'roles.detail.permissions.title' | translate }}
-            </h5>
-            @if (currentRole.permission_type === rolePermissionType.ALL) {
-              <div class="role-detail__all-grant">
-                <i class="ri-shield-check-line" aria-hidden="true"></i>
-                <span>{{ 'roles.detail.permissions.all' | translate }}</span>
-              </div>
-            } @else if (groupedCustomPermissions().length > 0) {
-              <div class="role-detail__permission-groups">
-                @for (group of groupedCustomPermissions(); track group.label) {
-                  <section class="role-detail__permission-group">
-                    <h6 class="fw-semibold mb-0">
-                      {{ group.label }}
-                      <span class="role-detail__group-count">
-                        {{ group.permissions.length }}
-                      </span>
-                    </h6>
-                    <ul class="role-detail__permission-chips">
-                      @for (permission of group.permissions; track permission.key) {
-                        <li>
-                          <app-status-chip
-                            [value]="permission.key"
-                            [labelMap]="permissionLabelMap()"
-                            variant="neutral"
-                          />
-                        </li>
-                      }
-                    </ul>
-                  </section>
+              <section class="role-detail__permissions">
+                <h2 class="fw-semibold mb-0">
+                  {{ 'roles.detail.permissions.title' | translate }}
+                </h2>
+                @if (currentRole.permission_type === rolePermissionType.ALL) {
+                  <div class="role-detail__all-grant">
+                    <i class="ri-shield-check-line" aria-hidden="true"></i>
+                    <span>{{ 'roles.detail.permissions.all' | translate }}</span>
+                  </div>
+                } @else if (groupedCustomPermissions().length > 0) {
+                  <div class="role-detail__permission-groups">
+                    @for (group of groupedCustomPermissions(); track group.label) {
+                      <section class="role-detail__permission-group">
+                        <h3 class="fw-semibold mb-0">
+                          {{ group.label }}
+                          <span class="role-detail__group-count">
+                            {{ group.permissions.length }}
+                          </span>
+                        </h3>
+                        <ul class="role-detail__permission-chips">
+                          @for (permission of group.permissions; track permission.key) {
+                            <li>
+                              <app-status-chip
+                                [value]="permission.key"
+                                [labelMap]="permissionLabelMap()"
+                                variant="neutral"
+                              />
+                            </li>
+                          }
+                        </ul>
+                      </section>
+                    }
+                  </div>
+                } @else {
+                  <app-empty-state
+                    icon="ri-key-2-line"
+                    [title]="'roles.detail.permissions.empty' | translate"
+                  />
                 }
-              </div>
-            } @else {
-              <app-empty-state
-                icon="ri-key-2-line"
-                [title]="'roles.detail.permissions.empty' | translate"
-              />
-            }
-          </section>
-        </div>
-      </ng-template>
+              </section>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="currentRole.id" />
+          </aside></div
+      ></ng-template>
 
       <ng-template appDetailTabContent="admins">
         <div class="app-detail-tabs__panel">

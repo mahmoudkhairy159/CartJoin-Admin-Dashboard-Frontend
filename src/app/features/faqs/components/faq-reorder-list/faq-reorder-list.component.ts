@@ -91,7 +91,7 @@ import { FaqListItem } from '@domain/models/faq.model';
     }
 
     .faq-reorder__item.cdk-drag-preview {
-      box-shadow: 0 12px 28px rgba(38, 51, 77, 0.18);
+      box-shadow: 0 12px 28px color-mix(in srgb, var(--appShadowBaseColor) 18%, transparent);
     }
 
     .faq-reorder__placeholder {

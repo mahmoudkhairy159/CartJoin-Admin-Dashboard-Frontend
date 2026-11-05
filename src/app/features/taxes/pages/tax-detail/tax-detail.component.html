@@ -25,13 +25,15 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'tax-edit-' + current.id"
           [routerLink]="editLink(current)"
         >
           {{ 'taxes.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <app-action-button
           *appHasPermission="permissions.update"
           variant="secondary"
@@ -61,98 +63,124 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="tax-detail__grid">
-            <div class="tax-detail__grid-item">
-              <app-info-card [title]="'taxes.detail.identity' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.id }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.code' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.code }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.rate' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.rate }}%</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.country' | translate }}</dt>
-                    <dd class="gray-color">
-                      <app-entity-link type="country" [id]="current.country_id">
-                        <bdi dir="auto">{{
-                          current.country_name ?? ('taxes.emptyValue' | translate)
-                        }}</bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.tenant' | translate }}</dt>
-                    <dd class="gray-color">
-                      <app-entity-link type="tenant" [id]="current.tenant_id"
-                        ><bdi dir="auto">{{
-                          current.tenant_name || '#' + current.tenant_id
-                        }}</bdi></app-entity-link
-                      >
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.columns.status' | translate }}</dt>
-                    <dd class="gray-color">
-                      <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'taxes.columns.country' | translate }}</dt>
+            <dd class="gray-color">
+              <app-entity-link type="country" [id]="current.country_id">
+                <bdi dir="auto">{{ current.country_name ?? ('taxes.emptyValue' | translate) }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'taxes.columns.status' | translate }}</dt>
+            <dd class="gray-color">
+              <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'taxes.detail.createdAt' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="tax-detail__grid app-detail-main-stack">
+                <div class="tax-detail__grid-item app-detail-main-stack"></div>
 
-            <div class="tax-detail__grid-item">
-              <app-info-card [title]="'taxes.detail.names' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.form.locales.en' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ englishName() || ('taxes.emptyValue' | translate) }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.form.locales.ar' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="rtl">{{ arabicName() || ('taxes.emptyValue' | translate) }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+                <div class="tax-detail__grid-item app-detail-main-stack">
+                  <app-info-card [title]="'taxes.detail.names' | translate">
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt class="fw-semibold">{{ 'taxes.form.locales.en' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr">{{
+                            englishName() || ('taxes.emptyValue' | translate)
+                          }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">{{ 'taxes.form.locales.ar' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="rtl">{{
+                            arabicName() || ('taxes.emptyValue' | translate)
+                          }}</bdi>
+                        </dd>
+                      </div>
+                    </ng-container>
+                  </app-info-card>
+                </div>
 
-            <div class="tax-detail__grid-item">
-              <app-info-card [title]="'taxes.detail.timestamps' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.detail.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'taxes.detail.updatedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
+                <div class="tax-detail__grid-item app-detail-main-stack">
+                  <app-info-card [title]="'taxes.detail.timestamps' | translate">
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt class="fw-semibold">{{ 'taxes.detail.createdAt' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">{{ 'taxes.detail.updatedAt' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                        </dd>
+                      </div>
+                    </ng-container>
+                  </app-info-card>
+                </div>
+              </div>
             </div>
           </div>
+          <aside class="app-detail-layout__aside">
+            <app-info-card [title]="'taxes.detail.identity' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-semibold">{{ 'taxes.columns.code' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ current.code }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'taxes.columns.rate' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ current.rate }}%</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'taxes.columns.country' | translate }}</dt>
+                  <dd class="gray-color">
+                    <app-entity-link type="country" [id]="current.country_id">
+                      <bdi dir="auto">{{
+                        current.country_name ?? ('taxes.emptyValue' | translate)
+                      }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'taxes.columns.tenant' | translate }}</dt>
+                  <dd class="gray-color">
+                    <app-entity-link type="tenant" [id]="current.tenant_id"
+                      ><bdi dir="auto">{{
+                        current.tenant_name || '#' + current.tenant_id
+                      }}</bdi></app-entity-link
+                    >
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'taxes.columns.status' | translate }}</dt>
+                  <dd class="gray-color">
+                    <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
     </app-detail-tabs>
   }

@@ -176,6 +176,22 @@ describe('RefundDetailComponent', () => {
     expect(component.currencyLabel(refundRow({ currency_id: 77, currency: undefined }))).toBeNull();
   });
 
+  /**
+   * Money values render through the shared .app-money utility (verbatim
+   * DECIMAL string, emphasized) and carry the currency CODE as a muted
+   * suffix — amounts are quoted in codes, not display names.
+   */
+  it('renders the amount via the shared money treatment with the code suffix', () => {
+    configure('9001', of(refundRow({ currency: { id: 1, code: 'EGP', symbol: 'E£' } })));
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('.app-money')?.textContent).toBe('220.10');
+    expect(host.querySelector('.app-money-suffix')?.textContent).toBe('EGP');
+    expect(fixture.componentInstance.currencyCode(refundRow())).toBeNull();
+    expect(fixture.componentInstance.currencyCode(refundRow({ currency_id: 77 }))).toBeNull();
+  });
+
   it('renders readable order, payment and invoice facts instead of raw ids', () => {
     configure('9001', of(refundRow()));
     const host = fixture.nativeElement as HTMLElement;

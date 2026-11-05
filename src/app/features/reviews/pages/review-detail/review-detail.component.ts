@@ -1,3 +1,7 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,11 +31,10 @@ import {
   DetailTabsComponent,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -79,6 +82,10 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     TranslatePipe,
     HasPermissionDirective,
     ActionButtonComponent,
@@ -87,10 +94,8 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
     DetailTabContentDirective,
     DetailTabsComponent,
     EmptyStateComponent,
-    EntityCardComponent,
     EntityLinkComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './review-detail.component.html',

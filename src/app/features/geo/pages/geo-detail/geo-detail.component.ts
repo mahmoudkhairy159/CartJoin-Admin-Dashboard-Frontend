@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
@@ -30,7 +33,6 @@ import {
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LocationMapComponent } from '@shared/components/location-picker/location-map.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TAX_FILTER_SPEC } from '@features/taxes/models/tax-filters.model';
@@ -57,6 +59,9 @@ import { GeoTaxesTabComponent } from './tabs/geo-taxes-tab/geo-taxes-tab.compone
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     EntityLinkComponent,
     RouterLink,
     TranslatePipe,
@@ -68,7 +73,6 @@ import { GeoTaxesTabComponent } from './tabs/geo-taxes-tab/geo-taxes-tab.compone
     DetailTabContentDirective,
     HasPermissionDirective,
     InfoCardComponent,
-    LocalDateTimePipe,
     LocationMapComponent,
     StatusChipComponent,
     GeoStatesTabComponent,

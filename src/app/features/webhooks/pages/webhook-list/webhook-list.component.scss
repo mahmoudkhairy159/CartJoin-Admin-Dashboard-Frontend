@@ -97,7 +97,7 @@
   &:hover,
   &:focus-visible {
     color: var(--whiteColor);
-    background-color: var(--heraBlueColor);
+    background-color: var(--appAccentFillColor);
     box-shadow:
       inset 0 0 0 1px var(--heraBlueColor),
       var(--appAccentShadow);
@@ -120,9 +120,9 @@
 .webhook-list__block-action {
   &:hover,
   &:focus-visible {
-    background-color: var(--dangerColor, var(--appNegativeColor));
+    background-color: var(--appDangerFillColor);
     box-shadow:
-      inset 0 0 0 1px var(--dangerColor, var(--appNegativeColor)),
+      inset 0 0 0 1px var(--appDangerFillColor),
       0 6px 14px -6px color-mix(in srgb, var(--appNegativeColor) 55%, transparent);
   }
 

@@ -57,6 +57,7 @@ describe('WalletCaseDetailComponent', () => {
           useValue: {
             paramMap: of(convertToParamMap({ caseId })),
             queryParams: of({}),
+            queryParamMap: of(convertToParamMap({})),
             snapshot: { paramMap: convertToParamMap({ caseId }) },
           },
         },

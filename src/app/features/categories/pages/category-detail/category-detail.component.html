@@ -26,12 +26,14 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [routerLink]="editLink(current)"
         >
           {{ 'categories.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <app-action-button
           *appHasPermission="permissions.update"
           variant="secondary"
@@ -68,184 +70,227 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="category-detail__content">
-            <app-entity-card [title]="'categories.detail.identity' | translate">
-              <div class="category-detail__overview">
-                <div class="category-detail__media-grid">
-                  <figure
-                    class="category-detail__media-item"
-                    [class.category-detail__media-item--empty]="!current.image_url"
-                  >
-                    @if (current.image_url; as url) {
-                      <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
-                    } @else {
-                      <span class="category-detail__media-placeholder" aria-hidden="true">
-                        <i class="ri-image-line"></i>
-                      </span>
-                    }
-                    <figcaption>{{ 'categories.detail.image' | translate }}</figcaption>
-                  </figure>
-
-                  <figure
-                    class="category-detail__media-item"
-                    [class.category-detail__media-item--empty]="!current.icon_url"
-                  >
-                    @if (current.icon_url; as url) {
-                      <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
-                    } @else {
-                      <span class="category-detail__media-placeholder" aria-hidden="true">
-                        <i class="ri-shapes-line"></i>
-                      </span>
-                    }
-                    <figcaption>{{ 'categories.detail.icon' | translate }}</figcaption>
-                  </figure>
-                </div>
-
-                <dl class="category-detail__facts">
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-hashtag" aria-hidden="true"></i
-                      >{{ 'table.columns.id' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-store-2-line" aria-hidden="true"></i
-                      >{{ 'categories.columns.tenant' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="tenant" [id]="current.tenant_id">
-                        <bdi dir="auto">
-                          {{
-                            tenantName()
-                              ? tenantName() + ' (#' + current.tenant_id + ')'
-                              : ('categories.emptyValue' | translate)
-                          }}
-                        </bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-node-tree" aria-hidden="true"></i
-                      >{{ 'categories.columns.parent' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="category" [id]="current.parent_id"
-                        ><bdi dir="auto">{{
-                          current.parent?.name ?? ('categories.detail.rootLevel' | translate)
-                        }}</bdi></app-entity-link
-                      >
-                    </dd>
-                  </div>
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-sort-asc" aria-hidden="true"></i
-                      >{{ 'categories.columns.order' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-git-branch-line" aria-hidden="true"></i
-                      >{{ 'categories.detail.treeLink' | translate }}
-                    </dt>
-                    <dd>
-                      <a [routerLink]="treeLink(current)">{{
-                        'categories.actions.tree' | translate
-                      }}</a>
-                    </dd>
-                  </div>
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-calendar-line" aria-hidden="true"></i
-                      >{{ 'categories.columns.createdAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="category-detail__fact">
-                    <dt>
-                      <i class="ri-refresh-line" aria-hidden="true"></i
-                      >{{ 'categories.columns.updatedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </app-entity-card>
-
-            <app-entity-card [title]="'categories.detail.translations' | translate">
-              <div class="category-detail__locales">
-                <article class="category-detail__locale" lang="en">
-                  <header class="category-detail__locale-header">
-                    <span class="category-detail__locale-icon" aria-hidden="true">EN</span>
-                    <div>
-                      <h6>{{ 'categories.form.locales.en' | translate }}</h6>
-                      <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
-                    </div>
-                  </header>
-                  <dl class="category-detail__locale-fields">
-                    <div>
-                      <dt>{{ 'categories.form.fields.name' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'categories.form.fields.description' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'categories.form.fields.metaTitle' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'meta_title') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'categories.form.fields.metaDescription' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'meta_description') }}</dd>
-                    </div>
-                  </dl>
-                </article>
-
-                <article class="category-detail__locale" lang="ar">
-                  <header class="category-detail__locale-header">
-                    <span class="category-detail__locale-icon" aria-hidden="true">AR</span>
-                    <div>
-                      <h6>{{ 'categories.form.locales.ar' | translate }}</h6>
-                      <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
-                    </div>
-                  </header>
-                  <dl class="category-detail__locale-fields">
-                    <div>
-                      <dt>{{ 'categories.form.fields.name' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'categories.form.fields.description' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'categories.form.fields.metaTitle' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'meta_title') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'categories.form.fields.metaDescription' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'meta_description') }}</dd>
-                    </div>
-                  </dl>
-                </article>
-              </div>
-            </app-entity-card>
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-calendar-line" aria-hidden="true"></i
+              >{{ 'categories.columns.createdAt' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+            </dd>
           </div>
-        </div>
-      </ng-template>
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-refresh-line" aria-hidden="true"></i
+              >{{ 'categories.columns.updatedAt' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-store-2-line" aria-hidden="true"></i
+              >{{ 'categories.columns.tenant' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="tenant" [id]="current.tenant_id">
+                <bdi dir="auto">
+                  {{
+                    tenantName()
+                      ? tenantName() + ' (#' + current.tenant_id + ')'
+                      : ('categories.emptyValue' | translate)
+                  }}
+                </bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="category-detail__content app-detail-main-stack">
+                <app-detail-section [title]="'categories.detail.identity' | translate">
+                  <div class="category-detail__overview">
+                    <div class="category-detail__media-grid">
+                      <figure
+                        class="category-detail__media-item"
+                        [class.category-detail__media-item--empty]="!current.image_url"
+                      >
+                        @if (current.image_url; as url) {
+                          <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
+                        } @else {
+                          <span class="category-detail__media-placeholder" aria-hidden="true">
+                            <i class="ri-image-line"></i>
+                          </span>
+                        }
+                        <figcaption>{{ 'categories.detail.image' | translate }}</figcaption>
+                      </figure>
+
+                      <figure
+                        class="category-detail__media-item"
+                        [class.category-detail__media-item--empty]="!current.icon_url"
+                      >
+                        @if (current.icon_url; as url) {
+                          <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
+                        } @else {
+                          <span class="category-detail__media-placeholder" aria-hidden="true">
+                            <i class="ri-shapes-line"></i>
+                          </span>
+                        }
+                        <figcaption>{{ 'categories.detail.icon' | translate }}</figcaption>
+                      </figure>
+                    </div>
+
+                    <dl class="category-detail__facts">
+                      <div class="category-detail__fact">
+                        <dt>
+                          <i class="ri-hashtag" aria-hidden="true"></i
+                          >{{ 'table.columns.id' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.id }}</bdi>
+                        </dd>
+                      </div>
+                      <div class="category-detail__fact">
+                        <dt>
+                          <i class="ri-store-2-line" aria-hidden="true"></i
+                          >{{ 'categories.columns.tenant' | translate }}
+                        </dt>
+                        <dd>
+                          <app-entity-link type="tenant" [id]="current.tenant_id">
+                            <bdi dir="auto">
+                              {{
+                                tenantName()
+                                  ? tenantName() + ' (#' + current.tenant_id + ')'
+                                  : ('categories.emptyValue' | translate)
+                              }}
+                            </bdi>
+                          </app-entity-link>
+                        </dd>
+                      </div>
+                      <div class="category-detail__fact">
+                        <dt>
+                          <i class="ri-node-tree" aria-hidden="true"></i
+                          >{{ 'categories.columns.parent' | translate }}
+                        </dt>
+                        <dd>
+                          <app-entity-link type="category" [id]="current.parent_id"
+                            ><bdi dir="auto">{{
+                              current.parent?.name ?? ('categories.detail.rootLevel' | translate)
+                            }}</bdi></app-entity-link
+                          >
+                        </dd>
+                      </div>
+                      <div class="category-detail__fact">
+                        <dt>
+                          <i class="ri-sort-asc" aria-hidden="true"></i
+                          >{{ 'categories.columns.order' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi>
+                        </dd>
+                      </div>
+                      <div class="category-detail__fact">
+                        <dt>
+                          <i class="ri-git-branch-line" aria-hidden="true"></i
+                          >{{ 'categories.detail.treeLink' | translate }}
+                        </dt>
+                        <dd>
+                          <a [routerLink]="treeLink(current)">{{
+                            'categories.actions.tree' | translate
+                          }}</a>
+                        </dd>
+                      </div>
+                      <div class="category-detail__fact">
+                        <dt>
+                          <i class="ri-calendar-line" aria-hidden="true"></i
+                          >{{ 'categories.columns.createdAt' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                        </dd>
+                      </div>
+                      <div class="category-detail__fact">
+                        <dt>
+                          <i class="ri-refresh-line" aria-hidden="true"></i
+                          >{{ 'categories.columns.updatedAt' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </app-detail-section>
+
+                <app-detail-section [title]="'categories.detail.translations' | translate">
+                  <div class="category-detail__locales">
+                    <article class="category-detail__locale" lang="en">
+                      <header class="category-detail__locale-header">
+                        <span class="category-detail__locale-icon" aria-hidden="true">EN</span>
+                        <div>
+                          <h3>{{ 'categories.form.locales.en' | translate }}</h3>
+                          <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
+                        </div>
+                      </header>
+                      <dl class="category-detail__locale-fields">
+                        <div>
+                          <dt>{{ 'categories.form.fields.name' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'categories.form.fields.description' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'categories.form.fields.metaTitle' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'meta_title') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'categories.form.fields.metaDescription' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'meta_description') }}</dd>
+                        </div>
+                      </dl>
+                    </article>
+
+                    <article class="category-detail__locale" lang="ar">
+                      <header class="category-detail__locale-header">
+                        <span class="category-detail__locale-icon" aria-hidden="true">AR</span>
+                        <div>
+                          <h3>{{ 'categories.form.locales.ar' | translate }}</h3>
+                          <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
+                        </div>
+                      </header>
+                      <dl class="category-detail__locale-fields">
+                        <div>
+                          <dt>{{ 'categories.form.fields.name' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'categories.form.fields.description' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'categories.form.fields.metaTitle' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'meta_title') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'categories.form.fields.metaDescription' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'meta_description') }}</dd>
+                        </div>
+                      </dl>
+                    </article>
+                  </div>
+                </app-detail-section>
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="current.id" />
+          </aside></div
+      ></ng-template>
     </app-detail-tabs>
   }
 </app-detail-page>

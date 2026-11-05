@@ -1,3 +1,7 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -19,9 +23,8 @@ import { Product, ProductVariantSummary } from '@domain/models/product.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { translationField } from '@shared/utils/translations';
@@ -35,6 +38,10 @@ import { productStatusLabels, productStatusVariant, productTypeLabels } from '..
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     EntityLinkComponent,
@@ -43,10 +50,8 @@ import { productStatusLabels, productStatusVariant, productTypeLabels } from '..
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
-    EntityCardComponent,
     EntityLabelComponent,
     HasPermissionDirective,
-    LocalDateTimePipe,
     StatusChipComponent,
     DataTableComponent,
     DataTableCellDirective,

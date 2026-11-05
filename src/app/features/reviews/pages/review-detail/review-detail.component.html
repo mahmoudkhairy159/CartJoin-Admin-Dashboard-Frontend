@@ -59,6 +59,15 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'reviews.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <!--
           Two actions, total. There is no edit, no approve, no reject and no
           delete on this guard — the module publishes index, show and a
@@ -75,14 +84,6 @@
             {{ 'reviews.actions.hide' | translate }}
           </app-action-button>
         }
-
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          (clicked)="backToList()"
-        >
-          {{ 'reviews.actions.backToList' | translate }}
-        </app-action-button>
       </ng-container>
     </app-detail-header>
   }
@@ -102,126 +103,147 @@
 
     <app-detail-tabs [tabs]="tabs()" testId="review-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="review-detail__content">
-          <!--
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'reviews.columns.helpful' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.helpful_count }}</bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'reviews.columns.submittedAt' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'reviews.columns.updatedAt' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="review-detail__content app-detail-main-stack">
+              <!--
             The quote is the record, so it keeps its own card; the metadata
             splits into the shared info-card skeleton (read-only facts as
             projected semantic rows).
           -->
-          <app-entity-card [title]="'reviews.detail.content' | translate">
-            <!--
+              <app-detail-section [title]="'reviews.detail.content' | translate">
+                <!--
               `title` and `body` are shopper-authored. Angular interpolation
               escapes them and `<bdi dir="auto">` keeps an Arabic review from
               reordering the English chrome around it. Never `[innerHTML]`.
             -->
-            <div class="review-detail__quote">
-              <h6 class="review-detail__quote-title mb-0">
-                <bdi dir="auto">{{ titleText(current) }}</bdi>
-              </h6>
-              <p class="review-detail__quote-body mb-0">
-                <bdi dir="auto">{{ bodyText(current) }}</bdi>
-              </p>
-            </div>
-          </app-entity-card>
+                <div class="review-detail__quote">
+                  <h3 class="review-detail__quote-title mb-0">
+                    <bdi dir="auto">{{ titleText(current) }}</bdi>
+                  </h3>
+                  <p class="review-detail__quote-body mb-0">
+                    <bdi dir="auto">{{ bodyText(current) }}</bdi>
+                  </p>
+                </div>
+              </app-detail-section>
 
-          <app-info-card [title]="'reviews.detail.feedback' | translate">
-            <ng-container infoCardRow>
-              <div>
-                <dt>{{ 'reviews.columns.rating' | translate }}</dt>
-                <dd>
-                  <span
-                    class="review-detail__rating"
-                    [attr.aria-label]="
-                      'reviews.ratingOutOfFive' | translate: { rating: current.rating }
-                    "
-                  >
-                    <span aria-hidden="true" class="review-detail__stars">
-                      @for (star of [1, 2, 3, 4, 5]; track star) {
-                        <i
-                          [class]="star <= stars(current) ? 'ri-star-fill' : 'ri-star-line'"
-                          [class.is-filled]="star <= stars(current)"
-                        ></i>
-                      }
-                    </span>
-                    <bdi dir="ltr">{{ current.rating }}</bdi>
-                  </span>
-                </dd>
-              </div>
+              <app-info-card [title]="'reviews.detail.feedback' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'reviews.columns.rating' | translate }}</dt>
+                    <dd>
+                      <span
+                        class="review-detail__rating"
+                        [attr.aria-label]="
+                          'reviews.ratingOutOfFive' | translate: { rating: current.rating }
+                        "
+                      >
+                        <span aria-hidden="true" class="review-detail__stars">
+                          @for (star of [1, 2, 3, 4, 5]; track star) {
+                            <i
+                              [class]="star <= stars(current) ? 'ri-star-fill' : 'ri-star-line'"
+                              [class.is-filled]="star <= stars(current)"
+                            ></i>
+                          }
+                        </span>
+                        <bdi dir="ltr">{{ current.rating }}</bdi>
+                      </span>
+                    </dd>
+                  </div>
 
-              <div>
-                <dt>{{ 'reviews.columns.verified' | translate }}</dt>
-                <dd>
-                  {{
-                    (current.is_verified_purchase ? 'reviews.verified.yes' : 'reviews.verified.no')
-                      | translate
-                  }}
-                </dd>
-              </div>
+                  <div>
+                    <dt>{{ 'reviews.columns.verified' | translate }}</dt>
+                    <dd>
+                      {{
+                        (current.is_verified_purchase
+                          ? 'reviews.verified.yes'
+                          : 'reviews.verified.no'
+                        ) | translate
+                      }}
+                    </dd>
+                  </div>
 
-              <div>
-                <dt>{{ 'reviews.columns.helpful' | translate }}</dt>
-                <dd>
-                  <bdi dir="ltr">{{ current.helpful_count }}</bdi>
-                </dd>
-              </div>
+                  <div>
+                    <dt>{{ 'reviews.columns.helpful' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.helpful_count }}</bdi>
+                    </dd>
+                  </div>
 
-              <div>
-                <dt>{{ 'reviews.columns.submittedAt' | translate }}</dt>
-                <dd>
-                  <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                </dd>
-              </div>
+                  <div>
+                    <dt>{{ 'reviews.columns.submittedAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                    </dd>
+                  </div>
 
-              <div>
-                <dt>{{ 'reviews.columns.updatedAt' | translate }}</dt>
-                <dd>
-                  <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                </dd>
-              </div>
-            </ng-container>
-          </app-info-card>
+                  <div>
+                    <dt>{{ 'reviews.columns.updatedAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
 
-          <app-info-card [title]="'reviews.detail.references' | translate">
-            <ng-container infoCardRow>
-              <div>
-                <dt>{{ 'table.columns.id' | translate }}</dt>
-                <dd>
-                  <bdi dir="ltr">{{ current.id }}</bdi>
-                </dd>
-              </div>
-
-              <!--
+              <app-info-card [title]="'reviews.detail.references' | translate">
+                <ng-container infoCardRow>
+                  <!--
                 `reviews.product_id` has no FK constraint, so the product may be
                 gone; the show response carries `product_name` when the product
                 still exists, and `app-entity-link` renders readable text either
                 way, dropping the anchor entirely without `catalog.products.show`.
               -->
-              <div>
-                <dt>{{ 'reviews.columns.product' | translate }}</dt>
-                <dd>
-                  <app-entity-link
-                    type="product"
-                    [id]="current.product_id"
-                    [name]="current.product_name ?? null"
-                  />
-                </dd>
-              </div>
+                  <div>
+                    <dt>{{ 'reviews.columns.product' | translate }}</dt>
+                    <dd>
+                      <app-entity-link
+                        type="product"
+                        [id]="current.product_id"
+                        [name]="current.product_name ?? null"
+                      />
+                    </dd>
+                  </div>
 
-              <!-- `user_name` rides the show endpoint's eager-loaded `user`. -->
-              <div>
-                <dt>{{ 'reviews.columns.reviewer' | translate }}</dt>
-                <dd>
-                  <app-entity-link
-                    type="user"
-                    [id]="current.user_id"
-                    [name]="current.user_name ?? null"
-                  />
-                </dd>
-              </div>
-            </ng-container>
-          </app-info-card>
-        </div>
-      </ng-template>
+                  <!-- `user_name` rides the show endpoint's eager-loaded `user`. -->
+                  <div>
+                    <dt>{{ 'reviews.columns.reviewer' | translate }}</dt>
+                    <dd>
+                      <app-entity-link
+                        type="user"
+                        [id]="current.user_id"
+                        [name]="current.user_name ?? null"
+                      />
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="current.id" />
+          </aside></div
+      ></ng-template>
 
       <!--
         Both collections arrive complete inside the show response
@@ -289,8 +311,8 @@
                     <bdi dir="auto">{{ responderLabel(response) }}</bdi>
                   }
                   <small
-                    ><bdi dir="ltr">{{ response.created_at | localDateTime }}</bdi></small
-                  >
+                    ><bdi dir="ltr"><app-relative-date [value]="response.created_at" /></bdi
+                  ></small>
                 </div>
                 <!-- Operator-authored free text: interpolated, never innerHTML. -->
                 <p class="review-detail__response-body mb-0">

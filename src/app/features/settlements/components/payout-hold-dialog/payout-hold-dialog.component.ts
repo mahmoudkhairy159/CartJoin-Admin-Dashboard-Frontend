@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -7,7 +8,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -63,30 +63,26 @@ export type PayoutHoldDialogResult =
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DialogShellComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
     MatDialogActions,
     MatDialogContent,
-    MatDialogTitle,
     MatFormFieldModule,
     MatInputModule,
   ],
   template: `
-    <div class="create-dialog-box app-dialog payout-hold">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ 'payouts.hold.title' | translate }}</h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [disabled]="busy()"
-          [attr.aria-label]="'actions.dismiss' | translate"
-          (click)="close()"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="app-dialog payout-hold"
+      [title]="'payouts.hold.title' | translate"
+      closeLabel="actions.dismiss"
+      (closeRequested)="close()"
+      tone="warning"
+      icon="ri-shield-line"
+      [busy]="busy()"
+      [dirty]="form.dirty"
+    >
       <form [formGroup]="form" (ngSubmit)="submit()">
         <div mat-dialog-content>
           <p class="gray-color mb-20">{{ 'payouts.hold.prompt' | translate }}</p>
@@ -169,7 +165,7 @@ export type PayoutHoldDialogResult =
           </button>
         </mat-dialog-actions>
       </form>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .payout-hold__target {
@@ -197,8 +193,10 @@ export type PayoutHoldDialogResult =
     }
 
     .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--dangerColor);
-      --mat-button-filled-container-color: var(--dangerColor);
+      --mdc-filled-button-container-color: var(--appDangerFillColor);
+      --mat-button-filled-container-color: var(--appDangerFillColor);
+      --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
+      --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
     }
 
     @media (max-width: 575px) {

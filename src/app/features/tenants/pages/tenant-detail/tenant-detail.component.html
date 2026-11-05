@@ -54,7 +54,7 @@
       <app-action-button
         detailHeaderActions
         *appHasPermission="tenantsUpdatePermission"
-        variant="secondary"
+        variant="primary"
         icon="ri-pencil-line"
         [testId]="'edit-tenant-' + currentTenant.id"
         [routerLink]="['/tenants', currentTenant.id, 'edit']"
@@ -62,7 +62,7 @@
         {{ 'tenants.actions.edit' | translate }}
       </app-action-button>
       <app-action-button
-        detailHeaderActions
+        detailHeaderSecondaryActions
         *appHasPermission="tenantsUpdatePermission"
         variant="secondary"
         icon="ri-time-line"
@@ -72,7 +72,7 @@
         {{ 'tenants.actions.workingHours' | translate }}
       </app-action-button>
       <app-action-button
-        detailHeaderActions
+        detailHeaderSecondaryActions
         *appHasPermission="tenantsUpdatePermission"
         variant="secondary"
         icon="ri-user-star-line"
@@ -82,7 +82,7 @@
         {{ 'tenants.actions.owners' | translate }}
       </app-action-button>
       <app-action-button
-        detailHeaderActions
+        detailHeaderSecondaryActions
         *appHasPermission="tenantSettingsShowPermission"
         variant="secondary"
         icon="ri-settings-3-line"
@@ -92,7 +92,7 @@
         {{ 'tenantSettings.actions.open' | translate }}
       </app-action-button>
       <app-action-button
-        detailHeaderActions
+        detailHeaderSecondaryActions
         *appHasPermission="tenantsDestroyPermission"
         variant="danger"
         icon="ri-delete-bin-line"
@@ -112,130 +112,158 @@
       testId="tenant-detail-tabs"
     >
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="row">
-            <div class="col-xxl-4 col-md-4">
-              <mat-card class="mb-25 tagus-card single-stats-box">
-                <div class="d-flex align-items-center">
-                  <div class="icon" aria-hidden="true"><i class="ri-group-line"></i></div>
-                  <div class="title">
-                    <span class="d-block gray-color">
-                      {{ 'tenants.detail.fields.usersCount' | translate }}
-                    </span>
-                    <h3>{{ currentTenant.users_count }}</h3>
-                  </div>
-                </div>
-              </mat-card>
-            </div>
-            <div class="col-xxl-4 col-md-4">
-              <mat-card class="mb-25 tagus-card single-stats-box">
-                <div class="d-flex align-items-center">
-                  <div class="icon" aria-hidden="true"><i class="ri-calendar-line"></i></div>
-                  <div class="title">
-                    <span class="d-block gray-color">
-                      {{ 'tenants.detail.fields.createdAt' | translate }}
-                    </span>
-                    <h3>{{ currentTenant.created_at | localDateTime: 'mediumDate' }}</h3>
-                    <span class="d-block muted-color app-detail-stat-note">
-                      {{ currentTenant.created_at | localDateTime: 'shortTime' }}
-                    </span>
-                  </div>
-                </div>
-              </mat-card>
-            </div>
-            <div class="col-xxl-4 col-md-4">
-              <mat-card class="mb-25 tagus-card single-stats-box">
-                <div class="d-flex align-items-center">
-                  <div class="icon" aria-hidden="true"><i class="ri-refresh-line"></i></div>
-                  <div class="title">
-                    <span class="d-block gray-color">
-                      {{ 'tenants.detail.fields.updatedAt' | translate }}
-                    </span>
-                    <h3>{{ currentTenant.updated_at | localDateTime: 'mediumDate' }}</h3>
-                    <span class="d-block muted-color app-detail-stat-note">
-                      {{ currentTenant.updated_at | localDateTime: 'shortTime' }}
-                    </span>
-                  </div>
-                </div>
-              </mat-card>
-            </div>
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'tenants.detail.fields.status' | translate }}</dt>
+            <dd class="gray-color">{{ activeStateLabel(currentTenant) }}</dd>
           </div>
-
-          <div class="row">
-            <div class="col-xxl-4 col-md-6">
-              <app-info-card [title]="'tenants.detail.contact' | translate">
-                <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'tenants.detail.fields.phone' | translate }}</dt>
-                  <dd class="gray-color">
-                    <a [href]="'tel:' + currentTenant.phone">
-                      <bdi dir="ltr">{{ currentTenant.phone }}</bdi>
-                    </a>
-                  </dd>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'tenants.detail.fields.phone' | translate }}</dt>
+            <dd class="gray-color">
+              <a [href]="'tel:' + currentTenant.phone">
+                <bdi dir="ltr">{{ currentTenant.phone }}</bdi>
+              </a>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'tenants.detail.fields.email' | translate }}</dt>
+            <dd class="gray-color">
+              @if (currentTenant.email; as email) {
+                <a [href]="'mailto:' + email">{{ email }}</a>
+              } @else {
+                {{ 'tenants.detail.emptyValue' | translate }}
+              }
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="row app-detail-main-stack">
+                <div class="col-xxl-4 col-md-4">
+                  <mat-card class="mb-25 tagus-card single-stats-box">
+                    <div class="d-flex align-items-center">
+                      <div class="icon" aria-hidden="true"><i class="ri-group-line"></i></div>
+                      <div class="title">
+                        <span class="d-block gray-color">
+                          {{ 'tenants.detail.fields.usersCount' | translate }}
+                        </span>
+                        <h3>{{ currentTenant.users_count }}</h3>
+                      </div>
+                    </div>
+                  </mat-card>
                 </div>
-                <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'tenants.detail.fields.email' | translate }}</dt>
-                  <dd class="gray-color">
-                    @if (currentTenant.email; as email) {
-                      <a [href]="'mailto:' + email">{{ email }}</a>
-                    } @else {
-                      {{ 'tenants.detail.emptyValue' | translate }}
+                <div class="col-xxl-4 col-md-4">
+                  <mat-card class="mb-25 tagus-card single-stats-box">
+                    <div class="d-flex align-items-center">
+                      <div class="icon" aria-hidden="true"><i class="ri-calendar-line"></i></div>
+                      <div class="title">
+                        <span class="d-block gray-color">
+                          {{ 'tenants.detail.fields.createdAt' | translate }}
+                        </span>
+                        <h3>{{ currentTenant.created_at | localDateTime: 'mediumDate' }}</h3>
+                        <span class="d-block muted-color app-detail-stat-note">
+                          {{ currentTenant.created_at | localDateTime: 'shortTime' }}
+                        </span>
+                      </div>
+                    </div>
+                  </mat-card>
+                </div>
+                <div class="col-xxl-4 col-md-4">
+                  <mat-card class="mb-25 tagus-card single-stats-box">
+                    <div class="d-flex align-items-center">
+                      <div class="icon" aria-hidden="true"><i class="ri-refresh-line"></i></div>
+                      <div class="title">
+                        <span class="d-block gray-color">
+                          {{ 'tenants.detail.fields.updatedAt' | translate }}
+                        </span>
+                        <h3>{{ currentTenant.updated_at | localDateTime: 'mediumDate' }}</h3>
+                        <span class="d-block muted-color app-detail-stat-note">
+                          {{ currentTenant.updated_at | localDateTime: 'shortTime' }}
+                        </span>
+                      </div>
+                    </div>
+                  </mat-card>
+                </div>
+              </div>
+
+              <div class="row app-detail-main-stack">
+                <div class="col-xxl-4 col-md-6">
+                  <app-info-card [title]="'tenants.detail.contact' | translate">
+                    <div infoCardRow>
+                      <dt class="fw-semibold">{{ 'tenants.detail.fields.phone' | translate }}</dt>
+                      <dd class="gray-color">
+                        <a [href]="'tel:' + currentTenant.phone">
+                          <bdi dir="ltr">{{ currentTenant.phone }}</bdi>
+                        </a>
+                      </dd>
+                    </div>
+                    <div infoCardRow>
+                      <dt class="fw-semibold">{{ 'tenants.detail.fields.email' | translate }}</dt>
+                      <dd class="gray-color">
+                        @if (currentTenant.email; as email) {
+                          <a [href]="'mailto:' + email">{{ email }}</a>
+                        } @else {
+                          {{ 'tenants.detail.emptyValue' | translate }}
+                        }
+                      </dd>
+                    </div>
+                    <div infoCardRow>
+                      <dt class="fw-semibold">{{ 'tenants.detail.fields.code' | translate }}</dt>
+                      <dd class="gray-color">
+                        {{ currentTenant.code ?? ('tenants.detail.emptyCode' | translate) }}
+                      </dd>
+                    </div>
+                  </app-info-card>
+                </div>
+
+                <div class="col-xxl-4 col-md-6">
+                  <app-info-card [title]="'tenants.detail.names' | translate">
+                    @for (translation of currentTenant.translations; track translation.locale) {
+                      <div infoCardRow>
+                        <dt class="fw-semibold">
+                          {{ 'tenants.form.locales.' + translation.locale | translate }}
+                        </dt>
+                        <dd class="gray-color">
+                          <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">
+                            {{ translation.name }}
+                          </bdi>
+                        </dd>
+                      </div>
                     }
-                  </dd>
+                  </app-info-card>
                 </div>
-                <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'tenants.detail.fields.code' | translate }}</dt>
-                  <dd class="gray-color">
-                    {{ currentTenant.code ?? ('tenants.detail.emptyCode' | translate) }}
-                  </dd>
-                </div>
-              </app-info-card>
-            </div>
+              </div>
 
-            <div class="col-xxl-4 col-md-6">
-              <app-info-card [title]="'tenants.detail.classification' | translate">
-                <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'tenants.detail.fields.type' | translate }}</dt>
-                  <dd class="gray-color">{{ typeLabel(currentTenant) }}</dd>
+              <div class="row app-detail-main-stack">
+                <div class="col-md-6" data-testid="working-hours-read-panel">
+                  <app-working-hours-summary [hours]="currentTenant.working_hours ?? []" />
                 </div>
-                <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'tenants.detail.fields.status' | translate }}</dt>
-                  <dd class="gray-color">{{ activeStateLabel(currentTenant) }}</dd>
-                </div>
-                <div infoCardRow>
-                  <dt class="fw-semibold">{{ 'tenants.detail.fields.slug' | translate }}</dt>
-                  <dd class="gray-color">{{ currentTenant.slug }}</dd>
-                </div>
-              </app-info-card>
-            </div>
 
-            <div class="col-xxl-4 col-md-6">
-              <app-info-card [title]="'tenants.detail.names' | translate">
-                @for (translation of currentTenant.translations; track translation.locale) {
-                  <div infoCardRow>
-                    <dt class="fw-semibold">
-                      {{ 'tenants.form.locales.' + translation.locale | translate }}
-                    </dt>
-                    <dd class="gray-color">
-                      <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">
-                        {{ translation.name }}
-                      </bdi>
-                    </dd>
-                  </div>
-                }
-              </app-info-card>
+                <div class="col-md-6" data-testid="owners-read-panel">
+                  <app-tenant-owners-summary [owners]="currentTenant.owners ?? []" />
+                </div>
+              </div>
             </div>
           </div>
-
-          <div class="row">
-            <div class="col-md-6" data-testid="working-hours-read-panel">
-              <app-working-hours-summary [hours]="currentTenant.working_hours ?? []" />
-            </div>
-
-            <div class="col-md-6" data-testid="owners-read-panel">
-              <app-tenant-owners-summary [owners]="currentTenant.owners ?? []" />
-            </div>
-          </div>
+          <aside class="app-detail-layout__aside">
+            <app-info-card [title]="'tenants.detail.classification' | translate">
+              <div infoCardRow>
+                <dt class="fw-semibold">{{ 'tenants.detail.fields.type' | translate }}</dt>
+                <dd class="gray-color">{{ typeLabel(currentTenant) }}</dd>
+              </div>
+              <div infoCardRow>
+                <dt class="fw-semibold">{{ 'tenants.detail.fields.status' | translate }}</dt>
+                <dd class="gray-color">{{ activeStateLabel(currentTenant) }}</dd>
+              </div>
+              <div infoCardRow>
+                <dt class="fw-semibold">{{ 'tenants.detail.fields.slug' | translate }}</dt>
+                <dd class="gray-color">{{ currentTenant.slug }}</dd>
+              </div>
+            </app-info-card>
+          </aside>
         </div>
+        <app-technical-details [recordId]="currentTenant.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="branches">

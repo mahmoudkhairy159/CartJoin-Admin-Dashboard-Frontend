@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { ToastService } from '@core/notifications/toast.service';
@@ -42,6 +42,7 @@ describe('FlashSaleFormComponent', () => {
       ],
     }).compileComponents();
 
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(FlashSaleFormComponent);
     fixture.detectChanges();
   });
@@ -82,6 +83,7 @@ describe('FlashSaleFormComponent', () => {
     fixture.detectChanges();
 
     expect(api.updateRecord).toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/flash-sales', 7]);
   });
 
   it('maps nested backend errors onto the visible locale and schedule controls', () => {

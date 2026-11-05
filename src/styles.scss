@@ -10,8 +10,8 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: mat.$cyan-palette,
+        tertiary: mat.$green-palette,
       ),
       typography: 'Public Sans',
       density: 0,
@@ -20,50 +20,22 @@ html {
 } /* You can add global styles to this file, and also import other style files */
 
 :root {
-  /* Font pairing (self-hosted via `@fontsource/*`, see angular.json
-       `build.options.styles` for the weight files loaded — `font-display: swap`
-       on every face, no runtime Google Fonts request, no FOUC).
-
-       Body/UI: Public Sans — the U.S. Web Design System's workhorse face:
-       tabular lining figures for dense money/data tables, calm and highly
-       legible at 13-15px.
-
-       Display: Fraunces — a warm, characterful variable serif used only for
-       page titles, the sidebar brand mark and card headings, at 560-620
-       weight, so it reads as a deliberate editorial accent rather than the
-       everyday body face. This is what separates the "refined editorial
-       console" direction from a generic Material admin template.
-
-       Arabic (body, UI *and* headings): IBM Plex Sans Arabic — a humanist
-       Naskh-flavoured sans that stays crisp at 13-15px, ships its own Latin
-       subset (so a SKU or email inside an Arabic sentence matches), and has
-       lining tabular-friendly figures. Fraunces has no Arabic glyphs, so the
-       display face is switched off entirely under RTL rather than letting a
-       heading fall back to whatever serif the OS picks.
-
-       `--appFontSans` / `--appFontDisplay` / `--appFontArabic` are the raw
-       stacks; `--fontFamily` / `--headingFontFamily` are the *active* stacks
-       every Tagus rule, Material token (`_ui-kit.scss`) and chart
-       (`fontFamily: 'inherit'`) reads. RTL switching re-points only the
-       active pair — see `body.rtl-enabled` below. */
-
-  --appFontSans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --appFontDisplay: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --appFontArabic:
-    'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Tajawal', 'Segoe UI', system-ui, sans-serif;
+  /* Self-hosted bilingual UI pairing; geometry remains the Tagus port. */
+  --appFontSans:
+    'Public Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --appFontDisplay: var(--appFontSans);
+  --appFontArabic: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
   --fontFamily: var(--appFontSans);
-  --headingFontFamily: var(--appFontDisplay);
+  --headingFontFamily: var(--appFontSans);
   --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --heraBlueColor: #3454d1;
-  --aareRiverColor: #14b8a6;
-  --blackColor: #161a2e;
-  --paragraphColor: #475569;
-  --whiteColor: #ffffff;
   --fontSize: 15px;
   --transition: 0.5s;
-  --borderBoxShadow: rgba(0, 0, 0, 0.05) 0px 6px 24px 0px, rgba(0, 0, 0, 0.08) 0px 0px 0px 1px;
+  --borderBoxShadow:
+    color-mix(in srgb, var(--appShadowBaseColor) 5%, transparent) 0px 6px 24px 0px,
+    color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent) 0px 0px 0px 1px;
   --borderWhiteBoxShadow:
-    rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
+    color-mix(in srgb, var(--whiteColor) 5%, transparent) 0px 6px 24px 0px,
+    color-mix(in srgb, var(--whiteColor) 8%, transparent) 0px 0px 0px 1px;
 }
 
 *,
@@ -76,7 +48,7 @@ body {
   margin: 0;
   padding: 0;
   color: var(--blackColor);
-  background-color: #f5f5f5;
+  background-color: var(--appCanvasColor);
   font: {
     size: var(--fontSize);
     family: var(--fontFamily) !important;
@@ -194,7 +166,7 @@ html:has(body.rtl-enabled) {
   --fontFamily: var(--appFontArabic);
   --headingFontFamily: var(--appFontArabic);
 } /* Metrics that belong on the text itself rather than the stack:
-   - Headings drop the Fraunces serif: Arabic headings are the same face as
+   - Arabic headings are the same face as
      body at 600/700, which is how Plex Sans Arabic is meant to be paired.
    - Line-height rises to 1.7: Arabic ascenders/descenders and diacritics
      need the extra leading that Latin 1.5 does not.
@@ -256,7 +228,7 @@ button {
   color: var(--whiteColor);
   padding: 11px 31px 11px 15px;
   transition: var(--transition);
-  background-color: var(--heraBlueColor);
+  background-color: var(--appAccentFillColor);
 
   i {
     transform: translateY(-50%);
@@ -268,7 +240,7 @@ button {
   }
 
   &:hover {
-    background-color: var(--aareRiverColor);
+    background-color: var(--appAccentHoverFillColor);
     color: var(--whiteColor);
   }
 }
@@ -296,14 +268,14 @@ button {
       min-width: unset;
       max-width: unset;
       border-radius: 5px;
-      box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
         x: hidden;
       }
 
       .menu-header {
-        background-color: var(--heraBlueColor);
+        background-color: var(--appAccentFillColor);
         border-radius: 5px 5px 0 0;
         padding: 15px;
 
@@ -328,7 +300,7 @@ button {
         }
 
         li {
-          border-bottom: 1px solid #eeeeee;
+          border-bottom: 1px solid var(--appBorderColor);
           transition: var(--transition);
           padding: 15px 35px 15px 15px;
 
@@ -387,7 +359,7 @@ button {
           }
 
           &:hover {
-            background-color: #f8f8f8;
+            background-color: var(--appMutedSurfaceColor);
           }
 
           &:last-child {
@@ -431,7 +403,7 @@ button {
       }
 
       .menu-footer {
-        border-top: 1px solid #eeeeee;
+        border-top: 1px solid var(--appBorderColor);
         text-align: center;
         padding: {
           top: 15px;
@@ -475,7 +447,7 @@ button {
       max-width: unset;
       min-height: auto;
       border-radius: 10px;
-      box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
         x: hidden;
@@ -501,7 +473,7 @@ button {
             }
 
             &:hover {
-              background-color: #f8fafc;
+              background-color: var(--appMutedSurfaceColor);
             }
           }
         }
@@ -522,7 +494,7 @@ button {
       max-width: unset;
       min-height: auto;
       border-radius: 10px;
-      box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
         x: hidden;
@@ -559,7 +531,7 @@ button {
             }
 
             &:hover {
-              background-color: #f8fafc;
+              background-color: var(--appMutedSurfaceColor);
             }
           }
         }
@@ -582,7 +554,7 @@ button {
       border-radius: 10px;
       border: 1px solid var(--appBorderColor);
       background-color: var(--whiteColor);
-      box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
         x: hidden;
@@ -610,14 +582,14 @@ button {
           }
 
           i {
-            color: #a9a9c8;
+            color: var(--appMutedTextColor);
             font-size: 16px;
             line-height: 1;
             transition: var(--transition);
           }
 
           &:hover {
-            background-color: rgba(52, 84, 209, 0.06);
+            background-color: color-mix(in srgb, var(--appAccentFillColor) 6%, transparent);
 
             .mdc-list-item__primary-text {
               color: var(--heraBlueColor);
@@ -653,15 +625,15 @@ button {
 
           .menu-item--danger {
             i {
-              color: #ee368c;
+              color: var(--appNegativeColor);
             }
 
             &:hover {
-              background-color: rgba(238, 54, 140, 0.08);
+              background-color: color-mix(in srgb, var(--appNegativeColor) 8%, transparent);
 
               .mdc-list-item__primary-text,
               i {
-                color: #ee368c;
+                color: var(--appNegativeColor);
               }
             }
           }
@@ -686,7 +658,7 @@ button {
       min-height: auto;
       border-radius: 10px;
       border: 1px solid var(--appBorderColor);
-      box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: hidden;
       background-color: var(--whiteColor);
 
@@ -700,7 +672,7 @@ button {
 .filter-bar-select-panel {
   &.mat-mdc-select-panel {
     border-radius: 10px;
-    box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+    box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
     border: 1px solid var(--appBorderColor);
 
     .mat-mdc-option {
@@ -723,7 +695,7 @@ button {
 // Mat Card CSS
 .mat-mdc-card {
   &.tagus-card {
-    box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
+    box-shadow: 0px 4px 20px color-mix(in srgb, var(--appAccentFillColor) 7%, transparent);
     background-color: var(--whiteColor) !important;
     border-radius: 10px !important;
     display: block !important;
@@ -836,7 +808,7 @@ button {
         width: 280px;
 
         .input-search {
-          background-color: #f5f7fa;
+          background-color: var(--appMutedSurfaceColor);
           padding: 0 15px 2px 15px;
           color: var(--blackColor);
           border-radius: 5px;
@@ -845,7 +817,7 @@ button {
           border: 0;
 
           &::placeholder {
-            color: #a9a9c8;
+            color: var(--appMutedTextColor);
             transition: var(--transition);
           }
 
@@ -918,7 +890,7 @@ button {
                       [data-indeterminate='true']
                     )
                     ~ .mdc-checkbox__background {
-                    border-color: #a9a9c8;
+                    border-color: var(--appMutedTextColor);
                   }
                 }
               }
@@ -940,16 +912,16 @@ button {
                   border-radius: 4px;
                   padding: 4px 13px 5px;
                   color: var(--heraBlueColor);
-                  background: rgba(52, 84, 209, 0.1);
+                  background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
 
                   &.delivered {
-                    background: rgba(0, 182, 155, 0.1);
-                    color: #00b69b;
+                    background: color-mix(in srgb, var(--appPositiveColor) 10%, transparent);
+                    color: var(--appPositiveColor);
                   }
 
                   &.outOfStock {
-                    color: #ee368c;
-                    background: rgba(238, 54, 140, 0.1);
+                    color: var(--appNegativeColor);
+                    background: color-mix(in srgb, var(--appNegativeColor) 10%, transparent);
                   }
                 }
 
@@ -961,7 +933,7 @@ button {
                         [data-indeterminate='true']
                       )
                       ~ .mdc-checkbox__background {
-                      border-color: #a9a9c8;
+                      border-color: var(--appMutedTextColor);
                     }
                   }
                 }
@@ -982,7 +954,7 @@ button {
                 .rating {
                   i {
                     line-height: 1;
-                    color: #ffbc2b;
+                    color: var(--appWarningColor);
                     margin: {
                       left: 2px;
                       right: 2px;
@@ -997,7 +969,7 @@ button {
                     font-size: 0;
                     border-radius: 50%;
                     display: inline-block;
-                    border: 1px solid #eeeeee;
+                    border: 1px solid var(--appBorderColor);
                     background-color: var(--whiteColor);
                     margin: {
                       left: 2px;
@@ -1077,7 +1049,7 @@ button {
         &::-webkit-scrollbar-thumb {
           border-radius: 10px;
           border: 2px solid var(--whiteColor);
-          background-color: rgba(0, 0, 0, 0.2);
+          background-color: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent);
         }
 
         &::-webkit-scrollbar-track {
@@ -1157,7 +1129,7 @@ button {
     &.apexcharts-theme-light {
       border: none;
       background: var(--whiteColor);
-      box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
+      box-shadow: 0px 4px 20px color-mix(in srgb, var(--appAccentFillColor) 7%, transparent);
 
       .apexcharts-tooltip-title {
         padding: 8px 10px;
@@ -1197,7 +1169,7 @@ button {
   .apexcharts-yaxistooltip {
     border: 0;
     background-color: var(--whiteColor);
-    box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
+    box-shadow: 0px 4px 20px color-mix(in srgb, var(--appAccentFillColor) 7%, transparent);
 
     .apexcharts-xaxistooltip-text {
       color: var(--blackColor);
@@ -1318,7 +1290,7 @@ quill-editor {
         content: '';
         position: absolute;
         border-radius: 50%;
-        background: #a0a0a0;
+        background: var(--appMutedTextColor);
         transform: translateY(-50%);
       }
 
@@ -1403,7 +1375,7 @@ quill-editor {
         }
 
         &::placeholder {
-          color: #a9a9c8;
+          color: var(--appMutedTextColor);
           transition: var(--transition);
         }
 
@@ -1422,7 +1394,7 @@ quill-editor {
     }
 
     button {
-      background-color: var(--heraBlueColor);
+      background-color: var(--appAccentFillColor);
       transition: var(--transition);
       padding: 15px 28px 15px 50px;
       color: var(--whiteColor);
@@ -1447,16 +1419,16 @@ quill-editor {
 
       &:hover {
         color: var(--whiteColor);
-        background-color: var(--aareRiverColor);
+        background-color: var(--appAccentHoverFillColor);
       }
 
       &.gray {
-        background-color: #edeff5;
+        background-color: var(--appMutedSurfaceColor);
         color: var(--blackColor);
         margin-right: 15px;
 
         &:hover {
-          background-color: #edeff5;
+          background-color: var(--appMutedSurfaceColor);
           color: var(--blackColor);
         }
       }
@@ -1472,7 +1444,7 @@ quill-editor {
 
 // Dark Mode
 .dark-theme {
-  background-color: #0d1015;
+  background-color: var(--appCanvasColor);
   color: var(--whiteColor);
 
   .h1,
@@ -1491,15 +1463,15 @@ quill-editor {
   }
 
   p {
-    color: #828690;
+    color: var(--appMutedTextColor);
   }
 
   input {
     color: var(--whiteColor);
-    background-color: #181b20;
+    background-color: var(--appTintSurfaceColor);
 
     &::placeholder {
-      color: rgba(255, 255, 255, 0.5);
+      color: var(--appMutedTextColor);
     }
   }
 
@@ -1520,27 +1492,27 @@ quill-editor {
 
   // Mat Card
   .mat-mdc-card {
-    --mdc-elevated-card-container-color: #14171c;
+    --mdc-elevated-card-container-color: var(--appSurfaceColor);
 
     .mat-mdc-card-subtitle {
-      color: rgba(255, 255, 255, 0.54);
+      color: var(--appMutedTextColor);
     }
 
     &.tagus-card {
       box-shadow: unset;
-      background-color: #14171c !important;
+      background-color: var(--appSurfaceColor) !important;
 
       .mat-mdc-card-header {
         .btn {
-          color: #828690;
+          color: var(--appMutedTextColor);
 
           &::before {
-            color: #828690;
+            color: var(--appMutedTextColor);
           }
         }
 
         .dot-btn {
-          color: #828690;
+          color: var(--appMutedTextColor);
 
           &:hover {
             color: var(--heraBlueColor);
@@ -1548,16 +1520,16 @@ quill-editor {
         }
 
         .sub-title {
-          color: #828690;
+          color: var(--appMutedTextColor);
         }
 
         .search-box {
           .input-search {
-            background-color: #1e2227;
+            background-color: var(--appElevatedSurfaceColor);
             color: var(--whiteColor);
 
             &::placeholder {
-              color: #828690;
+              color: var(--appMutedTextColor);
             }
 
             &:focus {
@@ -1575,7 +1547,7 @@ quill-editor {
         }
 
         &.border-bottom {
-          border-bottom-color: #1f2226;
+          border-bottom-color: var(--appBorderColor);
         }
       }
 
@@ -1590,7 +1562,7 @@ quill-editor {
                         [data-indeterminate='true']
                       )
                       ~ .mdc-checkbox__background {
-                      border-color: #a9a9c8;
+                      border-color: var(--appMutedTextColor);
                     }
                   }
                 }
@@ -1600,8 +1572,8 @@ quill-editor {
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
-                  color: #828690;
-                  border-bottom-color: #1f2226;
+                  color: var(--appMutedTextColor);
+                  border-bottom-color: var(--appBorderColor);
 
                   .mat-mdc-checkbox {
                     .mdc-checkbox {
@@ -1609,20 +1581,20 @@ quill-editor {
                           [data-indeterminate='true']
                         )
                         ~ .mdc-checkbox__background {
-                        border-color: #a9a9c8;
+                        border-color: var(--appMutedTextColor);
                       }
                     }
                   }
 
                   .dot-btn {
                     color: var(--whiteColor);
-                    background-color: #1d2024 !important;
+                    background-color: var(--appMutedFillColor) !important;
                   }
                 }
 
                 &:last-child {
                   .mdc-data-table__cell {
-                    border-bottom-color: #1f2226;
+                    border-bottom-color: var(--appBorderColor);
                   }
                 }
               }
@@ -1630,12 +1602,12 @@ quill-editor {
           }
 
           &::-webkit-scrollbar-thumb {
-            border-color: #1f2226;
-            background-color: rgba(255, 255, 255, 0.2);
+            border-color: var(--appBorderColor);
+            background-color: color-mix(in srgb, var(--whiteColor) 20%, transparent);
           }
 
           &::-webkit-scrollbar-track {
-            background-color: #1f2226;
+            background-color: var(--appBorderColor);
           }
         }
       }
@@ -1643,7 +1615,7 @@ quill-editor {
       .mat-mdc-checkbox {
         &.mat-accent {
           .mdc-form-field {
-            color: #828690;
+            color: var(--appMutedTextColor);
           }
         }
       }
@@ -1655,11 +1627,11 @@ quill-editor {
     .breadcrumb {
       .breadcrumb-item {
         &::before {
-          background: #a0a0a0;
+          background: var(--appMutedTextColor);
         }
 
         a {
-          color: #bdbdbd;
+          color: var(--appMutedTextColor);
 
           &:hover {
             color: var(--heraBlueColor);
@@ -1677,8 +1649,8 @@ quill-editor {
       }
 
       &-text {
-        color: #828690;
-        fill: #828690;
+        color: var(--appMutedTextColor);
+        fill: var(--appMutedTextColor);
       }
 
       &-pie-label {
@@ -1688,15 +1660,15 @@ quill-editor {
 
       &-tooltip {
         &.apexcharts-theme-light {
-          background: #1e2227;
+          background: var(--appElevatedSurfaceColor);
 
           .apexcharts-tooltip-title {
-            background: #0d1015;
+            background: var(--appCanvasColor);
             color: var(--whiteColor);
           }
 
           .apexcharts-tooltip-text {
-            color: #828690;
+            color: var(--appMutedTextColor);
 
             .apexcharts-tooltip-text-y-value {
               color: var(--whiteColor);
@@ -1707,7 +1679,7 @@ quill-editor {
 
       &-xaxistooltip,
       &-yaxistooltip {
-        background-color: #1e2227;
+        background-color: var(--appElevatedSurfaceColor);
 
         .apexcharts-xaxistooltip-text {
           color: var(--whiteColor);
@@ -1720,31 +1692,31 @@ quill-editor {
 
       &-grid-borders {
         line {
-          stroke: rgb(69, 69, 69);
+          stroke: var(--appTextColor);
         }
       }
 
       &-gridlines-horizontal {
         line {
-          stroke: rgb(69, 69, 69);
+          stroke: var(--appTextColor);
         }
       }
 
       &-gridlines-vertical {
         line {
-          stroke: rgb(69, 69, 69);
+          stroke: var(--appTextColor);
         }
       }
 
       &-yaxis {
         line {
-          stroke: rgb(69, 69, 69);
+          stroke: var(--appTextColor);
         }
       }
 
       &-menu {
-        background: #1e2227;
-        border-color: #1f2226;
+        background: var(--appElevatedSurfaceColor);
+        border-color: var(--appBorderColor);
       }
 
       &-menu-icon,
@@ -1760,14 +1732,14 @@ quill-editor {
       &-pie {
         line,
         circle {
-          stroke: rgb(69, 69, 69);
+          stroke: var(--appTextColor);
         }
       }
 
       &-radar-series {
         line,
         polygon {
-          stroke: rgb(69, 69, 69);
+          stroke: var(--appTextColor);
         }
       }
 
@@ -1782,7 +1754,7 @@ quill-editor {
 
     .ql-toolbar {
       &.ql-snow {
-        border-color: #1f2226;
+        border-color: var(--appBorderColor);
       }
     }
 
@@ -1803,14 +1775,14 @@ quill-editor {
 
     .ql-container {
       &.ql-snow {
-        border-color: #1f2226;
+        border-color: var(--appBorderColor);
       }
     }
 
     .ql-editor {
       &.ql-blank {
         &::before {
-          color: rgba(255, 255, 255, 0.6);
+          color: color-mix(in srgb, var(--whiteColor) 60%, transparent);
         }
       }
     }
@@ -1831,7 +1803,7 @@ quill-editor {
       &.mat-mdc-menu-panel {
         .menu-body {
           li {
-            border-bottom-color: rgba(255, 255, 255, 0.15);
+            border-bottom-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
 
             .title {
               span {
@@ -1848,7 +1820,7 @@ quill-editor {
             }
 
             &:hover {
-              background-color: var(--blackColor);
+              background-color: var(--appMutedSurfaceColor);
             }
           }
 
@@ -1862,7 +1834,7 @@ quill-editor {
         }
 
         .menu-footer {
-          border-top-color: rgba(255, 255, 255, 0.2);
+          border-top-color: color-mix(in srgb, var(--whiteColor) 20%, transparent);
         }
       }
     }
@@ -1877,7 +1849,7 @@ quill-editor {
               color: var(--whiteColor);
 
               &:hover {
-                background-color: var(--blackColor);
+                background-color: var(--appMutedSurfaceColor);
               }
             }
           }
@@ -1895,7 +1867,7 @@ quill-editor {
               color: var(--whiteColor);
 
               &:hover {
-                background-color: var(--blackColor);
+                background-color: var(--appMutedSurfaceColor);
               }
             }
           }
@@ -1907,9 +1879,9 @@ quill-editor {
   .monthMenu {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
-        background-color: #0d1015;
-        border-color: rgba(255, 255, 255, 0.12);
-        box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 28px;
+        background-color: var(--appCanvasColor);
+        border-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+        box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 45%, transparent) 0px 10px 28px;
 
         .mat-mdc-menu-content {
           a,
@@ -1921,11 +1893,11 @@ quill-editor {
             }
 
             i {
-              color: #828690;
+              color: var(--appMutedTextColor);
             }
 
             &:hover {
-              background-color: rgba(52, 84, 209, 0.12);
+              background-color: color-mix(in srgb, var(--appAccentFillColor) 12%, transparent);
 
               .mdc-list-item__primary-text {
                 color: var(--heraBlueColor);
@@ -1941,20 +1913,20 @@ quill-editor {
         &.dotMenu {
           .mat-mdc-menu-content {
             .mat-divider {
-              border-top-color: rgba(255, 255, 255, 0.2);
+              border-top-color: color-mix(in srgb, var(--whiteColor) 20%, transparent);
             }
 
             .menu-item--danger {
               i {
-                color: #ee368c;
+                color: var(--appNegativeColor);
               }
 
               &:hover {
-                background-color: rgba(238, 54, 140, 0.14);
+                background-color: color-mix(in srgb, var(--appNegativeColor) 14%, transparent);
 
                 .mdc-list-item__primary-text,
                 i {
-                  color: #ee368c;
+                  color: var(--appNegativeColor);
                 }
               }
             }
@@ -1967,13 +1939,13 @@ quill-editor {
   .filter-bar-menu {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
-        background-color: #0d1015;
-        border-color: rgba(255, 255, 255, 0.12);
-        box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 28px;
+        background-color: var(--appCanvasColor);
+        border-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+        box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 45%, transparent) 0px 10px 28px;
 
         .filter-bar__header {
-          background-color: #15181d;
-          border-bottom-color: rgba(255, 255, 255, 0.08);
+          background-color: var(--appSurfaceColor);
+          border-bottom-color: color-mix(in srgb, var(--whiteColor) 8%, transparent);
         }
 
         .filter-bar__header-title {
@@ -1981,7 +1953,7 @@ quill-editor {
         }
 
         .filter-bar__label {
-          color: #a9a9c8;
+          color: var(--appMutedTextColor);
         }
 
         .filter-bar__field.is-active .filter-bar__label {
@@ -1989,13 +1961,13 @@ quill-editor {
         }
 
         .filter-bar__footer {
-          border-top-color: rgba(255, 255, 255, 0.08);
+          border-top-color: color-mix(in srgb, var(--whiteColor) 8%, transparent);
         }
 
         .filter-bar__clear {
           background-color: transparent;
-          border-color: rgba(255, 255, 255, 0.15);
-          color: #828690;
+          border-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
+          color: var(--appMutedTextColor);
 
           &:not(:disabled):hover {
             border-color: var(--heraBlueColor);
@@ -2004,8 +1976,8 @@ quill-editor {
         }
 
         .tagus-form-group .mat-mdc-text-field-wrapper {
-          background-color: #1e2227;
-          border-color: rgba(255, 255, 255, 0.15);
+          background-color: var(--appElevatedSurfaceColor);
+          border-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
         }
 
         .tagus-form-group {
@@ -2017,7 +1989,7 @@ quill-editor {
 
           .mat-mdc-select-placeholder,
           input.mat-mdc-input-element::placeholder {
-            color: #828690;
+            color: var(--appMutedTextColor);
           }
         }
       }
@@ -2026,16 +1998,16 @@ quill-editor {
 
   .filter-bar-select-panel {
     &.mat-mdc-select-panel {
-      background-color: #0d1015;
-      border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: rgba(0, 0, 0, 0.45) 0px 10px 28px;
+      background-color: var(--appCanvasColor);
+      border-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 45%, transparent) 0px 10px 28px;
     }
   }
 
   // Create Dialog Box
   .create-dialog-box {
     .title {
-      background: var(--blackColor);
+      background: var(--appMutedSurfaceColor);
 
       .close-btn {
         color: var(--whiteColor);
@@ -2054,7 +2026,7 @@ quill-editor {
 
         .input-control {
           color: var(--whiteColor);
-          border-color: rgba(255, 255, 255, 0.15);
+          border-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
 
           &::placeholder {
             color: var(--whiteColor);
@@ -3655,7 +3627,7 @@ select:focus-visible,
 
   html,
   body {
-    background: #fff !important;
+    background: var(--appPrintSurfaceColor) !important;
     overflow: visible !important;
   }
 
@@ -3709,8 +3681,8 @@ select:focus-visible,
     .invoice-detail__overview-sections .mat-expansion-panel,
     .invoice-detail__overview-sections .mat-expansion-panel-content,
     .invoice-detail__overview-sections .mat-expansion-panel-body {
-      background: #fff !important;
-      color: #111 !important;
+      background: var(--appPrintSurfaceColor) !important;
+      color: var(--appPrintTextColor) !important;
       box-shadow: none !important;
       border: none !important;
       padding: 0 !important;
@@ -3729,8 +3701,8 @@ select:focus-visible,
     .app-detail-tabs__panel {
       border: none !important;
       box-shadow: none !important;
-      background: #fff !important;
-      color: #111 !important;
+      background: var(--appPrintSurfaceColor) !important;
+      color: var(--appPrintTextColor) !important;
       padding: 0 !important;
       margin: 0 !important;
     } /* Document masthead, rebuilt in CSS: tenant legal name + invoice
@@ -3750,41 +3722,41 @@ select:focus-visible,
 
     .invoice-parties__masthead {
       border: none !important;
-      border-block-end: 2px solid #111 !important;
+      border-block-end: 2px solid var(--appPrintTextColor) !important;
       border-radius: 0 !important;
-      background: #fff !important;
+      background: var(--appPrintSurfaceColor) !important;
       padding: 0 0 10px !important;
       margin: 0 0 14px !important;
     }
 
     .invoice-parties__masthead-label {
-      color: #555 !important;
+      color: var(--appPrintMutedColor) !important;
       font-size: 9px !important;
     }
 
     .invoice-parties__masthead-value {
-      color: #111 !important;
+      color: var(--appPrintTextColor) !important;
       font-size: 13px !important;
     }
 
     .invoice-parties__card {
       border: none;
       border-radius: 0;
-      background: #fff !important;
+      background: var(--appPrintSurfaceColor) !important;
       padding: 0 0 10px;
     }
 
     .invoice-parties__role {
-      color: #666 !important;
+      color: var(--appPrintMutedColor) !important;
     }
 
     .invoice-parties__name {
-      color: #111 !important;
+      color: var(--appPrintTextColor) !important;
       font-size: 15px !important;
     }
 
     .invoice-parties__line {
-      color: #333 !important;
+      color: var(--appPrintTextColor) !important;
       font-size: 11.5px !important;
     }
 
@@ -3803,7 +3775,7 @@ select:focus-visible,
       max-width: 100% !important;
       table-layout: fixed !important;
       font-size: 10.5px !important;
-      color: #111 !important;
+      color: var(--appPrintTextColor) !important;
       border-collapse: collapse !important;
     }
 
@@ -3815,23 +3787,23 @@ select:focus-visible,
     }
 
     thead th {
-      border-block-end: 1.5px solid #111 !important;
-      color: #111 !important;
-      background: #fff !important;
+      border-block-end: 1.5px solid var(--appPrintTextColor) !important;
+      color: var(--appPrintTextColor) !important;
+      background: var(--appPrintSurfaceColor) !important;
       padding: 5px 6px !important;
       white-space: nowrap !important;
     }
 
     tbody td {
-      border-block-end: 1px solid #e2e2e2 !important;
+      border-block-end: 1px solid var(--appPrintBorderColor) !important;
       padding: 5px 6px !important;
-      background: #fff !important;
-      color: #111 !important;
+      background: var(--appPrintSurfaceColor) !important;
+      color: var(--appPrintTextColor) !important;
     }
 
     tbody tr {
       break-inside: avoid;
-      background: #fff !important;
+      background: var(--appPrintSurfaceColor) !important;
     } /* The items table collapses to stacked cards under a 767px media
            query; print is always sheet-like, so flip the pair back. */
 
@@ -3853,14 +3825,14 @@ select:focus-visible,
 
     .invoice-summary__row {
       padding: 3px 0 !important;
-      border-block-end: 1px solid #eee !important;
+      border-block-end: 1px solid var(--appPrintBorderColor) !important;
 
       dt {
-        color: #444 !important;
+        color: var(--appPrintTextColor) !important;
       }
 
       dd {
-        color: #111 !important;
+        color: var(--appPrintTextColor) !important;
       }
     }
 
@@ -3869,18 +3841,36 @@ select:focus-visible,
     }
 
     .invoice-summary__due {
-      background: #f2f2f2 !important;
+      background: var(--appPrintInsetColor) !important;
       border-radius: 0 !important;
       padding: 6px 8px !important;
 
       .invoice-summary__due-label > span:first-child,
       dd {
-        color: #111 !important;
+        color: var(--appPrintTextColor) !important;
       }
 
       .invoice-summary__due-note {
-        color: #555 !important;
+        color: var(--appPrintMutedColor) !important;
       }
     }
   }
+}
+
+// Match Material's semantic roles to the same runtime theme tokens.
+body {
+  @include mat.theme-overrides(
+    (
+      primary: var(--appLinkColor),
+      on-primary: var(--appMaterialOnPrimaryColor),
+      primary-container: var(--appPrimarySoftColor),
+      on-primary-container: var(--appLinkColor),
+      surface: var(--appSurfaceColor),
+      on-surface: var(--appHeadingColor),
+      on-surface-variant: var(--appTextColor),
+      outline: var(--appControlBorderColor),
+      error: var(--appNegativeColor),
+      on-error: var(--appMaterialOnErrorColor),
+    )
+  );
 }

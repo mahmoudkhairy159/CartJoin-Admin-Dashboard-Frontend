@@ -57,7 +57,7 @@
       cursor: pointer;
       margin-right: 18px;
       font-size: 17px !important;
-      background-color: #f5f5f9;
+      background-color: var(--appMutedSurfaceColor);
       color: var(--paragraphColor);
       transition: var(--transition);
 
@@ -86,7 +86,7 @@
       width: 300px;
 
       .input-search {
-        background-color: #f5f7fa;
+        background-color: var(--appMutedSurfaceColor);
         padding: 0 20px 2px 20px;
         color: var(--blackColor);
         outline: 0 !important;
@@ -105,7 +105,7 @@
         border: 0;
 
         &::placeholder {
-          color: #a9a9c8;
+          color: var(--appMutedTextColor);
           transition: var(--transition);
         }
 
@@ -150,7 +150,7 @@
         cursor: pointer;
         color: var(--blackColor);
         font-size: 19px !important;
-        background-color: #f5f5f9;
+        background-color: var(--appMutedSurfaceColor);
         transition: var(--transition);
 
         i,
@@ -184,7 +184,7 @@
             content: '';
             border-radius: 50%;
             position: absolute;
-            background: #ff5e6f;
+            background: var(--appNegativeColor);
           }
 
           &::after {
@@ -203,7 +203,7 @@
       }
 
       .date-btn {
-        border: 1px solid #e2e8f0;
+        border: 1px solid var(--appBorderColor);
         border-radius: 4px;
         font-size: 15px;
         padding: {
@@ -237,7 +237,7 @@
           max-width: 240px;
           padding: 9px 12px 9px 15px;
           background-color: transparent;
-          border: 1px solid #e2e8f0;
+          border: 1px solid var(--appBorderColor);
           border-radius: 4px;
           font-size: 15px;
           font-family: inherit;
@@ -271,7 +271,7 @@
           overflow: hidden;
           border-radius: 50%;
           color: var(--whiteColor);
-          background-color: var(--heraBlueColor);
+          background-color: var(--appAccentFillColor);
           font-size: 10px;
           font-weight: 700;
           line-height: 1;
@@ -308,7 +308,7 @@
           padding: 0 8px;
           margin-inline-start: -1px;
           background-color: transparent;
-          border: 1px solid #e2e8f0;
+          border: 1px solid var(--appBorderColor);
           border-inline-start: 0;
           border-start-end-radius: 4px;
           border-end-end-radius: 4px;
@@ -354,7 +354,7 @@
           position: absolute;
           transform: translateY(-50%);
           color: var(--whiteColor);
-          background-color: var(--heraBlueColor);
+          background-color: var(--appAccentFillColor);
           font-size: 15px;
           font-weight: 700;
           margin-top: 0;
@@ -443,19 +443,19 @@
       }
 
       .menu-btn {
-        background-color: #1e2227;
-        color: #828690;
+        background-color: var(--appElevatedSurfaceColor);
+        color: var(--appMutedTextColor);
       }
 
       .search-box {
         width: 300px;
 
         .input-search {
-          background-color: #1e2227;
+          background-color: var(--appElevatedSurfaceColor);
           color: var(--whiteColor);
 
           &::placeholder {
-            color: #828690;
+            color: var(--appMutedTextColor);
           }
 
           &:focus {
@@ -477,21 +477,21 @@
       li {
         .btn {
           color: var(--whiteColor);
-          background-color: #1e2227;
+          background-color: var(--appElevatedSurfaceColor);
         }
 
         .date-btn {
-          border-color: #1f2226;
+          border-color: var(--appBorderColor);
         }
 
         .tenant-scope {
           .tenant-scope-btn,
           .tenant-scope-clear {
-            border-color: #1f2226;
+            border-color: var(--appBorderColor);
           }
 
           .tenant-scope-clear {
-            color: rgba(255, 255, 255, 0.7);
+            color: color-mix(in srgb, var(--whiteColor) 70%, transparent);
           }
         }
 
@@ -508,7 +508,7 @@
     }
 
     &.bg-white {
-      background-color: #14171c !important;
+      background-color: var(--appSurfaceColor) !important;
     }
 
     &.card-borderd-theme {
@@ -525,19 +525,19 @@
       }
 
       .menu-btn {
-        background-color: #1e2227;
-        color: #828690;
+        background-color: var(--appElevatedSurfaceColor);
+        color: var(--appMutedTextColor);
       }
 
       .search-box {
         width: 300px;
 
         .input-search {
-          background-color: #1e2227;
+          background-color: var(--appElevatedSurfaceColor);
           color: var(--whiteColor);
 
           &::placeholder {
-            color: #828690;
+            color: var(--appMutedTextColor);
           }
 
           &:focus {
@@ -559,21 +559,21 @@
       li {
         .btn {
           color: var(--whiteColor);
-          background-color: #1e2227;
+          background-color: var(--appElevatedSurfaceColor);
         }
 
         .date-btn {
-          border-color: #1f2226;
+          border-color: var(--appBorderColor);
         }
 
         .tenant-scope {
           .tenant-scope-btn,
           .tenant-scope-clear {
-            border-color: #1f2226;
+            border-color: var(--appBorderColor);
           }
 
           .tenant-scope-clear {
-            color: rgba(255, 255, 255, 0.7);
+            color: color-mix(in srgb, var(--whiteColor) 70%, transparent);
           }
         }
 

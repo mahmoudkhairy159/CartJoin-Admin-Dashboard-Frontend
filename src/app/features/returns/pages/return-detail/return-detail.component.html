@@ -147,12 +147,12 @@
           </ng-template>
           <ng-template appDataTableCell="shipped_at" let-row>
             <bdi dir="ltr">
-              {{ row.shipped_at ? (row.shipped_at | localDateTime) : emptyValue() }}
+              <app-relative-date [value]="row.shipped_at" [empty]="emptyValue()" />
             </bdi>
           </ng-template>
           <ng-template appDataTableCell="received_at" let-row>
             <bdi dir="ltr">
-              {{ row.received_at ? (row.received_at | localDateTime) : emptyValue() }}
+              <app-relative-date [value]="row.received_at" [empty]="emptyValue()" />
             </bdi>
           </ng-template>
         </app-data-table>
@@ -179,359 +179,407 @@
 
     <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="return-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="return-detail__content">
-            <!--
+        <app-return-detail-summary
+          [record]="current"
+          [statusLabels]="statusLabels()"
+          [statusTone]="statusVariant(current.status)"
+          [emptyValue]="emptyValue()"
+        />
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="return-detail__content app-detail-main-stack">
+                <!--
               1. Identity and the decisions humans made. Timestamps deliberately
                  live in the Lifecycle card below so their dashes do not dilute
                  this one.
             -->
-            <app-info-card [title]="'returns.detail.summary' | translate">
-              <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'table.columns.id' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.id }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.columns.returnNumber' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.return_number }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.columns.tenant' | translate }}</dt>
-                  <dd>
-                    <app-entity-link
-                      type="tenant"
-                      [id]="current.tenant_id"
-                      [name]="tenantLabel(current)"
-                    />
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.columns.status' | translate }}</dt>
-                  <dd>
-                    @if (current.status !== null && current.status !== undefined) {
-                      <app-status-chip
-                        [value]="current.status"
-                        [labelMap]="statusLabels()"
-                        [variant]="statusVariant(current.status)"
-                      />
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.columns.refundMethod' | translate }}</dt>
-                  <dd>
-                    <bdi dir="auto">{{ refundMethodLabel(current) }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.detail.summaryFields.quantities' | translate }}</dt>
-                  <dd>
-                    <!--
+                <app-info-card [title]="'returns.detail.summary' | translate">
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'returns.columns.returnNumber' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ current.return_number }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.columns.tenant' | translate }}</dt>
+                      <dd>
+                        <app-entity-link
+                          type="tenant"
+                          [id]="current.tenant_id"
+                          [name]="tenantLabel(current)"
+                        />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.columns.status' | translate }}</dt>
+                      <dd>
+                        @if (current.status !== null && current.status !== undefined) {
+                          <app-status-chip
+                            [value]="current.status"
+                            [labelMap]="statusLabels()"
+                            [variant]="statusVariant(current.status)"
+                          />
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.columns.refundMethod' | translate }}</dt>
+                      <dd>
+                        <bdi dir="auto">{{ refundMethodLabel(current) }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.detail.summaryFields.quantities' | translate }}</dt>
+                      <dd>
+                        <!--
                       Quantities are integers — the only totals this module
                       computes. No money total exists or may be derived.
                     -->
-                    <bdi dir="ltr">
-                      {{ current.quantity_received_total ?? 0 }} /
-                      {{ current.quantity_requested_total ?? 0 }}
-                    </bdi>
-                    <span class="return-detail__fact-meta" dir="auto">
-                      {{ 'returns.detail.summaryFields.quantitiesHint' | translate }}
-                    </span>
-                  </dd>
-                </div>
-                @if (current.reason) {
-                  <div>
-                    <dt>{{ 'returns.detail.notes.customerReason' | translate }}</dt>
-                    <dd dir="auto">{{ current.reason }}</dd>
-                  </div>
-                }
-                @if (current.notes) {
-                  <div>
-                    <dt>{{ 'returns.detail.notes.customerNotes' | translate }}</dt>
-                    <dd dir="auto">{{ current.notes }}</dd>
-                  </div>
-                }
-                @if (current.rejection_reason) {
-                  <div>
-                    <dt>{{ 'returns.detail.notes.tenantRejectionReason' | translate }}</dt>
-                    <dd dir="auto">{{ current.rejection_reason }}</dd>
-                  </div>
-                }
-              </ng-container>
-            </app-info-card>
+                        <bdi dir="ltr">
+                          {{ current.quantity_received_total ?? 0 }} /
+                          {{ current.quantity_requested_total ?? 0 }}
+                        </bdi>
+                        <span class="return-detail__fact-meta" dir="auto">
+                          {{ 'returns.detail.summaryFields.quantitiesHint' | translate }}
+                        </span>
+                      </dd>
+                    </div>
+                    @if (current.reason) {
+                      <div>
+                        <dt>{{ 'returns.detail.notes.customerReason' | translate }}</dt>
+                        <dd dir="auto">{{ current.reason }}</dd>
+                      </div>
+                    }
+                    @if (current.notes) {
+                      <div>
+                        <dt>{{ 'returns.detail.notes.customerNotes' | translate }}</dt>
+                        <dd dir="auto">{{ current.notes }}</dd>
+                      </div>
+                    }
+                    @if (current.rejection_reason) {
+                      <div>
+                        <dt>{{ 'returns.detail.notes.tenantRejectionReason' | translate }}</dt>
+                        <dd dir="auto">{{ current.rejection_reason }}</dd>
+                      </div>
+                    }
+                  </ng-container>
+                </app-info-card>
 
-            <!--
+                <!--
               2. Every related record as a readable, permission-gated link —
                  never a raw foreign key.
             -->
-            <app-info-card
-              [title]="'returns.detail.related.title' | translate"
-              data-testid="return-related-records"
-            >
-              <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'returns.columns.order' | translate }}</dt>
-                  <dd>
-                    <app-entity-link
-                      type="order"
-                      [id]="current.order_id"
-                      [name]="orderLabel(current)"
-                    />
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.detail.related.invoice' | translate }}</dt>
-                  <dd>
-                    <!--
+                <app-info-card
+                  [title]="'returns.detail.related.title' | translate"
+                  data-testid="return-related-records"
+                >
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'returns.columns.order' | translate }}</dt>
+                      <dd>
+                        <app-entity-link
+                          type="order"
+                          [id]="current.order_id"
+                          [name]="orderLabel(current)"
+                        />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.detail.related.invoice' | translate }}</dt>
+                      <dd>
+                        <!--
                       Reached through `orders.invoice_id` — there is no
                       `return_requests.invoice_id`. An order placed before the
                       invoice module landed simply has none.
                     -->
-                    @if (current.invoice; as invoice) {
-                      <app-entity-link
-                        type="invoice"
-                        [id]="invoice.id"
-                        [name]="invoiceLabel(current)"
-                      />
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.columns.customer' | translate }}</dt>
-                  <dd>
-                    <app-entity-link
-                      type="user"
-                      [id]="current.user_id"
-                      [name]="customerLabel(current)"
-                    />
-                    @if (current.customer?.email) {
-                      <span class="return-detail__fact-meta">
-                        <bdi dir="ltr">{{ current.customer!.email }}</bdi>
-                      </span>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.detail.related.vendor' | translate }}</dt>
-                  <dd>
-                    <!-- Null vendor = platform-owned, said explicitly. -->
-                    @if (current.vendor; as vendor) {
-                      <app-entity-link
-                        type="vendor"
-                        [id]="vendor.id"
-                        [name]="vendor.name ?? null"
-                      />
-                    } @else {
-                      <bdi dir="auto">{{ vendorLabel(current) }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.detail.related.currency' | translate }}</dt>
-                  <dd>
-                    @if (current.currency; as currency) {
-                      <app-entity-link
-                        type="currency"
-                        [id]="currency.id"
-                        [name]="currencyLabel(current)"
-                      />
-                      @if (currency.name) {
-                        <span class="return-detail__fact-meta" dir="auto">{{ currency.name }}</span>
-                      }
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.detail.related.payment' | translate }}</dt>
-                  <dd>
-                    <!--
+                        @if (current.invoice; as invoice) {
+                          <app-entity-link
+                            type="invoice"
+                            [id]="invoice.id"
+                            [name]="invoiceLabel(current)"
+                          />
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.columns.customer' | translate }}</dt>
+                      <dd>
+                        <app-entity-link
+                          type="user"
+                          [id]="current.user_id"
+                          [name]="customerLabel(current)"
+                        />
+                        @if (current.customer?.email) {
+                          <span class="return-detail__fact-meta">
+                            <bdi dir="ltr">{{ current.customer!.email }}</bdi>
+                          </span>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.detail.related.vendor' | translate }}</dt>
+                      <dd>
+                        <!-- Null vendor = platform-owned, said explicitly. -->
+                        @if (current.vendor; as vendor) {
+                          <app-entity-link
+                            type="vendor"
+                            [id]="vendor.id"
+                            [name]="vendor.name ?? null"
+                          />
+                        } @else {
+                          <bdi dir="auto">{{ vendorLabel(current) }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.detail.related.currency' | translate }}</dt>
+                      <dd>
+                        @if (current.currency; as currency) {
+                          <app-entity-link
+                            type="currency"
+                            [id]="currency.id"
+                            [name]="currencyLabel(current)"
+                          />
+                          @if (currency.name) {
+                            <span class="return-detail__fact-meta" dir="auto">{{
+                              currency.name
+                            }}</span>
+                          }
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.detail.related.payment' | translate }}</dt>
+                      <dd>
+                        <!--
                       Payments carry no display number — the muted `#id` is the
                       documented fallback of the shared label treatment.
                     -->
-                    @if (primaryPayment(); as payment) {
-                      <app-entity-link type="payment" [id]="payment.id">
-                        <app-entity-label [id]="payment.id" />
-                      </app-entity-link>
-                      <span class="return-detail__fact-meta">
-                        <bdi dir="ltr">{{ payment.amount }}</bdi>
-                      </span>
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.detail.related.refund' | translate }}</dt>
-                  <dd>
-                    <!--
+                        @if (primaryPayment(); as payment) {
+                          <app-entity-link type="payment" [id]="payment.id">
+                            <app-entity-label [id]="payment.id" />
+                          </app-entity-link>
+                          <span class="return-detail__fact-meta">
+                            <bdi dir="ltr">{{ payment.amount }}</bdi>
+                          </span>
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.detail.related.refund' | translate }}</dt>
+                      <dd>
+                        <!--
                       The ONLY actually-refunded figures on this screen. They
                       belong to the Refund module and are rendered verbatim.
                     -->
-                    @if (refunds().length > 0) {
-                      <div class="return-detail__refunds">
-                        @for (refund of refunds(); track refund.id) {
-                          <span class="return-detail__refund">
-                            <app-entity-link type="refund" [id]="refund.id">
-                              <app-entity-label [id]="refund.id" />
-                            </app-entity-link>
-                            <bdi dir="ltr" class="return-detail__refund-amount">{{
-                              refund.amount
-                            }}</bdi>
-                            <app-status-chip
-                              [value]="refund.status"
-                              [labelMap]="refundStatusLabels()"
-                              [variant]="refundStatusVariant(refund.status)"
-                            />
-                          </span>
+                        @if (refunds().length > 0) {
+                          <div class="return-detail__refunds">
+                            @for (refund of refunds(); track refund.id) {
+                              <span class="return-detail__refund">
+                                <app-entity-link type="refund" [id]="refund.id">
+                                  <app-entity-label [id]="refund.id" />
+                                </app-entity-link>
+                                <bdi dir="ltr" class="return-detail__refund-amount">{{
+                                  refund.amount
+                                }}</bdi>
+                                <app-status-chip
+                                  [value]="refund.status"
+                                  [labelMap]="refundStatusLabels()"
+                                  [variant]="refundStatusVariant(refund.status)"
+                                />
+                              </span>
+                            }
+                          </div>
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
                         }
-                      </div>
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.detail.related.exchangeOrder' | translate }}</dt>
-                  <dd>
-                    @if (current.exchange_order_id) {
-                      <app-entity-link
-                        type="order"
-                        [id]="current.exchange_order_id"
-                        [name]="exchangeOrderLabel(current)"
-                      />
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'returns.detail.approvedBy' | translate }}</dt>
-                  <dd>
-                    @if (current.approved_by_id || current.approved_by) {
-                      @if (approverType(current); as approvedByType) {
-                        <app-entity-link
-                          [type]="approvedByType"
-                          [id]="current.approved_by?.id ?? current.approved_by_id"
-                        >
-                          <bdi dir="auto">{{ approverLabel(current) }}</bdi>
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ approverLabel(current) }}</bdi>
-                      }
-                      @if (
-                        actorKindLabel(current.approved_by?.type ?? current.approved_by_type);
-                        as kind
-                      ) {
-                        <span class="return-detail__fact-meta" dir="auto">{{ kind }}</span>
-                      }
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-              </ng-container>
-            </app-info-card>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.detail.related.exchangeOrder' | translate }}</dt>
+                      <dd>
+                        @if (current.exchange_order_id) {
+                          <app-entity-link
+                            type="order"
+                            [id]="current.exchange_order_id"
+                            [name]="exchangeOrderLabel(current)"
+                          />
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'returns.detail.approvedBy' | translate }}</dt>
+                      <dd>
+                        @if (current.approved_by_id || current.approved_by) {
+                          @if (approverType(current); as approvedByType) {
+                            <app-entity-link
+                              [type]="approvedByType"
+                              [id]="current.approved_by?.id ?? current.approved_by_id"
+                            >
+                              <bdi dir="auto">{{ approverLabel(current) }}</bdi>
+                            </app-entity-link>
+                          } @else {
+                            <bdi dir="auto">{{ approverLabel(current) }}</bdi>
+                          }
+                          @if (
+                            actorKindLabel(current.approved_by?.type ?? current.approved_by_type);
+                            as kind
+                          ) {
+                            <span class="return-detail__fact-meta" dir="auto">{{ kind }}</span>
+                          }
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                  </ng-container>
+                </app-info-card>
 
-            <!--
+                <!--
               3. The order's own figures. Labelled as the ORDER's, because the
                  return itself has no money column at all — and nothing here is
                  computed.
             -->
-            @if (current.order; as order) {
-              <app-info-card
-                [title]="'returns.detail.orderSnapshot.title' | translate"
-                data-testid="return-order-snapshot"
-              >
-                <ng-container infoCardRow>
-                  <div>
-                    <dt>{{ 'returns.detail.orderSnapshot.grandTotal' | translate }}</dt>
-                    <dd>
-                      <bdi dir="ltr" class="return-detail__amount">{{ order.grand_total }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'returns.detail.orderSnapshot.refundedTotal' | translate }}</dt>
-                    <dd>
-                      <bdi dir="ltr" class="return-detail__amount">{{ order.refunded_total }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'returns.detail.orderSnapshot.orderStatus' | translate }}</dt>
-                    <dd>
-                      @if (order.status) {
-                        <app-status-chip
-                          [value]="order.status"
-                          [labelMap]="orderStatusLabels()"
-                          [variant]="orderStatusVariant(order.status)"
-                        />
-                      } @else {
-                        <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                      }
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'returns.detail.orderSnapshot.paymentStatus' | translate }}</dt>
-                    <dd>
-                      @if (order.payment_status) {
-                        <app-status-chip
-                          [value]="order.payment_status"
-                          [labelMap]="orderPaymentStatusLabels()"
-                          [variant]="orderPaymentStatusVariant(order.payment_status)"
-                        />
-                      } @else {
-                        <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                      }
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'returns.detail.orderSnapshot.shippingStatus' | translate }}</dt>
-                    <dd>
-                      @if (order.shipping_status) {
-                        <app-status-chip
-                          [value]="order.shipping_status"
-                          [labelMap]="orderShippingStatusLabels()"
-                          [variant]="orderShippingStatusVariant(order.shipping_status)"
-                        />
-                      } @else {
-                        <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                      }
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'returns.detail.orderSnapshot.placedAt' | translate }}</dt>
-                    <dd>
-                      <bdi dir="ltr">
-                        {{ order.placed_at ? (order.placed_at | localDateTime) : emptyValue() }}
-                      </bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{{ 'returns.detail.orderSnapshot.paidAt' | translate }}</dt>
-                    <dd>
-                      <bdi dir="ltr">
-                        {{ order.paid_at ? (order.paid_at | localDateTime) : emptyValue() }}
-                      </bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-                <p class="return-detail__card-hint" dir="auto">
-                  {{ 'returns.detail.orderSnapshot.hint' | translate }}
-                </p>
-              </app-info-card>
-            }
+                @if (current.order; as order) {
+                  <app-info-card
+                    [title]="'returns.detail.orderSnapshot.title' | translate"
+                    data-testid="return-order-snapshot"
+                  >
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt>{{ 'returns.detail.orderSnapshot.grandTotal' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr" class="return-detail__amount">{{ order.grand_total }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'returns.detail.orderSnapshot.refundedTotal' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr" class="return-detail__amount">{{
+                            order.refunded_total
+                          }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'returns.detail.orderSnapshot.orderStatus' | translate }}</dt>
+                        <dd>
+                          @if (order.status) {
+                            <app-status-chip
+                              [value]="order.status"
+                              [labelMap]="orderStatusLabels()"
+                              [variant]="orderStatusVariant(order.status)"
+                            />
+                          } @else {
+                            <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                          }
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'returns.detail.orderSnapshot.paymentStatus' | translate }}</dt>
+                        <dd>
+                          @if (order.payment_status) {
+                            <app-status-chip
+                              [value]="order.payment_status"
+                              [labelMap]="orderPaymentStatusLabels()"
+                              [variant]="orderPaymentStatusVariant(order.payment_status)"
+                            />
+                          } @else {
+                            <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                          }
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'returns.detail.orderSnapshot.shippingStatus' | translate }}</dt>
+                        <dd>
+                          @if (order.shipping_status) {
+                            <app-status-chip
+                              [value]="order.shipping_status"
+                              [labelMap]="orderShippingStatusLabels()"
+                              [variant]="orderShippingStatusVariant(order.shipping_status)"
+                            />
+                          } @else {
+                            <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                          }
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'returns.detail.orderSnapshot.placedAt' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr">
+                            <app-relative-date [value]="order.placed_at" [empty]="emptyValue()" />
+                          </bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'returns.detail.orderSnapshot.paidAt' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr">
+                            <app-relative-date [value]="order.paid_at" [empty]="emptyValue()" />
+                          </bdi>
+                        </dd>
+                      </div>
+                    </ng-container>
+                    <p class="return-detail__card-hint" dir="auto">
+                      {{ 'returns.detail.orderSnapshot.hint' | translate }}
+                    </p>
+                  </app-info-card>
+                }
 
-            <!-- 4. Every timestamp in one place, in lifecycle order. -->
+                <!-- 4. Every timestamp in one place, in lifecycle order. -->
+
+                <!--
+              5. The three dedicated tabs, re-projected here so the overview is
+                 a complete read without a click (Orders/Refunds pattern). Same
+                 templates, no duplicated markup. The counts themselves live on
+                 the tab labels rendered by `app-detail-tabs`.
+            -->
+                <mat-accordion class="return-detail__overview-sections" multi>
+                  <mat-expansion-panel expanded data-testid="return-overview-items">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                        {{ 'returns.detail.tabs.items' | translate }}
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="itemsContent" />
+                  </mat-expansion-panel>
+
+                  <mat-expansion-panel data-testid="return-overview-shipments">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-truck-line" aria-hidden="true"></i>
+                        {{ 'returns.detail.tabs.shipments' | translate }}
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="shipmentsContent" />
+                  </mat-expansion-panel>
+
+                  <mat-expansion-panel data-testid="return-overview-timeline">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-time-line" aria-hidden="true"></i>
+                        {{ 'returns.detail.tabs.timeline' | translate }}
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="timelineContent" />
+                  </mat-expansion-panel>
+                </mat-accordion>
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
             <app-info-card
               [title]="'returns.detail.lifecycle.title' | translate"
               data-testid="return-lifecycle"
@@ -541,9 +589,7 @@
                   <dt>{{ 'returns.columns.approvedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{
-                        current.approved_at ? (current.approved_at | localDateTime) : emptyValue()
-                      }}
+                      <app-relative-date [value]="current.approved_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
@@ -551,9 +597,7 @@
                   <dt>{{ 'returns.columns.rejectedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{
-                        current.rejected_at ? (current.rejected_at | localDateTime) : emptyValue()
-                      }}
+                      <app-relative-date [value]="current.rejected_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
@@ -561,9 +605,7 @@
                   <dt>{{ 'returns.columns.receivedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{
-                        current.received_at ? (current.received_at | localDateTime) : emptyValue()
-                      }}
+                      <app-relative-date [value]="current.received_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
@@ -571,9 +613,7 @@
                   <dt>{{ 'returns.columns.restockedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{
-                        current.restocked_at ? (current.restocked_at | localDateTime) : emptyValue()
-                      }}
+                      <app-relative-date [value]="current.restocked_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
@@ -581,66 +621,27 @@
                   <dt>{{ 'returns.columns.refundedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{
-                        current.refunded_at ? (current.refunded_at | localDateTime) : emptyValue()
-                      }}
+                      <app-relative-date [value]="current.refunded_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
                 <div>
                   <dt>{{ 'returns.columns.createdAt' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
                   </dd>
                 </div>
                 <div>
                   <dt>{{ 'returns.columns.updatedAt' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
                   </dd>
                 </div>
               </ng-container>
             </app-info-card>
-
-            <!--
-              5. The three dedicated tabs, re-projected here so the overview is
-                 a complete read without a click (Orders/Refunds pattern). Same
-                 templates, no duplicated markup. The counts themselves live on
-                 the tab labels rendered by `app-detail-tabs`.
-            -->
-            <mat-accordion class="return-detail__overview-sections" multi>
-              <mat-expansion-panel expanded data-testid="return-overview-items">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
-                    {{ 'returns.detail.tabs.items' | translate }}
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <ng-container [ngTemplateOutlet]="itemsContent" />
-              </mat-expansion-panel>
-
-              <mat-expansion-panel data-testid="return-overview-shipments">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-truck-line" aria-hidden="true"></i>
-                    {{ 'returns.detail.tabs.shipments' | translate }}
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <ng-container [ngTemplateOutlet]="shipmentsContent" />
-              </mat-expansion-panel>
-
-              <mat-expansion-panel data-testid="return-overview-timeline">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-time-line" aria-hidden="true"></i>
-                    {{ 'returns.detail.tabs.timeline' | translate }}
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <ng-container [ngTemplateOutlet]="timelineContent" />
-              </mat-expansion-panel>
-            </mat-accordion>
-          </div>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="items">

@@ -1,3 +1,7 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import {
   DataTableComponent,
@@ -24,8 +28,7 @@ import { FlashSale } from '@domain/models/flash-sale.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { translationField } from '@shared/utils/translations';
@@ -38,6 +41,10 @@ import { flashSaleStatusLabels, flashSaleStatusVariant } from '../flash-sale-lis
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     DataTableComponent,
     EmptyStateComponent,
     DetailTabsComponent,
@@ -48,9 +55,7 @@ import { flashSaleStatusLabels, flashSaleStatusVariant } from '../flash-sale-lis
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
-    EntityCardComponent,
     HasPermissionDirective,
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './flash-sale-detail.component.html',

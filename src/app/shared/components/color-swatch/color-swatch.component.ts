@@ -37,14 +37,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       width: 18px;
       height: 18px;
       flex: 0 0 18px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
+      border: 1px solid color-mix(in srgb, var(--appShadowBaseColor) 12%, transparent);
       border-radius: 50%;
       background:
-        linear-gradient(45deg, #d7dce7 25%, transparent 25%),
-        linear-gradient(-45deg, #d7dce7 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #d7dce7 75%),
-        linear-gradient(-45deg, transparent 75%, #d7dce7 75%);
-      background-color: #fff;
+        linear-gradient(45deg, var(--appBorderColor) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--appBorderColor) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--appBorderColor) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--appBorderColor) 75%);
+      background-color: var(--appSurfaceColor);
       background-position:
         0 0,
         0 6px,
@@ -64,7 +64,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     }
 
     :host-context(body.dark-theme) .color-swatch__sample {
-      border-color: rgba(255, 255, 255, 0.18);
+      border-color: color-mix(in srgb, var(--whiteColor) 18%, transparent);
     }
   `,
 })

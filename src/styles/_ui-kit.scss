@@ -84,41 +84,57 @@ html {
   --mat-toolbar-title-text-tracking: normal;
   --mat-expansion-container-text-line-height: 1.2rem;
   --mat-expansion-header-text-line-height: 1.25rem;
-  --mat-expansion-header-indicator-color: rgba(0, 0, 0, 0.54);
+  --mat-expansion-header-indicator-color: color-mix(
+    in srgb,
+    var(--appShadowBaseColor) 54%,
+    transparent
+  );
   --mat-menu-container-color: var(--whiteColor);
-  --mat-divider-color: rgba(0, 0, 0, 0.05);
+  --mat-divider-color: color-mix(in srgb, var(--appShadowBaseColor) 5%, transparent);
   --mat-table-background-color: transparent;
   --mat-paginator-container-background-color: transparent;
   --mat-paginator-container-text-size: var(--fontSize);
   --mat-paginator-select-trigger-text-size: var(--fontSize);
-  --mdc-checkbox-unselected-icon-color: rgba(0, 0, 0, 0.45);
+  --mdc-checkbox-unselected-icon-color: color-mix(
+    in srgb,
+    var(--appShadowBaseColor) 45%,
+    transparent
+  );
   --mdc-dialog-container-shape: 10px;
   --mdc-dialog-container-color: var(--whiteColor);
   --mat-select-panel-background-color: var(--whiteColor);
-  --mat-option-selected-state-layer-color: rgba(26, 27, 31, 0.08);
+  --mat-option-selected-state-layer-color: color-mix(in srgb, var(--appTextColor) 8%, transparent);
   --mdc-filled-text-field-label-text-size: var(--fontSize);
   --mat-option-label-text-size: var(--fontSize);
-  --mat-full-pseudo-checkbox-unselected-icon-color: rgba(0, 0, 0, 0.45);
+  --mat-full-pseudo-checkbox-unselected-icon-color: color-mix(
+    in srgb,
+    var(--appShadowBaseColor) 45%,
+    transparent
+  );
   --mat-stepper-container-color: transparent;
   --mat-autocomplete-background-color: var(--whiteColor);
-  --mdc-filled-text-field-container-color: #f5f5f5;
+  --mdc-filled-text-field-container-color: var(--appCanvasColor);
   --mdc-filled-text-field-caret-color: var(--heraBlueColor);
   --mdc-filled-text-field-focus-active-indicator-color: var(--heraBlueColor);
   --mdc-filled-text-field-focus-label-text-color: var(--heraBlueColor);
   --mat-form-field-hover-state-layer-opacity: 0.04;
-  --mat-standard-button-toggle-divider-color: #e0e0e0;
+  --mat-standard-button-toggle-divider-color: var(--appBorderColor);
   --mdc-fab-container-shape: 50%;
   --mdc-fab-small-container-shape: 50%;
-  --mdc-outlined-button-outline-color: rgba(0, 0, 0, 0.12);
+  --mdc-outlined-button-outline-color: color-mix(
+    in srgb,
+    var(--appShadowBaseColor) 12%,
+    transparent
+  );
   --mdc-protected-button-label-text-color: var(--heraBlueColor);
   --mdc-text-button-label-text-color: var(--blackColor);
   --mdc-outlined-button-label-text-color: var(--blackColor);
-  --mdc-chip-outline-color: #e0e0e0;
+  --mdc-chip-outline-color: var(--appBorderColor);
   --mdc-chip-selected-label-text-color: var(--blackColor);
   --mdc-chip-with-icon-selected-icon-color: var(--blackColor);
   --mat-text-button-state-layer-color: var(--heraBlueColor);
   --mat-expansion-container-background-color: var(--whiteColor);
-  --mdc-slider-label-container-color: var(--heraBlueColor);
+  --mdc-slider-label-container-color: var(--appAccentFillColor);
   --mat-select-focused-arrow-color: var(--heraBlueColor);
   --mat-form-field-focus-select-arrow-color: var(--heraBlueColor);
   --mat-sys-primary: var(--heraBlueColor);
@@ -133,7 +149,7 @@ html {
   }
 
   &.mat-accent {
-    --mdc-linear-progress-active-indicator-color: #2db6f5;
+    --mdc-linear-progress-active-indicator-color: var(--appInfoColor);
   }
 
   &.mat-warn {
@@ -190,7 +206,7 @@ html {
   }
 
   &.mat-primary {
-    --mdc-text-button-label-text-color: #005cbb;
+    --mdc-text-button-label-text-color: var(--appLinkColor);
   }
 }
 
@@ -204,7 +220,7 @@ html {
 
 .mat-mdc-raised-button {
   &.tagus {
-    --mdc-protected-button-container-color: var(--heraBlueColor);
+    --mdc-protected-button-container-color: var(--appAccentFillColor);
 
     &.mat-unthemed {
       --mdc-protected-button-label-text-color: var(--whiteColor);
@@ -212,7 +228,7 @@ html {
   }
 
   &.gray {
-    --mdc-protected-button-container-color: #edeff5;
+    --mdc-protected-button-container-color: var(--appMutedSurfaceColor);
 
     &.mat-unthemed {
       --mdc-protected-button-label-text-color: var(--blackColor);
@@ -221,35 +237,35 @@ html {
 
   &.mat-primary {
     --mdc-protected-button-label-text-color: var(--whiteColor);
-    --mdc-protected-button-container-color: #005cbb;
+    --mdc-protected-button-container-color: var(--appAccentFillColor);
   }
 
   &.mat-accent {
     --mdc-protected-button-label-text-color: var(--whiteColor);
-    --mdc-protected-button-container-color: #343dff;
+    --mdc-protected-button-container-color: var(--appAccentFillColor);
   }
 
   &.mat-warn {
     --mdc-protected-button-label-text-color: var(--whiteColor);
-    --mdc-protected-button-container-color: #ba1a1a;
+    --mdc-protected-button-container-color: var(--appDangerFillColor);
   }
 }
 
 .mat-mdc-unelevated-button {
   &.tagus {
     &.mat-unthemed {
-      --mdc-filled-button-container-color: var(--heraBlueColor);
+      --mdc-filled-button-container-color: var(--appAccentFillColor);
       --mdc-filled-button-label-text-color: var(--whiteColor);
-      --mat-button-filled-container-color: var(--heraBlueColor);
+      --mat-button-filled-container-color: var(--appAccentFillColor);
       --mat-button-filled-label-text-color: var(--whiteColor);
     }
   }
 
   &.gray {
     &.mat-unthemed {
-      --mdc-filled-button-container-color: #edeff5;
+      --mdc-filled-button-container-color: var(--appMutedSurfaceColor);
       --mdc-filled-button-label-text-color: var(--blackColor);
-      --mat-button-filled-container-color: #edeff5;
+      --mat-button-filled-container-color: var(--appMutedSurfaceColor);
       --mat-button-filled-label-text-color: var(--blackColor);
     }
   }
@@ -261,27 +277,27 @@ html {
   }
 
   &.mat-primary {
-    --mat-icon-color: #005cbb;
+    --mat-icon-color: var(--appLinkColor);
   }
 
   &.mat-accent {
-    --mat-icon-color: #343dff;
+    --mat-icon-color: var(--appLinkColor);
   }
 
   &.mat-warn {
-    --mat-icon-color: #ba1a1a;
+    --mat-icon-color: var(--appNegativeColor);
   }
 }
 
 .mat-mdc-fab,
 .mat-mdc-mini-fab {
   &.tagus {
-    --mdc-fab-container-color: var(--heraBlueColor);
+    --mdc-fab-container-color: var(--appAccentFillColor);
     --mdc-fab-icon-color: var(--whiteColor);
     --mat-mdc-fab-color: var(--whiteColor);
     --mat-icon-color: var(--whiteColor);
     --mat-fab-foreground-color: var(--whiteColor);
-    --mdc-fab-small-container-color: var(--heraBlueColor);
+    --mdc-fab-small-container-color: var(--appAccentFillColor);
   }
 
   &.mat-primary {
@@ -297,7 +313,7 @@ html {
   }
 
   &.gray {
-    --mdc-fab-container-color: #edeff5;
+    --mdc-fab-container-color: var(--appMutedSurfaceColor);
     --mdc-fab-icon-color: var(--blackColor);
     --mat-mdc-fab-color: var(--blackColor);
     --mat-fab-foreground-color: var(--blackColor);
@@ -307,25 +323,25 @@ html {
 .mdc-fab {
   &.mat-primary {
     --mat-icon-color: var(--whiteColor);
-    --mdc-fab-container-color: #005cbb;
-    --mdc-fab-small-container-color: #005cbb;
+    --mdc-fab-container-color: var(--appAccentFillColor);
+    --mdc-fab-small-container-color: var(--appAccentFillColor);
   }
 
   &.mat-accent {
     --mat-icon-color: var(--whiteColor);
-    --mdc-fab-container-color: #343dff;
-    --mdc-fab-small-container-color: #343dff;
+    --mdc-fab-container-color: var(--appAccentFillColor);
+    --mdc-fab-small-container-color: var(--appAccentFillColor);
 
     &.tagus {
       --mat-icon-color: var(--whiteColor);
-      --mdc-fab-container-color: var(--heraBlueColor);
-      --mdc-fab-small-container-color: var(--heraBlueColor);
+      --mdc-fab-container-color: var(--appAccentFillColor);
+      --mdc-fab-small-container-color: var(--appAccentFillColor);
     }
 
     &.gray {
-      --mdc-fab-container-color: #edeff5;
+      --mdc-fab-container-color: var(--appMutedSurfaceColor);
       --mat-icon-color: var(--blackColor);
-      --mdc-fab-small-container-color: #edeff5;
+      --mdc-fab-small-container-color: var(--appMutedSurfaceColor);
     }
 
     &.white {
@@ -336,8 +352,8 @@ html {
 
   &.mat-warn {
     --mat-icon-color: var(--whiteColor);
-    --mdc-fab-container-color: #ba1a1a;
-    --mdc-fab-small-container-color: #ba1a1a;
+    --mdc-fab-container-color: var(--appDangerFillColor);
+    --mdc-fab-small-container-color: var(--appDangerFillColor);
   }
 }
 
@@ -429,7 +445,7 @@ a {
     }
 
     &.mat-pseudo-checkbox-full {
-      background: var(--heraBlueColor);
+      background: var(--appAccentFillColor);
     }
   }
 }
@@ -457,7 +473,8 @@ a {
   --mat-datepicker-calendar-text-font: var(--fontFamily);
   --mat-datepicker-calendar-text-size: 13px;
   --mat-datepicker-calendar-container-background-color: var(--appElevatedSurfaceColor);
-  --mat-datepicker-calendar-container-elevation-shadow: 0 4px 45px 0 rgba(0, 0, 0, 0.14);
+  --mat-datepicker-calendar-container-elevation-shadow: 0 4px 45px 0
+    color-mix(in srgb, var(--appShadowBaseColor) 14%, transparent);
   --mat-datepicker-calendar-container-shape: 12px;
   --mat-datepicker-calendar-container-text-color: var(--headingColor);
   --mat-datepicker-calendar-header-text-color: var(--paragraphColor);
@@ -480,8 +497,8 @@ a {
   );
   --mat-datepicker-calendar-date-today-outline-color: var(--heraBlueColor);
   --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--heraBlueColor);
-  --mat-datepicker-calendar-date-selected-state-background-color: var(--heraBlueColor);
-  --mat-datepicker-calendar-date-selected-state-text-color: #fff;
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--appAccentFillColor);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--whiteColor);
   --mat-datepicker-calendar-period-button-text-color: var(--headingColor);
   --mat-datepicker-calendar-period-button-text-size: 13px;
   --mat-datepicker-calendar-period-button-text-weight: 600;
@@ -541,45 +558,45 @@ a {
   border: var(--alert-border);
   border-radius: var(--alert-border-radius);
   --tagus-text: var(--heraBlueColor);
-  --primary-text: #0a58ca;
-  --secondary-text: #6c757d;
-  --success-text: #146c43;
-  --info-text: #087990;
-  --warning-text: #997404;
-  --danger-text: #b02a37;
-  --light-text: #6c757d;
-  --dark-text: #495057;
-  --tagus-bg-subtle: rgba(52, 84, 209, 0.1);
-  --primary-bg-subtle: #cfe2ff;
-  --secondary-bg-subtle: #f8f9fa;
-  --success-bg-subtle: #d1e7dd;
-  --info-bg-subtle: #cff4fc;
-  --warning-bg-subtle: #fff3cd;
-  --danger-bg-subtle: #f8d7da;
-  --light-bg-subtle: #fcfcfd;
-  --dark-bg-subtle: #ced4da;
-  --tagus-border-subtle: rgba(52, 84, 209, 0.2);
-  --primary-border-subtle: #9ec5fe;
-  --secondary-border-subtle: #e9ecef;
-  --success-border-subtle: #a3cfbb;
-  --info-border-subtle: #9eeaf9;
-  --warning-border-subtle: #ffe69c;
-  --danger-border-subtle: #f1aeb5;
-  --light-border-subtle: #e9ecef;
-  --dark-border-subtle: #adb5bd;
+  --primary-text: var(--appLinkColor);
+  --secondary-text: var(--appMutedTextColor);
+  --success-text: var(--appPositiveColor);
+  --info-text: var(--appInfoColor);
+  --warning-text: var(--appWarningColor);
+  --danger-text: var(--appNegativeColor);
+  --light-text: var(--appMutedTextColor);
+  --dark-text: var(--appTextColor);
+  --tagus-bg-subtle: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
+  --primary-bg-subtle: var(--appNeutralSoftColor);
+  --secondary-bg-subtle: var(--appMutedSurfaceColor);
+  --success-bg-subtle: var(--appPositiveSoftColor);
+  --info-bg-subtle: var(--appInfoSoftColor);
+  --warning-bg-subtle: var(--appWarningSoftColor);
+  --danger-bg-subtle: var(--appNegativeSoftColor);
+  --light-bg-subtle: var(--appMutedSurfaceColor);
+  --dark-bg-subtle: var(--appControlBorderColor);
+  --tagus-border-subtle: color-mix(in srgb, var(--appAccentFillColor) 20%, transparent);
+  --primary-border-subtle: var(--appNeutralSoftColor);
+  --secondary-border-subtle: var(--appBorderColor);
+  --success-border-subtle: var(--appPositiveSoftColor);
+  --info-border-subtle: var(--appInfoSoftColor);
+  --warning-border-subtle: var(--appWarningSoftColor);
+  --danger-border-subtle: var(--appNegativeSoftColor);
+  --light-border-subtle: var(--appBorderColor);
+  --dark-border-subtle: var(--appControlBorderColor);
   --tagus-text: var(--heraBlueColor);
-  --primary-text: #0a58ca;
-  --secondary-text: #6c757d;
-  --success-text: #146c43;
-  --info-text: #087990;
-  --warning-text: #997404;
-  --danger-text: #b02a37;
-  --light-text: #6c757d;
-  --dark-text: #495057;
+  --primary-text: var(--appLinkColor);
+  --secondary-text: var(--appMutedTextColor);
+  --success-text: var(--appPositiveColor);
+  --info-text: var(--appInfoColor);
+  --warning-text: var(--appWarningColor);
+  --danger-text: var(--appNegativeColor);
+  --light-text: var(--appMutedTextColor);
+  --dark-text: var(--appTextColor);
   --border-width: 1px;
   --border-style: solid;
-  --border-color: #dee2e6;
-  --border-color-translucent: rgba(0, 0, 0, 0.175);
+  --border-color: var(--appBorderColor);
+  --border-color-translucent: color-mix(in srgb, var(--appShadowBaseColor) 17.5%, transparent);
   --border-radius: 0.375rem;
   --border-radius-sm: 0.25rem;
   --border-radius-lg: 0.5rem;
@@ -620,7 +637,7 @@ a {
 
 // Badge
 .mat-badge {
-  --mat-badge-background-color: var(--heraBlueColor);
+  --mat-badge-background-color: var(--appAccentFillColor);
 }
 
 .badge {
@@ -628,7 +645,7 @@ a {
   --badge-padding-y: 0.4em;
   --badge-font-size: 13px;
   --badge-font-weight: 600;
-  --badge-color: #fff;
+  --badge-color: var(--whiteColor);
   --badge-border-radius: 0.375rem;
   display: inline-block;
   padding: var(--badge-padding-y) var(--badge-padding-x);
@@ -643,12 +660,12 @@ a {
 }
 
 .text-bg-secondary {
-  color: #fff !important;
+  color: var(--whiteColor) !important;
   background-color: RGBA(108, 117, 125, var(--bg-opacity, 1)) !important;
 }
 
 .text-bg-warning {
-  color: #000 !important;
+  color: var(--appHeadingColor) !important;
   background-color: color-mix(
     in srgb,
     var(--warningColor) calc(var(--bg-opacity, 1) * 100%),
@@ -657,7 +674,7 @@ a {
 }
 
 .text-bg-light {
-  color: #000 !important;
+  color: var(--appHeadingColor) !important;
   background-color: RGBA(248, 249, 250, var(--bg-opacity, 1)) !important;
 }
 
@@ -670,94 +687,94 @@ a {
     --mdc-checkbox-selected-pressed-icon-color: var(--heraBlueColor);
 
     .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-      background: var(--heraBlueColor);
+      background: var(--appAccentFillColor);
     }
 
     &.primary {
-      --mdc-checkbox-selected-focus-icon-color: #0a58ca;
-      --mdc-checkbox-selected-hover-icon-color: #0a58ca;
-      --mdc-checkbox-selected-icon-color: #0a58ca;
-      --mdc-checkbox-selected-pressed-icon-color: #0a58ca;
+      --mdc-checkbox-selected-focus-icon-color: var(--appLinkColor);
+      --mdc-checkbox-selected-hover-icon-color: var(--appLinkColor);
+      --mdc-checkbox-selected-icon-color: var(--appLinkColor);
+      --mdc-checkbox-selected-pressed-icon-color: var(--appLinkColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-        background: #0a58ca;
+        background: var(--appAccentFillColor);
       }
     }
 
     &.secondary {
-      --mdc-checkbox-selected-focus-icon-color: #6c757d;
-      --mdc-checkbox-selected-hover-icon-color: #6c757d;
-      --mdc-checkbox-selected-icon-color: #6c757d;
-      --mdc-checkbox-selected-pressed-icon-color: #6c757d;
+      --mdc-checkbox-selected-focus-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-selected-hover-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-selected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-selected-pressed-icon-color: var(--appMutedTextColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-        background: #6c757d;
+        background: var(--appMutedTextColor);
       }
     }
 
     &.success {
-      --mdc-checkbox-selected-focus-icon-color: #146c43;
-      --mdc-checkbox-selected-hover-icon-color: #146c43;
-      --mdc-checkbox-selected-icon-color: #146c43;
-      --mdc-checkbox-selected-pressed-icon-color: #146c43;
+      --mdc-checkbox-selected-focus-icon-color: var(--appPositiveColor);
+      --mdc-checkbox-selected-hover-icon-color: var(--appPositiveColor);
+      --mdc-checkbox-selected-icon-color: var(--appPositiveColor);
+      --mdc-checkbox-selected-pressed-icon-color: var(--appPositiveColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-        background: #146c43;
+        background: var(--appPositiveColor);
       }
     }
 
     &.info {
-      --mdc-checkbox-selected-focus-icon-color: #087990;
-      --mdc-checkbox-selected-hover-icon-color: #087990;
-      --mdc-checkbox-selected-icon-color: #087990;
-      --mdc-checkbox-selected-pressed-icon-color: #087990;
+      --mdc-checkbox-selected-focus-icon-color: var(--appInfoColor);
+      --mdc-checkbox-selected-hover-icon-color: var(--appInfoColor);
+      --mdc-checkbox-selected-icon-color: var(--appInfoColor);
+      --mdc-checkbox-selected-pressed-icon-color: var(--appInfoColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-        background: #087990;
+        background: var(--appInfoColor);
       }
     }
 
     &.warning {
-      --mdc-checkbox-selected-focus-icon-color: #997404;
-      --mdc-checkbox-selected-hover-icon-color: #997404;
-      --mdc-checkbox-selected-icon-color: #997404;
-      --mdc-checkbox-selected-pressed-icon-color: #997404;
+      --mdc-checkbox-selected-focus-icon-color: var(--appWarningColor);
+      --mdc-checkbox-selected-hover-icon-color: var(--appWarningColor);
+      --mdc-checkbox-selected-icon-color: var(--appWarningColor);
+      --mdc-checkbox-selected-pressed-icon-color: var(--appWarningColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-        background: #997404;
+        background: var(--appWarningColor);
       }
     }
 
     &.danger {
-      --mdc-checkbox-selected-focus-icon-color: #b02a37;
-      --mdc-checkbox-selected-hover-icon-color: #b02a37;
-      --mdc-checkbox-selected-icon-color: #b02a37;
-      --mdc-checkbox-selected-pressed-icon-color: #b02a37;
+      --mdc-checkbox-selected-focus-icon-color: var(--appNegativeColor);
+      --mdc-checkbox-selected-hover-icon-color: var(--appNegativeColor);
+      --mdc-checkbox-selected-icon-color: var(--appNegativeColor);
+      --mdc-checkbox-selected-pressed-icon-color: var(--appNegativeColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-        background: #b02a37;
+        background: var(--appNegativeColor);
       }
     }
 
     &.light {
-      --mdc-checkbox-selected-focus-icon-color: #6c757d;
-      --mdc-checkbox-selected-hover-icon-color: #6c757d;
-      --mdc-checkbox-selected-icon-color: #6c757d;
-      --mdc-checkbox-selected-pressed-icon-color: #6c757d;
+      --mdc-checkbox-selected-focus-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-selected-hover-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-selected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-selected-pressed-icon-color: var(--appMutedTextColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-        background: #6c757d;
+        background: var(--appMutedTextColor);
       }
     }
 
     &.dark {
-      --mdc-checkbox-selected-focus-icon-color: #495057;
-      --mdc-checkbox-selected-hover-icon-color: #495057;
-      --mdc-checkbox-selected-icon-color: #495057;
-      --mdc-checkbox-selected-pressed-icon-color: #495057;
+      --mdc-checkbox-selected-focus-icon-color: var(--appTextColor);
+      --mdc-checkbox-selected-hover-icon-color: var(--appTextColor);
+      --mdc-checkbox-selected-icon-color: var(--appTextColor);
+      --mdc-checkbox-selected-pressed-icon-color: var(--appTextColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
-        background: #495057;
+        background: var(--appTextColor);
       }
     }
   }
@@ -773,67 +790,67 @@ a {
     --mat-mdc-radio-checked-ripple-color: var(--heraBlueColor);
 
     &.primary {
-      --mdc-radio-selected-focus-icon-color: #0a58ca;
-      --mdc-radio-selected-hover-icon-color: #0a58ca;
-      --mdc-radio-selected-icon-color: #0a58ca;
-      --mdc-radio-selected-pressed-icon-color: #0a58ca;
-      --mat-mdc-radio-checked-ripple-color: #0a58ca;
+      --mdc-radio-selected-focus-icon-color: var(--appLinkColor);
+      --mdc-radio-selected-hover-icon-color: var(--appLinkColor);
+      --mdc-radio-selected-icon-color: var(--appLinkColor);
+      --mdc-radio-selected-pressed-icon-color: var(--appLinkColor);
+      --mat-mdc-radio-checked-ripple-color: var(--appAccentFillColor);
     }
 
     &.secondary {
-      --mdc-radio-selected-focus-icon-color: #6c757d;
-      --mdc-radio-selected-hover-icon-color: #6c757d;
-      --mdc-radio-selected-icon-color: #6c757d;
-      --mdc-radio-selected-pressed-icon-color: #6c757d;
-      --mat-mdc-radio-checked-ripple-color: #6c757d;
+      --mdc-radio-selected-focus-icon-color: var(--appMutedTextColor);
+      --mdc-radio-selected-hover-icon-color: var(--appMutedTextColor);
+      --mdc-radio-selected-icon-color: var(--appMutedTextColor);
+      --mdc-radio-selected-pressed-icon-color: var(--appMutedTextColor);
+      --mat-mdc-radio-checked-ripple-color: var(--appMutedTextColor);
     }
 
     &.success {
-      --mdc-radio-selected-focus-icon-color: #146c43;
-      --mdc-radio-selected-hover-icon-color: #146c43;
-      --mdc-radio-selected-icon-color: #146c43;
-      --mdc-radio-selected-pressed-icon-color: #146c43;
-      --mat-mdc-radio-checked-ripple-color: #146c43;
+      --mdc-radio-selected-focus-icon-color: var(--appPositiveColor);
+      --mdc-radio-selected-hover-icon-color: var(--appPositiveColor);
+      --mdc-radio-selected-icon-color: var(--appPositiveColor);
+      --mdc-radio-selected-pressed-icon-color: var(--appPositiveColor);
+      --mat-mdc-radio-checked-ripple-color: var(--appPositiveColor);
     }
 
     &.info {
-      --mdc-radio-selected-focus-icon-color: #087990;
-      --mdc-radio-selected-hover-icon-color: #087990;
-      --mdc-radio-selected-icon-color: #087990;
-      --mdc-radio-selected-pressed-icon-color: #087990;
-      --mat-mdc-radio-checked-ripple-color: #087990;
+      --mdc-radio-selected-focus-icon-color: var(--appInfoColor);
+      --mdc-radio-selected-hover-icon-color: var(--appInfoColor);
+      --mdc-radio-selected-icon-color: var(--appInfoColor);
+      --mdc-radio-selected-pressed-icon-color: var(--appInfoColor);
+      --mat-mdc-radio-checked-ripple-color: var(--appInfoColor);
     }
 
     &.warning {
-      --mdc-radio-selected-focus-icon-color: #997404;
-      --mdc-radio-selected-hover-icon-color: #997404;
-      --mdc-radio-selected-icon-color: #997404;
-      --mdc-radio-selected-pressed-icon-color: #997404;
-      --mat-mdc-radio-checked-ripple-color: #997404;
+      --mdc-radio-selected-focus-icon-color: var(--appWarningColor);
+      --mdc-radio-selected-hover-icon-color: var(--appWarningColor);
+      --mdc-radio-selected-icon-color: var(--appWarningColor);
+      --mdc-radio-selected-pressed-icon-color: var(--appWarningColor);
+      --mat-mdc-radio-checked-ripple-color: var(--appWarningColor);
     }
 
     &.danger {
-      --mdc-radio-selected-focus-icon-color: #b02a37;
-      --mdc-radio-selected-hover-icon-color: #b02a37;
-      --mdc-radio-selected-icon-color: #b02a37;
-      --mdc-radio-selected-pressed-icon-color: #b02a37;
-      --mat-mdc-radio-checked-ripple-color: #b02a37;
+      --mdc-radio-selected-focus-icon-color: var(--appNegativeColor);
+      --mdc-radio-selected-hover-icon-color: var(--appNegativeColor);
+      --mdc-radio-selected-icon-color: var(--appNegativeColor);
+      --mdc-radio-selected-pressed-icon-color: var(--appNegativeColor);
+      --mat-mdc-radio-checked-ripple-color: var(--appNegativeColor);
     }
 
     &.light {
-      --mdc-radio-selected-focus-icon-color: #6c757d;
-      --mdc-radio-selected-hover-icon-color: #6c757d;
-      --mdc-radio-selected-icon-color: #6c757d;
-      --mdc-radio-selected-pressed-icon-color: #6c757d;
-      --mat-mdc-radio-checked-ripple-color: #6c757d;
+      --mdc-radio-selected-focus-icon-color: var(--appMutedTextColor);
+      --mdc-radio-selected-hover-icon-color: var(--appMutedTextColor);
+      --mdc-radio-selected-icon-color: var(--appMutedTextColor);
+      --mdc-radio-selected-pressed-icon-color: var(--appMutedTextColor);
+      --mat-mdc-radio-checked-ripple-color: var(--appMutedTextColor);
     }
 
     &.dark {
-      --mdc-radio-selected-focus-icon-color: #495057;
-      --mdc-radio-selected-hover-icon-color: #495057;
-      --mdc-radio-selected-icon-color: #495057;
-      --mdc-radio-selected-pressed-icon-color: #495057;
-      --mat-mdc-radio-checked-ripple-color: #495057;
+      --mdc-radio-selected-focus-icon-color: var(--appTextColor);
+      --mdc-radio-selected-hover-icon-color: var(--appTextColor);
+      --mdc-radio-selected-icon-color: var(--appTextColor);
+      --mdc-radio-selected-pressed-icon-color: var(--appTextColor);
+      --mat-mdc-radio-checked-ripple-color: var(--appTextColor);
     }
   }
 }
@@ -844,8 +861,8 @@ a {
     &.mat-mdc-chip-selected,
     &.mat-mdc-chip-highlighted {
       &.tagus {
-        --mdc-chip-elevated-container-color: var(--heraBlueColor);
-        --mdc-chip-elevated-disabled-container-color: var(--heraBlueColor);
+        --mdc-chip-elevated-container-color: var(--appAccentFillColor);
+        --mdc-chip-elevated-disabled-container-color: var(--appAccentFillColor);
       }
     }
   }
@@ -866,8 +883,9 @@ a {
   --pagination-hover-border-color: var(--border-color);
   --pagination-focus-color: var(--link-hover-color);
   --pagination-focus-bg: var(--secondary-bg);
-  --pagination-focus-box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-  --pagination-active-color: #fff;
+  --pagination-focus-box-shadow: 0 0 0 0.25rem
+    color-mix(in srgb, var(--appAccentFillColor) 25%, transparent);
+  --pagination-active-color: var(--whiteColor);
   --pagination-active-bg: var(--heraBlueColor);
   --pagination-active-border-color: var(--heraBlueColor);
   --pagination-disabled-color: var(--secondary-color);
@@ -877,12 +895,12 @@ a {
   padding-left: 0;
   list-style: none;
   --link-color: var(--heraBlueColor);
-  --body-bg: #fff;
+  --body-bg: var(--whiteColor);
   --border-width: 1px;
-  --border-color: #dee2e6;
+  --border-color: var(--appBorderColor);
   --border-radius: 0.375rem;
   --link-hover-color: var(--heraBlueColor);
-  --tertiary-bg: #f8f9fa;
+  --tertiary-bg: var(--appMutedSurfaceColor);
 }
 
 // Mat Slide Toggle
@@ -895,13 +913,29 @@ a {
     --mdc-switch-selected-focus-handle-color: var(--heraBlueColor);
     --mdc-switch-selected-hover-handle-color: var(--heraBlueColor);
     --mdc-switch-selected-pressed-handle-color: var(--heraBlueColor);
-    --mdc-switch-selected-focus-track-color: rgba(52, 84, 209, 0.1);
-    --mdc-switch-selected-hover-track-color: rgba(52, 84, 209, 0.1);
-    --mdc-switch-selected-pressed-track-color: rgba(52, 84, 209, 0.1);
-    --mdc-switch-selected-track-color: rgba(52, 84, 209, 0.1);
+    --mdc-switch-selected-focus-track-color: color-mix(
+      in srgb,
+      var(--appAccentFillColor) 10%,
+      transparent
+    );
+    --mdc-switch-selected-hover-track-color: color-mix(
+      in srgb,
+      var(--appAccentFillColor) 10%,
+      transparent
+    );
+    --mdc-switch-selected-pressed-track-color: color-mix(
+      in srgb,
+      var(--appAccentFillColor) 10%,
+      transparent
+    );
+    --mdc-switch-selected-track-color: color-mix(
+      in srgb,
+      var(--appAccentFillColor) 10%,
+      transparent
+    );
     --mdc-switch-selected-icon-color: var(--whiteColor);
-    --mat-switch-track-outline-color: #e0e0e0;
-    --mdc-switch-unselected-track-color: #f1f1f1;
+    --mat-switch-track-outline-color: var(--appBorderColor);
+    --mdc-switch-unselected-track-color: var(--appMutedSurfaceColor);
   }
 
   .mat-internal-form-field > label {
@@ -917,18 +951,26 @@ a {
     --mdc-slider-hover-handle-color: var(--heraBlueColor);
     --mdc-slider-active-track-color: var(--heraBlueColor);
     --mdc-slider-inactive-track-color: var(--heraBlueColor);
-    --mdc-slider-with-tick-marks-active-container-color: #fff;
-    --mdc-slider-with-tick-marks-inactive-container-color: var(--heraBlueColor);
+    --mdc-slider-with-tick-marks-active-container-color: var(--whiteColor);
+    --mdc-slider-with-tick-marks-inactive-container-color: var(--appAccentFillColor);
     --mat-mdc-slider-ripple-color: var(--heraBlueColor);
-    --mat-mdc-slider-hover-ripple-color: rgba(63, 81, 181, 0.05);
-    --mat-mdc-slider-focus-ripple-color: rgba(63, 81, 181, 0.2);
+    --mat-mdc-slider-hover-ripple-color: color-mix(
+      in srgb,
+      var(--appAccentFillColor) 5%,
+      transparent
+    );
+    --mat-mdc-slider-focus-ripple-color: color-mix(
+      in srgb,
+      var(--appAccentFillColor) 20%,
+      transparent
+    );
   }
 }
 
 // Mat Toolbar
 .mat-toolbar {
   &.mat-primary {
-    background: var(--heraBlueColor);
+    background: var(--appAccentFillColor);
     color: white;
   }
 }
@@ -954,7 +996,7 @@ a {
   .mat-step-icon-selected,
   .mat-step-icon-state-done,
   .mat-step-icon-state-edit {
-    background-color: var(--heraBlueColor);
+    background-color: var(--appAccentFillColor);
   }
 }
 
@@ -983,7 +1025,7 @@ blockquote {
     height: 100%;
     margin: 0 0 0 -1px;
     position: absolute;
-    background: rgba(0, 0, 0, 0.03);
+    background: color-mix(in srgb, var(--appShadowBaseColor) 3%, transparent);
   }
 
   .event {
@@ -1003,7 +1045,7 @@ blockquote {
       border-radius: 5px;
 
       .date {
-        background: var(--heraBlueColor);
+        background: var(--appAccentFillColor);
         color: var(--whiteColor);
         margin: 0 0 0 -25px;
         text-align: center;
@@ -1043,9 +1085,9 @@ blockquote {
   align-items: center;
   background-color: var(--whiteColor);
   box-shadow:
-    0 5px 5px -3px rgba(0, 0, 0, 0.2),
-    0 8px 10px 1px rgba(0, 0, 0, 0.14),
-    0 3px 14px 2px rgba(0, 0, 0, 0.12);
+    0 5px 5px -3px color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent),
+    0 8px 10px 1px color-mix(in srgb, var(--appShadowBaseColor) 14%, transparent),
+    0 3px 14px 2px color-mix(in srgb, var(--appShadowBaseColor) 12%, transparent);
 }
 
 .cdk-drag-placeholder {
@@ -1159,7 +1201,7 @@ blockquote {
         content: '';
         height: 17px;
         position: absolute;
-        background-color: #e7ebf5;
+        background-color: var(--appBorderColor);
         transform: translateY(-50%);
       }
     }
@@ -1171,11 +1213,11 @@ blockquote {
     .mdc-data-table__cell {
       padding: 15px 20px;
       color: var(--paragraphColor);
-      border-bottom-color: #eeeeee;
+      border-bottom-color: var(--appBorderColor);
     }
 
     .mat-mdc-footer-cell {
-      border-top: 1px solid #eeeeee;
+      border-top: 1px solid var(--appBorderColor);
     }
   }
 }
@@ -1184,36 +1226,36 @@ blockquote {
 [_nghost-ng-c2055447140] {
   --primary-font-family: var(--fontFamily) !important;
   --button-color: var(--heraBlueColor) !important;
-  --dial-background-color: var(--heraBlueColor) !important;
+  --dial-background-color: var(--appAccentFillColor) !important;
   --dial-editable-active-color: var(--heraBlueColor) !important;
   --clock-hand-color: var(--heraBlueColor) !important;
 }
 
 // Dark Mode CSS
 .dark-theme {
-  --mat-divider-color: rgba(255, 255, 255, 0.05);
-  --mat-menu-container-color: #0d1015;
-  --mat-select-panel-background-color: #0d1015;
+  --mat-divider-color: color-mix(in srgb, var(--whiteColor) 5%, transparent);
+  --mat-menu-container-color: var(--appCanvasColor);
+  --mat-select-panel-background-color: var(--appCanvasColor);
   --mat-option-label-text-color: var(--whiteColor);
   --mat-option-selected-state-label-text-color: var(--whiteColor);
-  --mat-option-selected-state-layer-color: rgba(255, 255, 255, 0.1);
-  --mdc-dialog-container-color: #000000;
+  --mat-option-selected-state-layer-color: color-mix(in srgb, var(--whiteColor) 10%, transparent);
+  --mdc-dialog-container-color: var(--appSurfaceColor);
   --mdc-filled-text-field-label-text-color: var(--whiteColor);
   --mdc-filled-text-field-hover-label-text-color: var(--whiteColor);
   --mat-datepicker-calendar-container-text-color: var(--whiteColor);
-  --mat-datepicker-calendar-container-background-color: #0d1015;
+  --mat-datepicker-calendar-container-background-color: var(--appCanvasColor);
   --mat-datepicker-calendar-navigation-button-icon-color: var(--whiteColor);
   --mat-datepicker-calendar-header-text-color: var(--whiteColor);
-  --mat-autocomplete-background-color: #0d1015;
-  --mdc-chip-outline-color: rgba(255, 255, 255, 0.15);
+  --mat-autocomplete-background-color: var(--appCanvasColor);
+  --mdc-chip-outline-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
   --mdc-icon-button-icon-color: var(--whiteColor);
   --mat-menu-item-label-text-color: var(--whiteColor);
-  --mat-expansion-actions-divider-color: rgba(255, 255, 255, 0.15);
+  --mat-expansion-actions-divider-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
 
   // Mat Progressbar
   .mat-mdc-progress-bar {
     .mdc-linear-progress__buffer-bar {
-      background: #22252b !important;
+      background: var(--appElevatedSurfaceColor) !important;
     }
   }
 
@@ -1228,8 +1270,8 @@ blockquote {
     }
 
     &[disabled][disabled] {
-      --mdc-text-button-disabled-label-text-color: #ced4da;
-      --mdc-text-button-label-text-color: #ced4da;
+      --mdc-text-button-disabled-label-text-color: var(--appControlBorderColor);
+      --mdc-text-button-label-text-color: var(--appControlBorderColor);
     }
 
     &.mat-unthemed {
@@ -1237,12 +1279,12 @@ blockquote {
     }
 
     &.mat-primary {
-      --mdc-outlined-button-label-text-color: #005cbb;
+      --mdc-outlined-button-label-text-color: var(--appLinkColor);
     }
   }
 
   .mat-mdc-outlined-button {
-    --mdc-outlined-button-outline-color: rgba(255, 255, 255, 0.12);
+    --mdc-outlined-button-outline-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
 
     &.mat-unthemed {
       --mdc-outlined-button-label-text-color: var(--whiteColor);
@@ -1255,21 +1297,25 @@ blockquote {
     }
 
     &[disabled][disabled] {
-      --mdc-outlined-button-label-text-color: rgba(255, 255, 255, 0.38);
-      --mdc-outlined-button-disabled-label-text-color: rgba(255, 255, 255, 0.38);
-      --mdc-outlined-button-outline-color: rgba(255, 255, 255, 0.12);
-      --mdc-outlined-button-disabled-outline-color: rgba(255, 255, 255, 0.12);
+      --mdc-outlined-button-label-text-color: var(--appMutedTextColor);
+      --mdc-outlined-button-disabled-label-text-color: var(--appMutedTextColor);
+      --mdc-outlined-button-outline-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+      --mdc-outlined-button-disabled-outline-color: color-mix(
+        in srgb,
+        var(--whiteColor) 12%,
+        transparent
+      );
     }
   }
 
   .mat-mdc-raised-button {
     &.mat-unthemed {
-      --mdc-protected-button-container-color: #1c1c1c;
-      --mdc-protected-button-label-text-color: var(--whiteColor);
+      --mdc-protected-button-container-color: var(--appMutedSurfaceColor);
+      --mdc-protected-button-label-text-color: var(--appHeadingColor);
     }
 
     &.tagus {
-      --mdc-protected-button-container-color: var(--heraBlueColor);
+      --mdc-protected-button-container-color: var(--appAccentFillColor);
 
       &.mat-unthemed {
         --mdc-protected-button-label-text-color: var(--whiteColor);
@@ -1277,18 +1323,26 @@ blockquote {
     }
 
     &.gray {
-      --mdc-protected-button-container-color: #0f100e;
+      --mdc-protected-button-container-color: var(--appMutedSurfaceColor);
 
       &.mat-unthemed {
-        --mdc-protected-button-label-text-color: var(--whiteColor);
+        --mdc-protected-button-label-text-color: var(--appHeadingColor);
       }
     }
 
     &[disabled][disabled] {
-      --mdc-protected-button-disabled-container-color: rgba(255, 255, 255, 0.12);
-      --mdc-protected-button-disabled-label-text-color: rgba(255, 255, 255, 0.38);
-      --mdc-protected-button-container-color: rgba(255, 255, 255, 0.12);
-      --mdc-protected-button-label-text-color: rgba(255, 255, 255, 0.38);
+      --mdc-protected-button-disabled-container-color: color-mix(
+        in srgb,
+        var(--whiteColor) 12%,
+        transparent
+      );
+      --mdc-protected-button-disabled-label-text-color: var(--appMutedTextColor);
+      --mdc-protected-button-container-color: color-mix(
+        in srgb,
+        var(--whiteColor) 12%,
+        transparent
+      );
+      --mdc-protected-button-label-text-color: var(--appMutedTextColor);
     }
 
     &:not(:disabled) {
@@ -1298,35 +1352,39 @@ blockquote {
 
   .mat-mdc-unelevated-button {
     &.mat-unthemed {
-      --mdc-filled-button-container-color: #1c1c1c;
-      --mdc-filled-button-label-text-color: var(--whiteColor);
-      --mat-button-filled-container-color: #1c1c1c;
-      --mat-button-filled-label-text-color: var(--whiteColor);
+      --mdc-filled-button-container-color: var(--appMutedSurfaceColor);
+      --mdc-filled-button-label-text-color: var(--appHeadingColor);
+      --mat-button-filled-container-color: var(--appMutedSurfaceColor);
+      --mat-button-filled-label-text-color: var(--appHeadingColor);
     }
 
     &.tagus {
       &.mat-unthemed {
-        --mdc-filled-button-container-color: var(--heraBlueColor);
+        --mdc-filled-button-container-color: var(--appAccentFillColor);
         --mdc-filled-button-label-text-color: var(--whiteColor);
-        --mat-button-filled-container-color: var(--heraBlueColor);
+        --mat-button-filled-container-color: var(--appAccentFillColor);
         --mat-button-filled-label-text-color: var(--whiteColor);
       }
     }
 
     &.gray {
       &.mat-unthemed {
-        --mdc-filled-button-container-color: #0f100e;
-        --mdc-filled-button-label-text-color: var(--whiteColor);
-        --mat-button-filled-container-color: #0f100e;
-        --mat-button-filled-label-text-color: var(--whiteColor);
+        --mdc-filled-button-container-color: var(--appMutedSurfaceColor);
+        --mdc-filled-button-label-text-color: var(--appHeadingColor);
+        --mat-button-filled-container-color: var(--appMutedSurfaceColor);
+        --mat-button-filled-label-text-color: var(--appHeadingColor);
       }
     }
 
     &[disabled][disabled] {
-      --mdc-filled-button-disabled-container-color: rgba(255, 255, 255, 0.12);
-      --mdc-filled-button-disabled-label-text-color: rgba(255, 255, 255, 0.38);
-      --mdc-filled-button-container-color: rgba(255, 255, 255, 0.12);
-      --mdc-filled-button-label-text-color: rgba(255, 255, 255, 0.38);
+      --mdc-filled-button-disabled-container-color: color-mix(
+        in srgb,
+        var(--whiteColor) 12%,
+        transparent
+      );
+      --mdc-filled-button-disabled-label-text-color: var(--appMutedTextColor);
+      --mdc-filled-button-container-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+      --mdc-filled-button-label-text-color: var(--appMutedTextColor);
     }
   }
 
@@ -1336,8 +1394,8 @@ blockquote {
     }
 
     &[disabled][disabled] {
-      --mdc-icon-button-icon-color: rgba(255, 255, 255, 0.38);
-      --mdc-icon-button-disabled-icon-color: rgba(255, 255, 255, 0.38);
+      --mdc-icon-button-icon-color: var(--appMutedTextColor);
+      --mdc-icon-button-disabled-icon-color: var(--appMutedTextColor);
     }
 
     svg {
@@ -1358,39 +1416,51 @@ blockquote {
   .mat-mdc-fab,
   .mat-mdc-mini-fab {
     &.tagus {
-      --mdc-fab-container-color: var(--heraBlueColor);
+      --mdc-fab-container-color: var(--appAccentFillColor);
       --mdc-fab-icon-color: var(--whiteColor);
       --mat-mdc-fab-color: var(--whiteColor);
     }
 
     &.gray {
-      --mdc-fab-container-color: #0f100e;
-      --mdc-fab-icon-color: var(--whiteColor);
-      --mat-mdc-fab-color: var(--whiteColor);
+      --mdc-fab-container-color: var(--appMutedSurfaceColor);
+      --mdc-fab-icon-color: var(--appHeadingColor);
+      --mat-mdc-fab-color: var(--appHeadingColor);
     }
 
     &[disabled][disabled] {
-      --mdc-fab-container-color: rgba(255, 255, 255, 0.12);
-      --mdc-fab-icon-color: rgba(255, 255, 255, 0.38);
-      --mat-mdc-fab-color: rgba(255, 255, 255, 0.38);
+      --mdc-fab-container-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+      --mdc-fab-icon-color: var(--appMutedTextColor);
+      --mat-mdc-fab-color: var(--appMutedTextColor);
     }
   }
 
   // Mat List
   .mat-mdc-list-base {
-    --mdc-list-list-item-label-text-color: rgba(255, 255, 255, 0.87);
-    --mdc-list-list-item-supporting-text-color: rgba(255, 255, 255, 0.54);
-    --mdc-list-list-item-leading-icon-color: rgba(255, 255, 255, 0.38);
-    --mdc-list-list-item-trailing-supporting-text-color: rgba(255, 255, 255, 0.38);
-    --mdc-list-list-item-trailing-icon-color: rgba(255, 255, 255, 0.38);
-    --mdc-list-list-item-selected-trailing-icon-color: rgba(255, 255, 255, 0.38);
+    --mdc-list-list-item-label-text-color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
+    --mdc-list-list-item-supporting-text-color: color-mix(
+      in srgb,
+      var(--whiteColor) 54%,
+      transparent
+    );
+    --mdc-list-list-item-leading-icon-color: var(--appMutedTextColor);
+    --mdc-list-list-item-trailing-supporting-text-color: var(--appMutedTextColor);
+    --mdc-list-list-item-trailing-icon-color: var(--appMutedTextColor);
+    --mdc-list-list-item-selected-trailing-icon-color: var(--appMutedTextColor);
     --mdc-list-list-item-disabled-label-text-color: var(--whiteColor);
     --mdc-list-list-item-disabled-leading-icon-color: var(--whiteColor);
     --mdc-list-list-item-disabled-trailing-icon-color: var(--whiteColor);
-    --mdc-list-list-item-hover-label-text-color: rgba(255, 255, 255, 0.87);
-    --mdc-list-list-item-hover-leading-icon-color: rgba(255, 255, 255, 0.38);
-    --mdc-list-list-item-hover-trailing-icon-color: rgba(255, 255, 255, 0.38);
-    --mdc-list-list-item-focus-label-text-color: rgba(255, 255, 255, 0.87);
+    --mdc-list-list-item-hover-label-text-color: color-mix(
+      in srgb,
+      var(--whiteColor) 87%,
+      transparent
+    );
+    --mdc-list-list-item-hover-leading-icon-color: var(--appMutedTextColor);
+    --mdc-list-list-item-hover-trailing-icon-color: var(--appMutedTextColor);
+    --mdc-list-list-item-focus-label-text-color: color-mix(
+      in srgb,
+      var(--whiteColor) 87%,
+      transparent
+    );
     --mdc-list-list-item-hover-state-layer-color: var(--whiteColor);
     --mdc-list-list-item-focus-state-layer-color: var(--whiteColor);
   }
@@ -1398,16 +1468,16 @@ blockquote {
   // Mat Text Field
   .mdc-text-field--filled {
     &:not(.mdc-text-field--disabled) {
-      background-color: #181b20;
+      background-color: var(--appTintSurfaceColor);
 
       .mdc-line-ripple {
         &::before {
-          border-bottom-color: rgba(255, 255, 255, 0.25);
+          border-bottom-color: color-mix(in srgb, var(--whiteColor) 25%, transparent);
         }
       }
 
       .mdc-floating-label {
-        color: rgba(255, 255, 255, 0.5);
+        color: var(--appMutedTextColor);
       }
 
       .mdc-text-field__input {
@@ -1428,29 +1498,29 @@ blockquote {
 
   .mdc-text-field--disabled {
     &.mdc-text-field--filled {
-      background-color: #181b20;
+      background-color: var(--appTintSurfaceColor);
     }
 
     .mdc-floating-label {
-      color: rgba(255, 255, 255, 0.38);
+      color: var(--appMutedTextColor);
     }
   }
 
   .mat-mdc-form-field-focus-overlay {
-    background-color: rgba(255, 255, 255, 0.87);
+    background-color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   .mdc-text-field {
     &:not(.mdc-text-field--disabled) {
       .mdc-floating-label {
-        color: rgba(255, 255, 255, 0.6);
+        color: color-mix(in srgb, var(--whiteColor) 60%, transparent);
       }
 
       .mdc-text-field__input {
-        color: rgba(255, 255, 255, 0.87);
+        color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
 
         &::placeholder {
-          color: rgba(255, 255, 255, 0.87);
+          color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
         }
       }
     }
@@ -1459,7 +1529,7 @@ blockquote {
   .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading,
   .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__notch,
   .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__trailing {
-    border-color: rgba(255, 255, 255, 0.38);
+    border-color: var(--appMutedTextColor);
   }
 
   .mdc-text-field--outlined:not(.mdc-text-field--disabled):not(.mdc-text-field--focused):hover
@@ -1471,16 +1541,20 @@ blockquote {
   .mdc-text-field--outlined:not(.mdc-text-field--disabled):not(.mdc-text-field--focused):hover
     .mdc-notched-outline
     .mdc-notched-outline__trailing {
-    border-color: rgba(255, 255, 255, 0.87);
+    border-color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   // Mat Checkbox
   .mat-mdc-checkbox {
     &.mat-accent {
-      --mdc-checkbox-disabled-selected-icon-color: rgba(255, 255, 255, 0.38);
-      --mdc-checkbox-disabled-unselected-icon-color: rgba(255, 255, 255, 0.38);
-      --mdc-checkbox-unselected-icon-color: rgba(255, 255, 255, 0.54);
-      --mdc-checkbox-unselected-pressed-icon-color: rgba(255, 255, 255, 0.54);
+      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-disabled-unselected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-unselected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-unselected-pressed-icon-color: color-mix(
+        in srgb,
+        var(--whiteColor) 54%,
+        transparent
+      );
       --mdc-checkbox-unselected-focus-icon-color: var(--whiteColor);
       --mdc-checkbox-unselected-hover-icon-color: var(--whiteColor);
     }
@@ -1488,111 +1562,122 @@ blockquote {
     &.mat-primary {
       --mdc-checkbox-unselected-focus-icon-color: var(--whiteColor);
       --mdc-checkbox-unselected-hover-icon-color: var(--whiteColor);
-      --mdc-checkbox-disabled-selected-icon-color: rgba(255, 255, 255, 0.38);
-      --mdc-checkbox-disabled-unselected-icon-color: rgba(255, 255, 255, 0.38);
-      --mdc-checkbox-unselected-icon-color: rgba(255, 255, 255, 0.54);
-      --mdc-checkbox-unselected-pressed-icon-color: rgba(255, 255, 255, 0.54);
+      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-disabled-unselected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-unselected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-unselected-pressed-icon-color: color-mix(
+        in srgb,
+        var(--whiteColor) 54%,
+        transparent
+      );
     }
 
     .mdc-form-field {
-      color: var(--mdc-theme-text-primary-on-background, rgba(255, 255, 255, 0.87));
+      color: var(
+        --mdc-theme-text-primary-on-background,
+        color-mix(in srgb, var(--whiteColor) 87%, transparent)
+      );
     }
 
     &.mat-warn {
       --mdc-checkbox-unselected-focus-icon-color: var(--whiteColor);
       --mdc-checkbox-unselected-hover-icon-color: var(--whiteColor);
-      --mdc-checkbox-disabled-selected-icon-color: rgba(255, 255, 255, 0.38);
-      --mdc-checkbox-disabled-unselected-icon-color: rgba(255, 255, 255, 0.38);
-      --mdc-checkbox-unselected-icon-color: rgba(255, 255, 255, 0.54);
-      --mdc-checkbox-unselected-pressed-icon-color: rgba(255, 255, 255, 0.54);
+      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-disabled-unselected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-unselected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-unselected-pressed-icon-color: color-mix(
+        in srgb,
+        var(--whiteColor) 54%,
+        transparent
+      );
     }
   }
 
   .mat-mdc-checkbox-disabled {
     label {
-      color: rgba(255, 255, 255, 0.38);
+      color: var(--appMutedTextColor);
     }
   }
 
   // Mat Chips
   .mat-mdc-standard-chip {
-    --mdc-chip-elevated-container-color: #232621;
-    --mdc-chip-elevated-disabled-container-color: #232621;
-    --mdc-chip-label-text-color: #ced4da;
-    --mdc-chip-disabled-label-text-color: #ced4da;
-    --mdc-chip-with-icon-icon-color: #ced4da;
-    --mdc-chip-with-icon-disabled-icon-color: #ced4da;
-    --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: #ced4da;
-    --mdc-chip-with-trailing-icon-trailing-icon-color: #ced4da;
+    --mdc-chip-elevated-container-color: var(--appElevatedSurfaceColor);
+    --mdc-chip-elevated-disabled-container-color: var(--appElevatedSurfaceColor);
+    --mdc-chip-label-text-color: var(--appControlBorderColor);
+    --mdc-chip-disabled-label-text-color: var(--appControlBorderColor);
+    --mdc-chip-with-icon-icon-color: var(--appControlBorderColor);
+    --mdc-chip-with-icon-disabled-icon-color: var(--appControlBorderColor);
+    --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: var(--appControlBorderColor);
+    --mdc-chip-with-trailing-icon-trailing-icon-color: var(--appControlBorderColor);
   }
 
   // Mat Sidenav
   .mat-drawer-container {
-    background-color: #0f100e;
-    color: rgba(255, 255, 255, 0.87);
+    background-color: var(--appMutedSurfaceColor);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   .mat-drawer {
-    background-color: #0f100e;
-    color: rgba(255, 255, 255, 0.87);
+    background-color: var(--appMutedSurfaceColor);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   .mat-drawer-side {
-    border-right-color: rgba(255, 255, 255, 0.12);
+    border-right-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
   }
 
   // Mat Pagination
   .mat-mdc-paginator {
-    background: #14171c;
-    color: rgba(255, 255, 255, 0.87);
+    background: var(--appSurfaceColor);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
 
     .mat-mdc-icon-button {
-      --mat-mdc-button-persistent-ripple-color: #ffffff;
-      --mat-mdc-button-ripple-color: rgba(255, 255, 255, 0.1);
+      --mat-mdc-button-persistent-ripple-color: var(--whiteColor);
+      --mat-mdc-button-ripple-color: color-mix(in srgb, var(--whiteColor) 10%, transparent);
     }
   }
 
   .mat-mdc-select-arrow {
-    color: rgba(255, 255, 255, 0.54);
+    color: var(--appMutedTextColor);
   }
 
   .pagination {
-    --body-bg: #1e2227;
-    --border-color: #2e2e2e;
-    --tertiary-bg: #000000;
+    --body-bg: var(--appElevatedSurfaceColor);
+    --border-color: var(--appTextColor);
+    --tertiary-bg: var(--appHeadingColor);
   }
 
   // Mat Slide Toggle
   .mat-mdc-slide-toggle {
-    --mdc-switch-disabled-selected-handle-color: #ffffff;
-    --mdc-switch-disabled-unselected-handle-color: #ffffff;
-    --mdc-switch-disabled-selected-track-color: #ffffff;
-    --mdc-switch-disabled-unselected-track-color: #ffffff;
-    --mdc-switch-unselected-focus-state-layer-color: #ffffff;
-    --mdc-switch-unselected-pressed-state-layer-color: #ffffff;
-    --mdc-switch-unselected-hover-state-layer-color: #ffffff;
-    --mdc-switch-unselected-handle-color: #616161;
-    --mdc-switch-unselected-focus-handle-color: #6b6969;
-    --mdc-switch-unselected-hover-handle-color: #6b6969;
-    --mdc-switch-unselected-pressed-handle-color: #6b6969;
-    --mdc-switch-unselected-focus-track-color: #414141;
-    --mdc-switch-unselected-hover-track-color: #414141;
-    --mdc-switch-unselected-pressed-track-color: #414141;
-    --mdc-switch-unselected-track-color: #414141;
-    --mdc-switch-handle-surface-color: var(--mdc-theme-surface, #666666);
-    --mat-switch-track-outline-color: rgba(255, 255, 255, 0.1);
+    --mdc-switch-disabled-selected-handle-color: var(--whiteColor);
+    --mdc-switch-disabled-unselected-handle-color: var(--whiteColor);
+    --mdc-switch-disabled-selected-track-color: var(--whiteColor);
+    --mdc-switch-disabled-unselected-track-color: var(--whiteColor);
+    --mdc-switch-unselected-focus-state-layer-color: var(--whiteColor);
+    --mdc-switch-unselected-pressed-state-layer-color: var(--whiteColor);
+    --mdc-switch-unselected-hover-state-layer-color: var(--whiteColor);
+    --mdc-switch-unselected-handle-color: var(--appMutedTextColor);
+    --mdc-switch-unselected-focus-handle-color: var(--appMutedTextColor);
+    --mdc-switch-unselected-hover-handle-color: var(--appMutedTextColor);
+    --mdc-switch-unselected-pressed-handle-color: var(--appMutedTextColor);
+    --mdc-switch-unselected-focus-track-color: var(--appTextColor);
+    --mdc-switch-unselected-hover-track-color: var(--appTextColor);
+    --mdc-switch-unselected-pressed-track-color: var(--appTextColor);
+    --mdc-switch-unselected-track-color: var(--appTextColor);
+    --mdc-switch-handle-surface-color: var(--mdc-theme-surface, var(--appMutedTextColor));
+    --mat-switch-track-outline-color: color-mix(in srgb, var(--whiteColor) 10%, transparent);
   }
 
   // Mat Toolbar
   .mat-toolbar {
-    background: #1e2227;
-    color: rgba(255, 255, 255, 0.87);
+    background: var(--appElevatedSurfaceColor);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   // Mat Tabs
   .mat-mdc-tab .mdc-tab__text-label,
   .mat-mdc-tab-link .mdc-tab__text-label {
-    color: rgba(255, 255, 255, 0.6);
+    color: color-mix(in srgb, var(--whiteColor) 60%, transparent);
   }
 
   .mat-mdc-tab-header-pagination-chevron {
@@ -1602,24 +1687,24 @@ blockquote {
   // Mat Stepper
   .mat-stepper-horizontal,
   .mat-stepper-vertical {
-    background-color: #1e2227;
+    background-color: var(--appElevatedSurfaceColor);
   }
 
   .mat-step-header {
     .mat-step-label {
-      color: rgba(255, 255, 255, 0.54);
+      color: var(--appMutedTextColor);
 
       &.mat-step-label-active {
-        color: rgba(255, 255, 255, 0.87);
+        color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
       }
     }
 
     .mat-step-optional {
-      color: rgba(255, 255, 255, 0.54);
+      color: var(--appMutedTextColor);
     }
 
     .mat-step-icon {
-      background-color: rgba(255, 255, 255, 0.54);
+      background-color: color-mix(in srgb, var(--whiteColor) 54%, transparent);
       color: var(--blackColor);
     }
   }
@@ -1628,98 +1713,98 @@ blockquote {
   .mat-step-header.cdk-program-focused,
   .mat-step-header:hover:not([aria-disabled]),
   .mat-step-header:hover[aria-disabled='false'] {
-    background-color: rgba(255, 255, 255, 0.04);
+    background-color: color-mix(in srgb, var(--whiteColor) 4%, transparent);
   }
 
   .mat-horizontal-stepper-header::before,
   .mat-horizontal-stepper-header::after,
   .mat-stepper-horizontal-line {
-    border-top-color: rgba(255, 255, 255, 0.12);
+    border-top-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
   }
 
   .mat-stepper-vertical-line {
     &::before {
-      border-left-color: rgba(255, 255, 255, 0.12);
+      border-left-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
     }
   }
 
   // Mat Button Toggle
   .mat-button-toggle-appearance-standard {
-    color: rgba(255, 255, 255, 0.87);
-    background: #1e2227;
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
+    background: var(--appElevatedSurfaceColor);
   }
 
   .mat-button-toggle-standalone.mat-button-toggle-appearance-standard,
   .mat-button-toggle-group-appearance-standard {
-    border-color: #2e2e2e;
+    border-color: var(--appTextColor);
   }
 
   .mat-button-toggle-group-appearance-standard {
     .mat-button-toggle + .mat-button-toggle {
-      border-left-color: #2e2e2e;
+      border-left-color: var(--appTextColor);
     }
   }
 
   .mat-button-toggle {
-    color: rgba(255, 255, 255, 0.38);
+    color: var(--appMutedTextColor);
   }
 
   .mat-button-toggle-checked {
-    background-color: #1d2024;
-    color: rgba(255, 255, 255, 0.54);
+    background-color: var(--appMutedFillColor);
+    color: var(--appMutedTextColor);
   }
 
   // Mat Expansion
   .mat-expansion-panel {
-    background: #1e2227;
-    color: rgba(255, 255, 255, 0.87);
+    background: var(--appElevatedSurfaceColor);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   .mat-expansion-panel-header-title {
-    color: rgba(255, 255, 255, 0.87);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   .mat-expansion-panel-header-description,
   .mat-expansion-indicator::after {
-    color: rgba(255, 255, 255, 0.54);
+    color: var(--appMutedTextColor);
   }
 
   .mat-mdc-select-value {
-    color: rgba(255, 255, 255, 0.87);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   .mat-expansion-panel-header[aria-disabled='true'] {
     .mat-expansion-panel-header-title,
     .mat-expansion-panel-header-description {
-      color: rgba(255, 255, 255, 0.2);
+      color: color-mix(in srgb, var(--whiteColor) 20%, transparent);
     }
   }
 
   .timeline {
     &::before {
-      background: rgba(255, 255, 255, 0.03);
+      background: color-mix(in srgb, var(--whiteColor) 3%, transparent);
     }
   }
 
   // Mat Calendar
   .mat-calendar-arrow {
-    fill: rgba(255, 255, 255, 0.54);
+    fill: var(--appMutedTextColor);
   }
 
   .mat-calendar-table-header,
   .mat-calendar-body-label {
-    color: rgba(255, 255, 255, 0.54);
+    color: var(--appMutedTextColor);
   }
 
   .mat-calendar-body-cell-content,
   .mat-date-range-input-separator {
-    color: rgba(255, 255, 255, 0.87);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   .mat-calendar-body-today {
     &:not(.mat-calendar-body-selected) {
       &:not(.mat-calendar-body-comparison-identical) {
-        border-color: rgba(255, 255, 255, 0.38);
+        border-color: var(--appMutedTextColor);
       }
     }
   }
@@ -1727,16 +1812,23 @@ blockquote {
   // Mat Radio
   .mat-mdc-radio-button {
     .mdc-form-field {
-      color: var(--mdc-theme-text-primary-on-background, rgba(255, 255, 255, 0.87));
+      color: var(
+        --mdc-theme-text-primary-on-background,
+        color-mix(in srgb, var(--whiteColor) 87%, transparent)
+      );
     }
 
     &.mat-accent {
       --mdc-radio-disabled-selected-icon-color: var(--whiteColor);
       --mdc-radio-disabled-unselected-icon-color: var(--whiteColor);
-      --mdc-radio-unselected-focus-icon-color: #ced4da;
-      --mdc-radio-unselected-hover-icon-color: #ced4da;
-      --mdc-radio-unselected-icon-color: rgba(255, 255, 255, 0.54);
-      --mdc-radio-unselected-pressed-icon-color: rgba(255, 255, 255, 0.54);
+      --mdc-radio-unselected-focus-icon-color: var(--appControlBorderColor);
+      --mdc-radio-unselected-hover-icon-color: var(--appControlBorderColor);
+      --mdc-radio-unselected-icon-color: var(--appMutedTextColor);
+      --mdc-radio-unselected-pressed-icon-color: color-mix(
+        in srgb,
+        var(--whiteColor) 54%,
+        transparent
+      );
       --mat-mdc-radio-ripple-color: var(--whiteColor);
     }
   }
@@ -1745,19 +1837,31 @@ blockquote {
     &.mat-accent {
       .mdc-list-item__start,
       .mdc-list-item__end {
-        --mdc-checkbox-unselected-focus-icon-color: #0f100e;
-        --mdc-checkbox-unselected-hover-icon-color: #0f100e;
-        --mdc-checkbox-disabled-selected-icon-color: rgba(255, 255, 255, 0.38);
-        --mdc-checkbox-disabled-unselected-icon-color: rgba(255, 255, 255, 0.38);
-        --mdc-checkbox-unselected-icon-color: rgba(255, 255, 255, 0.54);
-        --mdc-checkbox-unselected-pressed-icon-color: rgba(255, 255, 255, 0.54);
-        --mdc-radio-disabled-selected-icon-color: #0f100e;
-        --mdc-radio-disabled-unselected-icon-color: #0f100e;
-        --mdc-radio-unselected-focus-icon-color: #161616;
-        --mdc-radio-unselected-hover-icon-color: #161616;
-        --mdc-radio-unselected-icon-color: rgba(255, 255, 255, 0.54);
-        --mdc-radio-unselected-pressed-icon-color: rgba(255, 255, 255, 0.54);
-        --mat-mdc-radio-ripple-color: #0f100e;
+        --mdc-checkbox-unselected-focus-icon-color: var(--appTextColor);
+        --mdc-checkbox-unselected-hover-icon-color: var(--appTextColor);
+        --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
+        --mdc-checkbox-disabled-unselected-icon-color: var(--appMutedTextColor);
+        --mdc-checkbox-unselected-icon-color: color-mix(
+          in srgb,
+          var(--whiteColor) 54%,
+          transparent
+        );
+        --mdc-checkbox-unselected-pressed-icon-color: color-mix(
+          in srgb,
+          var(--whiteColor) 54%,
+          transparent
+        );
+        --mdc-radio-disabled-selected-icon-color: var(--appTextColor);
+        --mdc-radio-disabled-unselected-icon-color: var(--appTextColor);
+        --mdc-radio-unselected-focus-icon-color: var(--appTextColor);
+        --mdc-radio-unselected-hover-icon-color: var(--appTextColor);
+        --mdc-radio-unselected-icon-color: var(--appMutedTextColor);
+        --mdc-radio-unselected-pressed-icon-color: color-mix(
+          in srgb,
+          var(--whiteColor) 54%,
+          transparent
+        );
+        --mat-mdc-radio-ripple-color: var(--appTextColor);
       }
     }
   }
@@ -1765,11 +1869,11 @@ blockquote {
   // Mat Tree
   .mat-tree-node,
   .mat-nested-tree-node {
-    color: rgba(255, 255, 255, 0.87);
+    color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
   }
 
   .mat-tree {
-    background: #1e2227;
+    background: var(--appElevatedSurfaceColor);
   }
 
   // Mat Table
@@ -1777,7 +1881,7 @@ blockquote {
     .mat-mdc-paginator-outer-container {
       .mat-mdc-paginator-container {
         .mat-mdc-paginator-page-size-label {
-          color: #ced4da;
+          color: var(--appControlBorderColor);
         }
 
         .mat-mdc-select-min-line {
@@ -1785,27 +1889,27 @@ blockquote {
         }
 
         .mat-mdc-select-arrow {
-          color: #ced4da;
+          color: var(--appControlBorderColor);
         }
 
         .mat-mdc-paginator-range-label {
-          color: #ced4da;
+          color: var(--appControlBorderColor);
         }
       }
     }
   }
 
   .mat-mdc-table {
-    background: #14171c;
+    background: var(--appSurfaceColor);
 
     .mdc-data-table__header-row {
-      background-color: #1d2024;
+      background-color: var(--appMutedFillColor);
 
       .mdc-data-table__header-cell {
         color: var(--whiteColor);
 
         &::after {
-          background-color: #363636;
+          background-color: var(--appMutedSurfaceColor);
         }
       }
     }
@@ -1813,27 +1917,27 @@ blockquote {
     .mdc-data-table__row {
       .mdc-data-table__cell {
         color: var(--whiteColor);
-        border-bottom-color: #1f2226;
+        border-bottom-color: var(--appBorderColor);
       }
 
       .mat-mdc-footer-cell {
-        border-top-color: #1f2226;
+        border-top-color: var(--appBorderColor);
       }
     }
   }
 
   // Drag & Drop
   .cdk-drag-preview {
-    background-color: #0d1015;
+    background-color: var(--appCanvasColor);
   }
 
   // File Uploader
   [_nghost-ng-c1618425310] {
-    background: #0d1015;
-    outline-color: rgba(255, 255, 255, 0.22);
+    background: var(--appCanvasColor);
+    outline-color: color-mix(in srgb, var(--whiteColor) 22%, transparent);
 
     .icon[_ngcontent-ng-c1540949307] {
-      border-color: rgba(255, 255, 255, 0.22);
+      border-color: color-mix(in srgb, var(--whiteColor) 22%, transparent);
 
       svg[_ngcontent-ng-c1540949307] {
         fill: var(--whiteColor);
@@ -1891,7 +1995,7 @@ blockquote {
     .mat-button-toggle + .mat-button-toggle {
       border: {
         left: none;
-        right: solid 1px #e0e0e0;
+        right: solid 1px var(--appBorderColor);
       }
     }
   }
@@ -1996,7 +2100,7 @@ blockquote {
           &.mat-mdc-form-field {
             .mdc-notched-outline__notch {
               border: {
-                left: 1px solid rgba(0, 0, 0, 0.38);
+                left: 1px solid color-mix(in srgb, var(--appShadowBaseColor) 38%, transparent);
                 right: 1px solid transparent;
               }
             }

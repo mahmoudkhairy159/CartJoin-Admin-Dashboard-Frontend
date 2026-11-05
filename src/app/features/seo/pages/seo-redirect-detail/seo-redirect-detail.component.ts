@@ -1,3 +1,11 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,11 +26,10 @@ import { SeoRedirect } from '@domain/models/seo.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { PathCellComponent } from '@shared/components/path-cell/path-cell.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -59,13 +66,17 @@ import { SeoApiService } from '../../services/seo-api.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
-    EntityCardComponent,
     EntityLinkComponent,
-    LocalDateTimePipe,
     PathCellComponent,
     StatusChipComponent,
   ],

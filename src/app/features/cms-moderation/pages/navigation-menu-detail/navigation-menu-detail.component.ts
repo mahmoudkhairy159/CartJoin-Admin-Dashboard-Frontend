@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -18,7 +21,6 @@ import {
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { translationField } from '@shared/utils/translations';
@@ -57,6 +59,9 @@ import { activeStatusLabels, navigationLinkTypeLabels } from '../cms-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     NgTemplateOutlet,
     TranslatePipe,
     ActionButtonComponent,
@@ -67,7 +72,6 @@ import { activeStatusLabels, navigationLinkTypeLabels } from '../cms-list-view';
     EntityLinkComponent,
     HasPermissionDirective,
     InfoCardComponent,
-    LocalDateTimePipe,
     MenuItemTreeComponent,
     StatusChipComponent,
   ],

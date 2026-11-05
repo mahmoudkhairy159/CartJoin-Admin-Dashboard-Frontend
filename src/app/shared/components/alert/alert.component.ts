@@ -129,7 +129,7 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
 
     .app-alert__close:hover,
     .app-alert__close:focus-visible {
-      background-color: rgba(0, 0, 0, 0.06);
+      background-color: color-mix(in srgb, var(--appShadowBaseColor) 6%, transparent);
     }
 
     .app-alert--danger {

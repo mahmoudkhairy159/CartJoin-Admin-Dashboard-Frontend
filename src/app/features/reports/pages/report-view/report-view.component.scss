@@ -59,8 +59,8 @@
 }
 
 .report-view__segment--active {
-  background-color: var(--heraBlueColor);
-  color: #fff;
+  background-color: var(--appAccentFillColor);
+  color: var(--appOnPrimaryColor);
   box-shadow: 0 1px 4px color-mix(in srgb, var(--heraBlueColor) 35%, transparent);
 }
 

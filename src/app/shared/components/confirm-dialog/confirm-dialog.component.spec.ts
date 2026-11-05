@@ -77,6 +77,9 @@ describe('ConfirmDialogComponent', () => {
       destructive.nativeElement.querySelector('button.app-dialog__destructive'),
     ).not.toBeNull();
     expect(cancelButton()?.classList.contains('app-dialog__destructive')).toBe(false);
+    expect(
+      destructive.nativeElement.querySelector('app-dialog-shell')?.getAttribute('data-tone'),
+    ).toBe('danger');
   });
 
   it('labels the action row with the default dialog.confirm/dialog.cancel keys', () => {

@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -38,7 +41,6 @@ import {
   StatusTimelineComponent,
   StatusTimelineEntry,
 } from '@shared/components/status-timeline/status-timeline.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { actorLabelKey } from '@shared/utils/actor-label';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { createDetailPage } from '@shared/utils/detail-page';
@@ -73,6 +75,9 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     NgTemplateOutlet,
     TranslatePipe,
     MatExpansionModule,
@@ -85,7 +90,6 @@ import {
     EntityLabelComponent,
     EntityLinkComponent,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
     StatusTimelineComponent,
     DataTableCellDirective,
@@ -292,6 +296,15 @@ export class RefundDetailComponent {
       record.currency?.code?.trim() ||
       null
     );
+  }
+
+  /**
+   * Currency CODE for money suffixes — amounts are quoted in codes, not
+   * display names; the lookup name is the offline fallback. `null` hides the
+   * suffix entirely.
+   */
+  currencyCode(record: Refund): string | null {
+    return record.currency?.code?.trim() || this.currencyLookup.nameFor(record.currency_id) || null;
   }
 
   /**

@@ -84,7 +84,7 @@
         <div class="order-detail__addresses">
           @for (address of addresses(); track address.id) {
             <article class="order-detail__address">
-              <h6>{{ addressLabel(address) }}</h6>
+              <h3>{{ addressLabel(address) }}</h3>
               <p class="order-detail__address-name" dir="auto">{{ addressName(address) }}</p>
               @if (address.phone) {
                 <p dir="ltr">{{ address.phone }}</p>
@@ -103,127 +103,161 @@
     <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="order-detail-tabs">
       <!-- ------------------------------------------------------------ -->
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="order-detail__content">
-            <!--
+        <app-order-detail-summary
+          [record]="current"
+          [unitCount]="unitCount()"
+          [emptyValue]="emptyValue()"
+        />
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="order-detail__content app-detail-main-stack">
+                <!--
               The read-only facts split into the shared info-card skeleton:
               identity references, the money figure that is not part of the
               totals build-up, and the lifecycle timestamps.
             -->
-            <app-info-card [title]="'orders.detail.summary' | translate">
-              <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'table.columns.id' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.id }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.columns.orderNumber' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.order_number }}</bdi>
-                  </dd>
-                </div>
-                <!--
+                <app-info-card [title]="'orders.detail.summary' | translate">
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'orders.columns.orderNumber' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ current.order_number }}</bdi>
+                      </dd>
+                    </div>
+                    <!--
                   079-multi-vendor-checkout: the umbrella invoice this order
                   belongs to. `app-entity-link` drops the anchor when
                   `invoice_id` is null (a pre-invoice-module order), so the
                   dash stays readable and nothing points at /invoices/null.
                 -->
-                <div>
-                  <dt>{{ 'orders.columns.invoice' | translate }}</dt>
-                  <dd>
-                    <app-entity-link type="invoice" [id]="current.invoice_id">
-                      <bdi dir="ltr">{{ invoiceLabel(current) }}</bdi>
-                    </app-entity-link>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.columns.tenant' | translate }}</dt>
-                  <dd>
-                    <app-entity-link
-                      type="tenant"
-                      [id]="current.tenant_id"
-                      [name]="tenantName(current)"
-                    />
-                  </dd>
-                </div>
-                <!--
+                    <div>
+                      <dt>{{ 'orders.columns.invoice' | translate }}</dt>
+                      <dd>
+                        <app-entity-link type="invoice" [id]="current.invoice_id">
+                          <bdi dir="ltr">{{ invoiceLabel(current) }}</bdi>
+                        </app-entity-link>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'orders.columns.tenant' | translate }}</dt>
+                      <dd>
+                        <app-entity-link
+                          type="tenant"
+                          [id]="current.tenant_id"
+                          [name]="tenantName(current)"
+                        />
+                      </dd>
+                    </div>
+                    <!--
                   One vendor per order (079-multi-vendor-checkout).
                   `app-entity-link` emits no anchor for a null `vendor_id`, so a
                   tenant/platform-owned order shows the label as plain text.
                 -->
-                <div data-testid="order-vendor">
-                  <dt>{{ 'orders.columns.vendor' | translate }}</dt>
-                  <dd>
-                    <app-entity-link type="vendor" [id]="current.vendor_id">
-                      <bdi dir="auto">{{ vendorLabel(current) }}</bdi>
-                    </app-entity-link>
-                  </dd>
-                </div>
-                <!--
+                    <div data-testid="order-vendor">
+                      <dt>{{ 'orders.columns.vendor' | translate }}</dt>
+                      <dd>
+                        <app-entity-link type="vendor" [id]="current.vendor_id">
+                          <bdi dir="auto">{{ vendorLabel(current) }}</bdi>
+                        </app-entity-link>
+                      </dd>
+                    </div>
+                    <!--
                   The buyer is one of the four resolvable actor kinds, so the
                   shared actor reference links them through `users.show` and
                   keeps the name + muted-`#id` treatment; the dash covers an
                   order with no buyer id.
                 -->
-                <div>
-                  <dt>{{ 'orders.columns.customer' | translate }}</dt>
-                  <dd>
-                    <app-actor-reference
-                      [actor]="customerActor(current)"
-                      [emptyLabel]="emptyValue()"
-                    />
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.customerEmail' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.user?.email ?? emptyValue() }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.customerPhone' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.user?.phone ?? emptyValue() }}</bdi>
-                  </dd>
-                </div>
-              </ng-container>
-            </app-info-card>
+                    <div>
+                      <dt>{{ 'orders.columns.customer' | translate }}</dt>
+                      <dd>
+                        <app-actor-reference
+                          [actor]="customerActor(current)"
+                          [emptyLabel]="emptyValue()"
+                        />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'orders.detail.customerEmail' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ current.user?.email ?? emptyValue() }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'orders.detail.customerPhone' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ current.user?.phone ?? emptyValue() }}</bdi>
+                      </dd>
+                    </div>
+                  </ng-container>
+                </app-info-card>
 
-            <app-info-card [title]="'orders.detail.money' | translate">
-              <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'orders.columns.currency' | translate }}</dt>
-                  <dd>
-                    <app-entity-link type="currency" [id]="current.currency_id">
-                      <bdi dir="auto">{{ currencyName(current) }}</bdi>
-                    </app-entity-link>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.units' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ unitCount() ?? emptyValue() }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
-                  <dd>
-                    <!-- DECIMAL string, rendered verbatim — never parsed. -->
-                    <bdi dir="ltr">{{ current.refunded_total ?? emptyValue() }}</bdi>
-                  </dd>
-                </div>
-              </ng-container>
-            </app-info-card>
+                <app-info-card [title]="'orders.detail.money' | translate">
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'orders.columns.currency' | translate }}</dt>
+                      <dd>
+                        <app-entity-link type="currency" [id]="current.currency_id">
+                          <bdi dir="auto">{{ currencyName(current) }}</bdi>
+                        </app-entity-link>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'orders.detail.units' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ unitCount() ?? emptyValue() }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
+                      <dd>
+                        <!-- DECIMAL string, rendered verbatim — never parsed. -->
+                        <bdi dir="ltr">{{ current.refunded_total ?? emptyValue() }}</bdi>
+                      </dd>
+                    </div>
+                  </ng-container>
+                </app-info-card>
 
+                <mat-accordion class="order-detail__overview-sections" multi>
+                  <mat-expansion-panel expanded data-testid="order-overview-items">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                        {{ 'orders.detail.tabs.items' | translate }}
+                        <span class="order-detail__section-count">{{ items().length }}</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="itemsContent" />
+                  </mat-expansion-panel>
+
+                  <mat-expansion-panel expanded data-testid="order-overview-addresses">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-map-pin-line" aria-hidden="true"></i>
+                        {{ 'orders.detail.tabs.addresses' | translate }}
+                        <span class="order-detail__section-count">{{ addresses().length }}</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="addressesContent" />
+                  </mat-expansion-panel>
+                </mat-accordion>
+
+                <!--
+              Money is DECIMAL(…,2) and arrives as a string; every amount below
+              is printed verbatim. Nothing here is added up client-side.
+            -->
+                <app-order-money-details [record]="current" />
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
             <app-info-card [title]="'orders.detail.timing' | translate">
               <ng-container infoCardRow>
                 <div>
                   <dt>{{ 'orders.columns.placedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.placed_at ? (current.placed_at | localDateTime) : emptyValue() }}
+                      <app-relative-date [value]="current.placed_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
@@ -231,130 +265,32 @@
                   <dt>{{ 'orders.detail.paidAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.paid_at ? (current.paid_at | localDateTime) : emptyValue() }}
+                      <app-relative-date [value]="current.paid_at" [empty]="emptyValue()" />
                     </bdi>
                   </dd>
                 </div>
                 <div>
                   <dt>{{ 'orders.columns.createdAt' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
                   </dd>
                 </div>
                 <div>
                   <dt>{{ 'orders.columns.updatedAt' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
                   </dd>
                 </div>
               </ng-container>
             </app-info-card>
-
-            <mat-accordion class="order-detail__overview-sections" multi>
-              <mat-expansion-panel expanded data-testid="order-overview-items">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.tabs.items' | translate }}
-                    <span class="order-detail__section-count">{{ items().length }}</span>
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <ng-container [ngTemplateOutlet]="itemsContent" />
-              </mat-expansion-panel>
-
-              <mat-expansion-panel expanded data-testid="order-overview-addresses">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-map-pin-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.tabs.addresses' | translate }}
-                    <span class="order-detail__section-count">{{ addresses().length }}</span>
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <ng-container [ngTemplateOutlet]="addressesContent" />
-              </mat-expansion-panel>
-            </mat-accordion>
-
-            <!--
-              Money is DECIMAL(…,2) and arrives as a string; every amount below
-              is printed verbatim. Nothing here is added up client-side.
-            -->
-            <app-entity-card [title]="'orders.detail.totals' | translate">
-              <dl class="order-detail__totals">
-                <div>
-                  <dt>{{ 'orders.detail.amounts.subtotal' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.subtotal }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.amounts.discountTotal' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.discount_total }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.amounts.couponDiscount' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.coupon_discount }}</bdi>
-                    @if (current.coupon_code) {
-                      <span class="order-detail__coupon badge text-bg-light" dir="ltr">
-                        {{ current.coupon_code }}
-                      </span>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.amounts.taxTotal' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.tax_total }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.amounts.shippingTotal' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.shipping_total }}</bdi>
-                  </dd>
-                </div>
-                <div class="order-detail__totals-row--strong">
-                  <dt>{{ 'orders.detail.amounts.grandTotal' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.grand_total }}</bdi>
-                  </dd>
-                </div>
-              </dl>
-            </app-entity-card>
-
-            <app-entity-card [title]="'orders.detail.tender' | translate">
-              <p class="order-detail__hint">{{ 'orders.detail.tenderHint' | translate }}</p>
-              <dl class="order-detail__totals">
-                <div class="order-detail__totals-row--strong">
-                  <dt>{{ 'orders.detail.amounts.payableTotal' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.payable_total }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.amounts.giftCardTotal' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.gift_card_total }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.amounts.walletTotal' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.wallet_total }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'orders.detail.amounts.externalPaymentDue' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.external_payment_due }}</bdi>
-                  </dd>
-                </div>
-              </dl>
-            </app-entity-card>
-          </div>
+            <app-detail-section [title]="'orders.detail.tabs.timeline' | translate"
+              ><app-status-timeline
+                [entries]="timelineEntries()"
+                [emptyLabel]="'orders.detail.timeline.empty' | translate"
+            /></app-detail-section>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <!-- ------------------------------------------------------------ -->
@@ -404,7 +340,7 @@
                       }}
                     </span>
                     <bdi class="order-detail__timeline-time" dir="ltr">
-                      {{ note.created_at ? (note.created_at | localDateTime) : emptyValue() }}
+                      <app-relative-date [value]="note.created_at" [empty]="emptyValue()" />
                     </bdi>
                   </header>
                   <p class="order-detail__note-actor">
@@ -454,7 +390,7 @@
               </ng-template>
               <ng-template appDataTableCell="paid_at" let-payment>
                 <bdi dir="ltr">
-                  {{ payment.paid_at ? (payment.paid_at | localDateTime) : emptyValue() }}
+                  <app-relative-date [value]="payment.paid_at" [empty]="emptyValue()" />
                 </bdi>
               </ng-template>
             </app-data-table>

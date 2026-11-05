@@ -80,7 +80,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
       &:hover,
       &.active {
-        background-color: var(--heraBlueColor);
+        background-color: var(--appAccentFillColor);
         color: var(--whiteColor);
       }
     }
@@ -92,7 +92,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
         &:hover,
         &.active {
-          background-color: var(--heraBlueColor);
+          background-color: var(--appAccentFillColor);
           color: var(--whiteColor);
         }
       }

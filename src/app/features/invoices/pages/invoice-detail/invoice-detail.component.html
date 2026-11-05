@@ -33,13 +33,15 @@
            downloads an invoice (InvoiceController docblock). -->
       <ng-container detailHeaderActions>
         <app-action-button
-          variant="secondary"
+          variant="primary"
           icon="ri-printer-line"
           testId="invoice-print"
           (clicked)="printInvoice()"
         >
           {{ 'invoices.actions.print' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <app-action-button
           variant="secondary"
           icon="ri-download-2-line"
@@ -193,21 +195,240 @@
 
     <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="invoice-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="invoice-detail__content">
-            <p class="invoice-detail__read-only" data-testid="invoice-read-only">
-              <i class="ri-lock-line" aria-hidden="true"></i>
-              {{ 'invoices.detail.readOnly' | translate }}
-            </p>
+        <app-invoice-detail-summary
+          [record]="current"
+          [total]="money(current, current.grand_total)"
+          [statusLabels]="statusLabels()"
+          [statusTone]="statusVariant(current.status)"
+          [emptyValue]="emptyValue()"
+        />
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="invoice-detail__content app-detail-main-stack">
+                <p class="invoice-detail__read-only" data-testid="invoice-read-only">
+                  <i class="ri-lock-line" aria-hidden="true"></i>
+                  {{ 'invoices.detail.readOnly' | translate }}
+                </p>
 
+                <app-info-card [title]="'invoices.detail.details' | translate">
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'invoices.columns.tenant' | translate }}</dt>
+                      <dd>
+                        <app-entity-link
+                          type="tenant"
+                          [id]="current.tenant_id"
+                          [name]="tenantName(current)"
+                        />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.detail.customer' | translate }}</dt>
+                      <dd>
+                        <!-- The buyer's name IS serialized — inside the frozen
+                         billing snapshot. `user_id` stays the link target and
+                         the shared label keeps the muted `#id` reference. -->
+                        @if (current.user_id) {
+                          <app-entity-link
+                            type="user"
+                            [id]="current.user_id"
+                            [name]="customerDisplayName()"
+                          />
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.columns.currency' | translate }}</dt>
+                      <dd>
+                        <!-- ISO code + display name — the raw `#41` id is machine
+                         data, not something an operator can read. -->
+                        @if (current.currency_id !== null && current.currency_id !== undefined) {
+                          <app-entity-link type="currency" [id]="current.currency_id">
+                            <bdi dir="ltr">
+                              <!-- ISO code leads; without it the lookup's display
+                               name leads, and only when neither resolves does
+                               the muted `#id` show. -->
+                              {{ currencyCode(current) ?? currencyName(current) }}
+                              @if (currencyCode(current)) {
+                                @if (currencyName(current); as name) {
+                                  @if (!name.startsWith('#')) {
+                                    <span class="invoice-detail__value-meta">— {{ name }}</span>
+                                  }
+                                }
+                              }
+                            </bdi>
+                          </app-entity-link>
+                        } @else {
+                          <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                        }
+                      </dd>
+                    </div>
+
+                    <!-- Money figures (subtotal/discount/tax/shipping/total/tax
+                     rate) live in the Lines tab's totals summary block; the
+                     read-only fact cards keep only identifiers and dates. -->
+
+                    <div>
+                      <dt>{{ 'invoices.columns.issuedAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.issued_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.columns.dueAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.due_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.columns.paidAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.paid_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.columns.createdAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'invoices.columns.updatedAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">
+                          <app-relative-date [value]="current.updated_at" [empty]="emptyValue()" />
+                        </bdi>
+                      </dd>
+                    </div>
+                  </ng-container>
+                </app-info-card>
+
+                <!--
+              Bill from / Bill to — the issuance-time snapshots presented as a
+              paper invoice's two-party header. Both sides come from the
+              frozen snapshot JSON (never live relations), so what printed
+              when the invoice was issued is exactly what shows now.
+            -->
+                @if (billingParty().length > 0 || issuerParty().length > 0) {
+                  <section class="invoice-parties" data-testid="invoice-parties">
+                    <header class="invoice-parties__masthead">
+                      <div>
+                        <span class="invoice-parties__masthead-label">
+                          {{ 'invoices.columns.invoiceNumber' | translate }}
+                        </span>
+                        <strong class="invoice-parties__masthead-value">
+                          <bdi dir="ltr">{{ current.invoice_number }}</bdi>
+                        </strong>
+                      </div>
+                      <div>
+                        <span class="invoice-parties__masthead-label">
+                          {{ 'invoices.columns.issuedAt' | translate }}
+                        </span>
+                        <strong class="invoice-parties__masthead-value">
+                          @if (current.issued_at) {
+                            <app-relative-date [value]="current.issued_at" />
+                          } @else {
+                            —
+                          }
+                        </strong>
+                      </div>
+                      @if (current.status !== null && current.status !== undefined) {
+                        <div>
+                          <span class="invoice-parties__masthead-label">
+                            {{ 'invoices.columns.status' | translate }}
+                          </span>
+                          <strong class="invoice-parties__masthead-value">
+                            {{ statusLabels()[current.status] }}
+                          </strong>
+                        </div>
+                      }
+                    </header>
+                    @if (issuerParty().length > 0) {
+                      <div class="invoice-parties__card" data-testid="invoice-parties-from">
+                        <h3 class="invoice-parties__role">
+                          <i class="ri-building-2-line" aria-hidden="true"></i>
+                          {{ 'invoices.detail.parties.from' | translate }}
+                        </h3>
+                        <p class="invoice-parties__name">{{ issuerSnapshotValue('legal_name') }}</p>
+                        @for (entry of issuerParty(); track entry.key) {
+                          <p class="invoice-parties__line">
+                            @if (entry.key === 'phone') {
+                              <bdi dir="ltr">{{ entry.value }}</bdi>
+                            } @else {
+                              {{ entry.value }}
+                            }
+                          </p>
+                        }
+                        @if (issuerSnapshotValue('tax_registration_number'); as trn) {
+                          <p class="invoice-parties__line">
+                            <span class="invoice-parties__meta"
+                              >{{ 'invoices.detail.parties.taxId' | translate }}:</span
+                            >
+                            <bdi dir="ltr">{{ trn }}</bdi>
+                          </p>
+                        }
+                      </div>
+                    }
+                    @if (billingParty().length > 0) {
+                      <div class="invoice-parties__card" data-testid="invoice-parties-to">
+                        <h3 class="invoice-parties__role">
+                          <i class="ri-user-location-line" aria-hidden="true"></i>
+                          {{ 'invoices.detail.parties.to' | translate }}
+                        </h3>
+                        <p class="invoice-parties__name">{{ billingSnapshotValue('name') }}</p>
+                        @for (line of billingAddressLines(); track $index) {
+                          <p class="invoice-parties__line">{{ line }}</p>
+                        }
+                        @if (billingSnapshotValue('phone'); as phone) {
+                          <p class="invoice-parties__line">
+                            <bdi dir="ltr">{{ phone }}</bdi>
+                          </p>
+                        }
+                      </div>
+                    }
+                  </section>
+                }
+
+                <mat-accordion class="invoice-detail__overview-sections" multi>
+                  <mat-expansion-panel expanded data-testid="invoice-overview-items">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-list-check-2" aria-hidden="true"></i>
+                        {{ 'invoices.detail.tabs.items' | translate }}
+                        <span class="invoice-detail__section-count">{{ items().length }}</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="itemsContent" />
+                  </mat-expansion-panel>
+
+                  <mat-expansion-panel expanded data-testid="invoice-overview-orders">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                        {{ 'invoices.detail.orders.title' | translate }}
+                        <span class="invoice-detail__section-count">{{ orders().length }}</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    <ng-container [ngTemplateOutlet]="ordersContent" />
+                  </mat-expansion-panel>
+                </mat-accordion>
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
             <app-info-card [title]="'invoices.detail.summary' | translate">
               <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'table.columns.id' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.id }}</bdi>
-                  </dd>
-                </div>
                 <div>
                   <dt>{{ 'invoices.columns.invoiceNumber' | translate }}</dt>
                   <dd>
@@ -256,221 +477,9 @@
                 </div>
               </ng-container>
             </app-info-card>
-
-            <app-info-card [title]="'invoices.detail.details' | translate">
-              <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'invoices.columns.tenant' | translate }}</dt>
-                  <dd>
-                    <app-entity-link
-                      type="tenant"
-                      [id]="current.tenant_id"
-                      [name]="tenantName(current)"
-                    />
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'invoices.detail.customer' | translate }}</dt>
-                  <dd>
-                    <!-- The buyer's name IS serialized — inside the frozen
-                         billing snapshot. `user_id` stays the link target and
-                         the shared label keeps the muted `#id` reference. -->
-                    @if (current.user_id) {
-                      <app-entity-link
-                        type="user"
-                        [id]="current.user_id"
-                        [name]="customerDisplayName()"
-                      />
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'invoices.columns.currency' | translate }}</dt>
-                  <dd>
-                    <!-- ISO code + display name — the raw `#41` id is machine
-                         data, not something an operator can read. -->
-                    @if (current.currency_id !== null && current.currency_id !== undefined) {
-                      <app-entity-link type="currency" [id]="current.currency_id">
-                        <bdi dir="ltr">
-                          <!-- ISO code leads; without it the lookup's display
-                               name leads, and only when neither resolves does
-                               the muted `#id` show. -->
-                          {{ currencyCode(current) ?? currencyName(current) }}
-                          @if (currencyCode(current)) {
-                            @if (currencyName(current); as name) {
-                              @if (!name.startsWith('#')) {
-                                <span class="invoice-detail__value-meta">— {{ name }}</span>
-                              }
-                            }
-                          }
-                        </bdi>
-                      </app-entity-link>
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-
-                <!-- Money figures (subtotal/discount/tax/shipping/total/tax
-                     rate) live in the Lines tab's totals summary block; the
-                     read-only fact cards keep only identifiers and dates. -->
-
-                <div>
-                  <dt>{{ 'invoices.columns.issuedAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.issued_at ? (current.issued_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'invoices.columns.dueAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.due_at ? (current.due_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'invoices.columns.paidAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.paid_at ? (current.paid_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'invoices.columns.createdAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'invoices.columns.updatedAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.updated_at ? (current.updated_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-              </ng-container>
-            </app-info-card>
-
-            <!--
-              Bill from / Bill to — the issuance-time snapshots presented as a
-              paper invoice's two-party header. Both sides come from the
-              frozen snapshot JSON (never live relations), so what printed
-              when the invoice was issued is exactly what shows now.
-            -->
-            @if (billingParty().length > 0 || issuerParty().length > 0) {
-              <section class="invoice-parties" data-testid="invoice-parties">
-                <header class="invoice-parties__masthead">
-                  <div>
-                    <span class="invoice-parties__masthead-label">
-                      {{ 'invoices.columns.invoiceNumber' | translate }}
-                    </span>
-                    <strong class="invoice-parties__masthead-value">
-                      <bdi dir="ltr">{{ current.invoice_number }}</bdi>
-                    </strong>
-                  </div>
-                  <div>
-                    <span class="invoice-parties__masthead-label">
-                      {{ 'invoices.columns.issuedAt' | translate }}
-                    </span>
-                    <strong class="invoice-parties__masthead-value">
-                      @if (current.issued_at) {
-                        {{ current.issued_at | localDateTime }}
-                      } @else {
-                        —
-                      }
-                    </strong>
-                  </div>
-                  @if (current.status !== null && current.status !== undefined) {
-                    <div>
-                      <span class="invoice-parties__masthead-label">
-                        {{ 'invoices.columns.status' | translate }}
-                      </span>
-                      <strong class="invoice-parties__masthead-value">
-                        {{ statusLabels()[current.status] }}
-                      </strong>
-                    </div>
-                  }
-                </header>
-                @if (issuerParty().length > 0) {
-                  <div class="invoice-parties__card" data-testid="invoice-parties-from">
-                    <h6 class="invoice-parties__role">
-                      <i class="ri-building-2-line" aria-hidden="true"></i>
-                      {{ 'invoices.detail.parties.from' | translate }}
-                    </h6>
-                    <p class="invoice-parties__name">{{ issuerSnapshotValue('legal_name') }}</p>
-                    @for (entry of issuerParty(); track entry.key) {
-                      <p class="invoice-parties__line">
-                        @if (entry.key === 'phone') {
-                          <bdi dir="ltr">{{ entry.value }}</bdi>
-                        } @else {
-                          {{ entry.value }}
-                        }
-                      </p>
-                    }
-                    @if (issuerSnapshotValue('tax_registration_number'); as trn) {
-                      <p class="invoice-parties__line">
-                        <span class="invoice-parties__meta"
-                          >{{ 'invoices.detail.parties.taxId' | translate }}:</span
-                        >
-                        <bdi dir="ltr">{{ trn }}</bdi>
-                      </p>
-                    }
-                  </div>
-                }
-                @if (billingParty().length > 0) {
-                  <div class="invoice-parties__card" data-testid="invoice-parties-to">
-                    <h6 class="invoice-parties__role">
-                      <i class="ri-user-location-line" aria-hidden="true"></i>
-                      {{ 'invoices.detail.parties.to' | translate }}
-                    </h6>
-                    <p class="invoice-parties__name">{{ billingSnapshotValue('name') }}</p>
-                    @for (line of billingAddressLines(); track $index) {
-                      <p class="invoice-parties__line">{{ line }}</p>
-                    }
-                    @if (billingSnapshotValue('phone'); as phone) {
-                      <p class="invoice-parties__line">
-                        <bdi dir="ltr">{{ phone }}</bdi>
-                      </p>
-                    }
-                  </div>
-                }
-              </section>
-            }
-
-            <mat-accordion class="invoice-detail__overview-sections" multi>
-              <mat-expansion-panel expanded data-testid="invoice-overview-items">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-list-check-2" aria-hidden="true"></i>
-                    {{ 'invoices.detail.tabs.items' | translate }}
-                    <span class="invoice-detail__section-count">{{ items().length }}</span>
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <ng-container [ngTemplateOutlet]="itemsContent" />
-              </mat-expansion-panel>
-
-              <mat-expansion-panel expanded data-testid="invoice-overview-orders">
-                <mat-expansion-panel-header>
-                  <mat-panel-title>
-                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
-                    {{ 'invoices.detail.orders.title' | translate }}
-                    <span class="invoice-detail__section-count">{{ orders().length }}</span>
-                  </mat-panel-title>
-                </mat-expansion-panel-header>
-                <ng-container [ngTemplateOutlet]="ordersContent" />
-              </mat-expansion-panel>
-            </mat-accordion>
-          </div>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="items">
@@ -491,9 +500,9 @@
 
           <div class="invoice-detail__snapshots">
             <section class="invoice-detail__snapshot" data-testid="invoice-billing-snapshot">
-              <h6 class="invoice-detail__snapshot-title">
+              <h3 class="invoice-detail__snapshot-title">
                 {{ 'invoices.detail.snapshots.billing' | translate }}
-              </h6>
+              </h3>
               @if (billingSnapshot().length > 0) {
                 <dl class="invoice-detail__snapshot-facts">
                   @for (entry of billingSnapshot(); track entry.key) {
@@ -513,9 +522,9 @@
             </section>
 
             <section class="invoice-detail__snapshot" data-testid="invoice-issuer-snapshot">
-              <h6 class="invoice-detail__snapshot-title">
+              <h3 class="invoice-detail__snapshot-title">
                 {{ 'invoices.detail.snapshots.issuer' | translate }}
-              </h6>
+              </h3>
               @if (issuerSnapshot().length > 0) {
                 <dl class="invoice-detail__snapshot-facts">
                   @for (entry of issuerSnapshot(); track entry.key) {

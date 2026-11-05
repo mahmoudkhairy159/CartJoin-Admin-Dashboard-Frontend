@@ -45,7 +45,14 @@ describe('SupportTicketDetailComponent', () => {
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: SupportTicketsApiService, useValue: api },
-        { provide: ActivatedRoute, useValue: { paramMap: of(paramMap), snapshot: { paramMap } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: of(paramMap),
+            queryParamMap: of(convertToParamMap({})),
+            snapshot: { paramMap },
+          },
+        },
         { provide: TenantsApiService, useValue: { listDropdown: () => of(dropdownPage()) } },
         { provide: AdminsApiService, useValue: { listDropdown: () => of(dropdownPage()) } },
         { provide: TenantAdminsApiService, useValue: { listDropdown: () => of(dropdownPage()) } },

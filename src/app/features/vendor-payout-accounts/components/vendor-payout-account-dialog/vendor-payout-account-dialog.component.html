@@ -1,16 +1,11 @@
-<div class="create-dialog-box app-dialog">
-  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-    <h4 class="mb-0">{{ titleKey() | translate }}</h4>
-    <button
-      type="button"
-      class="close-btn bg-transparent p-0 border-none"
-      [attr.aria-label]="'actions.dismiss' | translate"
-      (click)="close()"
-    >
-      <i class="ri-close-fill" aria-hidden="true"></i>
-    </button>
-  </div>
-
+<app-dialog-shell
+  class="app-dialog"
+  [title]="titleKey() | translate"
+  closeLabel="actions.dismiss"
+  (closeRequested)="close()"
+  [busy]="busy()"
+  [dirty]="form.dirty"
+>
   <form [formGroup]="form" (ngSubmit)="submit()">
     <div mat-dialog-content>
       <p class="gray-color mb-20">
@@ -80,7 +75,7 @@
     </div>
 
     <mat-dialog-actions align="end">
-      <button mat-flat-button class="gray" type="button" (click)="close()">
+      <button mat-flat-button class="gray" type="button" (click)="close()" [disabled]="busy()">
         {{ 'actions.cancel' | translate }}
       </button>
       <button
@@ -94,4 +89,4 @@
       </button>
     </mat-dialog-actions>
   </form>
-</div>
+</app-dialog-shell>

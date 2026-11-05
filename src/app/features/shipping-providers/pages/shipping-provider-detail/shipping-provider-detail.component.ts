@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { ShippingProviderDetailSummaryComponent } from './shipping-provider-detail-summary.component';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -34,7 +37,7 @@ import { EntityLabelComponent } from '@shared/components/entity-label/entity-lab
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe, formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ShippingProviderTenantsSummaryComponent } from '../../components/shipping-provider-tenants-summary/shipping-provider-tenants-summary.component';
@@ -72,6 +75,9 @@ export interface ShipmentStatusBreakdownRow {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    ShippingProviderDetailSummaryComponent,
     NgTemplateOutlet,
     DetailTabsComponent,
     DetailTabContentDirective,
@@ -86,7 +92,6 @@ export interface ShipmentStatusBreakdownRow {
     EntityLabelComponent,
     HasPermissionDirective,
     InfoCardComponent,
-    LocalDateTimePipe,
     ShippingProviderTenantsSummaryComponent,
     StatCardComponent,
     StatusChipComponent,

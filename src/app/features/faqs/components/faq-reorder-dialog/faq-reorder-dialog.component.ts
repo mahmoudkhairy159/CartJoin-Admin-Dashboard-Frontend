@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,7 +7,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -77,9 +77,9 @@ const REORDER_PAGE_SIZE = 1000;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DialogShellComponent,
     FormsModule,
     MatButtonModule,
-    MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
     TranslatePipe,
@@ -90,19 +90,15 @@ const REORDER_PAGE_SIZE = 1000;
     LoadingBlockComponent,
   ],
   template: `
-    <div class="create-dialog-box faq-reorder-dialog">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ 'faqs.reorder.title' | translate }}</h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [attr.aria-label]="'dialog.close' | translate"
-          (click)="close()"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="faq-reorder-dialog"
+      [title]="'faqs.reorder.title' | translate"
+      closeLabel="dialog.close"
+      (closeRequested)="close()"
+      size="fullscreen-on-mobile"
+      [busy]="saving()"
+      [dirty]="pendingOrder() !== null"
+    >
       <div mat-dialog-content>
         <p class="faq-reorder-dialog__description gray-color">
           {{ 'faqs.reorder.description' | translate }}
@@ -172,7 +168,7 @@ const REORDER_PAGE_SIZE = 1000;
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close()">
+        <button mat-flat-button class="gray" type="button" (click)="close()" [disabled]="saving()">
           {{ 'actions.cancel' | translate }}
         </button>
         <button
@@ -186,7 +182,7 @@ const REORDER_PAGE_SIZE = 1000;
           {{ (saving() ? 'faqs.reorder.saving' : 'faqs.reorder.save') | translate }}
         </button>
       </mat-dialog-actions>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .faq-reorder-dialog__description {

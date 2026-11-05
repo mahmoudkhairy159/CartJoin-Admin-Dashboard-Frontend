@@ -1,0 +1,39 @@
+@let current = record();
+<app-summary-strip [label]="'detailPresentation.summary' | translate">
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'returns.columns.returnNumber' | translate }}</dt>
+    <dd>
+      <bdi dir="ltr">{{ current.return_number }}</bdi>
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'returns.columns.status' | translate }}</dt>
+    <dd>
+      @if (current.status !== null && current.status !== undefined) {
+        <app-status-chip
+          [value]="current.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusTone()"
+        />
+      } @else {
+        <bdi dir="ltr">{{ emptyValue() }}</bdi>
+      }
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'returns.detail.summaryFields.quantities' | translate }}</dt>
+    <dd>
+      <!--
+                      Quantities are integers — the only totals this module
+                      computes. No money total exists or may be derived.
+                    -->
+      <bdi dir="ltr">
+        {{ current.quantity_received_total ?? 0 }} /
+        {{ current.quantity_requested_total ?? 0 }}
+      </bdi>
+      <span class="return-detail__fact-meta" dir="auto">
+        {{ 'returns.detail.summaryFields.quantitiesHint' | translate }}
+      </span>
+    </dd>
+  </div></app-summary-strip
+>

@@ -1,3 +1,6 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -30,7 +33,6 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { PathCellComponent } from '@shared/components/path-cell/path-cell.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -71,6 +73,9 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     NgTemplateOutlet,
     TranslatePipe,
     ActionButtonComponent,
@@ -82,7 +87,6 @@ import {
     EntityLinkComponent,
     InfoCardComponent,
     JsonViewerComponent,
-    LocalDateTimePipe,
     PathCellComponent,
     StatusChipComponent,
     DataTableCellDirective,

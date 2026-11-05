@@ -29,11 +29,6 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <!--
-          Commissions themselves have no write endpoint. The only related write
-          is a compensating adjustment on a separate resource, gated on its own
-          permission.
-        -->
         <app-action-button
           *appHasPermission="permissions.adjust"
           variant="primary"
@@ -43,6 +38,13 @@
         >
           {{ 'commissions.actions.recordAdjustment' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
+        <!--
+          Commissions themselves have no write endpoint. The only related write
+          is a compensating adjustment on a separate resource, gated on its own
+          permission.
+        -->
 
         <app-action-button
           variant="secondary"
@@ -68,159 +70,216 @@
       </p>
     }
 
-    <div class="commission-detail__content">
-      <app-info-card [title]="'commissions.detail.money' | translate">
-        <ng-container infoCardRow>
-          <div>
+    <app-detail-tabs
+      [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]"
+      ><ng-template appDetailTabContent="overview">
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
             <dt>{{ 'commissions.columns.grossAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ current.gross_amount }}</bdi>
+              <bdi dir="ltr" class="app-money">{{ current.gross_amount }}</bdi>
+              @if (currencyCode(current); as code) {
+                <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+              }
             </dd>
           </div>
-          <div>
+          <div class="app-summary-strip__fact">
             <dt>{{ 'commissions.columns.commissionBaseAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ current.commission_base_amount }}</bdi>
+              <bdi dir="ltr" class="app-money">{{ current.commission_base_amount }}</bdi>
+              @if (currencyCode(current); as code) {
+                <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+              }
             </dd>
           </div>
-          <div>
+          <div class="app-summary-strip__fact">
             <dt>{{ 'commissions.columns.commissionAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="commission-detail__amount">{{ current.commission_amount }}</bdi>
+              <bdi dir="ltr" class="app-money">{{ current.commission_amount }}</bdi>
+              @if (currencyCode(current); as code) {
+                <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+              }
             </dd>
           </div>
-          <div>
-            <dt>{{ 'commissions.columns.currency' | translate }}</dt>
-            <dd>
-              <app-entity-link
-                type="currency"
-                [id]="current.currency_id"
-                [name]="currencyLabel(current)"
-              />
-            </dd>
-          </div>
-        </ng-container>
-      </app-info-card>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="commission-detail__content app-detail-main-stack">
+              <app-info-card [title]="'commissions.detail.money' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'commissions.columns.grossAmount' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr" class="app-money">{{ current.gross_amount }}</bdi>
+                      @if (currencyCode(current); as code) {
+                        <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.commissionBaseAmount' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr" class="app-money">{{ current.commission_base_amount }}</bdi>
+                      @if (currencyCode(current); as code) {
+                        <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.commissionAmount' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr" class="app-money">{{ current.commission_amount }}</bdi>
+                      @if (currencyCode(current); as code) {
+                        <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.currency' | translate }}</dt>
+                    <dd>
+                      <app-entity-link
+                        type="currency"
+                        [id]="current.currency_id"
+                        [name]="currencyLabel(current)"
+                      />
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
 
-      <app-info-card [title]="'commissions.detail.rule' | translate">
-        <ng-container infoCardRow>
-          <!--
+              <app-info-card [title]="'commissions.detail.rule' | translate">
+                <ng-container infoCardRow>
+                  <!--
             Constraint 9: `commission_type` is stored in a column of the wrong
             type and never round-trips, so nothing here reads it. A non-null
             `commission_percentage` is the honest percentage-vs-fixed signal.
           -->
-          <div>
-            <dt>{{ 'commissions.columns.rate' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">{{ rateLabel(current) }}</bdi>
-              <span class="commission-detail__rate-kind">
-                {{
-                  (isPercentageBased(current)
-                    ? 'commissions.percentageRate'
-                    : 'commissions.fixedRate'
-                  ) | translate
-                }}
-              </span>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ 'commissions.columns.commissionValue' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">{{ current.commission_value }}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ 'commissions.columns.resolutionSource' | translate }}</dt>
-            <dd>
-              <bdi dir="auto">{{ resolutionSourceLabel(current) }}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ 'commissions.columns.commissionRule' | translate }}</dt>
-            <!--
+                  <div>
+                    <dt>{{ 'commissions.columns.rate' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ rateLabel(current) }}</bdi>
+                      <span class="commission-detail__rate-kind">
+                        {{
+                          (isPercentageBased(current)
+                            ? 'commissions.percentageRate'
+                            : 'commissions.fixedRate'
+                          ) | translate
+                        }}
+                      </span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.commissionValue' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.commission_value }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.resolutionSource' | translate }}</dt>
+                    <dd>
+                      <bdi dir="auto">{{ resolutionSourceLabel(current) }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.commissionRule' | translate }}</dt>
+                    <!--
               Constraint 3: commission rules are a tenant-surface resource with
               no admin route, so the id is text, never a link. A missing rule
               renders the shared dash.
             -->
-            <dd>
-              @if (current.commission_rule_id !== null) {
-                <app-entity-label [id]="current.commission_rule_id" />
-              } @else {
-                {{ '' | emptyValue }}
-              }
-            </dd>
-          </div>
-        </ng-container>
-      </app-info-card>
+                    <dd>
+                      @if (current.commission_rule_id !== null) {
+                        <app-entity-label [id]="current.commission_rule_id" />
+                      } @else {
+                        {{ '' | emptyValue }}
+                      }
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
 
-      <app-info-card [title]="'commissions.detail.context' | translate">
-        <ng-container infoCardRow>
-          <div>
-            <dt>{{ 'commissions.columns.tenant' | translate }}</dt>
-            <dd>
-              <app-entity-link
-                type="tenant"
-                [id]="current.tenant_id"
-                [name]="tenantLabel(current)"
-              />
-            </dd>
-          </div>
-          <div>
-            <dt>{{ 'commissions.columns.vendor' | translate }}</dt>
-            <dd>
-              <app-entity-link
-                type="vendor"
-                [id]="current.vendor_id"
-                [name]="vendorLabel(current)"
-              />
-            </dd>
-          </div>
-          <div>
-            <dt>{{ 'commissions.columns.order' | translate }}</dt>
-            <dd>
-              <app-entity-link type="order" [id]="current.order_id" [name]="orderLabel(current)" />
-            </dd>
-          </div>
-          <div>
-            <dt>{{ 'commissions.columns.orderItem' | translate }}</dt>
-            <!-- Order items have no admin detail route, so this stays text. -->
-            <dd>
-              <app-entity-label [name]="orderItemName(current)" [id]="current.order_item_id" />
-            </dd>
-          </div>
-          <div>
-            <dt>{{ 'commissions.columns.settledAt' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">{{ current.settled_at | localDateTime }}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt>{{ 'commissions.columns.createdAt' | translate }}</dt>
-            <!-- There is no `updated_at`: the model sets `const UPDATED_AT = null`. -->
-            <dd>
-              <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-            </dd>
-          </div>
-        </ng-container>
-      </app-info-card>
+              <app-info-card [title]="'commissions.detail.context' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'commissions.columns.tenant' | translate }}</dt>
+                    <dd>
+                      <app-entity-link
+                        type="tenant"
+                        [id]="current.tenant_id"
+                        [name]="tenantLabel(current)"
+                      />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.vendor' | translate }}</dt>
+                    <dd>
+                      <app-entity-link
+                        type="vendor"
+                        [id]="current.vendor_id"
+                        [name]="vendorLabel(current)"
+                      />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.order' | translate }}</dt>
+                    <dd>
+                      <app-entity-link
+                        type="order"
+                        [id]="current.order_id"
+                        [name]="orderLabel(current)"
+                      />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.orderItem' | translate }}</dt>
+                    <!-- Order items have no admin detail route, so this stays text. -->
+                    <dd>
+                      <app-entity-label
+                        [name]="orderItemName(current)"
+                        [id]="current.order_item_id"
+                      />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.settledAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr"><app-relative-date [value]="current.settled_at" /></bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'commissions.columns.createdAt' | translate }}</dt>
+                    <!-- There is no `updated_at`: the model sets `const UPDATED_AT = null`. -->
+                    <dd>
+                      <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
 
-      <app-entity-card [title]="'commissions.detail.calculation' | translate">
-        <p class="commission-detail__hint">
-          {{ 'commissions.detail.calculationHint' | translate }}
-        </p>
-        <app-json-viewer
-          [title]="'commissions.detail.resolutionTrace' | translate"
-          [data]="current.resolution_trace"
-          [labels]="traceLabels()"
-          icon="ri-route-line"
-        />
-        <app-json-viewer
-          class="commission-detail__trace"
-          [title]="'commissions.detail.baseComponents' | translate"
-          [data]="current.base_components"
-          icon="ri-stack-line"
-        />
-      </app-entity-card>
-    </div>
+              <app-detail-section [title]="'commissions.detail.calculation' | translate">
+                <p class="commission-detail__hint">
+                  {{ 'commissions.detail.calculationHint' | translate }}
+                </p>
+                <app-technical-details
+                  ><app-json-viewer
+                    [title]="'commissions.detail.resolutionTrace' | translate"
+                    [data]="current.resolution_trace"
+                    [labels]="traceLabels()"
+                    icon="ri-route-line"
+                /></app-technical-details>
+                <app-technical-details
+                  ><app-json-viewer
+                    class="commission-detail__trace"
+                    [title]="'commissions.detail.baseComponents' | translate"
+                    [data]="current.base_components"
+                    icon="ri-stack-line"
+                /></app-technical-details>
+              </app-detail-section>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="current.id" />
+          </aside></div></ng-template
+    ></app-detail-tabs>
   }
 </app-detail-page>

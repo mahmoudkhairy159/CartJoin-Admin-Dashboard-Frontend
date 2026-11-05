@@ -35,8 +35,8 @@
 }
 
 .faq-preview__card--open {
-  border-color: rgba(52, 84, 209, 0.28);
-  box-shadow: 0 1px 0 rgba(52, 84, 209, 0.06);
+  border-color: color-mix(in srgb, var(--appAccentFillColor) 28%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--appAccentFillColor) 6%, transparent);
 }
 
 .faq-preview__toggle {

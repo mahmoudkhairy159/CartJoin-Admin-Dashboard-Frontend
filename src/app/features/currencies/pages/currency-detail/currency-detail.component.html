@@ -25,13 +25,15 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [testId]="'currency-edit-' + current.id"
           [routerLink]="editLink(current)"
         >
           {{ 'currencies.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <app-action-button
           *appHasPermission="permissions.update"
           variant="secondary"
@@ -63,106 +65,133 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="currency-detail__grid">
-            <div class="currency-detail__grid-item">
-              <app-info-card [title]="'currencies.detail.identity' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.id }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'currencies.columns.code' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.code }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'currencies.columns.symbol' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{
-                        current.symbol ?? ('currencies.emptyValue' | translate)
-                      }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'currencies.columns.exchangeRate' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{
-                        current.exchange_rate ?? ('currencies.emptyValue' | translate)
-                      }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'currencies.columns.status' | translate }}</dt>
-                    <dd class="gray-color">
-                      <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </div>
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'currencies.columns.exchangeRate' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr">{{
+                current.exchange_rate ?? ('currencies.emptyValue' | translate)
+              }}</bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'currencies.columns.status' | translate }}</dt>
+            <dd class="gray-color">
+              <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'currencies.detail.createdAt' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="currency-detail__grid app-detail-main-stack">
+                <div class="currency-detail__grid-item app-detail-main-stack">
+                  <app-info-card [title]="'currencies.detail.identity' | translate">
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt class="fw-semibold">{{ 'currencies.columns.code' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr">{{ current.code }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">{{ 'currencies.columns.symbol' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr">{{
+                            current.symbol ?? ('currencies.emptyValue' | translate)
+                          }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'currencies.columns.exchangeRate' | translate }}
+                        </dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr">{{
+                            current.exchange_rate ?? ('currencies.emptyValue' | translate)
+                          }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">{{ 'currencies.columns.status' | translate }}</dt>
+                        <dd class="gray-color">
+                          <app-status-chip
+                            [value]="current.is_active"
+                            [labelMap]="statusLabels()"
+                          />
+                        </dd>
+                      </div>
+                    </ng-container>
+                  </app-info-card>
+                </div>
 
-            <div class="currency-detail__grid-item">
-              <app-info-card [title]="'currencies.detail.names' | translate">
-                <ng-container infoCardRow>
-                  @for (entry of translations(); track entry.locale) {
-                    <div>
-                      <dt class="fw-semibold">{{ localeLabel(entry.locale) }}</dt>
-                      <dd class="gray-color">
-                        <bdi [attr.dir]="entry.locale === 'ar' ? 'rtl' : 'ltr'">
-                          {{ entry.name ?? ('currencies.emptyValue' | translate) }}
-                        </bdi>
-                      </dd>
-                    </div>
-                  }
-                </ng-container>
-              </app-info-card>
-            </div>
+                <div class="currency-detail__grid-item app-detail-main-stack">
+                  <app-info-card [title]="'currencies.detail.names' | translate">
+                    <ng-container infoCardRow>
+                      @for (entry of translations(); track entry.locale) {
+                        <div>
+                          <dt class="fw-semibold">{{ localeLabel(entry.locale) }}</dt>
+                          <dd class="gray-color">
+                            <bdi [attr.dir]="entry.locale === 'ar' ? 'rtl' : 'ltr'">
+                              {{ entry.name ?? ('currencies.emptyValue' | translate) }}
+                            </bdi>
+                          </dd>
+                        </div>
+                      }
+                    </ng-container>
+                  </app-info-card>
+                </div>
 
-            <div class="currency-detail__grid-item">
-              <app-info-card [title]="'currencies.detail.audit' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'currencies.detail.createdBy' | translate }}</dt>
-                    <dd class="gray-color">
-                      <app-entity-link type="admin" [id]="current.created_by">
-                        <bdi dir="auto">{{
-                          adminName(current.created_by_admin, current.created_by)
-                        }}</bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'currencies.detail.updatedBy' | translate }}</dt>
-                    <dd class="gray-color">
-                      <app-entity-link type="admin" [id]="current.updated_by">
-                        <bdi dir="auto">{{
-                          adminName(current.updated_by_admin, current.updated_by)
-                        }}</bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'currencies.detail.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'currencies.detail.updatedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
+                <div class="currency-detail__grid-item app-detail-main-stack"></div>
+              </div>
             </div>
           </div>
+          <aside class="app-detail-layout__aside">
+            <app-info-card [title]="'currencies.detail.audit' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-semibold">{{ 'currencies.detail.createdBy' | translate }}</dt>
+                  <dd class="gray-color">
+                    <app-entity-link type="admin" [id]="current.created_by">
+                      <bdi dir="auto">{{
+                        adminName(current.created_by_admin, current.created_by)
+                      }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'currencies.detail.updatedBy' | translate }}</dt>
+                  <dd class="gray-color">
+                    <app-entity-link type="admin" [id]="current.updated_by">
+                      <bdi dir="auto">{{
+                        adminName(current.updated_by_admin, current.updated_by)
+                      }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'currencies.detail.createdAt' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'currencies.detail.updatedAt' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
     </app-detail-tabs>
   }

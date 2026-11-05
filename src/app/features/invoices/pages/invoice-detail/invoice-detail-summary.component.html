@@ -1,0 +1,31 @@
+@let current = record();
+<app-summary-strip [label]="'detailPresentation.summary' | translate">
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'invoices.detail.totals.total' | translate }}</dt>
+    <dd>
+      <bdi dir="ltr">{{ total() }}</bdi>
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'invoices.columns.status' | translate }}</dt>
+    <dd>
+      @if (current.status !== null && current.status !== undefined) {
+        <app-status-chip
+          [value]="current.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusTone()"
+        />
+      } @else {
+        <bdi dir="ltr">{{ emptyValue() }}</bdi>
+      }
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt>{{ 'invoices.columns.dueAt' | translate }}</dt>
+    <dd>
+      <bdi dir="ltr">
+        <app-relative-date [value]="current.due_at" [empty]="emptyValue()" />
+      </bdi>
+    </dd>
+  </div>
+</app-summary-strip>

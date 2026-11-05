@@ -1,3 +1,7 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { CouponDetailSummaryComponent } from './coupon-detail-summary.component';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -28,10 +32,9 @@ import { Coupon } from '@domain/models/coupon.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -53,6 +56,10 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelativeDateComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    CouponDetailSummaryComponent,
     NgTemplateOutlet,
     EntityLabelComponent,
     EntityLinkComponent,
@@ -63,10 +70,8 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
-    EntityCardComponent,
     HasPermissionDirective,
 
-    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './coupon-detail.component.html',

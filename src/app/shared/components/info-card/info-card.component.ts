@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { DefinitionListComponent } from '@shared/components/definition-list/definition-list.component';
 
 export interface InfoCardRow {
   label: string;
@@ -15,10 +16,10 @@ export interface InfoCardRow {
   selector: 'app-info-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EntityCardComponent],
+  imports: [EntityCardComponent, DefinitionListComponent],
   template: `
     <app-entity-card [title]="title()">
-      <dl class="tagus-dl app-info-card__rows">
+      <app-definition-list class="app-info-card__rows">
         @for (row of rows(); track $index) {
           <div>
             <dt class="fw-semibold">{{ row.label }}</dt>
@@ -26,7 +27,7 @@ export interface InfoCardRow {
           </div>
         }
         <ng-content select="[infoCardRow]" />
-      </dl>
+      </app-definition-list>
       <ng-content />
     </app-entity-card>
   `,

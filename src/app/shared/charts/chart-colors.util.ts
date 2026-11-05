@@ -34,18 +34,19 @@ export interface ChartColors extends Record<ChartColorRole, string> {
   readonly surface: string;
 }
 
+// CSS system colors are only a non-browser fallback. Browser colors resolve tokens below.
 const CHART_FALLBACKS: ChartColors = {
-  primary: '#3454d1',
-  positive: '#0f7b4b',
-  negative: '#9d174d',
-  warning: '#92400e',
-  info: '#075985',
-  progress: '#5b21b6',
-  caution: '#b3400a',
-  muted: '#6b6b8a',
-  grid: '#eef0f7',
-  text: '#475569',
-  surface: '#ffffff',
+  primary: 'CanvasText',
+  positive: 'CanvasText',
+  negative: 'CanvasText',
+  warning: 'CanvasText',
+  info: 'CanvasText',
+  progress: 'CanvasText',
+  caution: 'CanvasText',
+  muted: 'GrayText',
+  grid: 'GrayText',
+  text: 'CanvasText',
+  surface: 'Canvas',
 };
 
 /** The custom property each entry resolves from. */

@@ -1,3 +1,5 @@
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { auditEntityType } from '@shared/utils/entity-destinations';
 import {
   DetailTabsComponent,
@@ -36,6 +38,8 @@ interface LocalizedAddress {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     EntityLinkComponent,

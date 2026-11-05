@@ -76,14 +76,14 @@
             }}</span>
           </ng-template>
           <ng-template appDataTableCell="started_at" let-row>
-            <bdi dir="ltr">{{
-              row.started_at ? (row.started_at | localDateTime) : emptyValue()
-            }}</bdi>
+            <bdi dir="ltr"
+              ><app-relative-date [value]="row.started_at" [empty]="emptyValue()"
+            /></bdi>
           </ng-template>
           <ng-template appDataTableCell="completed_at" let-row>
-            <bdi dir="ltr">{{
-              row.completed_at ? (row.completed_at | localDateTime) : emptyValue()
-            }}</bdi>
+            <bdi dir="ltr"
+              ><app-relative-date [value]="row.completed_at" [empty]="emptyValue()"
+            /></bdi>
           </ng-template>
         </app-data-table>
       } @else {
@@ -96,22 +96,141 @@
     <ng-template #payloadContent>
       <div class="webhook-delivery-detail__payloads">
         <!-- Free-form JSON bodies: schema-free rendering is the only safe one. -->
-        <app-json-viewer
-          [title]="'webhooks.deliveries.detail.payload.outbound' | translate"
-          [data]="current.payload"
-          [initiallyExpanded]="true"
-        />
-        <app-json-viewer
-          [title]="'webhooks.deliveries.detail.payload.response' | translate"
-          [data]="current.response_body"
-        />
+        <app-technical-details
+          ><app-json-viewer
+            [title]="'webhooks.deliveries.detail.payload.outbound' | translate"
+            [data]="current.payload"
+            [initiallyExpanded]="true"
+        /></app-technical-details>
+        <app-technical-details
+          ><app-json-viewer
+            [title]="'webhooks.deliveries.detail.payload.response' | translate"
+            [data]="current.response_body"
+        /></app-technical-details>
       </div>
     </ng-template>
 
     <app-detail-tabs [tabs]="tabs()" testId="webhook-delivery-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="webhook-delivery-detail__content">
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'webhooks.deliveries.columns.httpStatusCode' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.http_status_code ?? emptyValue() }}</bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'webhooks.deliveries.columns.attemptCount' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.attempt_count }}</bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>{{ 'webhooks.deliveries.columns.manualReplayCount' | translate }}</dt>
+            <dd>
+              <bdi dir="ltr">{{ current.manual_replay_count }}</bdi>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="webhook-delivery-detail__content app-detail-main-stack">
+                <app-info-card [title]="'webhooks.deliveries.detail.outcome' | translate">
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'webhooks.deliveries.columns.httpStatusCode' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ current.http_status_code ?? emptyValue() }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'webhooks.deliveries.columns.attemptCount' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ current.attempt_count }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'webhooks.deliveries.columns.manualReplayCount' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ current.manual_replay_count }}</bdi>
+                      </dd>
+                    </div>
+                    @if (current.last_error) {
+                      <div>
+                        <dt>{{ 'webhooks.deliveries.detail.lastError' | translate }}</dt>
+                        <dd dir="auto">{{ current.last_error }}</dd>
+                      </div>
+                    }
+                  </ng-container>
+
+                  <!--
+                `DeliverWebhookJob` has tries=1, the ladder is per-attempt
+                (1m/5m/30m/2h/12h, jittered) and the sweeper runs every five
+                minutes — so a due `next_retry_at` on a FAILED row is expected.
+                Stated as guidance, never as an error state.
+              -->
+                  @if (awaitingSweep()) {
+                    <p
+                      class="webhook-delivery-detail__note"
+                      data-testid="webhook-delivery-sweep-note"
+                    >
+                      <i class="ri-time-line" aria-hidden="true"></i>
+                      <span>{{ 'webhooks.deliveries.retryDue.description' | translate }}</span>
+                    </p>
+                  }
+                </app-info-card>
+
+                <app-info-card [title]="'webhooks.deliveries.detail.timeline' | translate">
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'webhooks.deliveries.detail.occurredAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr"
+                          ><app-relative-date [value]="current.occurred_at" [empty]="emptyValue()"
+                        /></bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'webhooks.deliveries.columns.nextRetryAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr"
+                          ><app-relative-date
+                            [value]="current.next_retry_at"
+                            [empty]="emptyValue()"
+                        /></bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'webhooks.deliveries.detail.deliveredAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr"
+                          ><app-relative-date [value]="current.delivered_at" [empty]="emptyValue()"
+                        /></bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'webhooks.deliveries.detail.exhaustedAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr"
+                          ><app-relative-date [value]="current.exhausted_at" [empty]="emptyValue()"
+                        /></bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'webhooks.deliveries.columns.createdAt' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr"
+                          ><app-relative-date [value]="current.created_at" [empty]="emptyValue()"
+                        /></bdi>
+                      </dd>
+                    </div>
+                  </ng-container>
+                </app-info-card>
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
             <app-info-card [title]="'webhooks.deliveries.detail.summary' | translate">
               <ng-container infoCardRow>
                 <div>
@@ -167,95 +286,9 @@
                 </div>
               </ng-container>
             </app-info-card>
-
-            <app-info-card [title]="'webhooks.deliveries.detail.outcome' | translate">
-              <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'webhooks.deliveries.columns.httpStatusCode' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.http_status_code ?? emptyValue() }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'webhooks.deliveries.columns.attemptCount' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.attempt_count }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'webhooks.deliveries.columns.manualReplayCount' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.manual_replay_count }}</bdi>
-                  </dd>
-                </div>
-                @if (current.last_error) {
-                  <div>
-                    <dt>{{ 'webhooks.deliveries.detail.lastError' | translate }}</dt>
-                    <dd dir="auto">{{ current.last_error }}</dd>
-                  </div>
-                }
-              </ng-container>
-
-              <!--
-                `DeliverWebhookJob` has tries=1, the ladder is per-attempt
-                (1m/5m/30m/2h/12h, jittered) and the sweeper runs every five
-                minutes — so a due `next_retry_at` on a FAILED row is expected.
-                Stated as guidance, never as an error state.
-              -->
-              @if (awaitingSweep()) {
-                <p class="webhook-delivery-detail__note" data-testid="webhook-delivery-sweep-note">
-                  <i class="ri-time-line" aria-hidden="true"></i>
-                  <span>{{ 'webhooks.deliveries.retryDue.description' | translate }}</span>
-                </p>
-              }
-            </app-info-card>
-
-            <app-info-card [title]="'webhooks.deliveries.detail.timeline' | translate">
-              <ng-container infoCardRow>
-                <div>
-                  <dt>{{ 'webhooks.deliveries.detail.occurredAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.occurred_at ? (current.occurred_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'webhooks.deliveries.columns.nextRetryAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.next_retry_at ? (current.next_retry_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'webhooks.deliveries.detail.deliveredAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.delivered_at ? (current.delivered_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'webhooks.deliveries.detail.exhaustedAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.exhausted_at ? (current.exhausted_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ 'webhooks.deliveries.columns.createdAt' | translate }}</dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.created_at ? (current.created_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-              </ng-container>
-            </app-info-card>
-          </div>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="attempts">

@@ -90,7 +90,7 @@
         height: 1px;
         width: 12px;
         position: absolute;
-        background: #a6acbe;
+        background: var(--appMutedTextColor);
         transform: translateY(-50%);
       }
 
@@ -161,7 +161,7 @@
         }
 
         &.mat-expanded {
-          background-color: #f5f5f9;
+          background-color: var(--appMutedSurfaceColor);
 
           .mat-expansion-indicator {
             svg {
@@ -211,12 +211,12 @@
 
           &.three {
             color: var(--heraBlueColor);
-            background: rgba(52, 84, 209, 0.1);
+            background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
           }
         }
 
         &:hover {
-          background-color: #f5f5f9;
+          background-color: var(--appMutedSurfaceColor);
         }
       }
 
@@ -275,12 +275,12 @@
                 border-radius: 50%;
                 position: absolute;
                 transform: translateY(-50%);
-                background-color: #adadb9;
+                background-color: var(--appMutedTextColor);
               }
 
               &:hover,
               &.active {
-                background-color: var(--heraBlueColor);
+                background-color: var(--appAccentFillColor);
                 color: var(--whiteColor);
 
                 .badge {
@@ -299,7 +299,7 @@
                 border-radius: 2px;
                 color: var(--heraBlueColor);
                 transition: var(--transition);
-                background: rgba(52, 84, 209, 0.1);
+                background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
               }
             }
           }
@@ -328,7 +328,7 @@
             border-radius: 50%;
             position: absolute;
             transform: translateY(-50%);
-            background-color: #adadb9;
+            background-color: var(--appMutedTextColor);
           }
 
           .mat-content {
@@ -340,7 +340,7 @@
           }
 
           &:hover {
-            background-color: var(--heraBlueColor) !important;
+            background-color: var(--appAccentFillColor) !important;
             color: var(--whiteColor);
 
             .mat-content {
@@ -373,7 +373,11 @@
         // overrides, not new.
         .mat-expansion-panel-header {
           &:hover {
-            background-color: rgba(52, 84, 209, 0.08) !important;
+            background-color: color-mix(
+              in srgb,
+              var(--appAccentFillColor) 8%,
+              transparent
+            ) !important;
             color: var(--heraBlueColor);
 
             .mat-content {
@@ -384,7 +388,7 @@
             }
 
             &::after {
-              background-color: var(--heraBlueColor);
+              background-color: var(--appAccentFillColor);
             }
 
             .mat-expansion-indicator {
@@ -429,7 +433,7 @@
       // selector, so every level of the trail is covered by this one rule.)
       &:has(.sidemenu-link.active) {
         > .mat-expansion-panel-header {
-          background-color: #f5f5f9;
+          background-color: var(--appMutedSurfaceColor);
         }
       }
     }
@@ -464,7 +468,7 @@
 
       &:hover,
       &.active {
-        background-color: #f5f5f9;
+        background-color: var(--appMutedSurfaceColor);
       }
     }
   }
@@ -849,7 +853,7 @@
       }
 
       &.bg-white {
-        background-color: #14171c !important;
+        background-color: var(--appSurfaceColor) !important;
       }
     }
 
@@ -862,7 +866,7 @@
     .sidebar-menu {
       .sub-title {
         &::before {
-          background: #6e6e6e;
+          background: var(--appMutedTextColor);
         }
       }
     }
@@ -882,17 +886,17 @@
           }
 
           &.mat-expanded {
-            background-color: #1e2227;
+            background-color: var(--appElevatedSurfaceColor);
           }
 
           .mat-expansion-indicator {
             svg {
-              fill: rgba(255, 255, 255, 0.54);
+              fill: var(--appMutedTextColor);
             }
           }
 
           &:hover {
-            background-color: #1e2227;
+            background-color: var(--appElevatedSurfaceColor);
           }
         }
 
@@ -903,12 +907,12 @@
                 color: var(--whiteColor);
 
                 &::after {
-                  background-color: #5c5c5c;
+                  background-color: var(--appMutedTextColor);
                 }
 
                 &:hover,
                 &.active {
-                  background-color: var(--heraBlueColor);
+                  background-color: var(--appAccentFillColor);
                   color: var(--whiteColor);
 
                   &::after {
@@ -921,7 +925,7 @@
 
           .mat-expansion-panel-header {
             &::after {
-              background-color: #5c5c5c;
+              background-color: var(--appMutedTextColor);
             }
 
             .mat-content {
@@ -932,7 +936,7 @@
             }
 
             &:hover {
-              background-color: var(--heraBlueColor) !important;
+              background-color: var(--appAccentFillColor) !important;
               color: var(--whiteColor);
 
               .mat-content {
@@ -960,7 +964,7 @@
           // the active destination nested inside it.
           .mat-expansion-panel-header {
             &:hover {
-              background-color: rgba(255, 255, 255, 0.07) !important;
+              background-color: color-mix(in srgb, var(--whiteColor) 7%, transparent) !important;
               color: var(--whiteColor);
 
               .mat-content {
@@ -999,7 +1003,7 @@
         // panel tinting only its own header.
         &:has(.sidemenu-link.active) {
           > .mat-expansion-panel-header {
-            background-color: #1e2227;
+            background-color: var(--appElevatedSurfaceColor);
           }
         }
       }
@@ -1009,17 +1013,17 @@
 
         &:hover,
         &.active {
-          background-color: #1e2227;
+          background-color: var(--appElevatedSurfaceColor);
         }
       }
     }
 
     .gray-color {
-      color: #828690 !important;
+      color: var(--appMutedTextColor) !important;
     }
 
     &.bg-white {
-      background-color: #14171c !important;
+      background-color: var(--appSurfaceColor) !important;
     }
 
     &.card-borderd-theme {
@@ -1059,7 +1063,7 @@
     .sidebar-menu {
       .sub-title {
         &::before {
-          background: #6e6e6e;
+          background: var(--appMutedTextColor);
         }
       }
     }
@@ -1079,17 +1083,17 @@
           }
 
           &.mat-expanded {
-            background-color: #1e2227;
+            background-color: var(--appElevatedSurfaceColor);
           }
 
           .mat-expansion-indicator {
             svg {
-              fill: rgba(255, 255, 255, 0.54);
+              fill: var(--appMutedTextColor);
             }
           }
 
           &:hover {
-            background-color: #1e2227;
+            background-color: var(--appElevatedSurfaceColor);
           }
         }
 
@@ -1100,12 +1104,12 @@
                 color: var(--whiteColor);
 
                 &::after {
-                  background-color: #5c5c5c;
+                  background-color: var(--appMutedTextColor);
                 }
 
                 &:hover,
                 &.active {
-                  background-color: var(--heraBlueColor);
+                  background-color: var(--appAccentFillColor);
                   color: var(--whiteColor);
 
                   &::after {
@@ -1118,7 +1122,7 @@
 
           .mat-expansion-panel-header {
             &::after {
-              background-color: #5c5c5c;
+              background-color: var(--appMutedTextColor);
             }
 
             .mat-content {
@@ -1129,7 +1133,7 @@
             }
 
             &:hover {
-              background-color: var(--heraBlueColor) !important;
+              background-color: var(--appAccentFillColor) !important;
               color: var(--whiteColor);
 
               .mat-content {
@@ -1157,7 +1161,7 @@
           // the active destination nested inside it.
           .mat-expansion-panel-header {
             &:hover {
-              background-color: rgba(255, 255, 255, 0.07) !important;
+              background-color: color-mix(in srgb, var(--whiteColor) 7%, transparent) !important;
               color: var(--whiteColor);
 
               .mat-content {
@@ -1196,7 +1200,7 @@
         // panel tinting only its own header.
         &:has(.sidemenu-link.active) {
           > .mat-expansion-panel-header {
-            background-color: #1e2227;
+            background-color: var(--appElevatedSurfaceColor);
           }
         }
       }
@@ -1206,7 +1210,7 @@
 
         &:hover,
         &.active {
-          background-color: #1e2227;
+          background-color: var(--appElevatedSurfaceColor);
         }
       }
     }

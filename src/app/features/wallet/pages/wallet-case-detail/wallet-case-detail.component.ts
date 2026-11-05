@@ -1,3 +1,11 @@
+import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
+import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +33,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
@@ -87,12 +95,17 @@ interface WalletCaseActorLike {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CopyButtonComponent,
+    DetailSectionComponent,
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     TranslatePipe,
     ActionButtonComponent,
     ActorReferenceComponent,
     DetailHeaderComponent,
     DetailPageComponent,
-    EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
     InfoCardComponent,

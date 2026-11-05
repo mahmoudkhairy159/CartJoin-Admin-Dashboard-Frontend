@@ -29,11 +29,6 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <!--
-          Exactly two controls, and one of them is navigation. No edit, no
-          delete, no publish, no restore: the admin guard has no write route
-          for CMS content (`Modules/Cms/routes/admin-api.php:13-16`).
-        -->
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"
@@ -41,6 +36,13 @@
         >
           {{ 'cms.pages.actions.backToList' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
+        <!--
+          Exactly two controls, and one of them is navigation. No edit, no
+          delete, no publish, no restore: the admin guard has no write route
+          for CMS content (`Modules/Cms/routes/admin-api.php:13-16`).
+        -->
 
         @if (canModerate(current)) {
           <app-action-button
@@ -66,121 +68,143 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="tabs()" testId="cms-page-tabs">
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="cms-detail__layout">
-            <section>
-              <app-info-card [title]="'cms.pages.detail.content' | translate">
-                <!--
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'cms.columns.updatedAt' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
+            <dd class="gray-color cms-detail__value">
+              <app-entity-link type="tenant" [id]="current.tenant_id">
+                <bdi dir="auto">{{ tenantName(current) }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="cms-detail__layout app-detail-main-stack">
+                <section>
+                  <app-info-card [title]="'cms.pages.detail.content' | translate">
+                    <!--
                   The body is tenant-authored rich text on a moderation screen:
                   raw source first, sandboxed preview opt-in, never innerHTML.
                   This card shows the current-request-locale value; the locale
                   tabs beside it show each stored translation explicitly.
                 -->
-                <app-content-viewer
-                  testId="cms-page-content"
-                  [content]="current.content"
-                  [locale]="uiLocale"
-                />
+                    <app-content-viewer
+                      testId="cms-page-content"
+                      [content]="current.content"
+                      [locale]="uiLocale"
+                    />
 
-                @if (current.media?.length) {
-                  <div class="cms-detail__section">
-                    <h6 class="cms-detail__section-title">
-                      {{ 'cms.pages.detail.media' | translate }}
-                    </h6>
-                    <!-- Read-only strip: no uploader, no delete, no reorder. -->
-                    <ul class="cms-detail__media" data-testid="cms-page-media">
-                      @for (item of current.media; track item.id) {
-                        <li class="cms-detail__media-item">
-                          @if (item.url) {
-                            <img [src]="item.url" [alt]="item.alt_text || ''" loading="lazy" />
+                    @if (current.media?.length) {
+                      <div class="cms-detail__section">
+                        <h3 class="cms-detail__section-title">
+                          {{ 'cms.pages.detail.media' | translate }}
+                        </h3>
+                        <!-- Read-only strip: no uploader, no delete, no reorder. -->
+                        <ul class="cms-detail__media" data-testid="cms-page-media">
+                          @for (item of current.media; track item.id) {
+                            <li class="cms-detail__media-item">
+                              @if (item.url) {
+                                <img [src]="item.url" [alt]="item.alt_text || ''" loading="lazy" />
+                              }
+                              <span class="cms-detail__media-name">
+                                <bdi dir="auto">{{ item.file_name || '#' + item.id }}</bdi>
+                              </span>
+                            </li>
                           }
-                          <span class="cms-detail__media-name">
-                            <bdi dir="auto">{{ item.file_name || '#' + item.id }}</bdi>
-                          </span>
-                        </li>
-                      }
-                    </ul>
-                  </div>
-                }
-              </app-info-card>
-            </section>
+                        </ul>
+                      </div>
+                    }
+                  </app-info-card>
+                </section>
 
-            <aside class="cms-detail__aside">
-              <app-info-card [title]="'cms.pages.detail.identity' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.id }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
-                    <dd class="gray-color cms-detail__value">
-                      <app-entity-link type="tenant" [id]="current.tenant_id">
-                        <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.pages.columns.slug' | translate }}</dt>
-                    <dd class="gray-color cms-detail__value">
-                      <bdi dir="ltr">{{ current.slug || emptyValue() }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.pages.columns.order' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.sort_order ?? emptyValue() }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.pages.columns.publishedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.published_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
+                <aside class="cms-detail__aside">
+                  <app-info-card [title]="'cms.pages.detail.seo' | translate">
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt class="fw-semibold">{{ 'cms.pages.columns.metaTitle' | translate }}</dt>
+                        <dd class="gray-color cms-detail__value">
+                          <bdi dir="auto">{{ current.meta_title || emptyValue() }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'cms.pages.columns.metaDescription' | translate }}
+                        </dt>
+                        <dd class="gray-color cms-detail__value">
+                          <bdi dir="auto">{{ current.meta_description || emptyValue() }}</bdi>
+                        </dd>
+                      </div>
+                    </ng-container>
+                  </app-info-card>
 
-              <app-info-card [title]="'cms.pages.detail.seo' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.pages.columns.metaTitle' | translate }}</dt>
-                    <dd class="gray-color cms-detail__value">
-                      <bdi dir="auto">{{ current.meta_title || emptyValue() }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">
-                      {{ 'cms.pages.columns.metaDescription' | translate }}
-                    </dt>
-                    <dd class="gray-color cms-detail__value">
-                      <bdi dir="auto">{{ current.meta_description || emptyValue() }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-
-              <app-info-card [title]="'cms.detail.timestamps' | translate">
-                <ng-container infoCardRow>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt class="fw-semibold">{{ 'cms.columns.updatedAt' | translate }}</dt>
-                    <dd class="gray-color">
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-              </app-info-card>
-            </aside>
+                  <app-info-card [title]="'cms.detail.timestamps' | translate">
+                    <ng-container infoCardRow>
+                      <div>
+                        <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">{{ 'cms.columns.updatedAt' | translate }}</dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                        </dd>
+                      </div>
+                    </ng-container>
+                  </app-info-card>
+                </aside>
+              </div>
+            </div>
           </div>
+          <aside class="app-detail-layout__aside">
+            <app-info-card [title]="'cms.pages.detail.identity' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
+                  <dd class="gray-color cms-detail__value">
+                    <app-entity-link type="tenant" [id]="current.tenant_id">
+                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'cms.pages.columns.slug' | translate }}</dt>
+                  <dd class="gray-color cms-detail__value">
+                    <bdi dir="ltr">{{ current.slug || emptyValue() }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'cms.pages.columns.order' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ current.sort_order ?? emptyValue() }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'cms.pages.columns.publishedAt' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr"><app-relative-date [value]="current.published_at" /></bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+          </aside>
         </div>
+        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <!--
@@ -241,7 +265,7 @@
       </ng-container>
 
       <div class="cms-detail__section">
-        <h6 class="cms-detail__section-title">{{ 'cms.pages.detail.content' | translate }}</h6>
+        <h3 class="cms-detail__section-title">{{ 'cms.pages.detail.content' | translate }}</h3>
         <!-- `dir` follows the translation's own locale, not the UI language. -->
         <app-content-viewer
           [testId]="'cms-page-content-' + locale"

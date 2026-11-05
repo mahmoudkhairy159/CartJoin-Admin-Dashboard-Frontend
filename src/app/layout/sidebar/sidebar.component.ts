@@ -271,7 +271,7 @@ const MOBILE_BREAKPOINT = 767;
       z-index: 221;
       display: none;
       opacity: 0;
-      background: rgb(0 0 0 / 45%);
+      background: var(--appScrimColor);
       transition: opacity 0.25s ease;
     }
 

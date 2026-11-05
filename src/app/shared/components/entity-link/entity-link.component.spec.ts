@@ -1,21 +1,39 @@
-import { Component } from '@angular/core';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { EntityLinkComponent } from './entity-link.component';
-import { EntityType, entityCommands, auditEntityType } from '@shared/utils/entity-destinations';
+import {
+  ENTITY_DESTINATIONS,
+  EntityType,
+  entityCommands,
+  auditEntityType,
+} from '@shared/utils/entity-destinations';
 
 @Component({
   imports: [EntityLinkComponent],
-  template: `<app-entity-link [type]="type" [id]="id" [name]="name"
+  template: `<app-entity-link [type]="type" [id]="id" [name]="name" [surface]="surface"
     ><bdi>Projected</bdi></app-entity-link
   >`,
 })
 class Host {
   type: EntityType = 'tenant';
+  surface: 'default' | 'primary' = 'default';
   id: number | null = 42;
   name: string | null | undefined = undefined;
+}
+
+@Component({
+  imports: [EntityLinkComponent],
+  template: `<app-entity-link type="tenant" [id]="42" [name]="name()"
+    ><bdi>Projected</bdi></app-entity-link
+  >`,
+})
+class SignalHost {
+  readonly name = signal<string | null | undefined>(undefined);
 }
 
 describe('EntityLinkComponent', () => {
@@ -62,6 +80,70 @@ describe('EntityLinkComponent', () => {
     expect(fixture.nativeElement.querySelector('a').textContent?.trim()).toBe('#42');
     expect(fixture.nativeElement.querySelector('.app-entity-label__id')).toBeTruthy();
   });
+  it('uses the dedicated link style and exposes the untruncated bilingual label as a tooltip', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.name = '??? ?????? ?????? Long tenant name';
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const anchor = fixture.nativeElement.querySelector('a');
+    expect(anchor.classList.contains('app-entity-link')).toBe(true);
+    expect(anchor.classList.contains('main-color')).toBe(false);
+    expect(anchor.querySelector('.app-entity-link__label').getAttribute('dir')).toBe('auto');
+    const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+    expect(tooltip.message).toContain('??? ?????? ?????? Long tenant name');
+    expect(tooltip.message).toContain('#42');
+  });
+
+  it('exposes projected labels in tooltips and updates them after the name changes', async () => {
+    // Signal-backed host: plain-field mutation is not re-read under OnPush/zoneless.
+    const fixture = TestBed.createComponent(SignalHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+    expect(tooltip.message).toBe('Projected');
+    fixture.componentInstance.name.set('Updated name');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Updated name');
+    expect(tooltip.message).toContain('Updated name');
+    expect(tooltip.message).toContain('#42');
+  });
+
+  it('preserves every registered destination and uses readable non-link fallbacks when denied', () => {
+    for (const type of Object.keys(ENTITY_DESTINATIONS) as EntityType[]) {
+      allowed = true;
+      const fixture = TestBed.createComponent(Host);
+      fixture.componentInstance.type = type;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('a').getAttribute('href')).toBe(
+        `${ENTITY_DESTINATIONS[type].path[0]}/42`,
+      );
+      fixture.destroy();
+      allowed = false;
+      const denied = TestBed.createComponent(Host);
+      denied.componentInstance.type = type;
+      denied.detectChanges();
+      expect(denied.nativeElement.querySelector('a')).toBeNull();
+      expect(
+        denied.nativeElement.querySelector('.app-entity-link__fallback').textContent,
+      ).toContain('Projected');
+      denied.destroy();
+    }
+  });
+
+  it('supports readable links and permission fallbacks on filled primary surfaces', () => {
+    allowed = false;
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.surface = 'primary';
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-entity-link').classList).toContain(
+      'app-entity-link--on-primary',
+    );
+    expect(fixture.nativeElement.querySelector('.app-entity-link__fallback').textContent).toContain(
+      'Projected',
+    );
+  });
+
   it('never creates broken links for absent or invalid identifiers', () => {
     for (const id of [null, undefined, 0, -1, NaN, 1.5, Infinity])
       expect(entityCommands('tenant', id)).toBeNull();

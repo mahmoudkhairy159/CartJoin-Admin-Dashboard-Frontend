@@ -15,12 +15,12 @@ import { MatCardModule } from '@angular/material/card';
   template: `
     <mat-card class="mb-25 tagus-card">
       <mat-card-header>
-        <h5 class="mb-0">
+        <h2 class="mb-0 app-detail-section-heading">
           {{ title() }}
           @if (count() !== null) {
             <span class="gray-color fw-medium">({{ count() }})</span>
           }
-        </h5>
+        </h2>
         <div class="d-flex align-items-center tagus-card-header-actions">
           <ng-content select="[entityCardActions]" />
         </div>

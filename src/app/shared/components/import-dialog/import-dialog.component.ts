@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,7 +16,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -101,9 +101,9 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DialogShellComponent,
     MatButtonModule,
     MatCheckboxModule,
-    MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
     MatFormFieldModule,
@@ -111,19 +111,15 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     TranslatePipe,
   ],
   template: `
-    <div class="create-dialog-box app-dialog">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ data.titleKey ?? 'export.import.title' | translate }}</h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [attr.aria-label]="'dialog.close' | translate"
-          (click)="close()"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="app-dialog"
+      [title]="data.titleKey ?? 'export.import.title' | translate"
+      closeLabel="dialog.close"
+      (closeRequested)="close()"
+      size="fullscreen-on-mobile"
+      [busy]="importing()"
+      [dirty]="file() !== null"
+    >
       <div mat-dialog-content>
         <div class="app-dialog__form">
           @if (canDownloadTemplate()) {
@@ -169,6 +165,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
                 type="file"
                 class="app-dialog__file-input"
                 data-testid="import-file-input"
+                [attr.aria-label]="'export.import.file.label' | translate"
                 [accept]="accept"
                 (change)="onFileChange($event)"
               />
@@ -265,6 +262,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
                     type="button"
                     data-testid="import-validation-recheck"
                     (click)="recheckValidation()"
+                    [disabled]="importing()"
                   >
                     {{ 'export.actions.recheck' | translate }}
                   </button>
@@ -305,7 +303,13 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close()">
+        <button
+          mat-flat-button
+          class="gray"
+          type="button"
+          (click)="close()"
+          [disabled]="importing()"
+        >
           {{ 'export.import.actions.close' | translate }}
         </button>
         <button
@@ -331,7 +335,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
           {{ 'export.import.actions.import' | translate }}
         </button>
       </mat-dialog-actions>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .app-dialog__form {
@@ -416,7 +420,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 
     .app-dialog__drop:has(.app-dialog__file-input:focus-visible) {
       border-color: var(--heraBlueColor);
-      background: rgba(52, 84, 209, 0.06);
+      background: color-mix(in srgb, var(--appAccentFillColor) 6%, transparent);
     }
 
     .app-dialog__drop.is-invalid {
@@ -541,10 +545,10 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       gap: 8px;
       margin: 0;
       padding: 12px 15px;
-      border: 1px solid rgba(52, 84, 209, 0.45);
+      border: 1px solid color-mix(in srgb, var(--appAccentFillColor) 45%, transparent);
       border-radius: 10px;
       color: var(--heraBlueColor);
-      background: rgba(52, 84, 209, 0.09);
+      background: color-mix(in srgb, var(--appAccentFillColor) 9%, transparent);
       font-size: 0.875rem;
     }
 

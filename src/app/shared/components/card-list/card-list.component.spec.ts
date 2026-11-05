@@ -55,8 +55,8 @@ describe('CardListComponent', () => {
   it('renders the entity-card header with a count and one card per item', () => {
     const { nativeElement } = renderHost();
 
-    expect(nativeElement.querySelector('h5')?.textContent).toContain('Tenants');
-    expect(nativeElement.querySelector('h5')?.textContent).toContain('(2)');
+    expect(nativeElement.querySelector('h2')?.textContent).toContain('Tenants');
+    expect(nativeElement.querySelector('h2')?.textContent).toContain('(2)');
     expect(nativeElement.querySelectorAll('li.app-card-list__item').length).toBe(2);
     expect(nativeElement.querySelectorAll('.item-body').length).toBe(2);
   });
@@ -67,7 +67,7 @@ describe('CardListComponent', () => {
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('h5')?.textContent).not.toContain('(');
+    expect(element.querySelector('h2')?.textContent).not.toContain('(');
     expect(element.querySelector('app-empty-state')).not.toBeNull();
     expect(element.textContent).toContain('Nothing here');
     expect(element.textContent).toContain('Add one to get started.');

@@ -1,0 +1,27 @@
+@let current = record();
+<app-summary-strip [label]="'detailPresentation.summary' | translate">
+  <div class="app-summary-strip__fact">
+    <dt class="fw-semibold">
+      {{ 'shippingProviders.columns.status' | translate }}
+    </dt>
+    <dd class="gray-color">
+      <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt class="fw-semibold">
+      {{ 'shippingProviders.detail.tenantsActive' | translate }}
+    </dt>
+    <dd class="gray-color">
+      <bdi dir="ltr">{{ activeTenantCount() }}</bdi>
+    </dd>
+  </div>
+  <div class="app-summary-strip__fact">
+    <dt class="fw-semibold">
+      {{ 'shippingProviders.detail.labelsIssued' | translate }}
+    </dt>
+    <dd class="gray-color">
+      <bdi dir="ltr">{{ labelCount() }}</bdi>
+    </dd>
+  </div>
+</app-summary-strip>

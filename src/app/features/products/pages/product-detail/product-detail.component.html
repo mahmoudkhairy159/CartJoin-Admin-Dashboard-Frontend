@@ -36,12 +36,14 @@
       <ng-container detailHeaderActions>
         <app-action-button
           *appHasPermission="permissions.update"
-          variant="secondary"
+          variant="primary"
           icon="ri-pencil-line"
           [routerLink]="editLink(current)"
         >
           {{ 'products.actions.edit' | translate }}
         </app-action-button>
+      </ng-container>
+      <ng-container detailHeaderSecondaryActions>
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"
@@ -60,214 +62,242 @@
       testId="product-detail-tabs"
     >
       <ng-template appDetailTabContent="overview">
-        <div class="app-detail-tabs__panel">
-          <div class="product-detail__content">
-            <app-entity-card [title]="'products.detail.identity' | translate">
-              <div class="entity-detail__overview product-detail__overview">
-                <figure
-                  class="entity-detail__media"
-                  [class.entity-detail__media--empty]="!current.image_url"
-                >
-                  @if (current.image_url; as url) {
-                    <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
-                  } @else {
-                    <span class="entity-detail__media-placeholder" aria-hidden="true">
-                      <i class="ri-image-line"></i>
-                    </span>
-                  }
-                  <figcaption>{{ 'products.detail.image' | translate }}</figcaption>
-                </figure>
-
-                <dl class="entity-detail__facts">
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-hashtag" aria-hidden="true"></i>
-                      {{ 'table.columns.id' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.id }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-store-2-line" aria-hidden="true"></i>
-                      {{ 'products.columns.tenant' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="tenant" [id]="current.tenant_id"
-                        ><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></app-entity-link
-                      >
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-price-tag-3-line" aria-hidden="true"></i>
-                      {{ 'products.columns.brand' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="brand" [id]="current.brand_id"
-                        ><bdi dir="auto">{{
-                          current.brand?.name ?? ('products.emptyValue' | translate)
-                        }}</bdi></app-entity-link
-                      >
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-star-line" aria-hidden="true"></i>
-                      {{ 'products.detail.vendor' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="vendor" [id]="current.vendor_id"
-                        ><bdi dir="auto">{{
-                          current.vendor?.name ?? ('products.emptyValue' | translate)
-                        }}</bdi></app-entity-link
-                      >
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-barcode-line" aria-hidden="true"></i>
-                      {{ 'products.columns.sku' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.sku ?? '—' }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-link" aria-hidden="true"></i>
-                      {{ 'products.form.fields.slug' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.slug ?? '—' }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-send-plane-line" aria-hidden="true"></i>
-                      {{ 'products.detail.publishedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{
-                        current.published_at ? (current.published_at | localDateTime) : '—'
-                      }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-calendar-line" aria-hidden="true"></i>
-                      {{ 'products.columns.createdAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-refresh-line" aria-hidden="true"></i>
-                      {{ 'products.columns.updatedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-
-              @if (current.categories?.length) {
-                <div class="product-detail__categories" data-testid="product-categories">
-                  <span class="product-detail__categories-label">{{
-                    'products.columns.categories' | translate
-                  }}</span>
-                  <div class="product-detail__category-chips">
-                    @for (category of current.categories; track category.id) {
-                      <app-entity-link type="category" [id]="category.id">
-                        <span
-                          class="product-detail__category-chip"
-                          [class.product-detail__category-chip--primary]="category.primary"
-                          ><bdi dir="auto">{{ category.name }}</bdi>
-                          @if (category.primary) {
-                            <i class="ri-star-fill" aria-hidden="true"></i>
-                          }
-                        </span>
-                      </app-entity-link>
-                    }
-                  </div>
-                </div>
-              }
-            </app-entity-card>
-
-            @if (current.images?.length) {
-              <app-entity-card [title]="'products.detail.gallery' | translate">
-                <div class="product-detail__gallery" data-testid="product-gallery">
-                  @for (image of current.images; track image.id) {
-                    <figure
-                      class="product-detail__gallery-item"
-                      [class.product-detail__gallery-item--primary]="image.is_primary"
-                    >
-                      <img
-                        [src]="image.url"
-                        [alt]="image.alt_text ?? current.name ?? ''"
-                        loading="lazy"
-                      />
-                      @if (image.is_primary) {
-                        <span class="product-detail__gallery-badge">{{
-                          'products.detail.primaryImage' | translate
-                        }}</span>
-                      }
-                    </figure>
-                  }
-                </div>
-              </app-entity-card>
-            }
-
-            <app-entity-card [title]="'products.detail.translations' | translate">
-              <div class="entity-detail__locales">
-                <article class="entity-detail__locale" lang="en">
-                  <header class="entity-detail__locale-header">
-                    <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
-                    <div>
-                      <h6>{{ 'products.form.locales.en' | translate }}</h6>
-                      <p dir="auto">{{ translation(current, 'en', 'slug') }}</p>
-                    </div>
-                  </header>
-                  <dl class="entity-detail__locale-fields">
-                    <div>
-                      <dt>{{ 'products.form.fields.name' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'products.form.fields.description' | translate }}</dt>
-                      <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
-                    </div>
-                  </dl>
-                </article>
-
-                <article class="entity-detail__locale" lang="ar">
-                  <header class="entity-detail__locale-header">
-                    <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
-                    <div>
-                      <h6>{{ 'products.form.locales.ar' | translate }}</h6>
-                      <p dir="auto">{{ translation(current, 'ar', 'slug') }}</p>
-                    </div>
-                  </header>
-                  <dl class="entity-detail__locale-fields">
-                    <div>
-                      <dt>{{ 'products.form.fields.name' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'products.form.fields.description' | translate }}</dt>
-                      <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
-                    </div>
-                  </dl>
-                </article>
-              </div>
-            </app-entity-card>
+        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-calendar-line" aria-hidden="true"></i>
+              {{ 'products.columns.createdAt' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+            </dd>
           </div>
-        </div>
-      </ng-template>
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-refresh-line" aria-hidden="true"></i>
+              {{ 'products.columns.updatedAt' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+            </dd>
+          </div>
+          <div class="app-summary-strip__fact">
+            <dt>
+              <i class="ri-store-2-line" aria-hidden="true"></i>
+              {{ 'products.columns.tenant' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="tenant" [id]="current.tenant_id"
+                ><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></app-entity-link
+              >
+            </dd>
+          </div>
+        </app-summary-strip>
+        <div class="app-detail-layout">
+          <div class="app-detail-layout__main">
+            <div class="app-detail-tabs__panel">
+              <div class="product-detail__content app-detail-main-stack">
+                <app-detail-section [title]="'products.detail.identity' | translate">
+                  <div class="entity-detail__overview product-detail__overview">
+                    <figure
+                      class="entity-detail__media"
+                      [class.entity-detail__media--empty]="!current.image_url"
+                    >
+                      @if (current.image_url; as url) {
+                        <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
+                      } @else {
+                        <span class="entity-detail__media-placeholder" aria-hidden="true">
+                          <i class="ri-image-line"></i>
+                        </span>
+                      }
+                      <figcaption>{{ 'products.detail.image' | translate }}</figcaption>
+                    </figure>
+
+                    <dl class="entity-detail__facts">
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-store-2-line" aria-hidden="true"></i>
+                          {{ 'products.columns.tenant' | translate }}
+                        </dt>
+                        <dd>
+                          <app-entity-link type="tenant" [id]="current.tenant_id"
+                            ><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></app-entity-link
+                          >
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                          {{ 'products.columns.brand' | translate }}
+                        </dt>
+                        <dd>
+                          <app-entity-link type="brand" [id]="current.brand_id"
+                            ><bdi dir="auto">{{
+                              current.brand?.name ?? ('products.emptyValue' | translate)
+                            }}</bdi></app-entity-link
+                          >
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-user-star-line" aria-hidden="true"></i>
+                          {{ 'products.detail.vendor' | translate }}
+                        </dt>
+                        <dd>
+                          <app-entity-link type="vendor" [id]="current.vendor_id"
+                            ><bdi dir="auto">{{
+                              current.vendor?.name ?? ('products.emptyValue' | translate)
+                            }}</bdi></app-entity-link
+                          >
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-barcode-line" aria-hidden="true"></i>
+                          {{ 'products.columns.sku' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.sku ?? '—' }}</bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-link" aria-hidden="true"></i>
+                          {{ 'products.form.fields.slug' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr">{{ current.slug ?? '—' }}</bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-send-plane-line" aria-hidden="true"></i>
+                          {{ 'products.detail.publishedAt' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr"
+                            ><app-relative-date [value]="current.published_at" [empty]="'—'"
+                          /></bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-calendar-line" aria-hidden="true"></i>
+                          {{ 'products.columns.createdAt' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                        </dd>
+                      </div>
+                      <div class="entity-detail__fact">
+                        <dt>
+                          <i class="ri-refresh-line" aria-hidden="true"></i>
+                          {{ 'products.columns.updatedAt' | translate }}
+                        </dt>
+                        <dd>
+                          <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  @if (current.categories?.length) {
+                    <div class="product-detail__categories" data-testid="product-categories">
+                      <span class="product-detail__categories-label">{{
+                        'products.columns.categories' | translate
+                      }}</span>
+                      <div class="product-detail__category-chips">
+                        @for (category of current.categories; track category.id) {
+                          <app-entity-link type="category" [id]="category.id">
+                            <span
+                              class="product-detail__category-chip"
+                              [class.product-detail__category-chip--primary]="category.primary"
+                              ><bdi dir="auto">{{ category.name }}</bdi>
+                              @if (category.primary) {
+                                <i class="ri-star-fill" aria-hidden="true"></i>
+                              }
+                            </span>
+                          </app-entity-link>
+                        }
+                      </div>
+                    </div>
+                  }
+                </app-detail-section>
+
+                @if (current.images?.length) {
+                  <app-detail-section [title]="'products.detail.gallery' | translate">
+                    <div class="product-detail__gallery" data-testid="product-gallery">
+                      @for (image of current.images; track image.id) {
+                        <figure
+                          class="product-detail__gallery-item"
+                          [class.product-detail__gallery-item--primary]="image.is_primary"
+                        >
+                          <img
+                            [src]="image.url"
+                            [alt]="image.alt_text ?? current.name ?? ''"
+                            loading="lazy"
+                          />
+                          @if (image.is_primary) {
+                            <span class="product-detail__gallery-badge">{{
+                              'products.detail.primaryImage' | translate
+                            }}</span>
+                          }
+                        </figure>
+                      }
+                    </div>
+                  </app-detail-section>
+                }
+
+                <app-detail-section [title]="'products.detail.translations' | translate">
+                  <div class="entity-detail__locales">
+                    <article class="entity-detail__locale" lang="en">
+                      <header class="entity-detail__locale-header">
+                        <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
+                        <div>
+                          <h3>{{ 'products.form.locales.en' | translate }}</h3>
+                          <p dir="auto">{{ translation(current, 'en', 'slug') }}</p>
+                        </div>
+                      </header>
+                      <dl class="entity-detail__locale-fields">
+                        <div>
+                          <dt>{{ 'products.form.fields.name' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'products.form.fields.description' | translate }}</dt>
+                          <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
+                        </div>
+                      </dl>
+                    </article>
+
+                    <article class="entity-detail__locale" lang="ar">
+                      <header class="entity-detail__locale-header">
+                        <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
+                        <div>
+                          <h3>{{ 'products.form.locales.ar' | translate }}</h3>
+                          <p dir="auto">{{ translation(current, 'ar', 'slug') }}</p>
+                        </div>
+                      </header>
+                      <dl class="entity-detail__locale-fields">
+                        <div>
+                          <dt>{{ 'products.form.fields.name' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'products.form.fields.description' | translate }}</dt>
+                          <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
+                        </div>
+                      </dl>
+                    </article>
+                  </div>
+                </app-detail-section>
+              </div>
+            </div>
+          </div>
+          <aside class="app-detail-layout__aside">
+            <app-technical-details [recordId]="current.id" />
+          </aside></div
+      ></ng-template>
 
       <ng-template appDetailTabContent="variants">
         <div class="app-detail-tabs__panel">

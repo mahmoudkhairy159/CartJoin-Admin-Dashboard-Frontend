@@ -4,7 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -106,6 +106,21 @@ describe('EntitySelectComponent', () => {
 
     expect(entitySelect().options()).toEqual([]);
     expect(entitySelect().loading()).toBe(false);
+  });
+
+  it('names the loading indicator and marks the input busy while options are pending', () => {
+    const pending = new Subject<Paginated<DropdownOption> | undefined>();
+    host.sourceImpl = () => pending;
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.value = 'pending';
+    input.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+    expect(input.getAttribute('aria-busy')).toBe('true');
+    expect(fixture.nativeElement.querySelector('mat-spinner').getAttribute('aria-label')).toBe(
+      'loading.skeleton',
+    );
+    pending.complete();
   });
 
   it('integrates with a required form control', () => {

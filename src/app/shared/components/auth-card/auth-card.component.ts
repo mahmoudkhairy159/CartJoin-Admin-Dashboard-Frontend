@@ -80,7 +80,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       width: 44px;
       height: 44px;
       border-radius: 12px;
-      background-color: var(--heraBlueColor);
+      background-color: var(--appAccentFillColor);
       color: var(--whiteColor);
 
       i {

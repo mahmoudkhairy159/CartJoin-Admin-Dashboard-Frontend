@@ -1,3 +1,5 @@
+import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -51,6 +53,8 @@ const SUPER_ADMIN_ROLE_ID = 1;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    TechnicalDetailsComponent,
+    SummaryStripComponent,
     TranslatePipe,
     ActionButtonComponent,
     DetailHeaderComponent,
