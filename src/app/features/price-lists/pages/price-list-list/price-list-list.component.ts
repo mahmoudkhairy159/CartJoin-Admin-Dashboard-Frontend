@@ -194,11 +194,6 @@ export class PriceListListComponent implements OnInit {
     return priceListTenantName(row, this.tenantLookup.nameFor(row.tenant_id));
   }
 
-  /** Bare FK — no embedded group and no `user-group` entity destination yet. */
-  userGroupLabel(row: PriceList): string {
-    return row.user_group_id ? `#${row.user_group_id}` : this.emptyValue();
-  }
-
   currencyLabel(row: PriceList): string {
     return priceListCurrencyLabel(row) || this.emptyValue();
   }

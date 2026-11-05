@@ -45,7 +45,13 @@ export interface PriceListItem {
 export interface PriceList {
   id: number;
   tenant_id: number;
-  user_group_id: number;
+  /** Nullable — `onDelete('set null')` when the group is deleted. */
+  user_group_id: number | null;
+  /**
+   * Display-only — `whenLoaded('userGroup')` on the admin list (plain `name`
+   * column on user_groups); absent on surfaces that do not load the relation.
+   */
+  user_group_name?: string | null;
   name: string;
   currency_id: number;
   /**

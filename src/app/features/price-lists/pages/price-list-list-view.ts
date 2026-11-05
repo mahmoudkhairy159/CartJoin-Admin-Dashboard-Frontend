@@ -51,9 +51,13 @@ export function priceListColumns(
       cell: (row) => priceListTenantName(row, tenantLookup.nameFor(row.tenant_id)),
     },
     {
+      // The admin list now eager-loads the user group, so the payload name
+      // leads and the muted `#id` covers pre-refresh payloads; a group-less
+      // price list keeps the dash. Links to the user group like the detail.
+      reference: (row) => ({ type: 'user-group' as const, id: row.user_group_id }),
       key: 'user_group_id',
       header: i18n.instant('priceLists.columns.userGroup'),
-      cell: (row) => (row.user_group_id ? `#${row.user_group_id}` : dash),
+      referenceName: (row) => (row.user_group_id === null ? dash : (row.user_group_name ?? null)),
     },
     {
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),

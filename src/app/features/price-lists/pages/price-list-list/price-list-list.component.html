@@ -70,11 +70,8 @@
             <bdi dir="auto">{{ tenantName(row) }}</bdi>
           </ng-template>
 
-          <!-- Bare FK: no embedded group, no destination — plain text, not a
-               guessed link. -->
-          <ng-template appDataTableCell="user_group_id" let-row>
-            <bdi dir="ltr">{{ userGroupLabel(row) }}</bdi>
-          </ng-template>
+          <!-- user_group_id is a reference column with a referenceName
+               resolver: the table renders the shared name+ID link itself. -->
 
           <ng-template appDataTableCell="currency" let-row>
             <bdi dir="ltr">{{ currencyLabel(row) }}</bdi>

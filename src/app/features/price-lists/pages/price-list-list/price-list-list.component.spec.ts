@@ -141,11 +141,28 @@ describe('PriceListListComponent', () => {
   });
 
   /** No `user-group` or `variant` destination exists — never a guessed anchor. */
-  it('renders the user group as plain text, not a link', async () => {
-    await configure();
+  /**
+   * The admin list eager-loads the user group, so the column links to the
+   * group with the payload name leading and the muted `#id` covering
+   * pre-refresh payloads; without `user_groups.show` the text stays readable
+   * (unlinked), and a group-less price list keeps the dash.
+   */
+  it('renders the user group as a name+ID link from the payload name', async () => {
+    await configure({ rows: [{ ...priceListRow(), user_group_name: 'Wholesale' }] });
+    await fixture.whenStable();
+    fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
-    expect(fixture.componentInstance.userGroupLabel(priceListRow())).toBe('#7');
-    expect(host.querySelector('a[href="/user-groups/7"]')).toBeNull();
+    const link = host.querySelector('a[href="/user-groups/7"]');
+    expect(link).not.toBeNull();
+    expect(link?.textContent).toContain('Wholesale');
+    expect(link?.textContent).toContain('#7');
+
+    const resolve = fixture.componentInstance
+      .columns()
+      .find((column) => column.key === 'user_group_id')!.referenceName!;
+    expect(resolve(priceListRow())).toBeNull();
+    // The dash goes through i18n — the translate stub echoes the key.
+    expect(resolve({ ...priceListRow(), user_group_id: null })).toBe('priceLists.emptyValue');
   });
 
   it('renders the unfiltered empty state when the page is empty', async () => {
