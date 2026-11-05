@@ -15,7 +15,6 @@ import { Payout } from '@domain/models/payout.model';
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
-import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
@@ -50,11 +49,8 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
  * admin show route), and the payout account has no name anywhere on this
  * surface, so it renders as the documented muted `#id` fallback.
  *
- * `destination_snapshot` is displayed through `app-json-viewer` exactly as the
- * API sent it. It is **already masked server-side** (`holder: '****'`, masked
- * reference) and the key set is free-form, so a schema-free viewer is both the
- * safe and the honest rendering: the dashboard never asks for, derives or
- * stores unmasked account data (settlements.md Constraint 4).
+ * The immutable destination snapshot is already masked by the server. Render
+ * every recorded field without requesting or reconstructing account details.
  */
 @Component({
   selector: 'app-payout-details-dialog',
@@ -69,7 +65,6 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
     EntityLabelComponent,
     EntityLinkComponent,
     InfoCardComponent,
-    JsonViewerComponent,
     StatusChipComponent,
   ],
   template: `
@@ -221,18 +216,41 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
           }
         </div>
 
-        <div class="payout-details__snapshot payout-details__span">
-          <!-- The viewer renders its own titled card; the mask notice sits beneath. -->
-          <app-json-viewer
-            [title]="'payouts.details.destination' | translate"
-            [data]="payout.destination_snapshot"
-            [labels]="snapshotLabels()"
-          />
+        <app-info-card
+          class="payout-details__snapshot"
+          data-testid="payout-destination"
+          [title]="'payouts.details.destination' | translate"
+        >
+          <ng-container infoCardRow>
+            @for (row of destinationRows(); track row.key) {
+              <div [attr.data-destination-field]="row.key">
+                <dt>{{ row.label }}</dt>
+                <dd>
+                  @if (row.key === 'is_verified') {
+                    <app-status-chip
+                      [value]="row.verified ? 'yes' : 'no'"
+                      [labelMap]="verificationLabels()"
+                      [variant]="row.verified ? 'success' : 'muted'"
+                    />
+                  } @else {
+                    <bdi
+                      [attr.dir]="row.key === 'reference' ? 'ltr' : 'auto'"
+                      [class.payout-details__reference]="row.key === 'reference'"
+                      >{{ row.value }}</bdi
+                    >
+                  }
+                </dd>
+              </div>
+            }
+          </ng-container>
+          @if (destinationRows().length === 0) {
+            <p class="mb-0">{{ 'payouts.destination.empty' | translate }}</p>
+          }
           <p class="payout-details__hint mb-0" data-testid="payout-destination-masked">
-            <i class="ri-shield-check-line" aria-hidden="true"></i>
+            <i class="ri-lock-line" aria-hidden="true"></i>
             {{ 'payouts.details.destinationMasked' | translate }}
           </p>
-        </div>
+        </app-info-card>
       </div>
 
       <mat-dialog-actions align="end">
@@ -267,7 +285,12 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
     }
 
     .payout-details__snapshot {
-      margin-block-start: 20px;
+      display: block;
+      margin-block-start: 16px;
+    }
+
+    .payout-details__reference {
+      font-family: var(--appFontMono);
     }
 
     .payout-details__hint {
@@ -315,12 +338,32 @@ export class PayoutDetailsDialogComponent {
       null,
   );
 
-  /** The three keys the backend documents; anything else humanizes itself. */
-  readonly snapshotLabels = computed<Readonly<Record<string, string>>>(() => ({
-    provider: this.i18n.instant('payouts.destination.provider'),
-    holder: this.i18n.instant('payouts.destination.holder'),
-    reference: this.i18n.instant('payouts.destination.reference'),
-  }));
+  readonly destinationRows = computed(() => {
+    this.i18n.language();
+    this.i18n.catalogueVersion();
+    const labels: Readonly<Record<string, string>> = {
+      provider: 'payouts.destination.provider',
+      holder: 'payouts.destination.holder',
+      reference: 'payouts.destination.reference',
+      is_verified: 'payouts.destination.verified',
+    };
+    return Object.entries(this.payout.destination_snapshot ?? {}).map(([key, value]) => ({
+      key,
+      label: Object.hasOwn(labels, key) ? this.i18n.instant(labels[key]!) : humanize(key),
+      value:
+        key === 'provider' && typeof value === 'string' ? humanize(value) : snapshotText(value),
+      verified: value === true || value === 1 || value === '1' || value === 'true',
+    }));
+  });
+
+  readonly verificationLabels = computed(() => {
+    this.i18n.language();
+    this.i18n.catalogueVersion();
+    return {
+      yes: this.i18n.instant('payouts.destination.yes'),
+      no: this.i18n.instant('payouts.destination.no'),
+    };
+  });
 
   readonly timelineRows = computed(() =>
     (
@@ -364,4 +407,18 @@ export class PayoutDetailsDialogComponent {
   close(): void {
     this.dialogRef.close();
   }
+}
+
+// Only labels/provider names are humanized; masked account values stay verbatim.
+function humanize(value: string): string {
+  const words = value
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .trim()
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function snapshotText(value: unknown): string {
+  return typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value));
 }

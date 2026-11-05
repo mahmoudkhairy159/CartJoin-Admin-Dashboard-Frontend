@@ -129,13 +129,94 @@ describe('PayoutDetailsDialogComponent', () => {
     expect(figure.textContent).toContain('880.00');
   });
 
-  it('shows the masked destination through the schema-free viewer', () => {
+  it('renders known destination fields openly and preserves server-masked values', () => {
     const host = fixture.nativeElement as HTMLElement;
-
-    expect(host.querySelector('[data-testid="payout-destination-masked"]')).not.toBeNull();
-    expect(host.textContent).toContain('payouts.details.destination');
-    expect(host.textContent).toContain('payouts.details.destinationMasked');
+    const destination = host.querySelector('[data-testid="payout-destination"]')!;
+    expect(destination.querySelector('dl')).not.toBeNull();
+    expect(destination.querySelector('[data-destination-field="provider"]')?.textContent).toContain(
+      'Bank transfer',
+    );
+    expect(destination.querySelector('[data-destination-field="holder"]')?.textContent).toContain(
+      '****',
+    );
+    expect(destination.textContent).toContain('payouts.destination.provider');
+    expect(destination.textContent).toContain('payouts.destination.holder');
+    expect(destination.textContent).toContain('payouts.destination.reference');
+    const reference = destination.querySelector('[data-destination-field="reference"] bdi')!;
+    expect(reference.textContent).toBe('****4471');
+    expect(reference.getAttribute('dir')).toBe('ltr');
+    expect(reference.classList.contains('payout-details__reference')).toBe(true);
+    expect(destination.querySelector('[data-destination-field="is_verified"]')).toBeNull();
+    expect(destination.querySelector('.ri-lock-line')).not.toBeNull();
+    expect(destination.textContent).toContain('payouts.details.destinationMasked');
+    expect(host.querySelector('app-json-viewer')).toBeNull();
+    expect(destination.querySelector('details')).toBeNull();
   });
+
+  it('renders unexpected keys and compact JSON values without hiding data', async () => {
+    await create({
+      ...payoutRow(),
+      destination_snapshot: {
+        provider: 'bank_transfer',
+        bank_name: 'Example Bank',
+        routingMeta: { region: 'EG', code: 0 },
+        supported_modes: ['bank', 'wallet'],
+        attempts: 0,
+        inactive: false,
+        extra_note: null,
+      },
+    });
+    const destination = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="payout-destination"]',
+    )!;
+    expect(destination.textContent).toContain('Bank name');
+    expect(destination.textContent).toContain('Example Bank');
+    expect(destination.textContent).toContain('Routing meta');
+    expect(destination.textContent).toContain('{"region":"EG","code":0}');
+    expect(destination.textContent).toContain('["bank","wallet"]');
+    expect(
+      destination.querySelector('[data-destination-field="attempts"] dd')?.textContent?.trim(),
+    ).toBe('0');
+    expect(
+      destination.querySelector('[data-destination-field="inactive"] dd')?.textContent?.trim(),
+    ).toBe('false');
+    expect(
+      destination.querySelector('[data-destination-field="extra_note"] dd')?.textContent?.trim(),
+    ).toBe('null');
+  });
+
+  it.each([null, {}])('shows a short empty message for snapshot %j', async (snapshot) => {
+    await create({ ...payoutRow(), destination_snapshot: snapshot });
+    const destination = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="payout-destination"]',
+    )!;
+    expect(destination.textContent).toContain('payouts.destination.empty');
+    expect(destination.querySelectorAll('[data-destination-field]')).toHaveLength(0);
+    expect(destination.querySelector('app-json-viewer')).toBeNull();
+  });
+
+  it.each([
+    [true, 'yes', 'success'],
+    [false, 'no', 'muted'],
+  ] as const)(
+    'renders the seeded verification value %s as a chip',
+    async (verified, label, variant) => {
+      await create({
+        ...payoutRow(),
+        destination_snapshot: { provider: 'bank_transfer', is_verified: verified },
+      });
+      const destination = (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="payout-destination"]',
+      )!;
+      const row = destination.querySelector('[data-destination-field="is_verified"]')!;
+      expect(row.textContent).toContain('payouts.destination.verified');
+      const chip = row.querySelector('app-status-chip')!;
+      expect(chip.textContent).toContain('payouts.destination.' + label);
+      expect(chip.classList.contains('app-status-chip--' + variant)).toBe(true);
+      expect(destination.querySelectorAll('[data-destination-field]')).toHaveLength(2);
+      expect(destination.textContent).not.toContain('payouts.destination.empty');
+    },
+  );
 
   it('renders the timeline card with every lifecycle timestamp key', () => {
     const host = fixture.nativeElement as HTMLElement;

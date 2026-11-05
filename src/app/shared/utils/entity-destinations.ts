@@ -18,6 +18,7 @@ import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
 import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions';
 import { SHIPPING_PROVIDER_PERMISSIONS } from '@features/shipping-providers/shipping-providers.permissions';
@@ -65,6 +66,7 @@ export const ENTITY_DESTINATIONS = {
   invoice: { path: ['/invoices'], permission: INVOICE_PERMISSIONS.show },
   payment: { path: ['/payments'], permission: PAYMENT_PERMISSIONS.show },
   refund: { path: ['/refunds'], permission: REFUND_PERMISSIONS.show },
+  commission: { path: ['/commissions'], permission: COMMISSION_PERMISSIONS.show },
   return: { path: ['/returns'], permission: RETURN_PERMISSIONS.show },
   shipment: { path: ['/shipments'], permission: SHIPMENT_PERMISSIONS.show },
   'shipping-provider': {

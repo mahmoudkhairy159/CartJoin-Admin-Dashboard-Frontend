@@ -1,5 +1,13 @@
+import { SettlementStatementComponent } from './settlement-statement.component';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -31,31 +39,12 @@ export interface SettlementDetailsDialogData {
   settlement: Settlement;
 }
 
-/**
- * The settlement "detail" view.
- *
- * **There is no `GET /settlements/{id}`**, so this panel is rendered entirely
- * from the row the list already loaded — it performs no request, and there is
- * no `:id` route that could be deep-linked into and then fail to refetch
- * (settlements.md: "the list row is all the data there is").
- *
- * The body composes the shared detail skeleton — `app-info-card` sections
- * (status/parties, amounts, timeline, notes) with projected semantic rows for
- * the chip, the entity links and the money strings — instead of a hand-rolled
- * fact grid. Entity references render through `app-entity-link`'s shared
- * name+ID treatment: the payload's `vendor_name` and the session lookups
- * lead, and a missing name degrades to the muted `#id`.
- *
- * It is also where the missing line items are declared: the controller
- * eager-loads `['lines']` but `SettlementResource` does not serialize them, so
- * the panel says the breakdown is unavailable rather than deriving a fake one
- * from gross − commission.
- */
 @Component({
   selector: 'app-settlement-details-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SettlementStatementComponent,
     DialogShellComponent,
     TranslatePipe,
     MatButtonModule,
@@ -194,15 +183,11 @@ export interface SettlementDetailsDialogData {
           }
         </div>
 
-        <!--
-          The controller eager-loads the lines relation, but the resource never
-          serializes it. Saying so is the honest rendering; a synthesised
-          breakdown would look like data.
-        -->
-        <p class="settlement-details__hint mb-0" data-testid="settlement-lines-unavailable">
-          <i class="ri-information-line" aria-hidden="true"></i>
-          {{ 'settlements.details.linesUnavailable' | translate }}
-        </p>
+        <app-settlement-statement
+          [settlementId]="settlement.id"
+          [currencyCode]="settlement.currency_code ?? null"
+          (detailLoaded)="currentSettlement.set($event)"
+        />
       </div>
 
       <mat-dialog-actions align="end">
@@ -229,17 +214,6 @@ export interface SettlementDetailsDialogData {
       font-family: var(--appFontMono);
       font-size: 12px;
     }
-
-    .settlement-details__hint {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin-block-start: 20px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      color: var(--paragraphColor);
-      background: color-mix(in srgb, var(--heraBlueColor) 8%, transparent);
-    }
   `,
 })
 export class SettlementDetailsDialogComponent {
@@ -251,7 +225,10 @@ export class SettlementDetailsDialogComponent {
   private readonly currencyLookup = inject(CurrencyLookup);
   private readonly vendorLookup = inject(VendorLookup);
 
-  readonly settlement = this.data.settlement;
+  readonly currentSettlement = signal(this.data.settlement);
+  get settlement(): Settlement {
+    return this.currentSettlement();
+  }
   readonly empty = this.i18n.instant('settlements.emptyValue');
 
   readonly statusLabels = computed(() => settlementStatusLabels(this.i18n));

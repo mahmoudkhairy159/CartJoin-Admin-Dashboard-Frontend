@@ -1,3 +1,5 @@
+import { SettlementLineType } from '@domain/enums/settlement-line-type';
+import { SettlementDetail, SettlementLine } from '../models/settlement-detail.model';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -8,11 +10,6 @@ import { Settlement } from '@domain/models/settlement.model';
 import { apiUrl } from '../../../../testing/api-url';
 import { SettlementsApiService } from './settlements-api.service';
 
-/**
- * `Modules/SettlementPayout/routes/admin-api.php` declares exactly one
- * settlement route — `GET settlements`, behind `permission:settlements.show-all`
- * — so the whole service surface is one list call.
- */
 describe('SettlementsApiService', () => {
   let service: SettlementsApiService;
   let http: HttpTestingController;
@@ -158,17 +155,54 @@ describe('SettlementsApiService', () => {
     request.flush(metaEnvelope([]));
   });
 
-  /**
-   * There is no show/create/update/destroy/export route on this guard. The
-   * inherited `CrudApiService` members still exist on the prototype, so the
-   * guard against calling them is this documented expectation plus the
-   * feature's own `listRecords()`-only usage.
-   */
-  it('declares listRecords as its entire own surface — no write or export method', () => {
-    expect(Object.getOwnPropertyNames(SettlementsApiService.prototype).sort()).toEqual([
-      'constructor',
-      'listRecords',
-    ]);
+  it('loads and unwraps settlement detail without changing money strings', () => {
+    const detail = {
+      ...settlementRow(),
+      lines_count: 1,
+      lines_summary: [
+        { line_type: SettlementLineType.SALE, line_type_label: 'Sale', amount: '1240.50' },
+      ],
+    };
+    let result: SettlementDetail | undefined;
+    service.getSettlement(501).subscribe((value) => (result = value));
+    const request = http.expectOne(apiUrl('/settlements/501'));
+    expect(request.request.method).toBe('GET');
+    request.flush({ success: true, statusCode: 200, data: detail });
+    expect(result).toEqual(detail);
+  });
+
+  it('requests a filtered lines page and unwraps its pagination', () => {
+    let result: Paginated<SettlementLine> | undefined;
+    service
+      .listSettlementLines(501, {
+        page: 2,
+        per_page: 25,
+        lineType: SettlementLineType.REFUND,
+        search: 'refund',
+      })
+      .subscribe((value) => (result = value));
+    const request = http.expectOne((req) => req.url === apiUrl('/settlements/501/lines'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('page')).toBe('2');
+    expect(request.request.params.get('per_page')).toBe('25');
+    expect(request.request.params.get('lineType')).toBe(String(SettlementLineType.REFUND));
+    expect(request.request.params.get('search')).toBe('refund');
+    const line = { id: 7, amount: '-12.30', line_type: SettlementLineType.REFUND };
+    const pagination = { total: 26, per_page: 25, current_page: 2, last_page: 2, from: 26, to: 26 };
+    request.flush({ success: true, statusCode: 200, data: { data: [line], pagination } });
+    expect(result).toEqual({ items: [line], pagination });
+  });
+
+  it('defaults lines paging and omits unset filters', () => {
+    service.listSettlementLines(501).subscribe();
+    const request = http.expectOne(apiUrl('/settlements/501/lines?page=1&per_page=15'));
+    expect(request.request.params.has('lineType')).toBe(false);
+    expect(request.request.params.has('search')).toBe(false);
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: { data: [], pagination: { total: 0, current_page: 1, last_page: 1, per_page: 15 } },
+    });
   });
 });
 

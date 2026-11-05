@@ -1,8 +1,10 @@
+import { SettlementsApiService } from '../../services/settlements-api.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
+import { SettlementDetail } from '../../models/settlement-detail.model';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { SettlementStatus } from '@domain/enums/settlement-status';
@@ -14,28 +16,35 @@ import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { SettlementDetailsDialogComponent } from './settlement-details-dialog.component';
 
-/**
- * The settlement "detail" panel — built entirely from the loaded list row
- * (there is no `GET /settlements/{id}`), now composed from the shared
- * info-card skeleton. The dialog contract (MAT_DIALOG_DATA + close) is what
- * the list depends on; the markup assertions pin the readability behaviour.
- */
 describe('SettlementDetailsDialogComponent', () => {
   let fixture: ComponentFixture<SettlementDetailsDialogComponent>;
   const close = vi.fn();
   let currentRow: Settlement;
+  let detailResponse: Subject<SettlementDetail>;
 
   async function create(
     settlement: Settlement = settlementRow(),
     permissions: readonly PermissionKey[] = [],
   ) {
     currentRow = settlement;
+    detailResponse = new Subject<SettlementDetail>();
     TestBed.resetTestingModule();
     close.mockReset();
 
     await TestBed.configureTestingModule({
       imports: [SettlementDetailsDialogComponent],
       providers: [
+        {
+          provide: SettlementsApiService,
+          useValue: {
+            getSettlement: () => detailResponse,
+            listSettlementLines: () =>
+              of({
+                items: [],
+                pagination: { total: 0, current_page: 1, last_page: 1, per_page: 15 },
+              }),
+          },
+        },
         provideNoopAnimations(),
         provideTranslateStub(),
         provideRouter([]),
@@ -65,11 +74,18 @@ describe('SettlementDetailsDialogComponent', () => {
     await create();
   });
 
-  it('renders from the loaded row without any request surface', () => {
-    // The component injects no API of its own — only the session lookups,
-    // which are provided as doubles here. Its public surface is the data
-    // contract plus close(): the very row object handed to it is what renders.
+  it('keeps the loaded row visible while detail is unavailable', () => {
     expect(fixture.componentInstance.settlement).toBe(currentRow);
+  });
+
+  it('refreshes row data after the detail arrives', async () => {
+    expect(fixture.componentInstance.settlement).toBe(currentRow);
+    const refreshed = { ...currentRow, net_amount: '999.90', lines_count: 0, lines_summary: [] };
+    detailResponse.next(refreshed);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.settlement).toEqual(refreshed);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('999.90');
   });
 
   it('renders the shared name+ID treatment for tenant, vendor and currency', async () => {
@@ -135,13 +151,11 @@ describe('SettlementDetailsDialogComponent', () => {
     );
   });
 
-  it('declares the unavailable line items instead of fabricating a breakdown', () => {
+  it('replaces the unavailable notice with statement sections', () => {
     expect(
-      (fixture.nativeElement as HTMLElement).querySelector(
-        '[data-testid="settlement-lines-unavailable"]',
-      ),
+      (fixture.nativeElement as HTMLElement).querySelector('app-settlement-statement'),
     ).not.toBeNull();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
       'settlements.details.linesUnavailable',
     );
   });

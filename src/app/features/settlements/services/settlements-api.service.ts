@@ -1,3 +1,9 @@
+import { toQueryParams } from '@core/api/query-params.util';
+import {
+  SettlementDetail,
+  SettlementLine,
+  SettlementLinesQuery,
+} from '../models/settlement-detail.model';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -8,29 +14,31 @@ import { Settlement } from '@domain/models/settlement.model';
 import { SettlementListQuery } from '../models/settlement-filters.model';
 import { settlementListParams } from './settlement-query.util';
 
-/**
- * `Modules/SettlementPayout/routes/admin-api.php` — one settlement route:
- *
- * ```php
- * Route::get('settlements', [AdminSettlementController::class, 'index']);
- * ```
- *
- * behind `permission:settlements.show-all`. There is **no** show, create,
- * update, destroy, approve, dispute or export route on the admin guard, so
- * every inherited `CrudApiService` mutator — and `show()`, and both export
- * families — corresponds to nothing and must never be called from this
- * feature. `listRecords()` is the entire surface.
- *
- * `SettlementCollection` wraps the page as `{data, meta{current_page,
- * last_page, per_page, total}}`; `ApiClient` normalizes the `meta` envelope
- * alongside `pagination` and `items`, so no per-service pager shim is needed.
- */
+/** Read-only admin settlement endpoints, all gated by settlements.show-all. */
 @Injectable({ providedIn: 'root' })
 export class SettlementsApiService extends CrudApiService<Settlement> {
   constructor() {
     const api = inject(ApiClient);
 
     super(api, 'settlements');
+  }
+
+  getSettlement(id: number): Observable<SettlementDetail | undefined> {
+    return this.api.get<SettlementDetail>(`settlements/${id}`);
+  }
+
+  listSettlementLines(
+    id: number,
+    query: SettlementLinesQuery = {},
+  ): Observable<Paginated<SettlementLine> | undefined> {
+    return this.api.get<Paginated<SettlementLine>>(`settlements/${id}/lines`, {
+      params: toQueryParams({
+        page: query.page ?? 1,
+        per_page: query.per_page ?? 15,
+        lineType: query.lineType,
+        search: query.search,
+      }),
+    });
   }
 
   listRecords(query: SettlementListQuery = {}): Observable<Paginated<Settlement> | undefined> {

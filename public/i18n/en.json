@@ -6548,9 +6548,32 @@
       "title": "Settlement {{number}}",
       "summary": "Summary",
       "amounts": "Amounts",
-      "linesUnavailable": "The platform API returns settlement totals only — it does not expose the individual statement lines, so no line-item breakdown can be shown here. The owning tenant can export the full statement from its own portal.",
       "timeline": "Timeline",
       "notes": "Notes"
+    },
+    "statement": {
+      "breakdown": "Statement breakdown",
+      "lines": "Statement lines",
+      "count": "Total lines: {{count}}",
+      "type": "Type",
+      "allTypes": "All types",
+      "effectiveDate": "Effective date",
+      "source": "Source",
+      "description": "Description",
+      "amount": "Amount",
+      "empty": "No statement lines",
+      "error": "Unable to load statement data",
+      "notFound": "Settlement not found",
+      "types": {
+        "Sale": "Sale",
+        "Commission": "Commission",
+        "Refund": "Refund",
+        "Return": "Return",
+        "Chargeback": "Chargeback",
+        "Fee": "Fee",
+        "Manual Adjustment": "Manual adjustment",
+        "Carry Forward": "Carry forward"
+      }
     }
   },
   "payouts": {
@@ -6645,7 +6668,11 @@
     "destination": {
       "provider": "Provider",
       "holder": "Account holder",
-      "reference": "Account reference"
+      "reference": "Account reference",
+      "verified": "Verified",
+      "yes": "Yes",
+      "no": "No",
+      "empty": "No destination recorded"
     },
     "details": {
       "title": "Payout {{number}}",
@@ -6654,7 +6681,7 @@
       "timeline": "Timeline",
       "notes": "Notes",
       "destination": "Payout destination",
-      "destinationMasked": "The destination is masked by the server before it leaves the API. Full account details are never sent to this dashboard and cannot be revealed here.",
+      "destinationMasked": "Masked by the server ? full account details are never stored on the payout.",
       "filterBySettlement": "Show every payout of this settlement"
     },
     "hold": {
