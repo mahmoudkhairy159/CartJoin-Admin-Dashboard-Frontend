@@ -5,7 +5,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { ThemeService } from '@core/preferences/theme.service';
-
 import { CustomizerComponent } from '@layout/customizer/customizer.component';
 
 /** Ported from Tagus's `common/footer/footer.component.html` (`.footer-area`). */
@@ -16,7 +15,7 @@ import { CustomizerComponent } from '@layout/customizer/customizer.component';
   imports: [MatButtonModule, TranslatePipe],
   template: `
     <footer
-      class="footer-area text-center bg-white border-top-radius box-shadow"
+      class="footer-area bg-white border-top-radius box-shadow"
       [class.card-borderd-theme]="theme.state().cardBorder"
       [class.card-border-radius]="!theme.state().cardRounded"
     >
