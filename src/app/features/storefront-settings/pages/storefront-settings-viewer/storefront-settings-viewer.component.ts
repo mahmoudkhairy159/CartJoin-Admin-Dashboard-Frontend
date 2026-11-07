@@ -1,3 +1,4 @@
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -109,6 +110,7 @@ export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'error'
   styleUrl: './storefront-settings-viewer.component.scss',
 })
 export class StorefrontSettingsViewerComponent implements AfterViewInit {
+  private readonly tenantScope = inject(TenantScopeService);
   private readonly api = inject(StorefrontSettingsApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -194,7 +196,11 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
     // `writeValue` makes the picker resolve the id against the dropdown; if it
     // matches, the picker emits `selectedOptionChange` and `onTenantSelected`
     // takes it from there. If it does not, nothing is requested.
-    const proposed = parseTenantQueryParam(this.route.snapshot.queryParamMap.get('tenant'));
+    const scopedTenantId = this.tenantScope.tenantId();
+    const proposed = scopedTenantId ?? parseTenantQueryParam(this.route.snapshot.queryParamMap.get('tenant'));
+    if (scopedTenantId !== null) {
+      this.picker()?.setDisabledState(true);
+    }
     if (proposed === null) {
       return;
     }
@@ -216,7 +222,9 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
       this.settings.set(null);
       this.validationMessage.set(null);
       this.status.set('no-tenant');
-      this.syncTenantQueryParam(null);
+      if (!this.tenantScope.isScoped()) {
+        this.syncTenantQueryParam(null);
+      }
       return;
     }
 
@@ -228,7 +236,9 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
     }
 
     this.selectedTenant.set(option);
-    this.syncTenantQueryParam(option.id);
+    if (!this.tenantScope.isScoped()) {
+      this.syncTenantQueryParam(option.id);
+    }
     this.load(option.id);
   }
 

@@ -1,3 +1,4 @@
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -106,6 +107,8 @@ export class LoyaltyReconciliationComponent {
   readonly ranForTenantId = signal<number | null>(null);
 
   /** Narrowing control; `null` means "every tenant with a loyalty program". */
+  private readonly tenantScope = inject(TenantScopeService);
+  readonly tenantScopeLocked = this.tenantScope.isScoped;
   readonly tenantControl = new FormControl<number | null>(null);
   readonly tenantId = signal<number | null>(null);
 
@@ -146,7 +149,10 @@ export class LoyaltyReconciliationComponent {
     // only pre-fills the picker. A URL that auto-fired this endpoint would let
     // a bookmark, a browser prefetch or a back-button restore mutate the
     // database (Constraint 4).
-    const initial = positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
+    const initial = this.tenantScope.tenantId() ?? positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
+    if (this.tenantScopeLocked()) {
+      this.tenantControl.disable({ emitEvent: false });
+    }
     if (initial !== undefined) {
       this.tenantId.set(initial);
       this.tenantControl.setValue(initial, { emitEvent: false });

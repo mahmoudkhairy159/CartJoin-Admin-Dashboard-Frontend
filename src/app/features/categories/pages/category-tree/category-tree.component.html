@@ -9,6 +9,7 @@
       [placeholder]="'categories.form.placeholders.tenant' | translate"
       [source]="tenantSource"
       [ngModel]="tenantId()"
+      [disabled]="tenantScope.isScoped()"
       [ngModelOptions]="{ standalone: true }"
       (selectedOptionChange)="onTenantChange($event ? $event.id : null)"
     />

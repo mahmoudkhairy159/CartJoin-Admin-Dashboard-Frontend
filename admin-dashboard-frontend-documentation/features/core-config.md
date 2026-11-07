@@ -117,6 +117,8 @@ on `configs.show`. Section tabs/accordions come from the response's own `section
 
 ---
 
+The Platform configs editor groups the current registry into General, Mobile App, Restrictions, and Terms & Privacy. Manage customer-facing contact content and social profiles through the tenant storefront and CMS. Validation errors are shown on the affected fields and tabs.
+
 ## Models
 
 ### Configs
@@ -190,23 +192,23 @@ wrapped in a Resource — the raw array goes straight into `successResponse()`
       "section": "general",
       "display_name": "Title (English)",
     },
-    "maintenance_mode": {
-      "key": "maintenance_mode",
+    "auth_user_phone_login_enabled": {
+      "key": "auth_user_phone_login_enabled",
       "type": "boolean",
       "value": 0, // int after a save, "0" before — Constraint 4
-      "validation": ["nullable", "in:1,0"],
+      "validation": ["required", "in:1,0"],
       "section": "general",
-      "display_name": "Maintenance Mode",
+      "display_name": "Customer phone login",
     },
     "auth_user_otp_ttl_minutes": {
       "key": "auth_user_otp_ttl_minutes",
       "type": "number",
       "value": 5,
-      "validation": ["required", "numeric", "min:1"],
+      "validation": ["required", "integer", "min:1", "max:15"],
       "section": "general",
       "display_name": "Auth (User) — OTP TTL (minutes)",
     },
-    // … 43 keys total
+    // Other registered keys
   },
   "success": true,
   "statusCode": 200,
@@ -222,9 +224,8 @@ A **sparse patch**: send only the keys being changed. Keys absent from the body 
 // PUT /configs   (application/json)
 {
   "title_en": "Acme Marketplace",
-  "maintenance_mode": 0,
+  "auth_user_phone_login_enabled": 0,
   "auth_user_otp_ttl_minutes": 5,
-  "contact_email": "support@acme.test",
 }
 // → 200 { "message": "Config updated successfully", "statusCode": 200, "success": true }
 ```
@@ -301,23 +302,15 @@ exists in `config('core_config')`, the rule array is that entry's own `validatio
 (`UpdateCoreConfigRequest.php:12-27`). The `validation` array is also returned by `GET /configs`,
 so **the form can be generated and pre-validated entirely from the read response** (Constraint 3).
 
-Representative rules from `Modules/Core/config/core_config.php`:
+Representative rules from the Core registry:
 
-| Key group                                                                                                                                                                                                         | Type                  | Rule                            | Line                             |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------- | -------------------------------- |
-| `title_{en,ar}`, `slogan_{en,ar}`, `summary_{en,ar}`                                                                                                                                                              | string                | `nullable,string`               | `core_config.php:6-53`           |
-| `maintenance_mode`, `auth_user_phone_login_enabled`, `auth_user_dual_login_enabled`, `auth_user_sms_otp_enabled`, `auto_delete_notifications`, `mobile_app_client_guest_mode`, `mobile_app_client_test_mode`      | boolean               | `nullable,in:1,0`               | `:55-86`, `:316-331`, `:454-461` |
-| `auth_user_otp_ttl_minutes`, `auth_user_otp_max_attempts`                                                                                                                                                         | number                | `required,numeric,min:1`        | `:87-102`                        |
-| `auth_user_otp_resend_cooldown_seconds`                                                                                                                                                                           | number                | `required,numeric,min:0`        | `:103-110`                       |
-| `auto_delete_notifications_days`                                                                                                                                                                                  | number                | `nullable,numeric,min:1`        | `:463-470`                       |
-| `default_theme`                                                                                                                                                                                                   | string                | `required,string,in:light,dark` | `:111-118`                       |
-| `map_iframe`, `map_latitude`, `map_longitude`, `contact_phone_number`, `support_phone_number`, `contact_whatsapp_phone_number`, `facebook_link`, `instagram_link`, `twitter_link`, `linkedin_link`, `tiktok_link` | string                | `nullable,string`               | `:136-231`                       |
-| `contact_email`                                                                                                                                                                                                   | string                | `nullable,email`                | `:160-167`                       |
-| `google_maps_api_key`, `google_recaptcha_api_key`, `google_analytics_clint_id`                                                                                                                                    | string (credentials)  | `nullable,string`               | `:232-255`                       |
-| `mobile_app_client_google_store_link`, `mobile_app_client_apple_store_link`                                                                                                                                       | string                | `nullable,url`                  | `:260-275`                       |
-| `mobile_app_client_{android,ios}_version`, `…_minimum_version`, `…_test_version`                                                                                                                                  | string                | `nullable,string`               | `:276-347`                       |
-| `privacy_policy_{en,ar}`, `cancellation_policy_{en,ar}`, `terms_of_services_{en,ar}`                                                                                                                              | string (terms)        | `nullable,string`               | `:349-397`                       |
-| `privacy_policy_client_{en,ar}`, `cancellation_policy_client_{en,ar}`, `terms_of_services_client_{en,ar}`                                                                                                         | string (client_terms) | `nullable,string`               | `:402-449`                       |
+| Settings | Validation |
+| --- | --- |
+| Localized platform branding and policies | Optional text |
+| Customer phone login, dual login, and SMS delivery | Required 0 or 1 |
+| OTP lifetime, attempts, and resend interval | Whole numbers within the registry limits |
+| Notification pruning | Optional 0 or 1 and a retention period of 1 to 3650 days |
+| Store links and release versions | HTTP(S) URLs and optional numeric versions with up to three components |
 
 **Unregistered keys are rejected with 422**, one error per offending key, message
 `The config key ":key" is not registered.`
@@ -368,7 +361,7 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
    `section`, order sections by a local list, pick the control by `type`
    (`string` → text/textarea/rich-text, `boolean` → switch, `number` → numeric),
    and derive client-side validators from `validation` (`nullable`/`required`, `email`, `url`,
-   `in:1,0`, `in:light,dark`, `numeric`, `min:N`). Do not hardcode the 43 keys; a backend
+   `in:1,0`, `in:light,dark`, `numeric`, `min:N`). Do not hardcode the registry keys; a backend
    registry addition should appear in the UI automatically. Reserve a hardcoded override table only
    for presentation hints (which `string` keys are rich-text: the six `*_policy_*` /
    `terms_of_services_*` keys in the `terms` and `client_terms` sections; which are textarea:
@@ -377,7 +370,7 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
    row in `core_configs`, the read casts by type: `boolean` → **`(int)`**,
    `number` → **`(float)`**, everything else → the raw string
    (`CoreConfigRepository.php:32-44`). For a key that has **never been saved**, the registry default
-   is returned verbatim — a **string**, e.g. `"0"` for `maintenance_mode`, `"5"` for
+   is returned verbatim — a **string**, e.g. `"0"` for `auth_user_phone_login_enabled`, `"5"` for
    `auth_user_otp_ttl_minutes`, `""` for text keys (`core_config.php:55-62`, `:87-94`). So the same
    key can be `"0"` (string) on a fresh install and `0` (number) after one save. **Normalize at the
    DTO boundary**: coerce by the entry's `type`, never by `typeof value`. (Aside, not visible on
@@ -459,7 +452,7 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
 16. **Caching, precisely.** `frontend-implementation-plan.md:626-628` marks configs, tags and
     colors as `shareReplay(1)` reference data. Concretely:
     - **Cache**: the `GET /configs` map (session-scoped, one entry — it is the app's settings
-      source for things like `default_theme` and `maintenance_mode`), `GET /tags/list-dropdown`,
+      source for things like customer authentication policy), `GET /tags/list-dropdown`,
       `GET /colors/list-dropdown`, and both terms documents **keyed by locale** (Constraint 18).
     - **Invalidate**: the config map after **every** `PUT /configs` (and the terms caches too, since
       the terms keys live in the same registry); the tag dropdown after any tag create/update/delete;

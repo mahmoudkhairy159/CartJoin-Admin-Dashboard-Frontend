@@ -1,3 +1,4 @@
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -59,6 +60,7 @@ import { categoryStatusLabels } from '../category-list-view';
   styleUrl: './category-tree.component.scss',
 })
 export class CategoryTreeComponent {
+  readonly tenantScope = inject(TenantScopeService);
   private readonly api = inject(CategoriesApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -92,7 +94,8 @@ export class CategoryTreeComponent {
           const raw = params.get('tenant');
           const parsed = raw === null ? null : Number(raw);
           const nextTenantId =
-            Number.isInteger(parsed) && parsed !== null && parsed > 0 ? parsed : null;
+            this.tenantScope.tenantId() ??
+            (Number.isInteger(parsed) && parsed !== null && parsed > 0 ? parsed : null);
           this.tenantId.set(nextTenantId);
 
           if (nextTenantId === null) {
@@ -117,6 +120,9 @@ export class CategoryTreeComponent {
   }
 
   onTenantChange(tenantId: number | null): void {
+    if (this.tenantScope.isScoped()) {
+      return;
+    }
     this.expandedIds.set(new Set());
     void this.router.navigate([], {
       relativeTo: this.route,

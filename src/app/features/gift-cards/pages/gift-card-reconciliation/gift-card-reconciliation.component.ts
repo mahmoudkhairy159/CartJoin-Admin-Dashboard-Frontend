@@ -1,3 +1,4 @@
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -171,7 +172,12 @@ export class GiftCardReconciliationComponent {
    * resets to the cross-tenant default on reload instead of re-firing a scoped
    * request from a restored link.
    */
-  readonly tenantControl = new FormControl<number | null>(null);
+  private readonly tenantScope = inject(TenantScopeService);
+  readonly tenantScopeLocked = this.tenantScope.isScoped;
+  readonly tenantControl = new FormControl<number | null>({
+    value: this.tenantScope.tenantId(),
+    disabled: this.tenantScopeLocked(),
+  });
   readonly healthControl = new FormControl<GiftCardHealthFilter>('all', { nonNullable: true });
 
   private readonly tenantFilter = toSignal(
@@ -249,7 +255,9 @@ export class GiftCardReconciliationComponent {
   }
 
   clearFilters(): void {
-    this.tenantControl.setValue(null);
+    if (!this.tenantScopeLocked()) {
+      this.tenantControl.setValue(null);
+    }
     this.healthControl.setValue('all');
   }
 

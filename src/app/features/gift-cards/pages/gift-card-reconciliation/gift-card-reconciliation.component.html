@@ -176,7 +176,7 @@
       icon="ri-filter-off-line"
       [title]="'giftCards.reconciliation.filteredEmpty.title' | translate"
       [description]="'giftCards.reconciliation.filteredEmpty.description' | translate"
-      [actionLabel]="'giftCards.reconciliation.filteredEmpty.action' | translate"
+      [actionLabel]="tenantScopeLocked() ? null : ('giftCards.reconciliation.filteredEmpty.action' | translate)"
       (action)="clearFilters()"
     />
   } @else {

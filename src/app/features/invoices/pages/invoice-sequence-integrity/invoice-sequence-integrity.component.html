@@ -74,7 +74,7 @@
       icon="ri-filter-off-line"
       [title]="'invoices.sequences.filteredEmpty.title' | translate"
       [description]="'invoices.sequences.filteredEmpty.description' | translate"
-      [actionLabel]="'invoices.sequences.filteredEmpty.action' | translate"
+      [actionLabel]="tenantScopeLocked() ? null : ('invoices.sequences.filteredEmpty.action' | translate)"
       (action)="clearTenant()"
     />
   } @else {

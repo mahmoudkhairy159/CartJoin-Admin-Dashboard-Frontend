@@ -72,15 +72,14 @@ describe('ListPageController', () => {
             route: TestBed.inject(ActivatedRoute),
             router: TestBed.inject(Router),
             destroyRef: TestBed.inject(DestroyRef),
-            tenantScope: { isScoped: () => true },
+            tenantScope: { tenantId: () => 7 },
           },
         ),
     );
     queryParamMap$.next(convertToParamMap({ tenantId: '999', page: '2' }));
 
-    // The scoped id is appended on the wire by tenantScopeInterceptor, so the
-    // request must go out *without* the stale URL value.
-    expect(fetch).toHaveBeenLastCalledWith({ page: 2 });
+    expect(fetch).toHaveBeenLastCalledWith({ tenantId: 7, page: 2 });
+    expect(scoped.query().tenantId).toBe(7);
     expect(scoped.filterQuery()['tenantId']).toBeUndefined();
     expect(scoped.isFiltered()).toBe(false);
   });
@@ -98,7 +97,7 @@ describe('ListPageController', () => {
             route: TestBed.inject(ActivatedRoute),
             router: TestBed.inject(Router),
             destroyRef: TestBed.inject(DestroyRef),
-            tenantScope: { isScoped: () => true },
+            tenantScope: { tenantId: () => 7 },
           },
         ),
     );

@@ -1,3 +1,4 @@
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -197,6 +198,8 @@ export class WalletOverviewComponent {
   // Scope
   // ------------------------------------------------------------------
 
+  private readonly tenantScope = inject(TenantScopeService);
+  readonly tenantScopeLocked = this.tenantScope.isScoped;
   readonly tenantControl = new FormControl<number | null>(null);
   readonly currencyControl = new FormControl<number | null>(null);
 
@@ -429,7 +432,10 @@ export class WalletOverviewComponent {
     // dashboard-wide camelCase spelling; the snake_case the endpoints want is
     // applied by the service and never appears in a link.
     const params = this.route.snapshot.queryParamMap;
-    const tenantId = positiveIntegerQueryValue(params.get('tenantId'));
+    const tenantId = this.tenantScope.tenantId() ?? positiveIntegerQueryValue(params.get('tenantId'));
+    if (this.tenantScopeLocked()) {
+      this.tenantControl.disable({ emitEvent: false });
+    }
     const currencyId = positiveIntegerQueryValue(params.get('currencyId'));
     const days = positiveIntegerQueryValue(params.get('days'));
 
@@ -520,7 +526,9 @@ export class WalletOverviewComponent {
   }
 
   clearScope(): void {
-    this.tenantControl.setValue(null);
+    if (!this.tenantScopeLocked()) {
+      this.tenantControl.setValue(null);
+    }
     this.currencyControl.setValue(null);
   }
 

@@ -1,3 +1,4 @@
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -113,6 +114,8 @@ export class InvoiceSequenceIntegrityComponent {
   );
 
   /** Narrowing control; `null` means the cross-tenant report. */
+  private readonly tenantScope = inject(TenantScopeService);
+  readonly tenantScopeLocked = this.tenantScope.isScoped;
   readonly tenantControl = new FormControl<number | null>(null);
 
   readonly seriesLabels = translatedComputed(() => invoiceSeriesLabels(this.i18n));
@@ -135,7 +138,10 @@ export class InvoiceSequenceIntegrityComponent {
     // patterns"). The param is the dashboard-wide camelCase `tenantId`; the
     // snake_case `tenant_id` the endpoint wants is applied at the wire edge by
     // `InvoicesApiService.sequenceIntegrity()`, and never leaks into the URL.
-    const initial = positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
+    const initial = this.tenantScope.tenantId() ?? positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
+    if (this.tenantScopeLocked()) {
+      this.tenantControl.disable({ emitEvent: false });
+    }
     if (initial !== undefined) {
       this.tenantId.set(initial);
       this.tenantControl.setValue(initial, { emitEvent: false });
@@ -169,7 +175,9 @@ export class InvoiceSequenceIntegrityComponent {
   }
 
   clearTenant(): void {
-    this.tenantControl.setValue(null);
+    if (!this.tenantScopeLocked()) {
+      this.tenantControl.setValue(null);
+    }
   }
 
   tenantName(row: InvoiceSequenceIntegrityRow): string {
