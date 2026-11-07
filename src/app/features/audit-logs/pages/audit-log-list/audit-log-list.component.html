@@ -25,7 +25,11 @@
       data-testid="audit-logs-all-tenants"
     >
       <i class="ri-global-line" aria-hidden="true"></i>
-      {{ 'auditLogs.list.allTenants' | translate }}
+      @if (tenantScope.tenant(); as tenant) {
+        {{ 'header.tenantScope.scopedChip' | translate: { tenant: tenant.name } }}
+      } @else {
+        {{ 'auditLogs.list.allTenants' | translate }}
+      }
     </span>
   </div>
 

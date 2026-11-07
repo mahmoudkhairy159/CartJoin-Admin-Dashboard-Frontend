@@ -13,6 +13,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { AuditLog } from '@domain/models/audit-log.model';
@@ -90,6 +91,7 @@ import { auditLogColumns, auditLogFilters, auditTenantLabel } from '../audit-log
   styleUrl: './audit-log-list.component.scss',
 })
 export class AuditLogListComponent implements OnInit {
+  readonly tenantScope = inject(TenantScopeService);
   private readonly api = inject(AuditLogsApiService);
   readonly tenantLookup = inject(TenantLookup);
 

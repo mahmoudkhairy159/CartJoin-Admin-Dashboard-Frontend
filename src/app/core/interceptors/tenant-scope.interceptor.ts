@@ -7,7 +7,6 @@ import { apiPath } from './api-request';
 export const TENANT_SCOPE_PARAM = 'tenantId';
 
 const TENANT_ID_PARAM = 'tenant_id';
-const EXCLUDED_PATH = /^\/(auth|me|profile|notifications|tenants)(\/|$)/;
 const SNAKE_CASE_READS = new Set([
   '/invoice-sequences/integrity',
   '/loyalty/reconciliation',
@@ -15,18 +14,28 @@ const SNAKE_CASE_READS = new Set([
   '/wallet/overview/insights',
 ]);
 
+/** Reads without a tenant-aware ListPageController or a required page picker. */
+const CAMEL_CASE_READS = new Set([
+  '/audit-logs',
+  '/audit-logs/export',
+  '/loyalty/overview',
+  '/wallet/overview',
+  '/wallet/reconciliation-cases',
+]);
+
+const DASHBOARD_WIDGET_PATH = /^\/dashboard\/widgets\/[^/]+$/;
+const REPORT_PATH = /^\/reports\/[^/]+$/;
 /** Report exports read the same query filter as the report snapshot. */
 const REPORT_EXPORT_PATH = /^\/reports\/[^/]+\/export$/;
 
 export const tenantScopeInterceptor: HttpInterceptorFn = (request, next) => {
   const path = apiPath(request);
-  if (
-    path === null ||
-    EXCLUDED_PATH.test(path) ||
-    (request.method !== 'GET' &&
-      !(request.method === 'POST' && REPORT_EXPORT_PATH.test(path))) ||
-    hasTenantParam(request)
-  ) {
+  if (path === null || hasTenantParam(request)) {
+    return next(request);
+  }
+
+  const key = tenantParamFor(path, request.method);
+  if (key === null) {
     return next(request);
   }
 
@@ -36,9 +45,26 @@ export const tenantScopeInterceptor: HttpInterceptorFn = (request, next) => {
     return next(request);
   }
 
-  const key = SNAKE_CASE_READS.has(path) ? TENANT_ID_PARAM : TENANT_SCOPE_PARAM;
   return next(request.clone({ setParams: { [key]: String(tenantId) } }));
 };
+
+function tenantParamFor(path: string, method: string): string | null {
+  if (method === 'POST') {
+    return REPORT_EXPORT_PATH.test(path) ? TENANT_SCOPE_PARAM : null;
+  }
+
+  if (method !== 'GET') {
+    return null;
+  }
+
+  if (SNAKE_CASE_READS.has(path)) {
+    return TENANT_ID_PARAM;
+  }
+
+  return CAMEL_CASE_READS.has(path) || DASHBOARD_WIDGET_PATH.test(path) || REPORT_PATH.test(path)
+    ? TENANT_SCOPE_PARAM
+    : null;
+}
 
 /** Both wire spellings may represent an explicit screen or parent scope. */
 function hasTenantParam(request: HttpRequest<unknown>): boolean {

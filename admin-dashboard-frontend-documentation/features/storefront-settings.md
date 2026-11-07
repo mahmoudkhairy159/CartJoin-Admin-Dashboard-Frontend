@@ -111,6 +111,10 @@ collapsed panels.
 
 ### Behaviour
 
+- When the dashboard header is scoped, the viewer resolves that tenant through the dropdown,
+  locks the page picker and keeps any existing `?tenant=` bookmark intact. Clearing the header
+  restores normal bookmark resolution and tenant selection.
+
 - **The picker is the entry point.** `status` starts at `no-tenant` and **no request is issued**
   until `app-entity-select` emits a `selectedOptionChange` carrying a real `DropdownOption`.
 - **The param is `tenant_id`, snake_case** — asserted directly in the service spec, including

@@ -31,7 +31,7 @@ describe('tenantScopeInterceptor', () => {
     localStorage.clear();
   });
 
-  it('appends tenantId to admin GET requests while a scope is active', () => {
+  it('scopes dashboard widgets while a scope is active', () => {
     scope.set({ id: 7, name: 'Acme' });
 
     http.get(apiUrl('/dashboard/widgets/orders')).subscribe();
@@ -70,6 +70,10 @@ describe('tenantScopeInterceptor', () => {
     '/auth/me',
     '/me/notifications',
     '/profile',
+    '/users/tenant/3',
+    '/reports/exports/job-1',
+    '/gift-card-security-alerts',
+    '/storefront/settings',
   ])('skips %s', (path) => {
     scope.set({ id: 7, name: 'Acme' });
 
@@ -80,7 +84,39 @@ describe('tenantScopeInterceptor', () => {
     request.flush({});
   });
 
-  it('never scopes writes', () => {
+  it.each([
+    '/invoice-sequences/integrity',
+    '/loyalty/reconciliation',
+    '/loyalty/risk-alerts',
+    '/wallet/overview/insights',
+  ])('uses tenant_id for %s', (path) => {
+    scope.set({ id: 7, name: 'Acme' });
+    http.get(apiUrl(path)).subscribe();
+
+    const request = controller.expectOne(apiUrl(path) + '?tenant_id=7');
+    expect(request.request.params.has('tenantId')).toBe(false);
+    request.flush({});
+  });
+
+  it('preserves an explicit snake-case tenant even on an endpoint that accepts both spellings', () => {
+    scope.set({ id: 7, name: 'Acme' });
+    const url = apiUrl('/wallet/overview') + '?tenant_id=3';
+    http.get(url).subscribe();
+
+    controller.expectOne(url).flush({});
+  });
+
+  it('queues a report export for the same tenant as the report snapshot', () => {
+    scope.set({ id: 7, name: 'Acme' });
+    const url = apiUrl('/reports/revenue');
+    http.get(url).subscribe();
+    http.post(url + '/export', {}).subscribe();
+
+    controller.expectOne({ method: 'GET', url: url + '?tenantId=7' }).flush({});
+    controller.expectOne({ method: 'POST', url: url + '/export?tenantId=7' }).flush({});
+  });
+
+  it('never scopes resource writes', () => {
     scope.set({ id: 7, name: 'Acme' });
 
     http.post(apiUrl('/users'), {}).subscribe();

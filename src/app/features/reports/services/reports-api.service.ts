@@ -64,9 +64,8 @@ export const REPORT_EXPORT_GONE = 'reports.export.gone';
  * `startExport`/`exportStatus`/`downloadExport` from the base class would all
  * point at endpoints that do not exist here.
  *
- * `X-Tenant-ID` is never set, and there is no `tenantId` query parameter on any
- * of the three routes: the admin controller passes `$tenantId = null` into the
- * service, so every figure is platform-wide by construction.
+ * The tenant scope interceptor supplies `tenantId` to report snapshots and
+ * export requests. The export status lookup uses its job ID.
  */
 @Injectable({ providedIn: 'root' })
 export class ReportsApiService {

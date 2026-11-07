@@ -43,9 +43,8 @@ export interface DashboardWidgetRequestOptions {
  * collection path, no id, nothing to create or delete, and no pagination.
  * Inheriting would hand callers five methods that map to no endpoint.
  *
- * No method sets `X-Tenant-ID`; that header belongs to the vendor portal and
- * the guest storefront. This endpoint takes no tenant scope at all — the
- * service derives it from the authenticated actor.
+ * The tenant scope interceptor supplies the admin widget's optional
+ * `tenantId` query parameter.
  */
 @Injectable({ providedIn: 'root' })
 export class DashboardWidgetsApiService {

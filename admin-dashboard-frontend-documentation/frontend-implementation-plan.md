@@ -469,6 +469,24 @@ the same form.
 
 ---
 
+### 5.3 Header tenant scope
+
+The header selection narrows tenant-aware admin lists, dashboard widgets and reports. On shared
+list pages it replaces the URL tenant filter for reads, exports and tenant-dependent controls.
+An explicit tenant fixed by a parent detail route takes precedence. Clearing the header restores
+the page's URL filter, where present.
+
+The tenant picker is available on desktop and mobile. Storefront Settings and Category Tree resolve
+the selected tenant before loading. Invoice Sequence Integrity, Wallet Overview, Gift Card
+Reconciliation and Loyalty Reconciliation display the header tenant in their locked page picker.
+Loyalty reconciliation still requires explicit confirmation before queuing a run.
+
+Requests use the parameter each admin endpoint accepts. The interceptor handles widgets, report
+snapshots and exports, audit logs, and the Wallet and Loyalty endpoints that need a fallback.
+Gift Card Overview filters its complete per-tenant result locally because its API has no tenant
+parameter. Platform-only endpoints such as gift-card security alerts, account settings, and the
+tenant directory keep their existing behavior.
+
 ## 6. API integration
 
 ### 6.1 Response envelope — corrected (C1)

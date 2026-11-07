@@ -31,7 +31,11 @@
       data-testid="gift-card-overview-all-tenants"
     >
       <i class="ri-global-line" aria-hidden="true"></i>
-      {{ 'giftCards.allTenants' | translate }}
+      @if (tenantScope.tenant(); as tenant) {
+        {{ 'header.tenantScope.scopedChip' | translate: { tenant: tenant.name } }}
+      } @else {
+        {{ 'giftCards.allTenants' | translate }}
+      }
     </span>
 
     <app-action-button

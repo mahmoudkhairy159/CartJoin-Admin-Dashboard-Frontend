@@ -432,7 +432,8 @@ export class WalletOverviewComponent {
     // dashboard-wide camelCase spelling; the snake_case the endpoints want is
     // applied by the service and never appears in a link.
     const params = this.route.snapshot.queryParamMap;
-    const tenantId = this.tenantScope.tenantId() ?? positiveIntegerQueryValue(params.get('tenantId'));
+    const tenantId =
+      this.tenantScope.tenantId() ?? positiveIntegerQueryValue(params.get('tenantId'));
     if (this.tenantScopeLocked()) {
       this.tenantControl.disable({ emitEvent: false });
     }
@@ -636,7 +637,7 @@ export class WalletOverviewComponent {
       // `null` is Angular's documented "drop this param" value under `merge`;
       // clearing a picker must leave a clean URL, not `?tenantId=`.
       queryParams: {
-        tenantId: this.tenantId(),
+        ...(this.tenantScopeLocked() ? {} : { tenantId: this.tenantId() }),
         currencyId: this.currencyId(),
         days: this.period() === DEFAULT_WALLET_OVERVIEW_PERIOD ? null : this.period(),
       },
@@ -697,9 +698,8 @@ export class WalletOverviewComponent {
    * the overview's. An operator without it never issues the request at all —
    * the tile is hidden, not merely empty, so no 403 toast is provoked.
    *
-   * Note the queue takes **no tenant filter**: `platformCases()` passes no
-   * tenant key, so this panel is cross-tenant even when the rest of the screen
-   * is narrowed. That asymmetry is the backend's, and the copy says so.
+   * The header scope narrows this queue through the tenant scope interceptor.
+   * The overview's local tenant and currency controls apply to its aggregates.
    */
   private fetchRecentCases() {
     if (!this.can(this.permissions.reconciliation)) {

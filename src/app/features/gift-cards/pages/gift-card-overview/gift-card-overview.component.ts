@@ -1,3 +1,4 @@
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -62,6 +63,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 })
 export class GiftCardOverviewComponent {
   private readonly i18n = inject(I18nService);
+  readonly tenantScope = inject(TenantScopeService);
   private readonly api = inject(GiftCardsApiService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
@@ -137,7 +139,10 @@ export class GiftCardOverviewComponent {
 
     return this.api.overview().pipe(
       tap((rows) => {
-        this.rows.set(rows ?? []);
+        const tenantId = this.tenantScope.tenantId();
+        this.rows.set(
+          (rows ?? []).filter((row) => tenantId === null || row.tenant_id === tenantId),
+        );
         this.status.set('ready');
       }),
       catchError((error: ApiError) => {

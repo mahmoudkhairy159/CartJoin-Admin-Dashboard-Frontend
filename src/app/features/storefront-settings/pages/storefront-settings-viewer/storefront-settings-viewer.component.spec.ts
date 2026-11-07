@@ -5,6 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { StorefrontSettings } from '@domain/models/storefront-settings.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
@@ -27,6 +28,7 @@ describe('StorefrontSettingsViewerComponent', () => {
       settings?: StorefrontSettings;
       error?: ApiError;
       tenantQueryParam?: string;
+      scopedTenantId?: number;
     } = {},
   ) {
     api = {
@@ -52,6 +54,13 @@ describe('StorefrontSettingsViewerComponent', () => {
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: StorefrontSettingsApiService, useValue: api },
+        {
+          provide: TenantScopeService,
+          useValue: {
+            tenantId: () => options.scopedTenantId ?? null,
+            isScoped: () => options.scopedTenantId !== undefined,
+          },
+        },
         {
           provide: TenantsApiService,
           useValue: { listDropdown: () => of(dropdownPage(tenants)) },
@@ -83,6 +92,14 @@ describe('StorefrontSettingsViewerComponent', () => {
     fixture.componentInstance.onTenantSelected(option);
     fixture.detectChanges();
   }
+
+  it('resolves the header tenant instead of a stale storefront bookmark', async () => {
+    await configure({ tenantQueryParam: '4', scopedTenantId: 9 });
+
+    expect(api.show).toHaveBeenCalledExactlyOnceWith(9);
+    expect(fixture.componentInstance.selectedTenant()?.id).toBe(9);
+    expect(host().querySelector<HTMLInputElement>('app-entity-select input')?.disabled).toBe(true);
+  });
 
   describe('before a tenant is selected', () => {
     beforeEach(async () => {

@@ -377,7 +377,14 @@
 @media (max-width: 767px) {
   .header-area {
     --header-edge: 15px;
-    padding: 15px 8px;
+    padding: 15px 8px 66px;
+
+    .header-right-side > .header-tenant-scope {
+      position: absolute;
+      inset-inline: 8px;
+      inset-block-end: 10px;
+    }
+
     .header-toolbar {
       gap: 8px;
     }

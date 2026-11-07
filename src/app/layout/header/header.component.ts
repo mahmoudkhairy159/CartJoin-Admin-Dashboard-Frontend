@@ -133,9 +133,7 @@ import { personInitials } from '@shared/utils/person-initials';
             </button>
           </li>
 
-          <li class="d-none d-md-block">
-            <!-- Global tenant scope: narrows every tenant-related admin page via
-                 ?tenantId= (never X-Tenant-ID). -->
+          <li class="header-tenant-scope">
             <app-tenant-scope-picker />
           </li>
 

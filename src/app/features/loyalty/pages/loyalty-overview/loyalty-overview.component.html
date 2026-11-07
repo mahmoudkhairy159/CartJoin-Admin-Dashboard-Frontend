@@ -1,8 +1,4 @@
-<!--
-  No filter bar and no paginator anywhere on this screen — both are contract
-  facts, not omissions: /overview ignores every query param (Constraint 7) and
-  returns a flat aggregate with no pagination block (Constraint 1).
--->
+<!-- The endpoint returns a flat aggregate, scoped by the dashboard header when selected. -->
 @if (status() === 'ready' && rows().length > 0) {
   <div class="row loyalty-overview__kpis">
     <div class="col-xxl-3 col-sm-6">
@@ -50,13 +46,16 @@
   [count]="status() === 'ready' ? rows().length : null"
 >
   <div entityCardActions class="d-flex align-items-center loyalty-overview__toolbar">
-    <!-- Always unscoped: the endpoint cannot be narrowed at all. -->
     <span
       class="loyalty-overview__all-tenants badge text-bg-light"
       data-testid="loyalty-overview-all-tenants"
     >
       <i class="ri-global-line" aria-hidden="true"></i>
-      {{ 'loyalty.allTenants' | translate }}
+      @if (tenantScope.tenant(); as tenant) {
+        {{ 'header.tenantScope.scopedChip' | translate: { tenant: tenant.name } }}
+      } @else {
+        {{ 'loyalty.allTenants' | translate }}
+      }
     </span>
   </div>
 

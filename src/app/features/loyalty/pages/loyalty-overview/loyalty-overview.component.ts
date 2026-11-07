@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { LoyaltyTenantLiability } from '@domain/models/loyalty.model';
@@ -70,6 +71,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
   styleUrl: './loyalty-overview.component.scss',
 })
 export class LoyaltyOverviewComponent {
+  readonly tenantScope = inject(TenantScopeService);
   private readonly api = inject(LoyaltyApiService);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);

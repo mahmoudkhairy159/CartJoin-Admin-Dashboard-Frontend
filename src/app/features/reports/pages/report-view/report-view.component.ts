@@ -70,7 +70,7 @@ type ViewStatus = 'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' 
  *
  * - **The query surface is three parameters.** `period` (`daily|weekly|monthly`
  *   — hence a three-value segmented control and nothing more), `from` and `to`.
- *   There is no `tenantId`: reports are platform-wide.
+ *   The tenant scope interceptor applies the header tenant to snapshots and exports.
  * - **Unknown type and ungenerated report are the same 200.** The union is
  *   checked before any request, so `/reports/nonsense` renders not-found while
  *   `/reports/profit` with no snapshot renders "not generated yet".

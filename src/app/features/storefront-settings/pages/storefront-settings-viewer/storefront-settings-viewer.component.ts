@@ -197,7 +197,8 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
     // matches, the picker emits `selectedOptionChange` and `onTenantSelected`
     // takes it from there. If it does not, nothing is requested.
     const scopedTenantId = this.tenantScope.tenantId();
-    const proposed = scopedTenantId ?? parseTenantQueryParam(this.route.snapshot.queryParamMap.get('tenant'));
+    const proposed =
+      scopedTenantId ?? parseTenantQueryParam(this.route.snapshot.queryParamMap.get('tenant'));
     if (scopedTenantId !== null) {
       this.picker()?.setDisabledState(true);
     }
@@ -215,6 +216,10 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
    * from reaching the upserting endpoint.
    */
   onTenantSelected(option: DropdownOption | null): void {
+    const scopedTenantId = this.tenantScope.tenantId();
+    if (scopedTenantId !== null && option?.id !== scopedTenantId) {
+      return;
+    }
     this.pendingLinkTenantId.set(null);
 
     if (!option || !Number.isInteger(option.id) || option.id <= 0) {
@@ -222,9 +227,7 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
       this.settings.set(null);
       this.validationMessage.set(null);
       this.status.set('no-tenant');
-      if (!this.tenantScope.isScoped()) {
-        this.syncTenantQueryParam(null);
-      }
+      this.syncTenantQueryParam(null);
       return;
     }
 

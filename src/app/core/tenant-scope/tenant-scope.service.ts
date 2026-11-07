@@ -11,11 +11,9 @@ export const TENANT_SCOPE_PREFERENCE_KEY = 'tenantScope';
  * The global "tenant scope" chosen from the header picker.
  *
  * The platform admin is central and sees every tenant; this is a UI
- * convenience that narrows every list, dashboard and report to one tenant at
- * a time. It is carried on the wire as the backend's ordinary `?tenantId=`
- * list filter (appended by `tenantScopeInterceptor`), never as `X-Tenant-ID`
- * — that header belongs to the vendor portal and storefront (CLAUDE.md hard
- * rule 2).
+ * convenience that narrows tenant-aware lists, dashboards and reports.
+ * Each screen sends the admin endpoint's supported query filter. The
+ * interceptor supplies it for shared reports and widgets without local filters.
  *
  * The selected option is persisted whole (`id`, `name`, `image_url`) so the
  * header can render the pill on first paint without a `/tenants` round trip.
