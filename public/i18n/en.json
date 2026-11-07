@@ -3294,20 +3294,14 @@
     "title": "Platform configs",
     "subtitle": "Edit global values published by the Core API.",
     "descriptions": {
-      "general": "Set the platform name, slogan, summary, and default theme exposed by the API. Tenant storefronts have their own branding.",
-      "contact": "Manage the platform contact details and map location exposed by the API.",
-      "social_media": "Enter full HTTP or HTTPS links for platform profiles. Tenant storefronts use their own social links.",
+      "general": "Set the platform name, slogan, and summary published by the Core API. Each tenant manages its own storefront branding.",
       "mobile_app": "Publish store links, current versions, and minimum versions through the customer mobile API. Version enforcement depends on the app.",
       "restrictions": "Review customer sign-in and notification settings. Each control takes effect through the feature that reads it.",
       "terms_privacy": "Edit English and Arabic policies for tenant and customer API consumers. Storefront legal pages are managed in the tenant CMS."
     },
     "hints": {
-      "maintenance_mode": "Published by the Core API. Tenant storefront maintenance is controlled separately.",
-      "auth_user_otp_resend_cooldown_seconds": "The customer resend endpoint currently uses a fixed rate limit and checks for an active code.",
-      "auto_delete_notifications": "Applies when the notification pruning command runs.",
-      "mobile_app_client_guest_mode": "Published by the mobile API. Its effect depends on the mobile app.",
-      "map_latitude": "Enter a decimal value between -90 and 90.",
-      "map_longitude": "Enter a decimal value between -180 and 180."
+      "auth_user_otp_resend_cooldown_seconds": "Minimum time between codes. A valid code also prevents another from being issued.",
+      "auto_delete_notifications": "When enabled, the daily scheduler prunes notifications older than the retention period."
     },
     "form": {
       "loading": "Loading platform configs...",
@@ -3319,9 +3313,6 @@
     },
     "sections": {
       "general": "General",
-      "contact": "Contact",
-      "contacts": "Contacts",
-      "social_media": "Social Media",
       "mobile": "Mobile",
       "mobile_app": "Mobile App",
       "client_mobile": "Client mobile app",
@@ -3333,8 +3324,6 @@
     },
     "panels": {
       "general": "General",
-      "contact": "Contact",
-      "social_media": "Links",
       "mobile_app": "Mobile App",
       "restrictions": "Restrictions",
       "terms_privacy": "Terms & Privacy"
@@ -3346,32 +3335,18 @@
       "slogan_ar": "Slogan (Arabic)",
       "summary_en": "Summary (English)",
       "summary_ar": "Summary (Arabic)",
-      "maintenance_mode": "Maintenance mode",
       "auth_user_phone_login_enabled": "User phone login",
       "auth_user_dual_login_enabled": "User dual login",
       "auth_user_sms_otp_enabled": "User SMS OTP",
       "auth_user_otp_ttl_minutes": "User OTP TTL (minutes)",
       "auth_user_otp_max_attempts": "User OTP max attempts",
       "auth_user_otp_resend_cooldown_seconds": "User OTP resend cooldown (seconds)",
-      "default_theme": "Platform default theme",
-      "map_latitude": "Map latitude",
-      "map_longitude": "Map longitude",
-      "contact_email": "Contact email",
-      "contact_phone_number": "Contact phone number",
-      "support_phone_number": "Support phone number",
-      "contact_whatsapp_phone_number": "Contact WhatsApp number",
-      "facebook_link": "Facebook link",
-      "instagram_link": "Instagram link",
-      "twitter_link": "Twitter link",
-      "linkedin_link": "LinkedIn link",
-      "tiktok_link": "TikTok link",
       "mobile_app_client_google_store_link": "Client Google Play link",
       "mobile_app_client_apple_store_link": "Client App Store link",
       "mobile_app_client_android_version": "Client Android version",
       "mobile_app_client_ios_version": "Client iOS version",
       "mobile_app_client_android_minimum_version": "Client Android minimum version",
       "mobile_app_client_ios_minimum_version": "Client iOS minimum version",
-      "mobile_app_client_guest_mode": "Client guest mode",
       "privacy_policy_en": "Privacy policy (English)",
       "privacy_policy_ar": "Privacy policy (Arabic)",
       "cancellation_policy_en": "Cancellation policy (English)",
@@ -3386,11 +3361,6 @@
       "terms_of_services_client_ar": "Client terms of service (Arabic)",
       "auto_delete_notifications": "Notification pruning",
       "auto_delete_notifications_days": "Notification pruning after (days)"
-    },
-    "stats": {
-      "settings": "{{count}} settings",
-      "sections": "{{count}} sections",
-      "richText": "{{count}} rich text editors"
     }
   },
   "tags": {

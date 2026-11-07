@@ -22,14 +22,14 @@ const CONFIGS: CoreConfigMap = {
     section: 'general',
     display_name: 'Title (EN)',
   },
-  maintenance_mode: {
-    key: 'maintenance_mode',
+  auth_user_phone_login_enabled: {
+    key: 'auth_user_phone_login_enabled',
     type: 'boolean',
     // The registry hands booleans back as the string "0", not the number 0.
     value: '0',
     validation: ['nullable', 'in:1,0'],
     section: 'general',
-    display_name: 'Maintenance mode',
+    display_name: 'Customer phone login',
   },
 };
 
@@ -70,7 +70,7 @@ describe('ConfigsPageComponent', () => {
     canUpdate = true;
     build();
 
-    expect(component.entries().map((entry) => entry.key)).toEqual(['title_en', 'maintenance_mode']);
+    expect(component.entries().map((entry) => entry.key)).toEqual(['title_en', 'auth_user_phone_login_enabled']);
   });
 
   it('binds a boolean config sent as the string "0" to an off toggle', () => {
@@ -82,7 +82,7 @@ describe('ConfigsPageComponent', () => {
     ).componentInstance;
 
     // "0" is truthy as a string — without normalization the toggle reads on.
-    expect(form.form.get('maintenance_mode').value).toBe(false);
+    expect(form.form.get('auth_user_phone_login_enabled').value).toBe(false);
   });
 
   it('renders read-only and disables the form without configs.update', () => {

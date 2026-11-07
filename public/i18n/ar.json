@@ -3294,20 +3294,14 @@
     "title": "إعدادات المنصة",
     "subtitle": "عدّل الإعدادات العامة التي تنشرها واجهة برمجة التطبيقات الأساسية.",
     "descriptions": {
-      "general": "اضبط اسم المنصة وشعارها وملخصها والمظهر الافتراضي المعروض عبر الواجهة البرمجية. لكل متجر هويته الخاصة.",
-      "contact": "أدر بيانات الاتصال بالمنصة وموقعها على الخريطة كما تظهر عبر الواجهة البرمجية.",
-      "social_media": "أدخل روابط كاملة تبدأ بـ HTTP أو HTTPS لحسابات المنصة. تستخدم المتاجر روابطها الخاصة.",
+      "general": "اضبط اسم المنصة وشعارها وملخصها كما تظهر عبر الواجهة البرمجية. يدير كل متجر هويته الخاصة.",
       "mobile_app": "انشر روابط التنزيل والإصدارات الحالية والدنيا عبر واجهة تطبيق العملاء. يعتمد تطبيق قيود الإصدار على التطبيق.",
       "restrictions": "راجع إعدادات تسجيل دخول العملاء والإشعارات. يسري كل إعداد من خلال الميزة التي تستخدمه.",
       "terms_privacy": "حرّر السياسات بالعربية والإنجليزية لمستخدمي واجهات المتاجر والعملاء. تُدار الصفحات القانونية للمتجر في نظام إدارة محتواه."
     },
     "hints": {
-      "maintenance_mode": "تنشر الواجهة البرمجية هذه القيمة. يُدار وضع صيانة كل متجر بشكل مستقل.",
-      "auth_user_otp_resend_cooldown_seconds": "تستخدم إعادة الإرسال حاليًا حدًا ثابتًا للطلبات وتتحقق من وجود رمز نشط.",
-      "auto_delete_notifications": "يسري عند تشغيل أمر حذف الإشعارات القديمة.",
-      "mobile_app_client_guest_mode": "تنشر واجهة التطبيق هذه القيمة. يعتمد أثرها على التطبيق.",
-      "map_latitude": "أدخل قيمة عشرية بين ‎-90 و90.",
-      "map_longitude": "أدخل قيمة عشرية بين ‎-180 و180."
+      "auth_user_otp_resend_cooldown_seconds": "الحد الأدنى بين إرسال الرموز. يمنع وجود رمز صالح إصدار رمز آخر.",
+      "auto_delete_notifications": "عند التفعيل، يحذف المجدول يوميًا الإشعارات التي تجاوزت مدة الاحتفاظ."
     },
     "form": {
       "loading": "جار تحميل إعدادات المنصة...",
@@ -3319,9 +3313,6 @@
     },
     "sections": {
       "general": "عام",
-      "contact": "التواصل",
-      "contacts": "بيانات التواصل",
-      "social_media": "وسائل التواصل",
       "mobile": "تطبيق الجوال",
       "mobile_app": "تطبيق الجوال",
       "client_mobile": "تطبيق العميل",
@@ -3333,8 +3324,6 @@
     },
     "panels": {
       "general": "عام",
-      "contact": "التواصل",
-      "social_media": "الروابط",
       "mobile_app": "تطبيق الجوال",
       "restrictions": "القيود",
       "terms_privacy": "الشروط والخصوصية"
@@ -3346,32 +3335,18 @@
       "slogan_ar": "الشعار النصي بالعربية",
       "summary_en": "الملخص بالإنجليزية",
       "summary_ar": "الملخص بالعربية",
-      "maintenance_mode": "وضع الصيانة",
       "auth_user_phone_login_enabled": "تسجيل دخول المستخدم بالهاتف",
       "auth_user_dual_login_enabled": "تسجيل دخول المستخدم المزدوج",
       "auth_user_sms_otp_enabled": "رمز تحقق المستخدم عبر الرسائل",
       "auth_user_otp_ttl_minutes": "مدة صلاحية رمز المستخدم بالدقائق",
       "auth_user_otp_max_attempts": "الحد الأقصى لمحاولات رمز المستخدم",
       "auth_user_otp_resend_cooldown_seconds": "مهلة إعادة إرسال رمز المستخدم بالثواني",
-      "default_theme": "المظهر الافتراضي للمنصة",
-      "map_latitude": "خط عرض الخريطة",
-      "map_longitude": "خط طول الخريطة",
-      "contact_email": "بريد التواصل",
-      "contact_phone_number": "هاتف التواصل",
-      "support_phone_number": "هاتف الدعم",
-      "contact_whatsapp_phone_number": "رقم واتساب للتواصل",
-      "facebook_link": "رابط فيسبوك",
-      "instagram_link": "رابط إنستغرام",
-      "twitter_link": "رابط تويتر",
-      "linkedin_link": "رابط لينكدإن",
-      "tiktok_link": "رابط تيك توك",
       "mobile_app_client_google_store_link": "رابط تطبيق العميل على جوجل بلاي",
       "mobile_app_client_apple_store_link": "رابط تطبيق العميل على آب ستور",
       "mobile_app_client_android_version": "إصدار أندرويد لتطبيق العميل",
       "mobile_app_client_ios_version": "إصدار iOS لتطبيق العميل",
       "mobile_app_client_android_minimum_version": "الحد الأدنى لإصدار أندرويد",
       "mobile_app_client_ios_minimum_version": "الحد الأدنى لإصدار iOS",
-      "mobile_app_client_guest_mode": "وضع الضيف لتطبيق العميل",
       "privacy_policy_en": "سياسة الخصوصية بالإنجليزية",
       "privacy_policy_ar": "سياسة الخصوصية بالعربية",
       "cancellation_policy_en": "سياسة الإلغاء بالإنجليزية",
@@ -3386,11 +3361,6 @@
       "terms_of_services_client_ar": "شروط خدمة العميل بالعربية",
       "auto_delete_notifications": "تنظيف الإشعارات",
       "auto_delete_notifications_days": "تنظيف الإشعارات بعد عدد أيام"
-    },
-    "stats": {
-      "settings": "{{count}} إعدادًا",
-      "sections": "{{count}} أقسام",
-      "richText": "{{count}} محررات نص منسق"
     }
   },
   "tags": {

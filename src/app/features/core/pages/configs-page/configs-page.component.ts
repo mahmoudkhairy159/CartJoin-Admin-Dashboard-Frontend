@@ -32,8 +32,6 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const CONFIG_EDITOR_SECTION_ORDER = [
   'general',
-  'contact',
-  'social_media',
   'mobile_app',
   'restrictions',
   'terms_privacy',
@@ -107,8 +105,6 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
 
   readonly sectionIcons: Record<ConfigEditorSection, string> = {
     general: 'ri-settings-3-line',
-    contact: 'ri-contacts-line',
-    social_media: 'ri-share-line',
     mobile_app: 'ri-smartphone-line',
     restrictions: 'ri-shield-keyhole-line',
     terms_privacy: 'ri-file-text-line',
@@ -126,12 +122,8 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
   readonly fieldHints = translatedComputed(() =>
     Object.fromEntries(
       [
-        'maintenance_mode',
         'auth_user_otp_resend_cooldown_seconds',
         'auto_delete_notifications',
-        'mobile_app_client_guest_mode',
-        'map_latitude',
-        'map_longitude',
       ].map((key) => [key, this.i18n.instant(`configs.hints.${key}`)]),
     ),
   );
@@ -236,20 +228,6 @@ function editorSectionFor(entry: CoreConfigEntry): ConfigEditorSection {
   }
 
   if (
-    entry.key.includes('link') ||
-    ['facebook_link', 'instagram_link', 'twitter_link', 'linkedin_link', 'tiktok_link'].includes(
-      entry.key,
-    )
-  ) {
-    return 'social_media';
-  }
-
-  if (entry.section === 'contacts') {
-    return 'contact';
-  }
-
-  if (
-    entry.key === 'maintenance_mode' ||
     entry.key.startsWith('auth_user_') ||
     entry.key.startsWith('auto_delete_notifications')
   ) {
