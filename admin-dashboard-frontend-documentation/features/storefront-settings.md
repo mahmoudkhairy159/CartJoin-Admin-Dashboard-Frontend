@@ -226,8 +226,9 @@ Verified the running Angular route at 1440 px and 390 px in Chromium, in English
 and Arabic RTL, with light and dark themes. Browser requests used mocked tenant 1 data.
 Checks covered tenant query resolution, responsive placement and RTL order, wrapping
 of long URLs, asset previews and fallbacks, and the advanced disclosures using keyboard
-and emulated touch. The shared appearance launcher can overlap page content near the
-edge of the viewport.
+and emulated touch. The Appearance button now sits in the shared footer below the
+content. Verified its placement, the shared dialog, preference updates and focus return
+at 1440 px, 390 px and 320 px across both languages and themes.
 
 ### Other limitations
 
