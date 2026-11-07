@@ -3292,7 +3292,23 @@
   },
   "configs": {
     "title": "Platform configs",
-    "subtitle": "Manage system configurations",
+    "subtitle": "Edit global values published by the Core API.",
+    "descriptions": {
+      "general": "Set the platform name, slogan, summary, and default theme exposed by the API. Tenant storefronts have their own branding.",
+      "contact": "Manage the platform contact details and map location exposed by the API.",
+      "social_media": "Enter full HTTP or HTTPS links for platform profiles. Tenant storefronts use their own social links.",
+      "mobile_app": "Publish store links, current versions, and minimum versions through the customer mobile API. Version enforcement depends on the app.",
+      "restrictions": "Review customer sign-in and notification settings. Each control takes effect through the feature that reads it.",
+      "terms_privacy": "Edit English and Arabic policies for tenant and customer API consumers. Storefront legal pages are managed in the tenant CMS."
+    },
+    "hints": {
+      "maintenance_mode": "Published by the Core API. Tenant storefront maintenance is controlled separately.",
+      "auth_user_otp_resend_cooldown_seconds": "The customer resend endpoint currently uses a fixed rate limit and checks for an active code.",
+      "auto_delete_notifications": "Applies when the notification pruning command runs.",
+      "mobile_app_client_guest_mode": "Published by the mobile API. Its effect depends on the mobile app.",
+      "map_latitude": "Enter a decimal value between -90 and 90.",
+      "map_longitude": "Enter a decimal value between -180 and 180."
+    },
     "form": {
       "loading": "Loading platform configs...",
       "updated": "Platform configs updated.",
@@ -3640,7 +3656,7 @@
   },
   "platformSettings": {
     "title": "Platform settings",
-    "subtitle": "Platform-wide defaults applied when provisioning new tenants",
+    "subtitle": "Manage platform policies and the starting values copied to new tenants.",
     "sections": {
       "tenant_defaults": "Tenant defaults",
       "payments": "Payments",
@@ -3667,10 +3683,22 @@
         "title": "Could not load platform settings"
       }
     },
-    "stats": {
-      "settings": "{{count}} settings",
-      "sections": "{{count}} sections",
-      "encrypted": "{{count}} encrypted"
+    "descriptions": {
+      "limits": "Review marketplace caps and the fallback commission rate.",
+      "payments": "Choose which tenant gateways customers can use for new payments. Existing payments continue with their original gateway.",
+      "tenant_defaults": "These values are copied when tenant settings are first created. Existing tenant settings keep their own values."
+    },
+    "hints": {
+      "default_currency_id": "Optional. Saves a currency ID for new tenants. Checkout currently uses the cart currency configuration.",
+      "default_allow_guest_checkout": "Stored for new tenants. Checkout still requires a signed-in customer.",
+      "default_vendor_marketplace_enabled": "Stored for new tenants. This switch does not currently gate marketplace access.",
+      "default_return_window_days": "Days after delivery during which a return can be requested.",
+      "default_vendor_product_auto_publish": "Stored for new tenants. Vendor product publication does not currently read this switch.",
+      "payment_providers_enabled": "Enter cod, bank_transfer, or paymob, separated by commas. Leave blank to allow every active tenant gateway.",
+      "payment_provider_shared_secret": "Legacy setting, stored encrypted and masked. Webhooks use the tenant gateway secret.",
+      "max_vendors_per_tenant": "Counts approved vendor links in each tenant. 0 means unlimited.",
+      "max_products_per_vendor": "Counts active products for each vendor within a tenant. 0 means unlimited.",
+      "default_commission_percentage": "0–100%. Applies when no higher-priority commission rate is resolved."
     }
   },
   "featureFlags": {
@@ -8357,6 +8385,7 @@
     "emptyValue": "—",
     "viewer": {
       "title": "Tenant storefront settings",
+      "description": "Review a tenant’s storefront configuration.",
       "readOnly": "Read-only",
       "loading": "Loading storefront settings…",
       "scope": "Showing the storefront settings of",
@@ -8382,6 +8411,7 @@
       "announcement": "Announcement bar",
       "availability": "Availability and consent",
       "branding": "Branding assets",
+      "advanced": "Advanced configuration",
       "customCss": "Custom CSS",
       "socialLinks": "Social links",
       "homeConfig": "Home page layout"

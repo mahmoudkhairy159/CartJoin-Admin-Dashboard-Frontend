@@ -4,21 +4,19 @@
   margin-top: 6px;
 }
 
-.configs-page__stats {
+.configs-page__heading {
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 25px;
+  align-items: center;
+  gap: 12px;
+}
 
-  span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 34px;
-    padding: 7px 12px;
-    border-radius: 999px;
-    color: var(--heraBlueColor);
-    background-color: var(--appPrimarySoftColor);
-    font-size: 13px;
-    font-weight: 600;
-  }
+.configs-page__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--heraBlueColor);
+  background-color: var(--appPrimarySoftColor);
+  font-size: 20px;
 }

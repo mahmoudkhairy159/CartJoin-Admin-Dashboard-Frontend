@@ -115,6 +115,9 @@ export class SettingsFormComponent implements OnChanges {
 
   readonly entries = input.required<readonly SettingsFormEntry[]>();
   readonly sectionLabels = input<Record<string, string>>({});
+  readonly sectionIcons = input<Record<string, string>>({});
+  readonly sectionDescriptions = input<Record<string, string>>({});
+  readonly fieldHints = input<Record<string, string>>({});
   readonly panelTitles = input<Record<string, string>>({});
   readonly sectionOrder = input<readonly string[]>([]);
   readonly localeLabels = input<SettingsFormLocaleLabels>({ en: 'English', ar: 'Arabic' });
@@ -173,12 +176,14 @@ export class SettingsFormComponent implements OnChanges {
       return;
     }
 
-    this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    const patch = this.dirtyPatch();
+    const controls = Object.keys(patch).map((key) => this.form.get(key));
+    controls.forEach((control) => control?.markAsTouched());
+    if (controls.some((control) => control?.invalid)) {
       return;
     }
 
-    this.save.emit(this.dirtyPatch());
+    this.save.emit(patch);
   }
 
   applyValidationErrors(
@@ -281,7 +286,11 @@ export class SettingsFormComponent implements OnChanges {
   }
 
   localeInvalid(entries: readonly SettingsFormEntry[], locale: 'en' | 'ar'): boolean {
-    return this.localeEntries(entries, locale).some((entry) => {
+    return this.sectionInvalid(this.localeEntries(entries, locale));
+  }
+
+  sectionInvalid(entries: readonly SettingsFormEntry[]): boolean {
+    return entries.some((entry) => {
       const control = this.form.get(entry.key);
       return Boolean(control?.invalid && control.touched);
     });
@@ -317,6 +326,18 @@ export class SettingsFormComponent implements OnChanges {
       return 'ltr';
     }
     return 'auto';
+  }
+
+  inputType(entry: SettingsFormEntry): 'number' | 'email' | 'url' | 'text' {
+    if (entry.type === 'number') {
+      return 'number';
+    }
+    if (entry.validation.includes('email')) {
+      return 'email';
+    }
+    return entry.validation.some((rule) => rule === 'url' || rule.startsWith('url:'))
+      ? 'url'
+      : 'text';
   }
 
   selectOptions(entry: SettingsFormEntry): readonly { label: string; value: string }[] | null {
@@ -434,10 +455,11 @@ function validatorsFromRules(
       validators.push(Validators.required);
     } else if (rule === 'email') {
       validators.push(Validators.email);
-    } else if (rule === 'url') {
-      validators.push(urlValidator);
+    } else if (rule === 'url' || rule.startsWith('url:')) {
+      const protocols = rule.startsWith('url:') ? rule.slice(4).split(',') : [];
+      validators.push((control) => validateUrl(control, protocols));
     } else if (rule === 'numeric' || rule === 'integer') {
-      validators.push(numberValidator);
+      validators.push((control) => validateNumber(control, rule === 'integer'));
     } else if (rule.startsWith('min:')) {
       const min = Number(rule.slice(4));
       if (Number.isFinite(min)) {
@@ -460,25 +482,31 @@ function validatorsFromRules(
   return validators;
 }
 
-const numberValidator: ValidatorFn = (control: AbstractControl) => {
+function validateNumber(control: AbstractControl, integer: boolean) {
   if (control.value === null || control.value === '') {
     return null;
   }
-  return Number.isFinite(Number(control.value)) ? null : { pattern: true };
-};
+  const value = String(control.value).trim();
+  const valid = integer
+    ? /^[+-]?\d+$/.test(value) && Number.isSafeInteger(Number(value))
+    : /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) && Number.isFinite(Number(value));
+  return valid ? null : { pattern: true };
+}
 
-const urlValidator: ValidatorFn = (control: AbstractControl) => {
+function validateUrl(control: AbstractControl, protocols: readonly string[]) {
   const value = String(control.value ?? '').trim();
   if (!value) {
     return null;
   }
   try {
-    new URL(value);
-    return null;
+    const url = new URL(value);
+    return protocols.length === 0 || protocols.includes(url.protocol.slice(0, -1))
+      ? null
+      : { pattern: true };
   } catch {
     return { pattern: true };
   }
-};
+}
 
 function containsArabicScript(value: string): boolean {
   return /[\u0600-\u06FF]/.test(value);

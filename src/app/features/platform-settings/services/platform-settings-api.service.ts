@@ -62,7 +62,7 @@ function normalizeEntry(entry: PlatformSettingEntry): PlatformSettingFormEntry {
   }
 
   if (entry.type === 'number') {
-    const numeric = typeof value === 'number' ? value : Number(value);
+    const numeric = value === null || value === '' ? NaN : Number(value);
     return { ...rest, validation: [], value: Number.isFinite(numeric) ? numeric : null };
   }
 

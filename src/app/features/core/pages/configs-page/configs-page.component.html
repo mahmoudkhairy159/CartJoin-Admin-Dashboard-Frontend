@@ -1,8 +1,11 @@
 <mat-card class="mb-25 tagus-card">
   <mat-card-header class="border-bottom">
-    <div>
-      <h5 class="mb-0">{{ 'configs.title' | translate }}</h5>
-      <p class="configs-page__subtitle mb-0">{{ 'configs.subtitle' | translate }}</p>
+    <div class="configs-page__heading">
+      <i class="ri-settings-3-line configs-page__icon" aria-hidden="true"></i>
+      <div>
+        <h5 class="mb-0">{{ 'configs.title' | translate }}</h5>
+        <p class="configs-page__subtitle mb-0">{{ 'configs.subtitle' | translate }}</p>
+      </div>
     </div>
   </mat-card-header>
 
@@ -17,12 +20,6 @@
         (retry)="reload()"
       />
     } @else {
-      <div class="configs-page__stats">
-        <span>{{ 'configs.stats.settings' | translate: { count: pageStats().settings } }}</span>
-        <span>{{ 'configs.stats.sections' | translate: { count: pageStats().sections } }}</span>
-        <span>{{ 'configs.stats.richText' | translate: { count: pageStats().richText } }}</span>
-      </div>
-
       @if (readOnly()) {
         <div class="alert alert-warning mb-25" role="status">
           {{ 'configs.form.readOnly' | translate }}
@@ -39,6 +36,9 @@
         [entries]="entries()"
         [sectionOrder]="sectionOrder"
         [sectionLabels]="sectionLabels()"
+        [sectionIcons]="sectionIcons"
+        [sectionDescriptions]="sectionDescriptions()"
+        [fieldHints]="fieldHints()"
         [panelTitles]="panelTitles()"
         [localeLabels]="localeLabels()"
         [labels]="labels()"

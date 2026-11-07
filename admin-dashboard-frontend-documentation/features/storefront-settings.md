@@ -92,16 +92,22 @@ Run `node scripts/merge-i18n-fragments.mjs` to land the copy.
 Composed from Tagus primitives; no screen under `/tagus/src/app/` is a 1:1 match for a
 tenant-selected settings viewer.
 
-- Shell — `app-entity-card` (`mat-card.tagus-card` plus the header/actions row), the existing port
-  of Tagus's recent-orders / products-customers card header.
-- Definition rows — the shared `.tagus-dl` recipe from the Tagus profile _personal information_
-  card (`/tagus/src/app/pages/profile`).
-- Picker — `app-entity-select` inside the Tagus `.tagus-form-group without-icon` wrapper.
-- States — `app-empty-state` / `app-error-state` / `app-loading-block`, all built on the Tagus
-  blank-page composition.
-- JSON — the existing shared `app-json-viewer` (Tagus caret plus `.tagus-dl` rows).
-- Colours, radii, shadows and the reduced-motion rule come from `src/styles/_tokens.scss` and
-  `src/styles/_motion.scss`. No new palette, no second type scale.
+The previous single card put tenant context below the picker and made the operator
+scroll through every field. The viewer now keeps the picker, linked tenant and last
+update in the header, presents announcement and availability side by side on wide
+screens, gives the three assets a full-width row, and groups technical values in
+collapsed panels.
+
+- The settings cards use the shared Tagus card and surface tokens. The paired layout and
+  asset frames follow `/tagus/src/app/pages/ecommerce-page/product-details`.
+- Definition rows reuse `.tagus-dl` from the Tagus profile personal-information card.
+  The shared `app-status-chip` uses explicit variants for enabled, muted and warning states.
+  For example, `<app-status-chip [value]="translatedLabel" variant="success" />`.
+- Tenant context uses `app-entity-select`, `app-entity-link` and the shared `localDateTime`
+  pipe. The loading, empty and error cards continue to use the shared state components.
+- Advanced configuration follows the Tagus accordion pattern at
+  `/tagus/src/app/ui-kit/accordion`. It uses `app-json-viewer` for the two structured
+  values and a native disclosure for the inert Custom CSS block.
 
 ### Behaviour
 
@@ -214,24 +220,14 @@ asset URLs never bound to `src` or `href`, safe URL renders image plus link, bro
 back, both JSON blobs render through the shared viewer, the 422 / 500 / 403 branches, retry,
 `?tenant=` resolved vs. unresolved vs. malformed, and the upsert hint on and off.
 
-### Visual verification — honest status
+### Verification
 
-**No dev server was run** (project rule: never run build or serve commands unbidden), so nothing
-below was observed in a browser.
-
-- Light/dark, LTR/RTL, mobile and desktop were reviewed **at code level only**: every colour is an
-  existing `_tokens.scss` variable that already carries a dark-theme value; layout uses logical
-  properties (`margin-inline`, `padding-block`, `border-inline-start`, `text-align: start`)
-  throughout, so RTL mirrors without a direction-specific override; the asset grid collapses to a
-  single column and the picker drops its `max-width` below 768 px.
-- `prefers-reduced-motion` is honoured — the single transition (asset-link colour) is disabled,
-  and the shared `_motion.scss` reduced-motion block covers the route-entry animation.
-- The reused shared components (`app-entity-card`, `app-entity-select`, `app-json-viewer`,
-  `app-empty-state`, `app-error-state`, `app-loading-block`, `app-entity-link`) were already
-  verified in their own features; nothing here restyles them.
-- **Not verified:** rendered contrast of `.storefront-settings__flag.is-warning` in dark mode,
-  actual RTL mirroring, keyboard traversal of the asset grid, and touch target sizes. These need a
-  running application.
+Verified the running Angular route at 1440 px and 390 px in Chromium, in English LTR
+and Arabic RTL, with light and dark themes. Browser requests used mocked tenant 1 data.
+Checks covered tenant query resolution, responsive placement and RTL order, wrapping
+of long URLs, asset previews and fallbacks, and the advanced disclosures using keyboard
+and emulated touch. The shared appearance launcher can overlap page content near the
+edge of the viewport.
 
 ### Other limitations
 
@@ -240,10 +236,8 @@ below was observed in a browser.
    platform with more tenants than that cannot restore a `?tenant=` link for a tenant outside the
    widened page; the operator must search for it in the picker instead, which does verify
    server-side.
-2. **`updated_at` renders as the raw ISO string**, not localised. The resource emits
-   `toIso8601String()` and the screen shows exactly that; the shared local-date-time pipe was left
-   out deliberately so the timestamp the upsert hint reasons about and the timestamp on screen are
-   the same value.
+2. **The update time uses the browser time zone.** The header formats the timestamp
+   using the shared date pipe. The upsert hint still uses the original server value.
 3. **`social_links` / `home_config` keys are humanized, not translated.** The shared JSON viewer is
    schema-free by design and these blobs have no Resource to name their keys.
 4. **No relationship tabs.** This is not a record detail page: the response has no id, no

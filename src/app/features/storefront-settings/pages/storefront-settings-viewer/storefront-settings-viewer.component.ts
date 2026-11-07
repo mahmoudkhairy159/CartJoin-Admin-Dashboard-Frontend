@@ -18,7 +18,6 @@ import { ApiError } from '@core/models/api-error.model';
 import { StorefrontSettings } from '@domain/models/storefront-settings.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -28,6 +27,8 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { STOREFRONT_SETTINGS_PERMISSIONS } from '../../storefront-settings.permissions';
 import { StorefrontSettingsApiService } from '../../services/storefront-settings-api.service';
 import {
@@ -95,13 +96,14 @@ export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'error'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
-    EntityCardComponent,
     EntitySelectComponent,
     EntityLinkComponent,
     EmptyStateComponent,
     ErrorStateComponent,
     JsonViewerComponent,
     LoadingBlockComponent,
+    StatusChipComponent,
+    LocalDateTimePipe,
   ],
   templateUrl: './storefront-settings-viewer.component.html',
   styleUrl: './storefront-settings-viewer.component.scss',

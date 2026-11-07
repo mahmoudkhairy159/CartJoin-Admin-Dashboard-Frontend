@@ -3,7 +3,6 @@ import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ThemeService } from '@core/preferences/theme.service';
-import { CustomizerComponent } from '@layout/customizer/customizer.component';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
@@ -19,7 +18,6 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     SidebarComponent,
     HeaderComponent,
     FooterComponent,
-    CustomizerComponent,
     PageHeaderComponent,
     TranslatePipe,
   ],
@@ -43,7 +41,6 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         </main>
         <app-footer />
       </div>
-      <app-customizer />
     </div>
   `,
   styles: `

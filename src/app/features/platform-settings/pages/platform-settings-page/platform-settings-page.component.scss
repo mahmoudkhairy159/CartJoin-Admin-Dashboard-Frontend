@@ -1,24 +1,23 @@
-.platform-settings-page__subtitle {
-  color: var(--paragraphColor);
-  font-size: 13px;
-  margin-top: 6px;
+.platform-settings-page__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
 }
 
-.platform-settings-page__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 25px;
+.platform-settings-page__icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--heraBlueColor);
+  background-color: var(--appNeutralSoftColor);
+  font-size: 20px;
+}
 
-  span {
-    display: inline-flex;
-    align-items: center;
-    min-height: 34px;
-    padding: 7px 12px;
-    border-radius: 999px;
-    color: var(--heraBlueColor);
-    background-color: var(--appNeutralSoftColor);
-    font-size: 13px;
-    font-weight: 600;
-  }
+.platform-settings-page__subtitle {
+  color: var(--paragraphColor);
+  margin-block-start: 6px;
+  max-width: 68ch;
 }

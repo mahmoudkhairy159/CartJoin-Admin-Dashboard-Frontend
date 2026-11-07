@@ -6,10 +6,28 @@
     animationDuration="0ms"
   >
     @for (section of sections(); track section.key) {
-      <mat-tab [label]="section.label">
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <span class="settings-form__tab-label">
+            @if (sectionIcons()[section.key]; as icon) {
+              <i [class]="icon" aria-hidden="true"></i>
+            }
+            {{ section.label }}
+            @if (sectionInvalid(section.entries)) {
+              <i
+                class="ri-error-warning-fill settings-form__tab-flag"
+                [attr.aria-label]="'validation.invalid' | translate"
+              ></i>
+            }
+          </span>
+        </ng-template>
         <ng-template matTabContent>
           <div class="settings-form__panel">
             <h5 class="settings-form__panel-title mb-0">{{ section.panelTitle }}</h5>
+
+            @if (sectionDescriptions()[section.key]; as description) {
+              <p class="settings-form__section-description">{{ description }}</p>
+            }
 
             @if (hasLocaleEntries(section.entries)) {
               <mat-tab-group
@@ -80,7 +98,7 @@
                 <div class="col-lg-6 col-md-6" [class.col-lg-12]="largeControl(entry)">
                   @if (entry.type === 'boolean') {
                     <div
-                      class="tagus-form-group without-icon"
+                      class="tagus-form-group without-icon settings-form__toggle"
                       [attr.data-testid]="'config-' + entry.key"
                     >
                       <label
@@ -89,7 +107,14 @@
                       >
                         {{ labelFor(entry) }}
                       </label>
-                      <mat-slide-toggle [id]="controlId(entry.key)" [formControlName]="entry.key">
+                      <mat-slide-toggle
+                        [id]="controlId(entry.key)"
+                        [formControlName]="entry.key"
+                        [aria-label]="labelFor(entry)"
+                        [aria-describedby]="
+                          fieldHints()[entry.key] ? controlId(entry.key) + '-hint' : ''
+                        "
+                      >
                         {{
                           (booleanValue(entry.key)
                             ? 'settingsForm.boolean.enabled'
@@ -97,6 +122,11 @@
                           ) | translate
                         }}
                       </mat-slide-toggle>
+                      @if (fieldHints()[entry.key]; as hint) {
+                        <p class="settings-form__hint" [id]="controlId(entry.key) + '-hint'">
+                          {{ hint }}
+                        </p>
+                      }
                     </div>
                   } @else if (entry.type === 'file') {
                     <div
@@ -191,7 +221,11 @@
           <p class="settings-form__error" role="alert">{{ message | translate }}</p>
         }
       } @else {
-        <mat-form-field appearance="fill" [attr.dir]="fieldInputDirection(entry, contentLocale)">
+        <mat-form-field
+          appearance="fill"
+          [subscriptSizing]="fieldHints()[entry.key] ? 'dynamic' : 'fixed'"
+          [attr.dir]="fieldInputDirection(entry, contentLocale)"
+        >
           <mat-label [attr.dir]="fieldLabelDirection(entry)">{{
             localeFieldLabel(entry)
           }}</mat-label>
@@ -214,11 +248,16 @@
             <input
               matInput
               [id]="controlId(entry.key)"
-              [type]="entry.type === 'number' ? 'number' : 'text'"
+              [type]="inputType(entry)"
+              [attr.step]="entry.type === 'number' ? 'any' : null"
+              [attr.inputmode]="entry.validation.includes('numeric') ? 'decimal' : null"
               [formControlName]="entry.key"
               [required]="required(entry)"
               [attr.dir]="fieldInputDirection(entry, contentLocale)"
             />
+          }
+          @if (fieldHints()[entry.key]; as hint) {
+            <mat-hint>{{ hint }}</mat-hint>
           }
           @if (errorMessage(entry.key); as message) {
             <mat-error>{{ message | translate }}</mat-error>

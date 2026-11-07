@@ -12,6 +12,12 @@
   font-weight: 600;
 }
 
+.settings-form__section-description {
+  max-width: 70ch;
+  margin-block: -12px 22px;
+  color: var(--paragraphColor);
+}
+
 .settings-form__tabs,
 .settings-form__locale-tabs {
   display: block;
@@ -90,6 +96,13 @@
   text-align: right;
 }
 
+.settings-form__toggle {
+  padding: 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+}
+
 .settings-form__file {
   min-height: 97px;
   padding: 16px;
@@ -116,6 +129,8 @@
 .settings-form__actions {
   gap: 10px;
   margin-block-start: 5px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--appBorderColor);
 }
 
 .settings-form__editor {

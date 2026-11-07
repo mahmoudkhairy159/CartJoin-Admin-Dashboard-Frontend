@@ -1,10 +1,13 @@
-<mat-card class="mb-25 tagus-card platform-settings-page__hero app-motion-card">
+<mat-card class="mb-25 tagus-card platform-settings-page">
   <mat-card-header class="border-bottom">
-    <div>
-      <h5 class="mb-0">{{ 'platformSettings.title' | translate }}</h5>
-      <p class="platform-settings-page__subtitle mb-0">
-        {{ 'platformSettings.subtitle' | translate }}
-      </p>
+    <div class="platform-settings-page__heading">
+      <i class="ri-settings-3-line platform-settings-page__icon" aria-hidden="true"></i>
+      <div>
+        <h5 class="mb-0">{{ 'platformSettings.title' | translate }}</h5>
+        <p class="platform-settings-page__subtitle mb-0">
+          {{ 'platformSettings.subtitle' | translate }}
+        </p>
+      </div>
     </div>
   </mat-card-header>
 
@@ -19,18 +22,6 @@
         (retry)="reload()"
       />
     } @else {
-      <div class="platform-settings-page__stats">
-        <span>{{
-          'platformSettings.stats.settings' | translate: { count: pageStats().settings }
-        }}</span>
-        <span>{{
-          'platformSettings.stats.sections' | translate: { count: pageStats().sections }
-        }}</span>
-        <span>{{
-          'platformSettings.stats.encrypted' | translate: { count: pageStats().encrypted }
-        }}</span>
-      </div>
-
       @if (readOnly()) {
         <div class="alert alert-warning mb-25" role="status">
           {{ 'platformSettings.form.readOnly' | translate }}
@@ -47,7 +38,8 @@
         [entries]="entries()"
         [sectionOrder]="sectionOrder()"
         [sectionLabels]="sectionLabels()"
-        [panelTitles]="panelTitles()"
+        [sectionDescriptions]="sectionDescriptions()"
+        [fieldHints]="fieldHints()"
         [labels]="labels()"
         [readOnly]="readOnly()"
         [submitting]="submitting()"

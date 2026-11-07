@@ -105,13 +105,36 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
 
   readonly sectionOrder = CONFIG_EDITOR_SECTION_ORDER;
 
-  readonly pageStats = computed(() => ({
-    settings: this.entries().length,
-    sections: new Set(this.entries().map((entry) => entry.section)).size,
-    richText: this.entries().filter(
-      (entry) => entry.key.includes('policy') || entry.key.includes('terms_of_services'),
-    ).length,
-  }));
+  readonly sectionIcons: Record<ConfigEditorSection, string> = {
+    general: 'ri-settings-3-line',
+    contact: 'ri-contacts-line',
+    social_media: 'ri-share-line',
+    mobile_app: 'ri-smartphone-line',
+    restrictions: 'ri-shield-keyhole-line',
+    terms_privacy: 'ri-file-text-line',
+  };
+
+  readonly sectionDescriptions = translatedComputed(() =>
+    Object.fromEntries(
+      CONFIG_EDITOR_SECTION_ORDER.map((section) => [
+        section,
+        this.i18n.instant(`configs.descriptions.${section}`),
+      ]),
+    ),
+  );
+
+  readonly fieldHints = translatedComputed(() =>
+    Object.fromEntries(
+      [
+        'maintenance_mode',
+        'auth_user_otp_resend_cooldown_seconds',
+        'auto_delete_notifications',
+        'mobile_app_client_guest_mode',
+        'map_latitude',
+        'map_longitude',
+      ].map((key) => [key, this.i18n.instant(`configs.hints.${key}`)]),
+    ),
+  );
 
   readonly labels = translatedComputed(() =>
     Object.fromEntries(

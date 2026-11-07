@@ -80,9 +80,12 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
       ),
   );
 
-  readonly sectionOrder = computed<readonly string[]>(() => [
-    ...new Set(this.entries().map((entry) => entry.section)),
-  ]);
+  readonly sectionOrder = computed<readonly string[]>(() => {
+    const sections = new Set(this.entries().map((entry) => entry.section));
+    return ['limits', 'payments', 'tenant_defaults']
+      .filter((key) => sections.delete(key))
+      .concat([...sections]);
+  });
 
   readonly sectionLabels = translatedComputed(() =>
     Object.fromEntries(
@@ -93,13 +96,23 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
     ),
   );
 
-  readonly panelTitles = this.sectionLabels;
+  readonly sectionDescriptions = translatedComputed(() =>
+    Object.fromEntries(
+      this.sectionOrder().map((section) => [
+        section,
+        this.translatedDynamicLabel(`platformSettings.descriptions.${section}`, ''),
+      ]),
+    ),
+  );
 
-  readonly pageStats = computed(() => ({
-    settings: this.entries().length,
-    sections: this.sectionOrder().length,
-    encrypted: this.settings().filter((entry) => entry.is_encrypted).length,
-  }));
+  readonly fieldHints = translatedComputed(() =>
+    Object.fromEntries(
+      this.entries().map(({ key }) => [
+        key,
+        this.translatedDynamicLabel(`platformSettings.hints.${key}`, ''),
+      ]),
+    ),
+  );
 
   readonly labels = translatedComputed(() =>
     Object.fromEntries(

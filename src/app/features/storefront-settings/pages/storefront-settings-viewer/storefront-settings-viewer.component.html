@@ -1,39 +1,66 @@
-<app-entity-card [title]="'storefrontSettings.viewer.title' | translate">
-  <!--
-    Read-only is stated, not implied. There is no PUT on this guard at all
-    (Modules/Storefront/routes/admin-api.php has exactly one GET), so an
-    operator should never go looking for a save button.
-  -->
-  <span entityCardActions class="storefront-settings__readonly" data-testid="storefront-readonly">
-    <i class="ri-eye-line" aria-hidden="true"></i>
-    {{ 'storefrontSettings.viewer.readOnly' | translate }}
-  </span>
+<section class="storefront-settings__card">
+  <header class="storefront-settings__header">
+    <div>
+      <h1 class="mb-0">{{ 'storefrontSettings.title' | translate }}</h1>
+      <p class="gray-color mb-0">{{ 'storefrontSettings.viewer.description' | translate }}</p>
+    </div>
+    <app-status-chip
+      data-testid="storefront-readonly"
+      [value]="'storefrontSettings.viewer.readOnly' | translate"
+      icon="ri-eye-line"
+      variant="neutral"
+      [outline]="true"
+    />
+  </header>
 
-  <!--
+  <div class="storefront-settings__context">
+    <!--
     The entry point. Not a filter: the endpoint 422s without `tenant_id`
     (StorefrontSettingsController.php:42-48), and an unknown positive id would
     make the backend upsert a settings row, so the dropdown is the only way a
     tenant id can ever reach the request.
   -->
-  <div class="storefront-settings__picker">
-    <app-entity-select
-      data-testid="storefront-tenant-select"
-      [label]="tenantLabel()"
-      [placeholder]="tenantPlaceholder()"
-      [source]="tenantSource"
-      (selectedOptionChange)="onTenantSelected($event)"
-    />
+    <div class="storefront-settings__picker">
+      <app-entity-select
+        data-testid="storefront-tenant-select"
+        [label]="tenantLabel()"
+        [placeholder]="tenantPlaceholder()"
+        [source]="tenantSource"
+        (selectedOptionChange)="onTenantSelected($event)"
+      />
 
-    @if (validationMessage(); as message) {
-      <p class="storefront-settings__validation" role="alert" data-testid="storefront-validation">
-        <i class="ri-error-warning-line" aria-hidden="true"></i>
-        {{ message | translate }}
-      </p>
+      @if (validationMessage(); as message) {
+        <p class="storefront-settings__validation" role="alert" data-testid="storefront-validation">
+          <i class="ri-error-warning-line" aria-hidden="true"></i>
+          {{ message | translate }}
+        </p>
+      }
+    </div>
+    <!-- The API omits tenant_id, so the tenant link comes from the resolved picker option. -->
+    @if (status() === 'ready') {
+      @if (settings(); as record) {
+        <div class="storefront-settings__metadata">
+          <p class="mb-0">
+            <strong>{{ 'storefrontSettings.fields.updatedAt' | translate }}</strong>
+            <bdi>{{ record.updated_at | localDateTime: 'medium' }}</bdi>
+          </p>
+          @if (selectedTenant(); as tenant) {
+            <p class="storefront-settings__scope" data-testid="storefront-scope">
+              {{ 'storefrontSettings.viewer.scope' | translate }}
+              <app-entity-link type="tenant" [id]="tenant.id">
+                <bdi dir="auto">{{ tenant.name }}</bdi>
+              </app-entity-link>
+            </p>
+          }
+        </div>
+      }
     }
   </div>
+</section>
 
-  @switch (status()) {
-    @case ('no-tenant') {
+@switch (status()) {
+  @case ('no-tenant') {
+    <div class="storefront-settings__card storefront-settings__state">
       <!--
         Nothing has been requested yet. When the operator arrived on a shared
         link whose tenant is not in their dropdown, say so explicitly rather
@@ -56,13 +83,17 @@
           [description]="'storefrontSettings.tenant.prompt.description' | translate"
         />
       }
-    }
+    </div>
+  }
 
-    @case ('loading') {
+  @case ('loading') {
+    <div class="storefront-settings__card storefront-settings__state">
       <app-loading-block [label]="'storefrontSettings.viewer.loading' | translate" [repeat]="4" />
-    }
+    </div>
+  }
 
-    @case ('error') {
+  @case ('error') {
+    <div class="storefront-settings__card storefront-settings__state">
       <!--
         403 has already been toasted globally and never signs anyone out; 500 is
         the controller's catch-all. 404 is absent by construction — an unknown
@@ -75,267 +106,244 @@
         [retryLabel]="'actions.retry' | translate"
         (retry)="retry()"
       />
-    }
+    </div>
+  }
 
-    @case ('ready') {
-      @if (settings(); as record) {
-        <div class="storefront-settings__body">
+  @case ('ready') {
+    @if (settings(); as record) {
+      <div class="storefront-settings__body">
+        @if (justUpsertedHint()) {
           <!--
-            `tenant_id` is deliberately omitted from the resource
-            (StorefrontSettingsResource.php:11-13), so the owning tenant is
-            named from the dropdown option the operator picked — the only
-            trustworthy source on this screen.
-          -->
-          @if (selectedTenant(); as tenant) {
-            <p class="storefront-settings__scope" data-testid="storefront-scope">
-              {{ 'storefrontSettings.viewer.scope' | translate }}
-              <app-entity-link type="tenant" [id]="tenant.id">
-                <bdi dir="auto">{{ tenant.name }}</bdi>
-              </app-entity-link>
-            </p>
-          }
-
-          @if (justUpsertedHint()) {
-            <!--
               Labelled as a possibility, never as a fact: a tenant that saved
               its own settings a moment ago produces the same timestamp.
             -->
-            <p class="storefront-settings__hint" data-testid="storefront-upsert-hint">
-              <i class="ri-information-line" aria-hidden="true"></i>
-              {{ 'storefrontSettings.viewer.upsertHint' | translate }}
-            </p>
-          }
+          <p
+            class="storefront-settings__hint storefront-settings__wide"
+            data-testid="storefront-upsert-hint"
+          >
+            <i class="ri-information-line" aria-hidden="true"></i>
+            {{ 'storefrontSettings.viewer.upsertHint' | translate }}
+          </p>
+        }
 
-          <section class="storefront-settings__section">
-            <h6 class="storefront-settings__section-title">
-              {{ 'storefrontSettings.sections.announcement' | translate }}
-            </h6>
-            <dl class="tagus-dl storefront-settings__rows">
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'storefrontSettings.fields.announcementBarEnabled' | translate }}
-                </dt>
-                <dd>
-                  <span
-                    class="storefront-settings__flag"
-                    data-testid="storefront-announcement-enabled"
-                    [class.is-on]="record.announcement_bar_enabled"
-                  >
-                    {{
-                      (record.announcement_bar_enabled
-                        ? 'storefrontSettings.values.enabled'
-                        : 'storefrontSettings.values.disabled'
-                      ) | translate
-                    }}
-                  </span>
-                </dd>
-              </div>
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'storefrontSettings.fields.announcementBarText' | translate }}
-                </dt>
-                <dd class="gray-color">
-                  <bdi dir="auto">{{
-                    record.announcement_bar_text || ('storefrontSettings.emptyValue' | translate)
-                  }}</bdi>
-                </dd>
-              </div>
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'storefrontSettings.fields.announcementBarUrl' | translate }}
-                </dt>
-                <dd class="gray-color">
-                  <bdi dir="ltr">{{
-                    record.announcement_bar_url || ('storefrontSettings.emptyValue' | translate)
-                  }}</bdi>
-                </dd>
-              </div>
-            </dl>
-          </section>
+        <section class="storefront-settings__card">
+          <h2 class="storefront-settings__section-title">
+            <i class="ri-megaphone-line" aria-hidden="true"></i>
+            {{ 'storefrontSettings.sections.announcement' | translate }}
+          </h2>
+          <dl class="tagus-dl storefront-settings__rows">
+            <div>
+              <dt class="fw-semibold">
+                {{ 'storefrontSettings.fields.announcementBarEnabled' | translate }}
+              </dt>
+              <dd>
+                <app-status-chip
+                  data-testid="storefront-announcement-enabled"
+                  [variant]="record.announcement_bar_enabled ? 'success' : 'muted'"
+                  [value]="
+                    (record.announcement_bar_enabled
+                      ? 'storefrontSettings.values.enabled'
+                      : 'storefrontSettings.values.disabled'
+                    ) | translate
+                  "
+                />
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">
+                {{ 'storefrontSettings.fields.announcementBarText' | translate }}
+              </dt>
+              <dd class="gray-color">
+                <bdi dir="auto">{{
+                  record.announcement_bar_text || ('storefrontSettings.emptyValue' | translate)
+                }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">
+                {{ 'storefrontSettings.fields.announcementBarUrl' | translate }}
+              </dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{
+                  record.announcement_bar_url || ('storefrontSettings.emptyValue' | translate)
+                }}</bdi>
+              </dd>
+            </div>
+          </dl>
+        </section>
 
-          <section class="storefront-settings__section">
-            <h6 class="storefront-settings__section-title">
-              {{ 'storefrontSettings.sections.availability' | translate }}
-            </h6>
-            <dl class="tagus-dl storefront-settings__rows">
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'storefrontSettings.fields.maintenanceMode' | translate }}
-                </dt>
-                <dd>
-                  <span
-                    class="storefront-settings__flag"
-                    data-testid="storefront-maintenance-mode"
-                    [class.is-warning]="record.maintenance_mode"
-                  >
-                    {{
-                      (record.maintenance_mode
-                        ? 'storefrontSettings.values.on'
-                        : 'storefrontSettings.values.off'
-                      ) | translate
-                    }}
-                  </span>
-                </dd>
-              </div>
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'storefrontSettings.fields.maintenanceMessage' | translate }}
-                </dt>
-                <dd class="gray-color">
-                  <bdi dir="auto">{{
-                    record.maintenance_message || ('storefrontSettings.emptyValue' | translate)
-                  }}</bdi>
-                </dd>
-              </div>
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'storefrontSettings.fields.cookieConsentEnabled' | translate }}
-                </dt>
-                <dd>
-                  <span
-                    class="storefront-settings__flag"
-                    data-testid="storefront-cookie-consent"
-                    [class.is-on]="record.cookie_consent_enabled"
-                  >
-                    {{
-                      (record.cookie_consent_enabled
-                        ? 'storefrontSettings.values.enabled'
-                        : 'storefrontSettings.values.disabled'
-                      ) | translate
-                    }}
-                  </span>
-                </dd>
-              </div>
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'storefrontSettings.fields.footerCopyrightText' | translate }}
-                </dt>
-                <dd class="gray-color">
-                  <bdi dir="auto">{{
-                    record.footer_copyright_text || ('storefrontSettings.emptyValue' | translate)
-                  }}</bdi>
-                </dd>
-              </div>
-              <div>
-                <dt class="fw-semibold">{{ 'storefrontSettings.fields.updatedAt' | translate }}</dt>
-                <dd class="gray-color">
-                  <bdi dir="ltr">{{
-                    record.updated_at || ('storefrontSettings.emptyValue' | translate)
-                  }}</bdi>
-                </dd>
-              </div>
-            </dl>
-          </section>
+        <section class="storefront-settings__card">
+          <h2 class="storefront-settings__section-title">
+            <i class="ri-shield-check-line" aria-hidden="true"></i>
+            {{ 'storefrontSettings.sections.availability' | translate }}
+          </h2>
+          <dl class="tagus-dl storefront-settings__rows">
+            <div>
+              <dt class="fw-semibold">
+                {{ 'storefrontSettings.fields.maintenanceMode' | translate }}
+              </dt>
+              <dd>
+                <app-status-chip
+                  data-testid="storefront-maintenance-mode"
+                  [variant]="record.maintenance_mode ? 'warning' : 'muted'"
+                  [value]="
+                    (record.maintenance_mode
+                      ? 'storefrontSettings.values.on'
+                      : 'storefrontSettings.values.off'
+                    ) | translate
+                  "
+                />
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">
+                {{ 'storefrontSettings.fields.maintenanceMessage' | translate }}
+              </dt>
+              <dd class="gray-color">
+                <bdi dir="auto">{{
+                  record.maintenance_message || ('storefrontSettings.emptyValue' | translate)
+                }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">
+                {{ 'storefrontSettings.fields.cookieConsentEnabled' | translate }}
+              </dt>
+              <dd>
+                <app-status-chip
+                  data-testid="storefront-cookie-consent"
+                  [variant]="record.cookie_consent_enabled ? 'success' : 'muted'"
+                  [value]="
+                    (record.cookie_consent_enabled
+                      ? 'storefrontSettings.values.enabled'
+                      : 'storefrontSettings.values.disabled'
+                    ) | translate
+                  "
+                />
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">
+                {{ 'storefrontSettings.fields.footerCopyrightText' | translate }}
+              </dt>
+              <dd class="gray-color">
+                <bdi dir="auto">{{
+                  record.footer_copyright_text || ('storefrontSettings.emptyValue' | translate)
+                }}</bdi>
+              </dd>
+            </div>
+          </dl>
+        </section>
 
-          <!--
+        <!--
             Assets. `src` is bound only to an http(s) or same-origin value that
             `safeAssetUrl()` cleared; a `javascript:`/`data:` value renders the
             unavailable fallback and its raw text, never an image and never a
             link. The raw value is always shown as LTR-isolated text so a URL
             with Arabic path segments stays readable and copyable.
           -->
-          <section class="storefront-settings__section">
-            <h6 class="storefront-settings__section-title">
-              {{ 'storefrontSettings.sections.branding' | translate }}
-            </h6>
-            <div class="storefront-settings__assets">
-              @for (key of assetKeys; track key) {
-                <figure
-                  class="storefront-settings__asset"
-                  [attr.data-testid]="'storefront-asset-' + key"
-                >
-                  <div class="storefront-settings__asset-frame">
-                    @if (assetUrl(key); as source) {
-                      <img
-                        [src]="source"
-                        [alt]="'storefrontSettings.assets.' + key + '.alt' | translate"
-                        loading="lazy"
-                        (error)="onAssetLoadError(key)"
-                      />
-                    } @else {
-                      <span
-                        class="storefront-settings__asset-fallback"
-                        [attr.data-testid]="'storefront-asset-fallback-' + key"
+        <section class="storefront-settings__card storefront-settings__wide">
+          <h2 class="storefront-settings__section-title">
+            <i class="ri-image-line" aria-hidden="true"></i>
+            {{ 'storefrontSettings.sections.branding' | translate }}
+          </h2>
+          <div class="storefront-settings__assets">
+            @for (key of assetKeys; track key) {
+              <figure
+                class="storefront-settings__asset"
+                [attr.data-testid]="'storefront-asset-' + key"
+              >
+                <div class="storefront-settings__asset-frame">
+                  @if (assetUrl(key); as source) {
+                    <img
+                      [src]="source"
+                      [alt]="'storefrontSettings.assets.' + key + '.alt' | translate"
+                      loading="lazy"
+                      (error)="onAssetLoadError(key)"
+                    />
+                  } @else {
+                    <span
+                      class="storefront-settings__asset-fallback"
+                      [attr.data-testid]="'storefront-asset-fallback-' + key"
+                    >
+                      <i class="ri-image-line" aria-hidden="true"></i>
+                      <span>{{ 'storefrontSettings.assets.unavailable' | translate }}</span>
+                    </span>
+                  }
+                </div>
+                <figcaption>
+                  <span class="fw-semibold">{{
+                    'storefrontSettings.assets.' + key + '.label' | translate
+                  }}</span>
+                  @if (rawAssetValue(key); as raw) {
+                    @if (assetUrl(key); as href) {
+                      <a
+                        class="storefront-settings__asset-url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        [href]="href"
+                        ><bdi dir="ltr">{{ raw }}</bdi></a
                       >
-                        <i class="ri-image-off-line" aria-hidden="true"></i>
-                        <span>{{ 'storefrontSettings.assets.unavailable' | translate }}</span>
-                      </span>
-                    }
-                  </div>
-                  <figcaption>
-                    <span class="fw-semibold">{{
-                      'storefrontSettings.assets.' + key + '.label' | translate
-                    }}</span>
-                    @if (rawAssetValue(key); as raw) {
-                      @if (assetUrl(key); as href) {
-                        <a
-                          class="storefront-settings__asset-url"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          [href]="href"
-                          ><bdi dir="ltr">{{ raw }}</bdi></a
-                        >
-                      } @else {
-                        <bdi class="storefront-settings__asset-url gray-color" dir="ltr">{{
-                          raw
-                        }}</bdi>
-                      }
                     } @else {
-                      <span class="gray-color">{{
-                        'storefrontSettings.emptyValue' | translate
-                      }}</span>
+                      <bdi class="storefront-settings__asset-url gray-color" dir="ltr">{{
+                        raw
+                      }}</bdi>
                     }
-                  </figcaption>
-                </figure>
-              }
-            </div>
-          </section>
-
-          <!--
-            Tenant-authored CSS. Inert text only: plain interpolation inside a
-            <pre dir="ltr">. Never [style], never [innerHTML], never a <style>
-            element, never an iframe preview. This screen has no preview at all.
-          -->
-          <section class="storefront-settings__section">
-            <h6 class="storefront-settings__section-title">
-              {{ 'storefrontSettings.sections.customCss' | translate }}
-            </h6>
-            <p class="muted-color storefront-settings__note">
-              {{ 'storefrontSettings.customCss.note' | translate }}
-            </p>
-            @if (record.custom_css) {
-              <pre class="storefront-settings__css" dir="ltr" data-testid="storefront-custom-css">{{
-                record.custom_css
-              }}</pre>
-            } @else {
-              <p class="gray-color mb-0" data-testid="storefront-custom-css-empty">
-                {{ 'storefrontSettings.customCss.empty' | translate }}
-              </p>
+                  } @else {
+                    <span class="gray-color">{{
+                      'storefrontSettings.emptyValue' | translate
+                    }}</span>
+                  }
+                </figcaption>
+              </figure>
             }
-          </section>
+          </div>
+        </section>
 
-          <!--
-            `social_links` and `home_config` are untyped `array` casts
-            (StorefrontSettings.php:44-47). No typed editor, no assumed schema —
-            the shared collapsible viewer tolerates any shape.
-          -->
-          <section class="storefront-settings__section">
+        <section class="storefront-settings__card storefront-settings__wide">
+          <h2 class="storefront-settings__section-title">
+            <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+            {{ 'storefrontSettings.sections.advanced' | translate }}
+          </h2>
+          <div class="storefront-settings__advanced">
+            <details class="storefront-settings__disclosure">
+              <summary>
+                {{ 'storefrontSettings.sections.customCss' | translate }}
+                <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+              </summary>
+              <div class="storefront-settings__disclosure-content">
+                <p class="gray-color storefront-settings__note">
+                  {{ 'storefrontSettings.customCss.note' | translate }}
+                </p>
+                @if (record.custom_css) {
+                  <!-- Tenant CSS is displayed as inert text only. -->
+                  <pre
+                    class="storefront-settings__css"
+                    dir="ltr"
+                    data-testid="storefront-custom-css"
+                    >{{ record.custom_css }}</pre>
+                } @else {
+                  <p class="gray-color mb-0" data-testid="storefront-custom-css-empty">
+                    {{ 'storefrontSettings.customCss.empty' | translate }}
+                  </p>
+                }
+              </div>
+            </details>
             <app-json-viewer
               data-testid="storefront-social-links"
               [title]="socialLinksTitle()"
               [data]="record.social_links"
+              icon="ri-links-line"
             />
-          </section>
-
-          <section class="storefront-settings__section">
             <app-json-viewer
               data-testid="storefront-home-config"
               [title]="homeConfigTitle()"
               [data]="record.home_config"
+              icon="ri-layout-line"
             />
-          </section>
-        </div>
-      }
+          </div>
+        </section>
+      </div>
     }
   }
-</app-entity-card>
+}

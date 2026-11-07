@@ -180,6 +180,7 @@ describe('StorefrontSettingsViewerComponent', () => {
       const element = host();
       const block = element.querySelector('[data-testid="storefront-custom-css"]');
 
+      expect(block?.closest('details')?.open).toBe(false);
       expect(block?.tagName).toBe('PRE');
       expect(block?.getAttribute('dir')).toBe('ltr');
       // Interpolated, so the payload is text content and not parsed markup.
