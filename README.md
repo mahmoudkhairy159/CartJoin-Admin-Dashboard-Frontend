@@ -37,6 +37,16 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 - **Shared-component discipline** — detail pages, data tables, filter bars, dialogs and status chips are one component each; pages compose them instead of re-styling
 - **Detail-page pattern** — every entity gets the same fact-card overview + related-tabs anatomy (orders under a product, statement lines under a settlement)
 
+## Try it — demo account
+
+Log in as the platform super-admin against the live API or a locally seeded backend:
+
+| Role | Login (field `identity`) | Password |
+|---|---|---|
+| Super admin | `super.admin` | `Mky@123456` |
+
+The same admin login works on both the deployed dashboard and a fresh `migrate --seed` backend — the seeders create identical accounts (see the [core README's account table](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#try-it--seeded-demo-accounts) for all four guards).
+
 ## Running locally
 
 ```bash
