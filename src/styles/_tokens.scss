@@ -1,35 +1,35 @@
 :root {
-  /* Owner-authorized teal/slate refresh. Tagus geometry is preserved. */
-  --appBrand50: #f0fdfa;
-  --appBrand100: #ccfbf1;
-  --appBrand200: #99f6e4;
-  --appBrand300: #5eead4;
-  --appBrand400: #2dd4bf;
-  --appBrand500: #14b8a6;
-  --appBrand600: #0d9488;
-  --appBrand700: #0f766e;
-  --appBrand800: #115e59;
-  --appBrand900: #134e4a;
-  --appBrand950: #042f2e;
-  --appNeutral50: #f8fafc;
-  --appNeutral100: #f1f5f9;
-  --appNeutral200: #e2e8f0;
-  --appNeutral300: #cbd5e1;
-  --appNeutral400: #94a3b8;
-  --appNeutral500: #64748b;
-  --appNeutral600: #475569;
-  --appNeutral700: #334155;
-  --appNeutral800: #1e293b;
-  --appNeutral900: #0f172a;
-  --appNeutral950: #020617;
+  /* CartJoin colors from the storefront Noir and Ivory themes. */
+  --appBrand50: #faf8f6;
+  --appBrand100: #f3f0ed;
+  --appBrand200: #d8b978;
+  --appBrand300: #c9a665;
+  --appBrand400: #bb9657;
+  --appBrand500: #aa894a;
+  --appBrand600: #9a7b3c;
+  --appBrand700: #86672f;
+  --appBrand800: #735724;
+  --appBrand900: #5a431c;
+  --appBrand950: #302414;
+  --appNeutral50: #faf8f6;
+  --appNeutral100: #f3f0ed;
+  --appNeutral200: #e9e5e0;
+  --appNeutral300: #ded8d1;
+  --appNeutral400: #b9b4aa;
+  --appNeutral500: #7c7870;
+  --appNeutral600: #5a5652;
+  --appNeutral700: #403a34;
+  --appNeutral800: #27231f;
+  --appNeutral900: #181615;
+  --appNeutral950: #0b0b0c;
   --heraBlueColor: var(--appBrand800);
-  --aareRiverColor: #14b8a6;
+  --aareRiverColor: #3e6b4a;
   --blackColor: var(--appNeutral900);
   --paragraphColor: var(--appNeutral600);
   --whiteColor: #ffffff;
   --appCanvasColor: var(--appNeutral100);
-  --appLinkColor: #115e59;
-  --appLinkHoverColor: #134e4a;
+  --appLinkColor: var(--appBrand800);
+  --appLinkHoverColor: var(--appBrand900);
   --appOnPrimaryColor: #ffffff;
   --appMaterialOnPrimaryColor: #ffffff;
   --appMaterialOnErrorColor: #ffffff;
@@ -41,13 +41,13 @@
   --appPrintBorderColor: #e2e2e2;
   --appPrintInsetColor: #f2f2f2;
 
-  --successColor: #15803d;
+  --successColor: #3e6b4a;
   --warningColor: #b45309;
   --dangerColor: #be123c;
   --infoColor: #0369a1;
   --secondaryColor: #475569;
 
-  --appPositiveColor: #08663d;
+  --appPositiveColor: #3e6b4a;
   --appNegativeColor: #9d174d;
   --appNeutralColor: var(--heraBlueColor);
   --appWarningColor: #92400e;
@@ -57,11 +57,11 @@
   --appProgressColor: #5b21b6;
   --appCautionColor: #9a3412;
 
-  --appPositiveSoftColor: rgba(21, 128, 61, 0.1);
+  --appPositiveSoftColor: rgba(62, 107, 74, 0.1);
   --appNegativeSoftColor: rgba(190, 18, 60, 0.1);
-  --appNeutralSoftColor: rgba(17, 94, 89, 0.1);
+  --appNeutralSoftColor: rgba(115, 87, 36, 0.1);
 
-  --appHoverSurfaceColor: rgba(17, 94, 89, 0.05);
+  --appHoverSurfaceColor: rgba(115, 87, 36, 0.05);
 
   --appWarningSoftColor: rgba(245, 158, 11, 0.2);
   --appMutedSoftColor: rgba(71, 85, 105, 0.1);
@@ -69,40 +69,40 @@
   --appProgressSoftColor: rgba(124, 58, 237, 0.12);
   --appCautionSoftColor: rgba(249, 115, 22, 0.16);
 
-  --appNeutralTintColor: rgba(17, 94, 89, 0.04);
+  --appNeutralTintColor: rgba(115, 87, 36, 0.04);
   --appNegativeTintColor: rgba(190, 18, 60, 0.04);
   --appWarningTintColor: rgba(180, 83, 9, 0.1);
 
   --appPrimarySoftColor: var(--appNeutralSoftColor);
-  --appSuccessSoftColor: rgba(21, 128, 61, 0.12);
+  --appSuccessSoftColor: rgba(62, 107, 74, 0.12);
 
   --appHeadingColor: var(--blackColor);
   --appTextColor: var(--paragraphColor);
 
-  --appMutedTextColor: #526278;
+  --appMutedTextColor: #5a5652;
   --appOnAccentColor: var(--whiteColor);
 
   --appInactiveIconColor: var(--appControlBorderColor);
 
-  --appAccentFillColor: #115e59;
-  --appAccentHoverFillColor: #134e4a;
+  --appAccentFillColor: var(--appBrand800);
+  --appAccentHoverFillColor: var(--appBrand900);
 
   --appRequiredMarkerColor: #9d174d;
 
-  --appSurfaceColor: var(--whiteColor);
-  --appElevatedSurfaceColor: var(--whiteColor);
-  --appControlSurfaceColor: var(--whiteColor);
-  --appMutedSurfaceColor: #f1f5f9;
-  --appMutedFillColor: #eef2f6;
-  --appTintSurfaceColor: #f0fdfa;
-  --appTintFillColor: #f8fafc;
+  --appSurfaceColor: #faf8f6;
+  --appElevatedSurfaceColor: #faf8f6;
+  --appControlSurfaceColor: #faf8f6;
+  --appMutedSurfaceColor: #f3f0ed;
+  --appMutedFillColor: #e9e5e0;
+  --appTintSurfaceColor: #f3f0ed;
+  --appTintFillColor: #faf8f6;
 
   --appRaisedSurfaceColor: var(--appTintSurfaceColor);
 
-  --appBorderColor: #d8e1eb;
-  --appHairlineColor: #f0fdfa;
-  --appControlBorderColor: #718096;
-  --appSubtleBorderColor: rgba(17, 94, 89, 0.16);
+  --appBorderColor: #ded8d1;
+  --appHairlineColor: #e9e5e0;
+  --appControlBorderColor: #84796b;
+  --appSubtleBorderColor: rgba(115, 87, 36, 0.16);
 
   --appActionBarBorderColor: var(--appBorderColor);
 
@@ -114,18 +114,18 @@
   --appRadiusBadge: 4px;
   --appRadiusPill: 30px;
 
-  --appCardShadow: 0 4px 20px rgba(17, 94, 89, 0.07);
-  --appHoverShadow: 0 10px 30px rgba(17, 94, 89, 0.08);
-  --appAccentShadow: 0 6px 14px -6px rgba(17, 94, 89, 0.55);
+  --appCardShadow: 0 4px 20px rgba(115, 87, 36, 0.07);
+  --appHoverShadow: 0 10px 30px rgba(115, 87, 36, 0.08);
+  --appAccentShadow: 0 6px 14px -6px rgba(115, 87, 36, 0.55);
   --appOverlayShadow: 0 24px 60px -12px rgba(22, 26, 46, 0.28);
 
   --appScrimColor: rgba(20, 23, 28, 0.45);
 
-  --appFocusRingColor: #115e59;
+  --appFocusRingColor: var(--heraBlueColor);
   --appFocusRingWidth: 2px;
   --appHeroGradient:
-    radial-gradient(circle at 85% 15%, rgba(17, 94, 89, 0.16), transparent 34%),
-    linear-gradient(135deg, rgba(153, 246, 228, 0.14), var(--whiteColor) 55%);
+    radial-gradient(circle at 85% 15%, rgba(154, 123, 60, 0.16), transparent 34%),
+    linear-gradient(135deg, rgba(216, 185, 120, 0.14), var(--appSurfaceColor) 55%);
 
   --app-bp-xs: 480px;
   --app-bp-sm: 575px;
@@ -149,24 +149,24 @@ $app-bp-wide: 1600px;
 body.dark-theme,
 .dark-header,
 .dark-sidebar {
-  --appCanvasColor: #0b1320;
-  --appMaterialOnPrimaryColor: var(--appBrand950);
+  --appCanvasColor: #0b0b0c;
+  --appMaterialOnPrimaryColor: var(--appNeutral950);
   --appMaterialOnErrorColor: var(--appNeutral950);
-  --blackColor: #f1f5f9;
-  --appLinkColor: #99f6e4;
-  --appLinkHoverColor: #ccfbf1;
-  --successColor: #5eead4;
+  --blackColor: #f2efe9;
+  --appLinkColor: var(--appBrand200);
+  --appLinkHoverColor: #f2efe9;
+  --successColor: #8fb89a;
   --warningColor: #fbbf24;
   --dangerColor: #fda4af;
-  --secondaryColor: #b6c4d5;
-  --appPositiveColor: var(--aareRiverColor);
+  --secondaryColor: #b9b4aa;
+  --appPositiveColor: #8fb89a;
 
   --appNegativeColor: #fda4af;
 
-  --appNeutralColor: #99f6e4;
+  --appNeutralColor: var(--heraBlueColor);
   --appRequiredMarkerColor: #fda4af;
 
-  --heraBlueColor: #99f6e4;
+  --heraBlueColor: var(--appBrand200);
 
   --appWarningColor: #fbbf24;
 
@@ -176,51 +176,51 @@ body.dark-theme,
 
   --infoColor: #7dd3fc;
 
-  --appMutedColor: #b6c4d5;
+  --appMutedColor: #b9b4aa;
 
-  --paragraphColor: #b6c4d5;
+  --paragraphColor: #b9b4aa;
 
   --appNegativeSoftColor: rgba(251, 113, 133, 0.16);
-  --appNeutralSoftColor: rgba(153, 246, 228, 0.16);
+  --appNeutralSoftColor: rgba(216, 185, 120, 0.16);
   --appHoverSurfaceColor: rgba(255, 255, 255, 0.04);
-  --appPositiveSoftColor: rgba(20, 184, 166, 0.14);
+  --appPositiveSoftColor: rgba(143, 184, 154, 0.14);
   --appWarningSoftColor: rgba(251, 191, 36, 0.18);
   --appMutedSoftColor: rgba(255, 255, 255, 0.08);
   --appInfoSoftColor: rgba(56, 189, 248, 0.16);
   --appProgressSoftColor: rgba(168, 85, 247, 0.2);
   --appCautionSoftColor: rgba(249, 115, 22, 0.18);
-  --appSuccessSoftColor: rgba(20, 184, 166, 0.14);
+  --appSuccessSoftColor: rgba(143, 184, 154, 0.14);
   --appNeutralTintColor: rgba(255, 255, 255, 0.03);
   --appNegativeTintColor: rgba(251, 113, 133, 0.16);
   --appWarningTintColor: rgba(251, 191, 36, 0.18);
 
-  --appHeadingColor: #f1f5f9;
-  --appTextColor: #d5deea;
-  --appMutedTextColor: #b6c4d5;
+  --appHeadingColor: #f2efe9;
+  --appTextColor: #b9b4aa;
+  --appMutedTextColor: #b9b4aa;
   --appInactiveIconColor: rgba(255, 255, 255, 0.25);
 
-  --appSurfaceColor: #111c2b;
-  --appElevatedSurfaceColor: #1e293b;
-  --appControlSurfaceColor: #1e293b;
-  --appMutedSurfaceColor: #1e293b;
-  --appMutedFillColor: #1a2636;
-  --appTintSurfaceColor: #172334;
-  --appTintFillColor: #172334;
+  --appSurfaceColor: #151517;
+  --appElevatedSurfaceColor: #1b1b1e;
+  --appControlSurfaceColor: #1b1b1e;
+  --appMutedSurfaceColor: #1b1b1e;
+  --appMutedFillColor: #1b1b1e;
+  --appTintSurfaceColor: #151517;
+  --appTintFillColor: #1b1b1e;
   --appRaisedSurfaceColor: var(--appElevatedSurfaceColor);
 
-  --appBorderColor: rgba(255, 255, 255, 0.08);
+  --appBorderColor: rgba(242, 239, 233, 0.12);
   --appHairlineColor: rgba(255, 255, 255, 0.06);
-  --appControlBorderColor: #7b8ba2;
+  --appControlBorderColor: #7c7870;
   --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
   --appActionBarBorderColor: var(--appControlBorderColor);
 
   --appCardShadow: none;
   --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-  --appAccentShadow: 0 6px 14px -6px rgba(17, 94, 89, 0.4);
+  --appAccentShadow: 0 6px 14px -6px rgba(216, 185, 120, 0.4);
   --appOverlayShadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
   --appScrimColor: rgba(0, 0, 0, 0.6);
-  --appFocusRingColor: #99f6e4;
+  --appFocusRingColor: var(--heraBlueColor);
   --appHeroGradient:
-    radial-gradient(circle at 85% 15%, rgba(17, 94, 89, 0.12), transparent 34%),
-    linear-gradient(135deg, rgba(153, 246, 228, 0.16), #111c2b 55%);
+    radial-gradient(circle at 85% 15%, rgba(154, 123, 60, 0.12), transparent 34%),
+    linear-gradient(135deg, rgba(216, 185, 120, 0.16), var(--appSurfaceColor) 55%);
 }
