@@ -41,9 +41,9 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 
 Log in as the platform super-admin at the [live dashboard](https://admin-cart-join.mahmoud-khairy.com) or against a locally seeded backend.
 
-**Super admin**
-- email/username: `demo.admin`
-- password: `Cartjoin@12345`
+| App | Demo email | Password |
+|---|---|---|
+| Admin dashboard | `demo.admin@cartjoin.test` | `Cartjoin@12345` |
 
 The same account works on both — a fresh `migrate --seed` backend creates identical accounts (see the [core README](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#try-it--seeded-demo-accounts) for the other guards: tenant, vendor, customer).
 
