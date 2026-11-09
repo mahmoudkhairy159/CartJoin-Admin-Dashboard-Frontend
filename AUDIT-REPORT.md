@@ -37,7 +37,7 @@ Effort: S ≤ ½ day · M ≤ 2 days · L > 2 days. Categories: (a) duplication,
 ### Critical
 
 **C1 — Committed Google Maps API key (f. security).**
-`src/environments/environment.ts:15` and `src/environments/environment.development.ts` both commit a real key (`AIzaSy…`), despite the production file's own comment saying "While it is empty the picker falls back…". Anyone with repo access has the key; git history retains it even after removal.
+`src/environments/environment.ts:15` and `src/environments/environment.development.ts` both committed a real key (now removed from the env files; see commit baa67dd), despite the production file's own comment saying "While it is empty the picker falls back…". Anyone with repo access has the key; git history retains it even after removal.
 _Fix:_ rotate the key in GCP (**user action — required**), restrict the replacement by HTTP referrer, empty the committed default, and supply the dev value via a git-ignored local override (the lat/lng fallback already works). Effort **S** + rotation.
 
 ### High
