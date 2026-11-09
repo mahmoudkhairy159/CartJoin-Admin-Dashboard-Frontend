@@ -52,9 +52,9 @@ npm start
 
 Open `http://localhost:4200/auth/login` and sign in.
 
-| Login | Password |
+| Email | Password |
 | --- | --- |
-| `demo.admin` | `Cartjoin@12345` |
+| `demo.admin@cartjoin.test` | `Cartjoin@12345` |
 
 Open the tenants or vendors list to explore the seeded marketplace.
 
