@@ -75,13 +75,7 @@ const MOBILE_BREAKPOINT = 767;
     >
       <div class="logo bg-white">
         <a routerLink="/dashboard" class="logo-link d-flex align-items-center">
-          <span class="logo-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false">
-              <path d="M12 2 2 7l10 5 10-5-10-5Z" />
-              <path d="M2 12l10 5 10-5" opacity="0.7" />
-              <path d="M2 17l10 5 10-5" opacity="0.4" />
-            </svg>
-          </span>
+          <img class="logo-mark" src="cartjoin-mark.svg" width="30" height="30" alt="" />
           <span class="logo-text">{{ 'nav.brand' | translate }}</span>
         </a>
       </div>
@@ -201,34 +195,14 @@ const MOBILE_BREAKPOINT = 767;
       overscroll-behavior: contain;
     }
 
-    /*
-     * Tagus's logo is an <img>; our brand is an inline SVG mark, sized to the
-     * same 30px slot with Tagus's primary color. Gap replaces physical
-     * margin-left/right so LTR and RTL keep the same icon↔wordmark spacing.
-     */
     .logo-link {
       gap: 10px;
       min-width: 0;
     }
 
     .logo-mark {
-      display: inline-grid;
-      width: 30px;
-      height: 30px;
       flex: 0 0 auto;
-      place-items: center;
-      color: var(--heraBlueColor);
       margin: 0 !important;
-    }
-
-    .logo-mark svg {
-      width: 26px;
-      height: 26px;
-      fill: none;
-      stroke: currentcolor;
-      stroke-width: 1.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
     }
 
     /*
