@@ -133,14 +133,17 @@ export class DataTableActionsDirective {}
                 mat-sort-header
                 scope="col"
                 [disabled]="!isSortable(column)"
-                [class.app-datatable__cell--end]="column.align === 'end'"
+                [class.app-datatable__cell--end]="column.align === 'end' || isMoneyColumn(column)"
               >
                 {{ column.header }}
               </th>
               <td
                 mat-cell
+                [class.app-money]="isMoneyColumn(column)"
+                [class.app-order-reference]="isReferenceColumn(column)"
+                [class.app-reference--muted]="isIdFallback(column, row)"
                 *matCellDef="let row"
-                [class.app-datatable__cell--end]="column.align === 'end'"
+                [class.app-datatable__cell--end]="column.align === 'end' || isMoneyColumn(column)"
               >
                 @if (column.reference?.(row); as reference) {
                   <app-entity-link
@@ -200,7 +203,12 @@ export class DataTableActionsDirective {}
               @for (column of columns(); track column.key) {
                 <div>
                   <span class="tagus-table-card-label">{{ column.header }}</span>
-                  <span class="tagus-table-card-value">
+                  <span
+                    class="tagus-table-card-value"
+                    [class.app-money]="isMoneyColumn(column)"
+                    [class.app-order-reference]="isReferenceColumn(column)"
+                    [class.app-reference--muted]="isIdFallback(column, row)"
+                  >
                     @if (column.reference?.(row); as reference) {
                       <app-entity-link
                         [type]="reference.type"
@@ -394,6 +402,26 @@ export class DataTableComponent<T extends object> {
     this.sortChange.emit({ field: sort.active, direction: sort.direction });
   }
 
+  /** Presentation roles shared by the existing desktop and mobile columns. */
+  isMoneyColumn(column: DataTableColumn<T>): boolean {
+    return /^(?:amount|price|balance|revenue|subtotal|(?:\w+_)?(?:amount|price|balance)|(?:grand|line|tax|shipping|discount)_total)$/.test(
+      column.key,
+    );
+  }
+
+  isReferenceColumn(column: DataTableColumn<T>): boolean {
+    return (
+      !!column.reference ||
+      /^(?:id|\w+_id|(?:order|invoice|settlement|payout|return|refund|tracking)_number|(?:transaction|transfer)_reference)$/.test(
+        column.key,
+      )
+    );
+  }
+
+  isIdFallback(column: DataTableColumn<T>, row: T): boolean {
+    return /^#\d+$/.test(String(this.value(row, column)).trim());
+  }
+
   isSortable(column: DataTableColumn<T>): boolean {
     return this.sortableColumns().includes(column.key);
   }
@@ -413,7 +441,14 @@ export class DataTableComponent<T extends object> {
    * `#id` fallback when the payload has no display name.
    */
   referenceName(column: DataTableColumn<T>, row: T): string | null | undefined {
-    return column.referenceName ? (column.referenceName(row) ?? null) : undefined;
+    if (column.referenceName) return column.referenceName(row) ?? null;
+    if (this.cellTemplate(column)) return undefined;
+    const reference = column.reference?.(row);
+    const value = String(this.value(row, column)).trim();
+    return reference?.id != null &&
+      (!value || value === String(reference.id) || value === `#${reference.id}`)
+      ? null
+      : undefined;
   }
 
   cellTemplate(column: DataTableColumn<T>): TemplateRef<DataTableCellContext> | null {

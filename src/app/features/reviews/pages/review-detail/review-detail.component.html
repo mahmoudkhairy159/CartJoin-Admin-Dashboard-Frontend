@@ -24,6 +24,7 @@
       detailPageHeader
       [title]="title()"
       [subtitle]="subtitle()"
+      [subtitleReference]="{ type: 'review', id: current.id }"
       icon="ri-chat-quote-line"
     >
       <ng-container detailHeaderChips>
@@ -283,7 +284,7 @@
                   </span>
                 }
                 <small class="review-detail__image-caption">
-                  <bdi dir="ltr">#{{ image.id }}</bdi>
+                  <bdi dir="ltr" class="app-reference--muted">#{{ image.id }}</bdi>
                 </small>
               </li>
             }

@@ -47,10 +47,9 @@
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
-  transition:
-    background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    color var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .seo-meta__pager-button:hover:not(:disabled),
@@ -71,7 +70,7 @@
 
 .seo-meta__pager-position {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--appHeadingColor);
 }
 

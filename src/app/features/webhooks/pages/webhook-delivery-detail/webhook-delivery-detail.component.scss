@@ -5,12 +5,12 @@
 .webhook-delivery-detail__content {
   display: grid;
   gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
 .webhook-delivery-detail__id {
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0;
   word-break: break-all;
 }
 

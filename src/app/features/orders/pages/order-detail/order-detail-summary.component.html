@@ -3,7 +3,7 @@
   <div class="app-summary-strip__fact">
     <dt>{{ 'orders.detail.amounts.grandTotal' | translate }}</dt>
     <dd>
-      <bdi dir="ltr">{{ current.grand_total }}</bdi>
+      <bdi dir="ltr" class="app-money">{{ current.grand_total }}</bdi>
     </dd>
   </div>
   <div class="app-summary-strip__fact">
@@ -16,7 +16,7 @@
     <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
     <dd>
       <!-- DECIMAL string, rendered verbatim — never parsed. -->
-      <bdi dir="ltr">{{ current.refunded_total ?? emptyValue() }}</bdi>
+      <bdi dir="ltr" class="app-money">{{ current.refunded_total ?? emptyValue() }}</bdi>
     </dd>
   </div>
 </app-summary-strip>

@@ -75,6 +75,26 @@ describe('CouponFormComponent', () => {
     fixture.detectChanges();
   });
 
+  it('uses embedded restriction names even when the current lookup page is empty', async () => {
+    api.show.mockReturnValueOnce(
+      of({
+        ...coupon(),
+        restricted_products: [
+          { id: 1, name: 'Receipt printer' },
+          { id: 2, name: 'Counter display' },
+        ],
+        restricted_categories: [{ id: 3, name: 'Shop supplies' }],
+      }),
+    );
+    await enterEditMode();
+    const chips = fixture.nativeElement.querySelectorAll('.entity-multi-picker__chip bdi');
+    expect(Array.from(chips, (chip) => (chip as HTMLElement).textContent?.trim())).toEqual([
+      'Receipt printer',
+      'Counter display',
+      'Shop supplies',
+    ]);
+  });
+
   it('blocks a percentage over 100 client-side before any request', () => {
     const component = fixture.componentInstance;
     component.form.patchValue({

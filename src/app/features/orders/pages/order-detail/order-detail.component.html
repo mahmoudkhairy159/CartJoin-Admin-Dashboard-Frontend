@@ -13,6 +13,7 @@
 >
   @if (record(); as current) {
     <app-detail-header
+      class="app-reference-header"
       detailPageHeader
       [title]="title()"
       [subtitle]="customerName(current)"
@@ -122,7 +123,7 @@
                     <div>
                       <dt>{{ 'orders.columns.orderNumber' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr">{{ current.order_number }}</bdi>
+                        <bdi dir="ltr" class="app-order-reference">{{ current.order_number }}</bdi>
                       </dd>
                     </div>
                     <!--
@@ -212,7 +213,9 @@
                       <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
                       <dd>
                         <!-- DECIMAL string, rendered verbatim — never parsed. -->
-                        <bdi dir="ltr">{{ current.refunded_total ?? emptyValue() }}</bdi>
+                        <bdi dir="ltr" class="app-money">{{
+                          current.refunded_total ?? emptyValue()
+                        }}</bdi>
                       </dd>
                     </div>
                   </ng-container>

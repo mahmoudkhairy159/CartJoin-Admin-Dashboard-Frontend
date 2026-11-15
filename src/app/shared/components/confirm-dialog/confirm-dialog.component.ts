@@ -7,6 +7,7 @@ import {
   MatDialogContent,
   MatDialogRef,
 } from '@angular/material/dialog';
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TranslatePipe } from '@ngx-translate/core';
 
 export interface ConfirmDialogData {
@@ -35,6 +36,7 @@ export interface ConfirmDialogData {
     MatDialogContent,
     MatDialogActions,
     TranslatePipe,
+    BidiTranslateComponent,
   ],
   template: `
     <app-dialog-shell
@@ -46,7 +48,7 @@ export interface ConfirmDialogData {
       [tone]="data.destructive ? 'danger' : 'default'"
     >
       <div mat-dialog-content>
-        <p class="mb-0">{{ data.body | translate: data.bodyParams }}</p>
+        <p class="mb-0"><app-bidi-translate [key]="data.body" [params]="data.bodyParams" /></p>
       </div>
 
       <mat-dialog-actions align="end">

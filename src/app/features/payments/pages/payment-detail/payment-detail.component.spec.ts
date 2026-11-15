@@ -11,6 +11,10 @@ import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
 import { PaymentIntentStatus } from '@domain/enums/payment-intent-status';
 import { RefundStatus } from '@domain/enums/refund-status';
 import { Payment } from '@domain/models/payment.model';
+import { PAYMENT_PERMISSIONS } from '../../payments.permissions';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
+import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
+import { signInWith } from '../../../../../testing/session.stub';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { PaymentsApiService } from '../../services/payments-api.service';
@@ -60,6 +64,48 @@ describe('PaymentDetailComponent', () => {
     expect(host.textContent).toContain('SEED-TXN-1');
     expect(host.textContent).toContain('440.20');
     expect(host.textContent).toContain('SEED-034-004');
+  });
+
+  it('links the readable transaction and umbrella invoice in the header', () => {
+    configure('9002', of(invoiceLevelRow()));
+    signInWith([PAYMENT_PERMISSIONS.show, INVOICE_PERMISSIONS.show]);
+    fixture.detectChanges();
+    const header = (fixture.nativeElement as HTMLElement).querySelector('app-detail-header');
+
+    expect(header?.querySelector('a[href="/payments/9002"]')?.textContent).toContain('SEED-TXN-1');
+    expect(header?.querySelector('a[href="/invoices/88"]')?.textContent).toContain('INV-2026-0042');
+    expect(header?.querySelector('a[href^="/orders/"]')).toBeNull();
+  });
+
+  it('keeps missing payment, order and refund names as quiet references and uses the currency code', () => {
+    configure(
+      '9001',
+      of({
+        ...enrichedRow(),
+        provider_transaction_id: ' ',
+        order: null,
+        invoice_id: 88,
+        invoice: { id: 88, invoice_number: 'INV-2026-0042' },
+        currency: { id: 1, name: '', code: 'EGP', symbol: null },
+      }),
+    );
+    signInWith([PAYMENT_PERMISSIONS.show, ORDER_PERMISSIONS.show]);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(
+      host.querySelector('app-detail-header a[href="/payments/9001"] .app-entity-label__id')
+        ?.textContent,
+    ).toBe('#9001');
+    expect(
+      host.querySelector('app-detail-header a[href="/orders/367"] .app-reference--muted')
+        ?.textContent,
+    ).toBe('#367');
+    expect(
+      host.querySelector('[data-testid="payment-overview-refunds"] .app-entity-label__id')
+        ?.textContent,
+    ).toBe('#21');
+    expect(fixture.componentInstance.currencyName(fixture.componentInstance.record()!)).toBe('EGP');
   });
 
   it('renders a neutral not-found state for 404 — never a logout', async () => {
@@ -151,7 +197,7 @@ describe('PaymentDetailComponent', () => {
     it('still offers the payment-scoped refunds tab with no owning order', () => {
       configure('9002', of(invoiceLevelRow()));
 
-      expect(fixture.componentInstance.subtitle()).toBe('payments.invoiceLevel');
+      expect(fixture.componentInstance.subtitle()).toBe('INV-2026-0042');
       expect(fixture.componentInstance.orderNumber(invoiceLevelRow())).toBe(
         'payments.invoiceLevel',
       );

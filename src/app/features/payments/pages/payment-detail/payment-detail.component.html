@@ -15,7 +15,15 @@
     <app-detail-header
       detailPageHeader
       [title]="title()"
+      [titleReference]="{ type: 'payment', id: current.id }"
       [subtitle]="subtitle()"
+      [subtitleReference]="
+        current.order_id
+          ? { type: 'order', id: current.order_id }
+          : current.invoice_id
+            ? { type: 'invoice', id: current.invoice_id }
+            : null
+      "
       icon="ri-bank-card-line"
     >
       <ng-container detailHeaderChips>
@@ -57,9 +65,6 @@
           [compact]="true"
           [tableLabel]="'payments.detail.settledOrders.title' | translate"
         >
-          <ng-template appDataTableCell="order_number" let-row>
-            <bdi dir="ltr">{{ row.order_number ?? '#' + row.id }}</bdi>
-          </ng-template>
           <ng-template appDataTableCell="status" let-row>
             @if (row.status) {
               <app-status-chip
@@ -94,7 +99,7 @@
           </ng-template>
           <!-- DECIMAL strings, rendered verbatim — never parsed. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="payment-detail__amount">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="app-money payment-detail__amount">{{ row.grand_total }}</bdi>
           </ng-template>
         </app-data-table>
       } @else {
@@ -113,9 +118,6 @@
           [compact]="true"
           [tableLabel]="'payments.detail.refunds.title' | translate"
         >
-          <ng-template appDataTableCell="id" let-row>
-            <bdi dir="ltr">#{{ row.id }}</bdi>
-          </ng-template>
           <ng-template appDataTableCell="status" let-row>
             @if (row.status !== null && row.status !== undefined) {
               <app-status-chip
@@ -128,7 +130,7 @@
             }
           </ng-template>
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="payment-detail__amount">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="app-money payment-detail__amount">{{ row.amount }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="created_at" let-row>
             <bdi dir="ltr"
@@ -151,12 +153,14 @@
                 <!-- A. KPI row — money is string-concatenated, counts stringified. -->
                 <div class="payment-detail__tiles" data-testid="payment-detail-kpis">
                   <app-stat-card
+                    money
                     icon="ri-money-dollar-circle-line"
                     [label]="'payments.detail.kpis.charged' | translate"
                     [value]="money(current, current.amount)"
                     [hint]="'payments.detail.kpis.chargedHint' | translate"
                   />
                   <app-stat-card
+                    money
                     icon="ri-arrow-go-back-line"
                     tone="warning"
                     [label]="'payments.detail.kpis.refunded' | translate"
@@ -164,6 +168,7 @@
                     [hint]="'payments.detail.kpis.refundedHint' | translate"
                   />
                   <app-stat-card
+                    money
                     icon="ri-safe-2-line"
                     tone="success"
                     [label]="'payments.detail.kpis.netRetained' | translate"
@@ -188,21 +193,25 @@
                     <div>
                       <dt>{{ 'payments.columns.amount' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr" class="payment-detail__amount">{{ current.amount }}</bdi>
+                        <bdi dir="ltr" class="app-money payment-detail__amount">{{
+                          current.amount
+                        }}</bdi>
                       </dd>
                     </div>
                     <div>
                       <dt>{{ 'payments.columns.refundedAmount' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr">{{ current.refunded_amount }}</bdi>
+                        <bdi dir="ltr" class="app-money">{{ current.refunded_amount }}</bdi>
                       </dd>
                     </div>
                     <div>
                       <dt>{{ 'payments.columns.currency' | translate }}</dt>
                       <dd>
-                        <app-entity-link type="currency" [id]="current.currency_id">
-                          <bdi dir="auto">{{ currencyName(current) }}</bdi>
-                        </app-entity-link>
+                        <app-entity-link
+                          type="currency"
+                          [id]="current.currency_id"
+                          [name]="currencyName(current)"
+                        />
                       </dd>
                     </div>
                     <div>
@@ -234,7 +243,12 @@
                       <div>
                         <dt>{{ 'payments.detail.intent.reference' | translate }}</dt>
                         <dd>
-                          <bdi dir="ltr">{{ intent.provider_intent_id ?? '#' + intent.id }}</bdi>
+                          <bdi
+                            dir="ltr"
+                            class="app-reference"
+                            [class.app-reference--muted]="!intent.provider_intent_id"
+                            >{{ intent.provider_intent_id ?? '#' + intent.id }}</bdi
+                          >
                         </dd>
                       </div>
                       <div>
@@ -378,7 +392,7 @@
                   <dd>
                     @if (current.invoice_id) {
                       <app-entity-link type="invoice" [id]="current.invoice_id">
-                        <bdi dir="ltr">{{
+                        <bdi dir="ltr" class="app-order-reference">{{
                           current.invoice?.invoice_number ?? '#' + current.invoice_id
                         }}</bdi>
                       </app-entity-link>

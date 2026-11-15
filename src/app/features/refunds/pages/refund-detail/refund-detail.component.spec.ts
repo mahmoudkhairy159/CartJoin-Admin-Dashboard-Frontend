@@ -186,8 +186,10 @@ describe('RefundDetailComponent', () => {
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelector('.app-money')?.textContent).toBe('220.10');
-    expect(host.querySelector('.app-money-suffix')?.textContent).toBe('EGP');
+    expect(host.querySelector('.app-money')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '220.10 EGP',
+    );
+    expect(host.querySelector('.app-money__currency')?.textContent).toBe('EGP');
     expect(fixture.componentInstance.currencyCode(refundRow())).toBeNull();
     expect(fixture.componentInstance.currencyCode(refundRow({ currency_id: 77 }))).toBeNull();
   });
@@ -202,6 +204,9 @@ describe('RefundDetailComponent', () => {
     expect(host.textContent).toContain('payments.provider.bankTransfer');
     expect(host.textContent).not.toContain('bank_transfer');
     expect(host.textContent).toContain('txn-9f3a');
+    expect(
+      host.querySelector('app-entity-link[type="payment"] .app-entity-label > bdi')?.textContent,
+    ).toBe('txn-9f3a');
     // The order id survives only as the muted secondary reference of the
     // shared name+ID treatment — readable number first.
     expect(host.textContent).toContain('#367');

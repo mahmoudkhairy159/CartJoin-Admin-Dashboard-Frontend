@@ -18,16 +18,15 @@
 }
 
 .user-group-list__name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Descriptions are free text and can be long; keep the row height stable
    without truncating the value out of reach of a screen reader. */
 .user-group-list__description {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   overflow: hidden;
   max-inline-size: 32ch;
   color: var(--paragraphColor);

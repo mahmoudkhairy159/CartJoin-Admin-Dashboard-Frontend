@@ -53,7 +53,7 @@ export function cmsPageStatusLabels(i18n: I18nService): Record<CmsPageStatus, st
 export function cmsPageStatusVariant(status: CmsPageStatus | null): StatusChipVariant {
   switch (status) {
     case CmsPageStatus.DRAFT:
-      return 'warning';
+      return 'muted';
     case CmsPageStatus.PUBLISHED:
       return 'success';
     case CmsPageStatus.ARCHIVED:
@@ -63,24 +63,13 @@ export function cmsPageStatusVariant(status: CmsPageStatus | null): StatusChipVa
   }
 }
 
-/**
- * The three block formats are not equally consequential, so the column no
- * longer paints them all cobalt:
- *
- * - `HTML`     -> `caution`  — raw markup is the injection-risk format; the
- *                             one an operator should notice in a list.
- * - `MARKDOWN` -> `info`     — structured but sanitised on render.
- * - `TEXT`     -> `neutral`  — plain informational, the inert default.
- *
- * `warning` is avoided next to `caution` (adjacent hues in both themes), and
- * an unrecognised value falls to `muted` rather than implying a format.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function contentBlockTypeVariant(type: ContentBlockType | null): StatusChipVariant {
   switch (type) {
     case ContentBlockType.HTML:
-      return 'caution';
+      return 'neutral';
     case ContentBlockType.MARKDOWN:
-      return 'info';
+      return 'neutral';
     case ContentBlockType.TEXT:
       return 'neutral';
     default:

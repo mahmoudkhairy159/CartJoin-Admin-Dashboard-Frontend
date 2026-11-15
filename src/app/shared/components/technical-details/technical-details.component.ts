@@ -44,7 +44,7 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
       padding: 16px 20px;
       cursor: pointer;
       color: var(--appHeadingColor);
-      font-weight: 600;
+      font-weight: 500;
       overflow-wrap: anywhere;
     }
     summary i {

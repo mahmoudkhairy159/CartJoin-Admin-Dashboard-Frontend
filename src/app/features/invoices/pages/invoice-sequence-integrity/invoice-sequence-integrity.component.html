@@ -38,9 +38,16 @@
     />
   } @else if (rows().length > 0) {
     <p class="invoice-sequences__summary" data-testid="invoice-sequences-summary">
-      <span>{{ 'invoices.sequences.summary.total' | translate: { count: rows().length } }}</span>
+      <span
+        ><app-bidi-translate
+          key="invoices.sequences.summary.total"
+          [params]="{ count: rows().length }"
+      /></span>
       <span class="invoice-sequences__summary-gaps">
-        {{ 'invoices.sequences.summary.gaps' | translate: { count: gapCount() } }}
+        <app-bidi-translate
+          key="invoices.sequences.summary.gaps"
+          [params]="{ count: gapCount() }"
+        />
       </span>
     </p>
 
@@ -74,7 +81,9 @@
       icon="ri-filter-off-line"
       [title]="'invoices.sequences.filteredEmpty.title' | translate"
       [description]="'invoices.sequences.filteredEmpty.description' | translate"
-      [actionLabel]="tenantScopeLocked() ? null : ('invoices.sequences.filteredEmpty.action' | translate)"
+      [actionLabel]="
+        tenantScopeLocked() ? null : ('invoices.sequences.filteredEmpty.action' | translate)
+      "
       (action)="clearTenant()"
     />
   } @else {

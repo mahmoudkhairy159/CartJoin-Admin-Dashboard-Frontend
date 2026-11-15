@@ -27,23 +27,27 @@ interface Crumb {
   standalone: true,
   imports: [RouterLink, TranslatePipe],
   template: `
-    <div class="breadcrumb-card mb-25 d-md-flex align-items-center justify-content-space-between">
-      <h5 class="mb-0">{{ title() | translate }}</h5>
-      <ol class="breadcrumb mb-0 ps-0">
-        <li class="breadcrumb-item">
-          <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
-        </li>
-        @for (crumb of crumbs(); track crumb.path) {
-          <li class="breadcrumb-item" [class.active]="crumb.active">
-            @if (crumb.active) {
-              {{ crumb.label | translate }}
-            } @else {
-              <a [routerLink]="crumb.path">{{ crumb.label | translate }}</a>
+    @if (title() !== 'page.dashboard.title') {
+      <div class="breadcrumb-card mb-25 app-page-heading">
+        <h5 class="mb-0">{{ title() | translate }}</h5>
+        @if (hasCrumbs()) {
+          <ol class="breadcrumb mb-0 ps-0">
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
+            </li>
+            @for (crumb of crumbs(); track crumb.path) {
+              <li class="breadcrumb-item" [class.active]="crumb.active">
+                @if (crumb.active) {
+                  {{ crumb.label | translate }}
+                } @else {
+                  <a [routerLink]="crumb.path">{{ crumb.label | translate }}</a>
+                }
+              </li>
             }
-          </li>
+          </ol>
         }
-      </ol>
-    </div>
+      </div>
+    }
   `,
 })
 export class PageHeaderComponent {
@@ -85,6 +89,7 @@ export class PageHeaderComponent {
     }
 
     const last = crumbs.length ? crumbs[crumbs.length - 1] : null;
+    this.titleSignal.set('page.dashboard.title');
     if (last) {
       crumbs[crumbs.length - 1] = { ...last, active: true };
       this.titleSignal.set(last.label);

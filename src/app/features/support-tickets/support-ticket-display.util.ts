@@ -40,7 +40,7 @@ export function supportTicketPriorityLabels(
   };
 }
 
-/** Submitted waits (amber), reviewing is being worked (violet), resolved is green, rejected rose. */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function supportTicketStatusVariant(
   status: SupportTicketStatus | null | undefined,
 ): StatusChipVariant {
@@ -48,7 +48,7 @@ export function supportTicketStatusVariant(
     case SupportTicketStatus.SUBMITTED:
       return 'warning';
     case SupportTicketStatus.REVIEWING:
-      return 'progress';
+      return 'warning';
     case SupportTicketStatus.RESOLVED:
       return 'success';
     case SupportTicketStatus.REJECTED:
@@ -58,15 +58,7 @@ export function supportTicketStatusVariant(
   }
 }
 
-/**
- * A four-step ramp: low gray, normal cobalt, high amber, urgent rose — so
- * the queue sorts visually by heat without every row being red.
- *
- * HIGH is `warning` (amber) rather than `caution` (orange): orange beside the
- * rose of URGENT is close to indistinguishable on the dark palette, and the
- * top two rungs of a severity ramp have to differ in hue, not only lightness.
- * Nothing adjacent uses `warning`, so no two rungs collide.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function supportTicketPriorityVariant(
   priority: SupportTicketPriority | null | undefined,
 ): StatusChipVariant {

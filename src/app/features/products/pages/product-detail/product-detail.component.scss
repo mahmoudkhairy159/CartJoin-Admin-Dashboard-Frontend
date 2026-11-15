@@ -10,11 +10,11 @@
   align-items: center;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: 20px;
+  border-radius: 12px;
   background: rgba(247, 181, 57, 0.15);
   color: var(--appWarningColor);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Gallery: primary-first thumbnails with a badge on the cover shot. */
@@ -27,7 +27,7 @@
 .product-detail__gallery-item {
   position: relative;
   margin: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
   background-color: var(--appHoverSurfaceColor, rgba(0, 0, 0, 0.03));
@@ -42,7 +42,7 @@
 
 .product-detail__gallery-item--primary {
   border-color: color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
+  box-shadow: var(--appCardShadow);
 }
 
 .product-detail__gallery-badge {
@@ -50,11 +50,11 @@
   inset-block-start: 8px;
   inset-inline-start: 8px;
   padding: 3px 10px;
-  border-radius: 30px;
+  border-radius: 8px;
   background-color: color-mix(in srgb, var(--appAccentFillColor) 90%, transparent);
   color: var(--appOnPrimaryColor);
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Categories strip on the overview: quiet chips, star marks the primary. */
@@ -70,7 +70,7 @@
 
 .product-detail__categories-label {
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--appSecondaryTextColor, inherit);
 }
 
@@ -85,16 +85,15 @@
   align-items: center;
   gap: 6px;
   padding: 5px 12px;
-  border-radius: 30px;
+  border-radius: 8px;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--heraBlueColor);
   background-color: color-mix(in srgb, var(--heraBlueColor) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--heraBlueColor) 22%, transparent);
-  transition:
-    background-color var(--app-motion-duration, 200ms) ease,
-    border-color var(--app-motion-duration, 200ms) ease,
-    transform var(--app-motion-duration, 200ms) ease;
+  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 
   i {
     font-size: 11px;
@@ -104,14 +103,14 @@
   &:hover {
     background-color: color-mix(in srgb, var(--heraBlueColor) 16%, transparent);
     border-color: color-mix(in srgb, var(--heraBlueColor) 38%, transparent);
-    transform: translateY(-1px);
+    transform: none;
   }
 }
 
 .product-detail__category-chip--primary {
   background-color: color-mix(in srgb, var(--heraBlueColor) 18%, transparent);
   border-color: color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .product-detail__empty {
@@ -122,6 +121,6 @@
 
 /* Variant name cell: readable label styling within the shared table. */
 .product-detail__variant-name {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--appHeadingColor);
 }

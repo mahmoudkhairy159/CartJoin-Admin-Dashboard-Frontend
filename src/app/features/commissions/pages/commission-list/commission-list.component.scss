@@ -21,7 +21,7 @@
   color: var(--headingColor);
   font-weight: 500;
   /* Hover movement is limited to actionable elements; colour only, no shift. */
-  transition: color 0.18s ease;
+  transition: color var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover,
   &:focus-visible {
@@ -34,13 +34,13 @@
 }
 
 .commission-list__amount {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* A fixed-rate rule is meaningful state, not missing data — muted, not dashed. */
 .commission-list__fixed {
-  color: var(--paragraphColor);
-  font-style: italic;
+  font-style: normal;
+  color: var(--appMutedTextColor);
 }
 
 .commission-list__actions {

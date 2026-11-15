@@ -38,7 +38,7 @@
   place-items: center;
   color: var(--heraBlueColor);
   background: var(--appNeutralSoftColor);
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 20px;
 }
 
@@ -110,7 +110,7 @@
 
 .adjustment-form__pair-add {
   margin-block-start: 14px;
-  border-radius: 20px;
+  border-radius: 12px;
 }
 
 /* Permanent, not dismissible: the write has no correction path (Constraint 11). */
@@ -142,7 +142,7 @@
   margin: 8px 0 0;
   color: var(--paragraphColor);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   /* Colour only after the sign is known; the neutral hint stays neutral. */
   transition: color var(--app-motion-duration) var(--app-motion-ease);
 }
@@ -167,7 +167,7 @@
   padding-inline: 6px;
   color: var(--headingColor);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   inline-size: auto;
 }
 
@@ -186,7 +186,7 @@
 .adjustment-form__unknown {
   margin-block: 16px 0;
   padding: 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid var(--orangeColor, var(--dangerColor));
   background-color: color-mix(in srgb, var(--orangeColor, var(--dangerColor)) 8%, transparent);
 }
@@ -197,7 +197,7 @@
   gap: 8px;
   margin-bottom: 8px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--headingColor);
 }
 

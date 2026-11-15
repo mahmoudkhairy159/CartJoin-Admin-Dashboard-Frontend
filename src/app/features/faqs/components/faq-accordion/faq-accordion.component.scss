@@ -29,14 +29,13 @@
   border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   overflow: hidden;
-  transition:
-    border-color var(--app-motion-duration) var(--app-motion-ease),
+  transition: border-color var(--app-motion-duration) var(--app-motion-ease),
     box-shadow var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .faq-preview__card--open {
   border-color: color-mix(in srgb, var(--appAccentFillColor) 28%, transparent);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--appAccentFillColor) 6%, transparent);
+  box-shadow: var(--appCardShadow);
 }
 
 .faq-preview__toggle {
@@ -70,8 +69,8 @@
   background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-weight: 500;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
@@ -103,7 +102,7 @@
   color: var(--appHeadingColor);
   font-family: var(--headingFontFamily, var(--fontFamily));
   font-size: 18px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.55;
   overflow-wrap: anywhere;
 }

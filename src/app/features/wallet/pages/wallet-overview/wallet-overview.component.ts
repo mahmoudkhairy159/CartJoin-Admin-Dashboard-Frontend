@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   ChangeDetectionStrategy,
@@ -135,6 +136,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,

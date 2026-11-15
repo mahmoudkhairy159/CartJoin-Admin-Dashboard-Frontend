@@ -13,6 +13,7 @@
 >
   @if (record(); as current) {
     <app-detail-header
+      class="app-reference-header"
       detailPageHeader
       [title]="title()"
       [subtitle]="subtitle()"
@@ -76,10 +77,14 @@
           </ng-template>
           <!-- DECIMAL strings + the order's ISO code, concatenated verbatim. -->
           <ng-template appDataTableCell="unit_price" let-row>
-            <bdi dir="ltr" class="shipment-detail__amount">{{ orderMoney(row.unit_price) }}</bdi>
+            <bdi dir="ltr" class="app-money shipment-detail__amount">{{
+              orderMoney(row.unit_price)
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="line_total" let-row>
-            <bdi dir="ltr" class="shipment-detail__amount">{{ orderMoney(row.line_total) }}</bdi>
+            <bdi dir="ltr" class="app-money shipment-detail__amount">{{
+              orderMoney(row.line_total)
+            }}</bdi>
           </ng-template>
         </app-data-table>
       } @else {
@@ -163,7 +168,7 @@
             }
           </ng-template>
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="shipment-detail__amount">{{ quoteAmount(row) }}</bdi>
+            <bdi dir="ltr" class="app-money shipment-detail__amount">{{ quoteAmount(row) }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="expires_at" let-row>
             <bdi dir="ltr"
@@ -205,6 +210,7 @@
                   />
                   @if (current.order?.grand_total; as grandTotal) {
                     <app-stat-card
+                      money
                       icon="ri-shopping-bag-line"
                       [label]="'shipments.detail.kpis.orderTotal' | translate"
                       [value]="orderMoney(grandTotal)"
@@ -321,9 +327,11 @@
                           <div>
                             <dt>{{ 'shipments.detail.estimatedTransit' | translate }}</dt>
                             <dd>
-                              <bdi dir="auto">{{
-                                'shipments.detail.estimatedTransitValue' | translate: { days: days }
-                              }}</bdi>
+                              <bdi dir="auto"
+                                ><app-bidi-translate
+                                  key="shipments.detail.estimatedTransitValue"
+                                  [params]="{ days: days }"
+                              /></bdi>
                             </dd>
                           </div>
                         }

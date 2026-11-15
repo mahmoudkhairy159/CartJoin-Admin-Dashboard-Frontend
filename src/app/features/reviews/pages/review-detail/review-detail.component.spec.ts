@@ -124,6 +124,23 @@ describe('ReviewDetailComponent', () => {
     expect(host.textContent).toContain('#12');
   });
 
+  it('keeps unnamed review and related records as quiet references', async () => {
+    const scoped = await create({ ...reviewRecord(), product_name: null, user_name: null });
+    await scoped.whenStable();
+    const host = scoped.nativeElement as HTMLElement;
+
+    expect(
+      host.querySelector('app-detail-header a[href="/reviews/501"] .app-reference--muted')
+        ?.textContent,
+    ).toBe('#501');
+    expect(
+      host.querySelector('app-entity-link[type="product"] .app-entity-label__id')?.textContent,
+    ).toBe('#77');
+    expect(
+      host.querySelector('app-entity-link[type="user"] .app-entity-label__id')?.textContent,
+    ).toBe('#12');
+  });
+
   it('links the product and reviewer when their show grants exist', async () => {
     const scoped = await create(undefined, ['reviews.show', 'catalog.products.show', 'users.show']);
     const host = scoped.nativeElement as HTMLElement;

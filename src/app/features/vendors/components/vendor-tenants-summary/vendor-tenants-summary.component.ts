@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -36,6 +37,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     CardListComponent,
     CardListItemDirective,
     EntityLinkComponent,
@@ -94,6 +96,6 @@ const STATUS_ORDER: readonly TenantVendorStatus[] = [
 const STATUS_VARIANT: Readonly<Record<TenantVendorStatus, StatusChipVariant>> = {
   [TenantVendorStatus.APPROVED]: 'success',
   [TenantVendorStatus.PENDING]: 'warning',
-  [TenantVendorStatus.SUSPENDED]: 'warning',
+  [TenantVendorStatus.SUSPENDED]: 'danger',
   [TenantVendorStatus.REJECTED]: 'danger',
 };

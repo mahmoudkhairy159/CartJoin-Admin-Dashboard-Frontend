@@ -129,6 +129,16 @@ describe('TenantAdminListComponent', () => {
 
     expect(adminsApi.listByTenant).toHaveBeenCalledWith(7, expect.any(Object));
     expect(adminsApi.list).not.toHaveBeenCalled();
+    const email = fixture.nativeElement.querySelector(
+      '.mat-column-email .tenant-admin-list__email',
+    ) as HTMLAnchorElement;
+    expect(email.title).toBe(admin(1, 7).email);
+    expect(email.href).toBe('mailto:' + admin(1, 7).email);
+    expect(
+      fixture.nativeElement.querySelector(
+        '.mat-column-actions [data-testid="tenant-admin-row-menu-1"]',
+      ),
+    ).not.toBeNull();
     expect(fixture.componentInstance.columns().map((column) => column.key)).toEqual([
       'id',
       'identity',

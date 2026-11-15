@@ -21,13 +21,13 @@
    the anchor colour, hover and focus ring. */
 .settlement-list__number {
   font-family: var(--fontFamily);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 /* Gross and net carry the decision; commission is supporting detail. */
 .settlement-list__amount {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .settlement-list__actions {

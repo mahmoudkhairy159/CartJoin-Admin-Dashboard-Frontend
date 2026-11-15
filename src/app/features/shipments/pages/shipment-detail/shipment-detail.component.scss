@@ -13,7 +13,7 @@
 
 .shipment-detail__tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 0 20px;
 }
 
@@ -23,7 +23,7 @@
 .shipment-detail__cards {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
 .shipment-detail__method-type,
@@ -39,14 +39,14 @@
 
 .shipment-parties {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 16px;
 }
 
 .shipment-parties__card {
   padding: 16px 18px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .shipment-parties__role {
@@ -56,14 +56,14 @@
   margin: 0 0 10px;
   color: var(--paragraphColor);
   font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .shipment-parties__name {
   margin: 0 0 4px;
   color: var(--appHeadingColor) !important;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .shipment-parties__line {
@@ -86,7 +86,7 @@
 
 .shipment-detail__section-count {
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: 8px;
   background-color: var(--whiteColor);
   border: 1px solid var(--appBorderColor);
   color: var(--paragraphColor);

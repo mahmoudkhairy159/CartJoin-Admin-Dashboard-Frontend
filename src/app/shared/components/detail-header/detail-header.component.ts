@@ -36,13 +36,21 @@ import { TranslatePipe } from '@ngx-translate/core';
 
             <div class="app-detail-header__headline">
               <h1 class="fw-semibold mb-0 app-detail-header__title">
-                <bdi dir="auto">{{ title() }}</bdi>
+                @if (titleReference(); as reference) {
+                  <app-entity-link [type]="reference.type" [id]="reference.id" [name]="title()" />
+                } @else {
+                  <bdi dir="auto">{{ title() }}</bdi>
+                }
               </h1>
               @if (subtitle(); as supportingText) {
                 <p class="muted-color app-detail-header__subtitle mb-0">
                   @if (subtitleReference(); as reference) {
                     <app-entity-link [type]="reference.type" [id]="reference.id"
-                      ><bdi dir="auto">{{ supportingText }}</bdi></app-entity-link
+                      ><bdi
+                        dir="auto"
+                        [class.app-reference--muted]="isIdReference(supportingText)"
+                        >{{ supportingText }}</bdi
+                      ></app-entity-link
                     >
                   } @else {
                     <bdi dir="auto">{{ supportingText }}</bdi>
@@ -82,7 +90,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   `,
   styles: `
     .app-detail-header__overflow {
-      position: relative;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
     .app-detail-header__overflow:not(:has(button, a, input)) {
       display: none;
@@ -99,7 +108,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       border-radius: var(--appRadiusButton);
       color: var(--appHeadingColor);
       background: var(--appSurfaceColor);
-      font-weight: 600;
+      font-weight: 500;
     }
     summary::-webkit-details-marker {
       display: none;
@@ -112,37 +121,29 @@ import { TranslatePipe } from '@ngx-translate/core';
       background: var(--appHoverSurfaceColor);
     }
     .app-detail-header__overflow-body {
-      position: absolute;
-      inset-inline-end: 0;
-      inset-block-start: calc(100% + 8px);
-      z-index: 20;
+      // Reserve the expanded actions' height above the following summary.
+      position: static;
+      margin-block-start: 8px;
+      box-sizing: border-box;
       display: grid;
       gap: 8px;
-      min-inline-size: 200px;
-      max-inline-size: min(360px, calc(100vw - 32px));
+      min-inline-size: min(200px, 100%);
+      max-inline-size: min(360px, 100%);
       padding: 12px;
       border: 1px solid var(--appBorderColor);
       border-radius: var(--appRadiusCard);
       background: var(--appSurfaceColor);
       box-shadow: var(--appOverlayShadow);
     }
-    @media (max-width: 991px) {
-      .app-detail-header__overflow-body {
-        inset-inline-start: 0;
-        inset-inline-end: auto;
-      }
-    }
-    @media (max-width: 767px) {
-      .app-detail-header__overflow-body {
-        position: static;
-        margin-block-start: 8px;
-      }
-    }
   `,
 })
 export class DetailHeaderComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly title = input.required<string>();
+  readonly titleReference = input<EntityReference | null>(null);
+  isIdReference(value: string): boolean {
+    return /^#\d+$/.test(value.trim());
+  }
   readonly subtitleReference = input<EntityReference | null>(null);
   readonly subtitle = input<string | null>(null);
   readonly imageUrl = input<string | null>(null);

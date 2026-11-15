@@ -27,7 +27,8 @@
 
 .gift-cards__description--muted {
   margin-block-end: 16px;
-  font-style: italic;
+  font-style: normal;
+  color: var(--appMutedTextColor);
 }
 
 .gift-cards__summary {
@@ -36,7 +37,7 @@
   gap: 16px;
   flex-wrap: wrap;
   margin: 0 0 12px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .gift-cards__summary-muted {
@@ -62,7 +63,7 @@
 .gift-cards__masked {
   display: block;
   font-family: var(--appFontMono);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .gift-cards__public-id {

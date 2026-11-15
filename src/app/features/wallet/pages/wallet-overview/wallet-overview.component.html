@@ -10,7 +10,7 @@
   <div class="wallet-overview__copy">
     <h2 class="mb-0">{{ 'wallet.overview.heading' | translate }}</h2>
     <p class="gray-color mb-0" data-testid="wallet-overview-as-of">
-      {{ 'wallet.overview.asOf' | translate: { timestamp: asOf() } }}
+      <app-bidi-translate key="wallet.overview.asOf" [params]="{ timestamp: asOf() }" />
     </p>
     <p class="wallet-overview__scope-line mb-0">
       @if (isAllTenants()) {
@@ -63,7 +63,7 @@
     >
       @for (option of periods; track option) {
         <mat-button-toggle [attr.data-testid]="'wallet-overview-period-' + option" [value]="option">
-          {{ 'wallet.overview.period.days' | translate: { count: option } }}
+          <app-bidi-translate key="wallet.overview.period.days" [params]="{ count: option }" />
         </mat-button-toggle>
       }
     </mat-button-toggle-group>
@@ -95,6 +95,7 @@
     >
       <!-- bcmath money strings, rendered verbatim — never parsed or summed. -->
       <app-stat-card
+        money
         class="wallet-overview__kpi"
         data-testid="wallet-overview-posted"
         icon="ri-scales-3-line"
@@ -120,6 +121,7 @@
       (retry)="retrySource('overview')"
     >
       <app-stat-card
+        money
         class="wallet-overview__kpi"
         data-testid="wallet-overview-held"
         icon="ri-lock-2-line"
@@ -144,6 +146,7 @@
       (retry)="retrySource('overview')"
     >
       <app-stat-card
+        money
         class="wallet-overview__kpi"
         data-testid="wallet-overview-available"
         icon="ri-wallet-3-line"
@@ -249,15 +252,20 @@
                 aria-hidden="true"
               ></span>
               <span class="wallet-overview__legend-label">
-                <bdi dir="ltr">{{ row.currency_code ?? '#' + row.currency_id }}</bdi>
+                <bdi
+                  dir="ltr"
+                  class="app-reference"
+                  [class.app-reference--muted]="!row.currency_code"
+                  >{{ row.currency_code ?? '#' + row.currency_id }}</bdi
+                >
                 <span class="gray-color">
-                  {{
-                    'wallet.overview.byCurrency.accounts'
-                      | translate: { count: figure(row.accounts) }
-                  }}
+                  <app-bidi-translate
+                    key="wallet.overview.byCurrency.accounts"
+                    [params]="{ count: figure(row.accounts) }"
+                  />
                 </span>
               </span>
-              <bdi dir="ltr" class="wallet-overview__legend-value">{{
+              <bdi dir="ltr" class="app-money wallet-overview__legend-value">{{
                 amount(row.posted_liability)
               }}</bdi>
             </li>
@@ -351,7 +359,7 @@
               {{ item.labelKey | translate }}
               @if (item.amount) {
                 <!-- Money string, verbatim. -->
-                <bdi dir="ltr" class="gray-color d-block">{{ item.amount }}</bdi>
+                <bdi dir="ltr" class="app-money gray-color d-block">{{ item.amount }}</bdi>
               }
             </span>
             <bdi dir="ltr" class="wallet-overview__attention-count">{{ figure(item.count) }}</bdi>
@@ -398,7 +406,11 @@
         @if (oldestCaseAt(); as oldest) {
           <p class="wallet-overview__note mb-0" data-testid="wallet-overview-oldest-case">
             <i class="ri-history-line" aria-hidden="true"></i>
-            <span>{{ 'wallet.overview.severity.oldest' | translate: { timestamp: oldest } }}</span>
+            <span
+              ><app-bidi-translate
+                key="wallet.overview.severity.oldest"
+                [params]="{ timestamp: oldest }"
+            /></span>
           </p>
         }
       } @else {
@@ -443,10 +455,10 @@
           </ng-template>
           <!-- Money strings, verbatim. -->
           <ng-template appDataTableCell="balance" let-row>
-            <bdi dir="ltr" class="fw-semibold">{{ amount(row.balance) }}</bdi>
+            <bdi dir="ltr" class="app-money fw-semibold">{{ amount(row.balance) }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="held_balance" let-row>
-            <bdi dir="ltr">{{ amount(row.held_balance) }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ amount(row.held_balance) }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="status" let-row>
             @if (chipValue(row.status); as accountStatus) {

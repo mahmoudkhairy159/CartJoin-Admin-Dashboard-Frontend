@@ -29,6 +29,7 @@ describe('TenantOwnersSummaryComponent', () => {
     expect(query('[data-testid="tenant-owner-4"]')).not.toBeNull();
     expect(query('app-user-info')).not.toBeNull();
     expect(text()).toContain('Owner Four');
+    expect(query('a.tenant-owners-summary__email')?.getAttribute('title')).toBe('owner4@acme.com');
     expect(query('a.tenant-owners-summary__email')?.getAttribute('href')).toBe(
       'mailto:owner4@acme.com',
     );

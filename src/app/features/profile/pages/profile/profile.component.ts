@@ -66,7 +66,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
       <mat-card-content>
         <app-settings-tabs />
 
-        <form autocomplete="off" [formGroup]="form" (ngSubmit)="submit()">
+        <form class="profile-form" autocomplete="off" [formGroup]="form" (ngSubmit)="submit()">
           <h5 class="fw-semibold mb-8">{{ 'profile.title' | translate }}</h5>
           <p class="muted-color">{{ 'profile.copy' | translate }}</p>
 
@@ -170,17 +170,11 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
             (validationChange)="avatarError.set($event)"
           />
 
-          <div class="d-flex flex-wrap align-items-center mt-25">
+          <div class="app-form-actions">
             <button mat-raised-button class="tagus fw-semibold" type="submit" [disabled]="busy()">
               {{ 'profile.actions.save' | translate }}
             </button>
-            <button
-              mat-stroked-button
-              color="warn"
-              type="button"
-              class="ms-15"
-              (click)="closeAccount()"
-            >
+            <button mat-stroked-button color="warn" type="button" (click)="closeAccount()">
               {{ 'profile.actions.closeAccount' | translate }}
             </button>
           </div>
@@ -188,11 +182,26 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
       </mat-card-content>
     </mat-card>
   `,
+  styles: `
+    :host,
+    .profile-form {
+      display: block;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    .profile-form > .row {
+      margin-inline: 0;
+      row-gap: 16px;
+    }
+    .profile-form > .row > div {
+      min-inline-size: 0;
+    }
+  `,
   /* Structure ported from Tagus pages/account/account.component.html — the
      card, nav pills and .row/.col-lg-* form grid all style themselves through
      the global Tagus layer. Tagus ships no destructive secondary action, so
      the close-account button keeps Material's warn stroked variant; spacing
-     between the actions comes from the ported `.ms-15` utility. */
+     between the actions comes from the shared action bar. */
 })
 export class ProfileComponent {
   private readonly fb = inject(NonNullableFormBuilder);

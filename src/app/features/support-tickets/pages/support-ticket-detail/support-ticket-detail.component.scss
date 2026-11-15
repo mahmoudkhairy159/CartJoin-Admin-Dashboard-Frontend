@@ -20,12 +20,12 @@
 .support-ticket-detail__attachment-title {
   margin-bottom: 12px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .support-ticket-detail__attachment-link {
   display: inline-block;
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   line-height: 0;
   box-shadow: 0 0 0 1px var(--appBorderColor);
@@ -33,7 +33,7 @@
 
   &:hover,
   &:focus-visible {
-    box-shadow: 0 0 0 2px var(--heraBlueColor);
+    box-shadow: var(--appCardShadow);
   }
 
   &:focus-visible {

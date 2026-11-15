@@ -25,21 +25,17 @@ export function commissionStatusLabels(
   };
 }
 
-/**
- * Settled is the terminal-good state; reversed is a reversal (orange, not the
- * rose of a failure). Pending is amber, available — earned and waiting for a
- * settlement run — is sky.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function commissionStatusVariant(status: CommissionStatus | null): StatusChipVariant {
   switch (status) {
     case CommissionStatus.PENDING:
       return 'warning';
     case CommissionStatus.AVAILABLE:
-      return 'info';
+      return 'neutral';
     case CommissionStatus.SETTLED:
       return 'success';
     case CommissionStatus.REVERSED:
-      return 'caution';
+      return 'muted';
     default:
       return 'neutral';
   }
@@ -96,34 +92,19 @@ export function commissionAdjustmentTypeLabels(
   };
 }
 
-/**
- * Adjustment types are not interchangeable labels; they say *why* money moved,
- * so the Type column carries its own hue per case instead of one flat cobalt:
- *
- * - `REFUND`     -> `caution`  — money in motion back to the customer, the
- *                               house tone for a reversal.
- * - `RETURN`     -> `info`     — goods came back; informational, not a risk.
- * - `CORRECTION` -> `progress` — the books are actively being put right.
- * - `GOODWILL`   -> `success`  — a deliberate credit to the vendor.
- * - `MANUAL`     -> `neutral`  — plain informational, no built-in meaning.
- *
- * `warning` and `danger` are deliberately absent: no adjustment type is an
- * error state, and `warning` would sit next to `caution` on adjacent rows.
- * The credit/debit polarity lives on the Amount cell via
- * `adjustmentAmountVariant`, so the two columns say different things.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function commissionAdjustmentTypeVariant(
   type: CommissionAdjustmentType | null,
 ): StatusChipVariant {
   switch (type) {
     case CommissionAdjustmentType.REFUND:
-      return 'caution';
+      return 'neutral';
     case CommissionAdjustmentType.RETURN:
-      return 'info';
+      return 'neutral';
     case CommissionAdjustmentType.CORRECTION:
-      return 'progress';
+      return 'neutral';
     case CommissionAdjustmentType.GOODWILL:
-      return 'success';
+      return 'neutral';
     case CommissionAdjustmentType.MANUAL:
       return 'neutral';
     default:

@@ -13,7 +13,13 @@ html {
         primary: mat.$yellow-palette,
         tertiary: mat.$green-palette,
       ),
-      typography: 'Public Sans',
+      typography: (
+        plain-family: 'Public Sans',
+        brand-family: 'Public Sans',
+        regular-weight: 400,
+        medium-weight: 500,
+        bold-weight: 500,
+      ),
       density: 0,
     )
   );
@@ -23,13 +29,13 @@ html {
   /* Self-hosted bilingual UI pairing; geometry remains the Tagus port. */
   --appFontSans:
     'Public Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --appFontDisplay: var(--appFontSans);
+  --appFontDisplay: 'Fraunces', 'IBM Plex Sans Arabic', Georgia, serif;
   --appFontArabic: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
   --fontFamily: var(--appFontSans);
   --headingFontFamily: var(--appFontSans);
   --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fontSize: 15px;
-  --transition: 0.5s;
+  --transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
   --borderBoxShadow:
     color-mix(in srgb, var(--appShadowBaseColor) 5%, transparent) 0px 6px 24px 0px,
     color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent) 0px 0px 0px 1px;
@@ -69,7 +75,7 @@ h5,
 h6 {
   color: var(--blackColor);
   font: {
-    weight: 700;
+    weight: 500;
     family: var(--headingFontFamily) !important;
   }
 
@@ -114,7 +120,7 @@ h6 {
 }
 
 a {
-  transition: var(--transition);
+  transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
   color: var(--blackColor);
   text-decoration: none;
   outline: 0;
@@ -183,7 +189,7 @@ html[lang='ar'] body {
 
   &,
   * {
-    letter-spacing: 0 !important;
+    letter-spacing: 0;
   }
 
   .h1,
@@ -224,10 +230,10 @@ button {
 .default-btn {
   border: 0;
   font-size: 13.5px;
-  border-radius: 5px;
+  border-radius: 8px;
   color: var(--whiteColor);
   padding: 11px 31px 11px 15px;
-  transition: var(--transition);
+  transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
   background-color: var(--appAccentFillColor);
 
   i {
@@ -235,7 +241,7 @@ button {
     position: absolute;
     margin-top: 2px;
     line-height: 1;
-    right: 15px;
+    inset-inline-end: 15px;
     top: 50%;
   }
 
@@ -267,7 +273,7 @@ button {
       width: 330px;
       min-width: unset;
       max-width: unset;
-      border-radius: 5px;
+      border-radius: 8px;
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -276,7 +282,7 @@ button {
 
       .menu-header {
         background-color: var(--appAccentFillColor);
-        border-radius: 5px 5px 0 0;
+        border-radius: 8px 8px 0 0;
         padding: 15px;
 
         h5 {
@@ -293,7 +299,7 @@ button {
 
       .menu-body {
         list-style-type: none;
-        padding-left: 0;
+        padding-inline-start: 0;
         margin: {
           top: 0;
           bottom: 0;
@@ -301,7 +307,7 @@ button {
 
         li {
           border-bottom: 1px solid var(--appBorderColor);
-          transition: var(--transition);
+          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
           padding: 15px 35px 15px 15px;
 
           img {
@@ -310,24 +316,24 @@ button {
           }
 
           .title {
-            margin-left: 14px;
+            margin-inline-start: 14px;
 
             h6 {
               margin: 0 0 4px;
               font: {
                 size: 15px;
-                weight: 600;
+                weight: 500;
               }
             }
 
             span {
               font-size: 13px;
               position: relative;
-              padding-left: 18px;
+              padding-inline-start: 18px;
               color: var(--paragraphColor);
 
               i {
-                left: 0;
+                inset-inline-start: 0;
                 top: 50%;
                 line-height: 1;
                 margin-top: 0.7px;
@@ -338,12 +344,12 @@ button {
           }
 
           .close-btn {
-            transition: var(--transition);
+            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
             color: var(--paragraphColor);
             transform: translateY(-50%);
             position: absolute;
             cursor: pointer;
-            right: 15px;
+            inset-inline-end: 15px;
             z-index: 2;
             top: 50%;
 
@@ -412,12 +418,12 @@ button {
 
         a {
           font-size: 14px;
-          padding-right: 18px;
+          padding-inline-end: 18px;
           color: var(--heraBlueColor);
 
           i {
             top: 50%;
-            right: 0;
+            inset-inline-end: 0;
             line-height: 1;
             margin-top: 1px;
             position: absolute;
@@ -446,7 +452,7 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 10px;
+      border-radius: 12px;
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -454,7 +460,7 @@ button {
       }
 
       ul {
-        padding-left: 0;
+        padding-inline-start: 0;
         list-style-type: none;
 
         li {
@@ -467,7 +473,7 @@ button {
 
             i {
               top: 50%;
-              left: 15px;
+              inset-inline-start: 15px;
               position: absolute;
               transform: translateY(-50%);
             }
@@ -493,7 +499,7 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 10px;
+      border-radius: 12px;
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -501,7 +507,7 @@ button {
       }
 
       ul {
-        padding-left: 0;
+        padding-inline-start: 0;
         list-style-type: none;
 
         li {
@@ -514,7 +520,7 @@ button {
             text-align: start;
             padding: 9px 13px 9px 42px;
             color: var(--paragraphColor);
-            transition: var(--transition);
+            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
             background-color: transparent;
             font: {
               size: 15px;
@@ -526,7 +532,7 @@ button {
               transform: translateY(-50%);
               position: absolute;
               width: 20px;
-              left: 13px;
+              inset-inline-start: 13px;
               top: 50%;
             }
 
@@ -551,7 +557,7 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--appBorderColor);
       background-color: var(--whiteColor);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
@@ -574,18 +580,18 @@ button {
           color: var(--paragraphColor);
           background-color: transparent;
           border: none;
-          transition: var(--transition);
+          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
 
           .mdc-list-item__primary-text {
             color: var(--paragraphColor);
-            transition: var(--transition);
+            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
           }
 
           i {
             color: var(--appMutedTextColor);
             font-size: 16px;
             line-height: 1;
-            transition: var(--transition);
+            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
           }
 
           &:hover {
@@ -606,12 +612,12 @@ button {
         .mat-mdc-menu-content {
           a,
           button {
-            padding-left: 40px;
-            padding-right: 18px;
+            padding-inline-start: 40px;
+            padding-inline-end: 18px;
 
             i {
               top: 50%;
-              left: 15px;
+              inset-inline-start: 15px;
               position: absolute;
               transform: translateY(-50%);
             }
@@ -656,7 +662,7 @@ button {
       min-width: unset;
       max-width: calc(100vw - 32px);
       min-height: auto;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 1px solid var(--appBorderColor);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: hidden;
@@ -671,7 +677,7 @@ button {
 
 .filter-bar-select-panel {
   &.mat-mdc-select-panel {
-    border-radius: 10px;
+    border-radius: 12px;
     box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
     border: 1px solid var(--appBorderColor);
 
@@ -695,9 +701,9 @@ button {
 // Mat Card CSS
 .mat-mdc-card {
   &.tagus-card {
-    box-shadow: 0px 4px 20px color-mix(in srgb, var(--appAccentFillColor) 7%, transparent);
+    box-shadow: var(--appCardShadow);
     background-color: var(--whiteColor) !important;
-    border-radius: 10px !important;
+    border-radius: 12px !important;
     display: block !important;
     border: none !important;
     padding: 25px;
@@ -721,7 +727,7 @@ button {
         font-size: var(--fontSize) !important;
 
         &::before {
-          left: 0;
+          inset-inline-start: 0;
           top: 50%;
           content: '\EA6E'; // ri-arrow-right-s-line
           position: absolute;
@@ -754,7 +760,7 @@ button {
         font-size: 25px !important;
         min-width: unset !important;
         color: var(--paragraphColor);
-        transition: var(--transition);
+        transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
 
         &:hover {
           color: var(--heraBlueColor);
@@ -774,7 +780,7 @@ button {
       .default-btn {
         padding: 14px 25px 14px 46px !important;
         font: {
-          weight: 600 !important;
+          weight: 500 !important;
           size: 14px !important;
         }
 
@@ -785,8 +791,8 @@ button {
 
         i {
           top: 50%;
-          left: 22px;
-          right: auto;
+          inset-inline-start: 22px;
+          inset-inline-end: auto;
           margin-top: 0;
           line-height: 1;
           font-size: 18px;
@@ -798,7 +804,7 @@ button {
           padding: 11px 20px 11px 39px !important;
 
           i {
-            left: 18px;
+            inset-inline-start: 18px;
             font-size: 16px;
           }
         }
@@ -811,14 +817,14 @@ button {
           background-color: var(--appMutedSurfaceColor);
           padding: 0 15px 2px 15px;
           color: var(--blackColor);
-          border-radius: 5px;
+          border-radius: 8px;
           height: 41px;
           width: 100%;
           border: 0;
 
           &::placeholder {
             color: var(--appMutedTextColor);
-            transition: var(--transition);
+            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
           }
 
           &:focus {
@@ -831,7 +837,7 @@ button {
         button {
           top: 50%;
           padding: 0;
-          right: 20px;
+          inset-inline-end: 20px;
           border: none;
           line-height: 1;
           cursor: pointer;
@@ -840,7 +846,7 @@ button {
           transform: translateY(-50%);
           color: var(--heraBlueColor);
           background-color: transparent;
-          transition: var(--transition);
+          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
 
           &:hover {
             color: var(--blackColor);
@@ -875,7 +881,7 @@ button {
             .mdc-data-table__header-cell {
               /* Start-aligned (Tagus centred): long labels scan from one edge. */
               text-align: start;
-              font-weight: 600;
+              font-weight: 500;
 
               &.app-datatable__cell--end {
                 text-align: end;
@@ -889,7 +895,7 @@ button {
 
               .mat-mdc-checkbox {
                 .mdc-checkbox {
-                  margin-left: -10px;
+                  margin-inline-start: -10px;
 
                   .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not(
                       [data-indeterminate='true']
@@ -936,7 +942,7 @@ button {
 
                 .mat-mdc-checkbox {
                   .mdc-checkbox {
-                    margin-left: -10px;
+                    margin-inline-start: -10px;
 
                     .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not(
                         [data-indeterminate='true']
@@ -965,8 +971,8 @@ button {
                     line-height: 1;
                     color: var(--appWarningColor);
                     margin: {
-                      left: 2px;
-                      right: 2px;
+                      inline-start: 2px;
+                      inline-end: 2px;
                     }
                   }
                 }
@@ -981,8 +987,8 @@ button {
                     border: 1px solid var(--appBorderColor);
                     background-color: var(--whiteColor);
                     margin: {
-                      left: 2px;
-                      right: 2px;
+                      inline-start: 2px;
+                      inline-end: 2px;
                     }
 
                     &.red {
@@ -1016,11 +1022,11 @@ button {
                     }
 
                     &:first-child {
-                      margin-left: 0;
+                      margin-inline-start: 0;
                     }
 
                     &:last-child {
-                      margin-right: 0;
+                      margin-inline-end: 0;
                     }
                   }
                 }
@@ -1056,13 +1062,13 @@ button {
         }
 
         &::-webkit-scrollbar-thumb {
-          border-radius: 10px;
+          border-radius: 12px;
           border: 2px solid var(--whiteColor);
           background-color: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent);
         }
 
         &::-webkit-scrollbar-track {
-          border-radius: 10px;
+          border-radius: 12px;
           background-color: var(--whiteColor);
         }
       }
@@ -1127,7 +1133,7 @@ button {
   }
 
   .apexcharts-legend-marker {
-    margin-right: 5px;
+    margin-inline-end: 5px;
   }
 
   .apexcharts-legend-series {
@@ -1138,7 +1144,7 @@ button {
     &.apexcharts-theme-light {
       border: none;
       background: var(--whiteColor);
-      box-shadow: 0px 4px 20px color-mix(in srgb, var(--appAccentFillColor) 7%, transparent);
+      box-shadow: var(--appCardShadow);
 
       .apexcharts-tooltip-title {
         padding: 8px 10px;
@@ -1147,7 +1153,7 @@ button {
         background: var(--appTintSurfaceColor);
         color: var(--blackColor);
         font: {
-          weight: 600;
+          weight: 500;
           size: 14px !important;
           family: var(--fontFamily) !important;
         }
@@ -1169,7 +1175,7 @@ button {
         top: 0.5px;
         width: 10px;
         height: 10px;
-        margin-right: 6px;
+        margin-inline-end: 6px;
       }
     }
   }
@@ -1178,12 +1184,12 @@ button {
   .apexcharts-yaxistooltip {
     border: 0;
     background-color: var(--whiteColor);
-    box-shadow: 0px 4px 20px color-mix(in srgb, var(--appAccentFillColor) 7%, transparent);
+    box-shadow: var(--appCardShadow);
 
     .apexcharts-xaxistooltip-text {
       color: var(--blackColor);
       font: {
-        weight: 600;
+        weight: 500;
         size: 14px !important;
         family: var(--fontFamily) !important;
       }
@@ -1206,7 +1212,7 @@ quill-editor {
   .ql-toolbar {
     &.ql-snow {
       border-color: var(--appControlBorderColor);
-      border-radius: 10px 10px 0 0;
+      border-radius: 12px 12px 0 0;
       font-family: var(--fontFamily);
     }
   }
@@ -1219,7 +1225,7 @@ quill-editor {
 
     &.ql-snow {
       border-color: var(--appControlBorderColor);
-      border-radius: 0 0 10px 10px;
+      border-radius: 0 0 12px 12px;
     }
   }
 
@@ -1287,15 +1293,15 @@ quill-editor {
       }
 
       margin: {
-        left: 10px;
-        right: 10px;
+        inline-start: 10px;
+        inline-end: 10px;
       }
 
       &::before {
         top: 50%;
         width: 5px;
         height: 5px;
-        left: -13px;
+        inset-inline-start: -13px;
         content: '';
         position: absolute;
         border-radius: 50%;
@@ -1312,7 +1318,7 @@ quill-editor {
       }
 
       &:first-child {
-        margin-left: 0;
+        margin-inline-start: 0;
 
         &::before {
           display: none;
@@ -1320,10 +1326,10 @@ quill-editor {
 
         a {
           position: relative;
-          padding-left: 22px;
+          padding-inline-start: 22px;
 
           i {
-            left: 0;
+            inset-inline-start: 0;
             top: 50%;
             font-size: 16px;
             position: absolute;
@@ -1333,7 +1339,7 @@ quill-editor {
       }
 
       &:last-child {
-        margin-right: 0;
+        margin-inline-end: 0;
       }
     }
   }
@@ -1346,7 +1352,7 @@ quill-editor {
     padding: 25px;
 
     .close-btn {
-      transition: var(--transition);
+      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
       font-size: 18px !important;
       cursor: pointer;
       line-height: 1;
@@ -1373,19 +1379,19 @@ quill-editor {
         height: 55px;
         display: block;
         box-shadow: unset;
-        border-radius: 10px;
+        border-radius: 12px;
         color: var(--blackColor);
         font-size: var(--fontSize);
         border: 1px solid var(--appControlBorderColor);
-        transition: var(--transition);
+        transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
         padding: {
-          left: 20px;
-          right: 20px;
+          inline-start: 20px;
+          inline-end: 20px;
         }
 
         &::placeholder {
           color: var(--appMutedTextColor);
-          transition: var(--transition);
+          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
         }
 
         &:focus {
@@ -1404,7 +1410,7 @@ quill-editor {
 
     button {
       background-color: var(--appAccentFillColor);
-      transition: var(--transition);
+      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
       padding: 15px 28px 15px 50px;
       color: var(--whiteColor);
       display: inline-block;
@@ -1413,13 +1419,13 @@ quill-editor {
       cursor: pointer;
       border: 0;
       font: {
-        weight: 600;
+        weight: 500;
         size: 14px !important;
       }
 
       i {
         top: 50%;
-        left: 25px;
+        inset-inline-start: 25px;
         line-height: 1;
         font-size: 18px;
         position: absolute;
@@ -1434,7 +1440,7 @@ quill-editor {
       &.gray {
         background-color: var(--appMutedSurfaceColor);
         color: var(--blackColor);
-        margin-right: 15px;
+        margin-inline-end: 15px;
 
         &:hover {
           background-color: var(--appMutedSurfaceColor);
@@ -2077,18 +2083,18 @@ quill-editor {
 // RTL CSS
 .rtl-enabled {
   direction: rtl;
-  text-align: right;
+  text-align: start;
 
   // Default BTN
   .default-btn {
     padding: {
-      left: 31px;
-      right: 15px;
+      inline-end: 31px;
+      inline-start: 15px;
     }
 
     i {
-      right: auto;
-      left: 15px;
+      inset-inline-start: auto;
+      inset-inline-end: 15px;
     }
   }
 
@@ -2098,44 +2104,44 @@ quill-editor {
       .mat-mdc-card-header {
         .btn {
           padding: {
-            left: 0 !important;
-            right: 23px !important;
+            inline-end: 0 !important;
+            inline-start: 23px !important;
           }
 
           &::before {
-            left: auto;
-            right: 0;
+            inset-inline-end: auto;
+            inset-inline-start: 0;
           }
         }
 
         .default-btn {
           padding: {
-            left: 25px !important;
-            right: 46px !important;
+            inline-end: 25px !important;
+            inline-start: 46px !important;
           }
 
           i {
-            left: auto;
-            right: 22px;
+            inset-inline-end: auto;
+            inset-inline-start: 22px;
           }
 
           &.small {
             padding: {
-              left: 20px !important;
-              right: 39px !important;
+              inline-end: 20px !important;
+              inline-start: 39px !important;
             }
 
             i {
-              left: auto;
-              right: 18px;
+              inset-inline-end: auto;
+              inset-inline-start: 18px;
             }
           }
         }
 
         .search-box {
           button {
-            right: auto;
-            left: 20px;
+            inset-inline-start: auto;
+            inset-inline-end: 20px;
           }
         }
       }
@@ -2148,8 +2154,8 @@ quill-editor {
                 .mat-mdc-checkbox {
                   .mdc-checkbox {
                     margin: {
-                      right: -10px;
-                      left: 10px;
+                      inline-start: -10px;
+                      inline-end: 10px;
                     }
                   }
                 }
@@ -2162,8 +2168,8 @@ quill-editor {
                   .mat-mdc-checkbox {
                     .mdc-checkbox {
                       margin: {
-                        left: 10px;
-                        right: -10px;
+                        inline-end: 10px;
+                        inline-start: -10px;
                       }
                     }
                   }
@@ -2171,13 +2177,13 @@ quill-editor {
                   .colors {
                     span {
                       &:first-child {
-                        margin-right: 0;
-                        margin-left: 2px;
+                        margin-inline-start: 0;
+                        margin-inline-end: 2px;
                       }
 
                       &:last-child {
-                        margin-left: 0;
-                        margin-right: 2px;
+                        margin-inline-end: 0;
+                        margin-inline-start: 2px;
                       }
                     }
                   }
@@ -2194,8 +2200,8 @@ quill-editor {
   .chart {
     .apexcharts-legend-marker {
       margin: {
-        right: 0;
-        left: 5px;
+        inline-start: 0;
+        inline-end: 5px;
       }
     }
 
@@ -2203,16 +2209,16 @@ quill-editor {
       &.apexcharts-theme-light {
         .apexcharts-tooltip-marker {
           margin: {
-            right: 0;
-            left: 6px;
+            inline-start: 0;
+            inline-end: 6px;
           }
         }
       }
     }
 
     .apexcharts-toolbar {
-      right: auto !important;
-      left: 0;
+      inset-inline-start: auto !important;
+      inset-inline-end: 0;
     }
 
     .apexcharts-radar-series {
@@ -2223,30 +2229,30 @@ quill-editor {
   // Col
   .col {
     margin: {
-      right: 0 !important;
-      left: 25px !important;
+      inline-start: 0 !important;
+      inline-end: 25px !important;
     }
 
     &:last-child {
-      margin-left: 0 !important;
+      margin-inline-end: 0 !important;
 
       .col {
         margin: {
-          right: 0 !important;
-          left: 25px !important;
+          inline-start: 0 !important;
+          inline-end: 25px !important;
         }
 
         &:last-child {
-          margin-left: 0 !important;
+          margin-inline-end: 0 !important;
 
           .col {
             margin: {
-              right: 0 !important;
-              left: 25px !important;
+              inline-start: 0 !important;
+              inline-end: 25px !important;
             }
 
             &:last-child {
-              margin-left: 0 !important;
+              margin-inline-end: 0 !important;
             }
           }
         }
@@ -2259,33 +2265,33 @@ quill-editor {
     .breadcrumb {
       .breadcrumb-item {
         &::before {
-          right: -13px;
-          left: auto;
+          inset-inline-start: -13px;
+          inset-inline-end: auto;
         }
 
         &:first-child {
           margin: {
-            left: 10px;
-            right: 0;
+            inline-end: 10px;
+            inline-start: 0;
           }
 
           a {
             padding: {
-              left: 0;
-              right: 22px;
+              inline-end: 0;
+              inline-start: 22px;
             }
 
             i {
-              left: auto;
-              right: 0;
+              inset-inline-end: auto;
+              inset-inline-start: 0;
             }
           }
         }
 
         &:last-child {
           margin: {
-            right: 10px;
-            left: 0;
+            inline-start: 10px;
+            inline-end: 0;
           }
         }
       }
@@ -2294,7 +2300,7 @@ quill-editor {
 
   // Editor
   .ql-editor {
-    text-align: right;
+    text-align: start;
   }
 
   .ql-snow {
@@ -2302,8 +2308,8 @@ quill-editor {
       &:not(.ql-color-picker) {
         &:not(.ql-icon-picker) {
           svg {
-            right: auto;
-            left: 0;
+            inset-inline-start: auto;
+            inset-inline-end: 0;
           }
         }
       }
@@ -2317,36 +2323,36 @@ quill-editor {
         direction: rtl;
 
         .menu-body {
-          padding-right: 0;
+          padding-inline-start: 0;
 
           li {
             padding: {
-              right: 15px;
-              left: 35px;
+              inline-start: 15px;
+              inline-end: 35px;
             }
 
             .title {
               margin: {
-                left: 0;
-                right: 14px;
+                inline-end: 0;
+                inline-start: 14px;
               }
 
               span {
                 padding: {
-                  left: 0;
-                  right: 18px;
+                  inline-end: 0;
+                  inline-start: 18px;
                 }
 
                 i {
-                  left: auto;
-                  right: 0;
+                  inset-inline-end: auto;
+                  inset-inline-start: 0;
                 }
               }
             }
 
             .close-btn {
-              right: auto;
-              left: 15px;
+              inset-inline-start: auto;
+              inset-inline-end: 15px;
             }
           }
         }
@@ -2354,13 +2360,13 @@ quill-editor {
         .menu-footer {
           a {
             padding: {
-              right: 0;
-              left: 18px;
+              inline-start: 0;
+              inline-end: 18px;
             }
 
             i {
-              right: auto;
-              left: 0;
+              inset-inline-start: auto;
+              inset-inline-end: 0;
             }
           }
         }
@@ -2373,18 +2379,18 @@ quill-editor {
       &.mat-mdc-menu-panel {
         ul {
           direction: rtl;
-          padding-right: 0;
+          padding-inline-start: 0;
 
           li {
             a {
               padding: {
-                left: 13px;
-                right: 37px;
+                inline-end: 13px;
+                inline-start: 37px;
               }
 
               i {
-                left: auto;
-                right: 15px;
+                inset-inline-end: auto;
+                inset-inline-start: 15px;
               }
             }
           }
@@ -2398,18 +2404,18 @@ quill-editor {
       &.mat-mdc-menu-panel {
         ul {
           direction: rtl;
-          padding-right: 0;
+          padding-inline-start: 0;
 
           li {
             button {
               padding: {
-                left: 13px;
-                right: 42px;
+                inline-end: 13px;
+                inline-start: 42px;
               }
 
               img {
-                left: auto;
-                right: 13px;
+                inset-inline-end: auto;
+                inset-inline-start: 13px;
               }
             }
           }
@@ -2435,13 +2441,13 @@ quill-editor {
             a,
             button {
               padding: {
-                left: 18px;
-                right: 40px;
+                inline-end: 18px;
+                inline-start: 40px;
               }
 
               i {
-                left: auto;
-                right: 15px;
+                inset-inline-end: auto;
+                inset-inline-start: 15px;
               }
             }
           }
@@ -2457,19 +2463,19 @@ quill-editor {
     form {
       button {
         padding: {
-          left: 28px;
-          right: 50px;
+          inline-end: 28px;
+          inline-start: 50px;
         }
 
         i {
-          left: auto;
-          right: 25px;
+          inset-inline-end: auto;
+          inset-inline-start: 25px;
         }
 
         &.gray {
           margin: {
-            left: 15px;
-            right: 0;
+            inline-end: 15px;
+            inline-start: 0;
           }
         }
       }
@@ -2550,7 +2556,7 @@ quill-editor {
 
     i {
       margin-top: 2px;
-      right: 15px;
+      inset-inline-end: 15px;
     }
   }
 
@@ -2558,11 +2564,11 @@ quill-editor {
   .menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
-        border-radius: 5px 5px 0 0;
+        border-radius: 8px 8px 0 0;
         width: 250px;
 
         .menu-header {
-          border-radius: 5px 5px 0 0;
+          border-radius: 8px 8px 0 0;
           padding: 12px;
 
           h5 {
@@ -2583,7 +2589,7 @@ quill-editor {
             }
 
             .title {
-              margin-left: 12px;
+              margin-inline-start: 12px;
 
               h6 {
                 font-size: 13.5px;
@@ -2591,7 +2597,7 @@ quill-editor {
 
               span {
                 font-size: 12px;
-                padding-left: 16px;
+                padding-inline-start: 16px;
 
                 i {
                   margin-top: 1px;
@@ -2600,7 +2606,7 @@ quill-editor {
             }
 
             .close-btn {
-              right: 10px;
+              inset-inline-end: 10px;
             }
 
             .icon {
@@ -2635,7 +2641,7 @@ quill-editor {
 
           a {
             font-size: 13px;
-            padding-right: 15px;
+            padding-inline-end: 15px;
           }
         }
       }
@@ -2654,7 +2660,7 @@ quill-editor {
               padding: 6px 10px 6px 31px;
 
               i {
-                left: 10px;
+                inset-inline-start: 10px;
               }
             }
           }
@@ -2680,7 +2686,7 @@ quill-editor {
 
               img {
                 width: 18px;
-                left: 15px;
+                inset-inline-start: 15px;
               }
             }
           }
@@ -2705,7 +2711,7 @@ quill-editor {
           .mat-mdc-menu-content {
             a,
             button {
-              padding-left: 35px;
+              padding-inline-start: 35px;
             }
           }
         }
@@ -2748,7 +2754,7 @@ quill-editor {
           }
 
           i {
-            left: 15px;
+            inset-inline-start: 15px;
             font-size: 15px;
           }
         }
@@ -2875,8 +2881,8 @@ quill-editor {
           height: 48px;
           font-size: 14px;
           padding: {
-            left: 15px;
-            right: 15px;
+            inline-start: 15px;
+            inline-end: 15px;
           }
 
           &[type='file'] {
@@ -2890,7 +2896,7 @@ quill-editor {
         font-size: 13px !important;
 
         i {
-          left: 20px;
+          inset-inline-start: 20px;
           font-size: 16px;
         }
       }
@@ -2910,13 +2916,13 @@ quill-editor {
     // Default BTN
     .default-btn {
       padding: {
-        left: 11px;
-        right: 15px;
+        inline-end: 11px;
+        inline-start: 15px;
       }
 
       i {
-        right: auto;
-        left: 15px;
+        inset-inline-start: auto;
+        inset-inline-end: 15px;
       }
     }
 
@@ -2926,20 +2932,20 @@ quill-editor {
         .mat-mdc-card-header {
           .btn {
             padding: {
-              left: 0 !important;
-              right: 18px !important;
+              inline-end: 0 !important;
+              inline-start: 18px !important;
             }
           }
 
           .default-btn {
             padding: {
-              left: 18px !important;
-              right: 35px !important;
+              inline-end: 18px !important;
+              inline-start: 35px !important;
             }
 
             i {
-              left: auto;
-              right: 15px;
+              inset-inline-end: auto;
+              inset-inline-start: 15px;
             }
           }
         }
@@ -2962,30 +2968,30 @@ quill-editor {
     // Col
     .col {
       margin: {
-        right: 0 !important;
-        left: 0 !important;
+        inline-start: 0 !important;
+        inline-end: 0 !important;
       }
 
       &:last-child {
-        margin-left: 0 !important;
+        margin-inline-end: 0 !important;
 
         .col {
           margin: {
-            right: 0 !important;
-            left: 0 !important;
+            inline-start: 0 !important;
+            inline-end: 0 !important;
           }
 
           &:last-child {
-            margin-left: 0 !important;
+            margin-inline-end: 0 !important;
 
             .col {
               margin: {
-                right: 0 !important;
-                left: 0 !important;
+                inline-start: 0 !important;
+                inline-end: 0 !important;
               }
 
               &:last-child {
-                margin-left: 0 !important;
+                margin-inline-end: 0 !important;
               }
             }
           }
@@ -3000,27 +3006,27 @@ quill-editor {
           .menu-body {
             li {
               padding: {
-                left: 28px;
-                right: 12px;
+                inline-end: 28px;
+                inline-start: 12px;
               }
 
               .title {
                 margin: {
-                  left: 0;
-                  right: 12px;
+                  inline-end: 0;
+                  inline-start: 12px;
                 }
 
                 span {
                   padding: {
-                    left: 0;
-                    right: 16px;
+                    inline-end: 0;
+                    inline-start: 16px;
                   }
                 }
               }
 
               .close-btn {
-                right: auto;
-                left: 10px;
+                inset-inline-start: auto;
+                inset-inline-end: 10px;
               }
             }
           }
@@ -3028,8 +3034,8 @@ quill-editor {
           .menu-footer {
             a {
               padding: {
-                right: 0;
-                left: 15px;
+                inline-start: 0;
+                inline-end: 15px;
               }
             }
           }
@@ -3044,13 +3050,13 @@ quill-editor {
             li {
               a {
                 padding: {
-                  left: 10px;
-                  right: 31px;
+                  inline-end: 10px;
+                  inline-start: 31px;
                 }
 
                 i {
-                  left: auto;
-                  right: 10px;
+                  inset-inline-end: auto;
+                  inset-inline-start: 10px;
                 }
               }
             }
@@ -3066,13 +3072,13 @@ quill-editor {
             li {
               button {
                 padding: {
-                  left: 15px;
-                  right: 40px;
+                  inline-end: 15px;
+                  inline-start: 40px;
                 }
 
                 img {
-                  left: auto;
-                  right: 15px;
+                  inset-inline-end: auto;
+                  inset-inline-start: 15px;
                 }
               }
             }
@@ -3089,8 +3095,8 @@ quill-editor {
               a,
               button {
                 padding: {
-                  left: 18px;
-                  right: 35px;
+                  inline-end: 18px;
+                  inline-start: 35px;
                 }
               }
             }
@@ -3104,13 +3110,13 @@ quill-editor {
       form {
         button {
           padding: {
-            left: 22px;
-            right: 41px;
+            inline-end: 22px;
+            inline-start: 41px;
           }
 
           i {
-            left: auto;
-            right: 20px;
+            inset-inline-end: auto;
+            inset-inline-start: 20px;
           }
         }
       }
@@ -3155,7 +3161,7 @@ quill-editor {
         .menu-body {
           li {
             .title {
-              margin-left: 12px;
+              margin-inline-start: 12px;
 
               h6 {
                 font-size: 14px;
@@ -3267,8 +3273,8 @@ quill-editor {
         .mat-mdc-card-header {
           .btn {
             padding: {
-              left: 0 !important;
-              right: 23px !important;
+              inline-end: 0 !important;
+              inline-start: 23px !important;
             }
           }
         }
@@ -3291,30 +3297,30 @@ quill-editor {
     // Col
     .col {
       margin: {
-        right: 0 !important;
-        left: 0 !important;
+        inline-start: 0 !important;
+        inline-end: 0 !important;
       }
 
       &:last-child {
-        margin-left: 0 !important;
+        margin-inline-end: 0 !important;
 
         .col {
           margin: {
-            right: 0 !important;
-            left: 0 !important;
+            inline-start: 0 !important;
+            inline-end: 0 !important;
           }
 
           &:last-child {
-            margin-left: 0 !important;
+            margin-inline-end: 0 !important;
 
             .col {
               margin: {
-                right: 0 !important;
-                left: 0 !important;
+                inline-start: 0 !important;
+                inline-end: 0 !important;
               }
 
               &:last-child {
-                margin-left: 0 !important;
+                margin-inline-end: 0 !important;
               }
             }
           }
@@ -3330,8 +3336,8 @@ quill-editor {
             li {
               .title {
                 margin: {
-                  left: 0;
-                  right: 12px;
+                  inline-end: 0;
+                  inline-start: 12px;
                 }
               }
             }
@@ -3382,8 +3388,8 @@ quill-editor {
         .mat-mdc-card-header {
           .btn {
             padding: {
-              left: 0 !important;
-              right: 23px !important;
+              inline-end: 0 !important;
+              inline-start: 23px !important;
             }
           }
         }
@@ -3406,30 +3412,30 @@ quill-editor {
     // Col
     .col {
       margin: {
-        right: 0 !important;
-        left: 0 !important;
+        inline-start: 0 !important;
+        inline-end: 0 !important;
       }
 
       &:last-child {
-        margin-left: 0 !important;
+        margin-inline-end: 0 !important;
 
         .col {
           margin: {
-            right: 0 !important;
-            left: 0 !important;
+            inline-start: 0 !important;
+            inline-end: 0 !important;
           }
 
           &:last-child {
-            margin-left: 0 !important;
+            margin-inline-end: 0 !important;
 
             .col {
               margin: {
-                right: 0 !important;
-                left: 0 !important;
+                inline-start: 0 !important;
+                inline-end: 0 !important;
               }
 
               &:last-child {
-                margin-left: 0 !important;
+                margin-inline-end: 0 !important;
               }
             }
           }
@@ -3500,7 +3506,7 @@ quill-editor {
     padding: 11px 42px 11px 22px;
 
     i {
-      right: 22px;
+      inset-inline-end: 22px;
       margin-top: 1px;
     }
   }
@@ -3528,13 +3534,13 @@ quill-editor {
     // Default BTN
     .default-btn {
       padding: {
-        left: 42px;
-        right: 22px;
+        inline-end: 42px;
+        inline-start: 22px;
       }
 
       i {
-        right: auto;
-        left: 22px;
+        inset-inline-start: auto;
+        inset-inline-end: 22px;
       }
     }
 
@@ -3609,6 +3615,134 @@ select:focus-visible,
 @include meta.load-css('./styles/overlays');
 
 @include meta.load-css('./styles/entity-detail');
+
+/* Merchant ledger polish, adapted from the shared vendor Tagus port. */
+b,
+strong {
+  font-weight: 500;
+}
+
+.app-page-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  h5 {
+    font-family: var(--appFontDisplay) !important;
+    font-size: 28px;
+    font-weight: 500;
+  }
+
+  .breadcrumb {
+    padding-inline: 0 !important;
+    margin-inline: 0;
+  }
+  .breadcrumb-item:first-child {
+    margin-inline-start: 0;
+  }
+}
+
+.sidebar-area .logo a,
+.sidebar-area .logo-text,
+.dashboard-header h2 {
+  font-family: var(--appFontDisplay) !important;
+  font-weight: 500;
+}
+
+html[lang='ar'] {
+  --appFontDisplay: var(--appFontArabic);
+}
+
+.dashboard-header__period {
+  --mat-button-toggle-shape: var(--appRadiusControl);
+  --mat-button-toggle-selected-state-background-color: var(--appRaisedSurfaceColor);
+  --mat-button-toggle-selected-state-text-color: var(--appHeadingColor);
+  --mat-button-toggle-height: var(--appTouchTarget);
+  border-radius: var(--appRadiusControl) !important;
+  border-color: var(--appBorderColor) !important;
+  .mat-button-toggle {
+    background: transparent;
+    color: var(--appTextColor);
+  }
+  .mat-button-toggle-checked {
+    background: var(--appRaisedSurfaceColor);
+    color: var(--appHeadingColor);
+  }
+  .mat-button-toggle-label-content {
+    padding-inline: 16px;
+    font-weight: 500;
+  }
+}
+
+body.dark-theme,
+.dark-header,
+.dark-sidebar {
+  --borderWhiteBoxShadow: none;
+  --borderBoxShadow: none;
+  .mat-mdc-card.tagus-card,
+  .box-shadow {
+    box-shadow: none !important;
+  }
+}
+
+/* Shared hand-written stats on entity pages use the same quiet hierarchy. */
+.single-stats-box .icon {
+  display: none;
+}
+.single-stats-box .title h3 {
+  color: var(--appHeadingColor);
+  font-family: var(--fontFamily) !important;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.entity-detail__icon,
+.app-detail-header__avatar.app-detail-header__avatar--icon {
+  inline-size: var(--appIconSize) !important;
+  block-size: var(--appIconSize) !important;
+  background: transparent !important;
+  color: var(--appMutedTextColor) !important;
+  border-radius: 0;
+  i { font-size: var(--appIconSize) !important; }
+}
+
+.app-money {
+  white-space: nowrap;
+  font-size: max(12px, 1em);
+  unicode-bidi: isolate;
+}
+.app-money__currency {
+  font-size: max(12px, 0.85em);
+}
+
+@media (pointer: coarse), (max-width: 575px) {
+  .dot-btn,
+  .app-datatable__actions button,
+  .tagus-mat-table .mat-mdc-icon-button,
+  .tagus-mat-table [class*="__view-action"],
+  .tagus-table-cards [class*="__view-action"],
+  .tagus-table-cards button,
+  .mat-mdc-paginator .mat-mdc-select-trigger {
+    min-inline-size: 44px !important;
+    min-block-size: 44px !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1399px) {
+  .header-area {
+    .profile-btn { max-width: 136px; }
+    .tenant-scope .tenant-scope-btn { max-width: 156px; }
+    .header-right-side > li:last-child { padding-inline-start: 4px; }
+    app-nav-search { min-width: 100px; }
+  }
+}
+
+@media (max-width: 575px) {
+  .header-area .header-toolbar { gap: 0; }
+  .header-area .header-left-side,
+  .header-area .header-right-side { gap: 0; }
+  .header-area .profile-btn .profile-avatar { width: 32px; height: 32px; }
+}
 
 // app-card-list projected item content (the component cannot style
 // feature-projected templates with scoped rules).
@@ -3740,7 +3874,7 @@ select:focus-visible,
 
     .invoice-parties__masthead-label {
       color: var(--appPrintMutedColor) !important;
-      font-size: 9px !important;
+      font-size: 11px !important;
     }
 
     .invoice-parties__masthead-value {
@@ -3783,7 +3917,7 @@ select:focus-visible,
       width: 100% !important;
       max-width: 100% !important;
       table-layout: fixed !important;
-      font-size: 10.5px !important;
+      font-size: 11px !important;
       color: var(--appPrintTextColor) !important;
       border-collapse: collapse !important;
     }
@@ -3883,4 +4017,84 @@ body {
       on-error: var(--appMaterialOnErrorColor),
     )
   );
+}
+
+// Receipt output stays black on paper even under the more specific dark table rules.
+@media print {
+  body:has(app-invoice-detail),
+  body.dark-theme:has(app-invoice-detail) {
+    app-invoice-detail-summary,
+    app-summary-strip,
+    app-paginator,
+    .app-detail-tabs__navigation,
+    .app-detail-header__actions,
+    .invoice-detail__actions {
+      display: none !important;
+    }
+
+    app-invoice-detail {
+      max-inline-size: 182mm !important;
+      color: var(--appPrintTextColor) !important;
+
+      .mat-mdc-card.tagus-card,
+      .mat-mdc-card.tagus-card .tagus-mat-table .mat-mdc-table,
+      .mat-mdc-card.tagus-card .tagus-mat-table .mat-mdc-table .mat-mdc-header-row,
+      .mat-mdc-card.tagus-card .tagus-mat-table .mat-mdc-table .mat-mdc-row,
+      .mat-mdc-card.tagus-card .tagus-mat-table .mat-mdc-table .mat-mdc-header-cell,
+      .mat-mdc-card.tagus-card .tagus-mat-table .mat-mdc-table .mat-mdc-cell {
+        background: var(--appPrintSurfaceColor) !important;
+        color: var(--appPrintTextColor) !important;
+        box-shadow: none !important;
+      }
+
+      a,
+      .app-money,
+      .app-money__currency {
+        color: var(--appPrintTextColor) !important;
+        text-decoration: none !important;
+      }
+
+      .app-money,
+      .app-money__currency,
+      .app-datatable__cell--end,
+      .invoice-summary dd {
+        white-space: nowrap !important;
+        overflow-wrap: normal !important;
+        word-break: normal !important;
+      }
+
+      .mat-mdc-tab-body-wrapper,
+      .mat-mdc-tab-body-content,
+      .app-detail-tabs__panel,
+      .tagus-mat-table {
+        overflow: visible !important;
+        block-size: auto !important;
+      }
+    }
+  }
+}
+
+.app-order-reference app-entity-link,
+.app-money app-entity-link {
+  --appLinkColor: var(--appHeadingColor);
+  --appLinkHoverColor: var(--heraBlueColor);
+}
+.app-reference-header .app-detail-header__title {
+  font-family: var(--appFontMono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+// Icon controls keep the control radius; actual avatars stay circular.
+button.rounded-circle,
+.mat-mdc-icon-button,
+.dot-btn {
+  border-radius: var(--appRadiusControl) !important;
+}
+// Seven header controls remain 44px targets at the narrowest phone width.
+@media (max-width: 375px) {
+  .header-area {
+    --header-edge: 0px;
+    padding-inline: 6px;
+    .profile-btn { min-inline-size: 44px; }
+  }
 }

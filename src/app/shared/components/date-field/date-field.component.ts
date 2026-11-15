@@ -59,20 +59,21 @@ let nextDateFieldErrorId = 0;
   ],
   template: `
     <div class="tagus-form-group date-field" [class.without-icon]="!icon()">
+      <label class="app-field-label" [attr.for]="inputId()">{{ label() }}</label>
       <mat-form-field
         class="date-input"
         [appearance]="appearance()"
-        subscriptSizing="fixed"
+        subscriptSizing="dynamic"
         [class.mat-form-field-invalid]="!!error()"
       >
         @if (icon()) {
           <i [class]="icon()" class="date-field__suffix-icon" aria-hidden="true"></i>
         }
-        <mat-label>{{ placeholder() || label() }}</mat-label>
         <input
           matInput
           [appFieldErrorState]="!!error()"
           [id]="inputId()"
+          [attr.aria-label]="label()"
           [attr.data-testid]="testId() || null"
           [matDatepicker]="picker"
           [value]="pickerValue()"

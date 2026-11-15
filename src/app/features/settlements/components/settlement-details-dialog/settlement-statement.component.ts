@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -40,6 +41,7 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
   selector: 'app-settlement-statement',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     TranslatePipe,
     MatFormFieldModule,
     MatSelectModule,
@@ -65,7 +67,12 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
           (retry)="retryDetail()"
         />
       } @else if (detail(); as statement) {
-        <p>{{ 'settlements.statement.count' | translate: { count: statement.lines_count } }}</p>
+        <p>
+          <app-bidi-translate
+            key="settlements.statement.count"
+            [params]="{ count: statement.lines_count }"
+          />
+        </p>
         <dl class="statement-summary">
           @for (summary of summaries(); track summary.line_type) {
             <div>
@@ -75,7 +82,10 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
                   dir="ltr"
                   class="app-money"
                   [class.statement-negative]="summary.amount.startsWith('-')"
-                  >{{ summary.amount }} {{ statement.currency_code || currencyCode() }}</bdi
+                  >{{ summary.amount }}
+                  <span class="app-money__currency">{{
+                    statement.currency_code || currencyCode()
+                  }}</span></bdi
                 >
               </dd>
             </div>
@@ -134,7 +144,9 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
               class="app-money"
               [class.statement-negative]="line.amount.startsWith('-')"
               >{{ line.amount }}
-              {{ line.currency?.code || detail()?.currency_code || currencyCode() }}</bdi
+              <span class="app-money__currency">{{
+                line.currency?.code || detail()?.currency_code || currencyCode()
+              }}</span></bdi
             >
           </ng-template>
         </app-data-table>

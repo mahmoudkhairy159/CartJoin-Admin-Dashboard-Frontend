@@ -8,7 +8,7 @@
   align-items: center;
   gap: 12px;
   padding: 15px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--appNeutralSoftColor);
   color: var(--paragraphColor);
   font-size: 14px;
@@ -31,7 +31,7 @@
   gap: 12px;
   padding: 15px;
   border: 1px solid var(--appHairlineColor);
-  border-radius: 10px;
+  border-radius: 12px;
 
   h3 {
     display: flex;
@@ -44,11 +44,11 @@
 
 .role-detail__group-count {
   padding: 1px 8px;
-  border-radius: 30px;
+  border-radius: 8px;
   background-color: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 18px;
 }
 

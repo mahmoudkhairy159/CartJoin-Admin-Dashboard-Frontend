@@ -37,12 +37,15 @@ export function inventoryBalanceColumns(
       cell: (row) =>
         row.variant_label?.product_name
           ? `${row.variant_label.product_name}${row.variant_label.sku ? ` — ${row.variant_label.sku}` : ''}`
-          : `#${row.variant_id}`,
+          : row.variant_label?.sku?.trim() || `#${row.variant_id}`,
     },
     {
       key: 'location_id',
       header: i18n.instant('inventoryBalances.columns.location'),
-      cell: (row) => row.location_label?.name ?? `#${row.location_id}`,
+      cell: (row) =>
+        row.location_label?.name?.trim() ||
+        row.location_label?.code?.trim() ||
+        `#${row.location_id}`,
     },
     {
       key: 'on_hand',

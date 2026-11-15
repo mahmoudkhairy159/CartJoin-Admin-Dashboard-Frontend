@@ -196,7 +196,14 @@ export function shareOfBest(row: DashboardTopRow, rows: readonly DashboardTopRow
 /** `YYYY-MM-DD HH:00` → `HH:00`; `YYYY-MM-DD` → short localized day. */
 export function dashboardBucketLabel(bucket: string, locale: string): string {
   if (bucket.length > 10) {
-    return bucket.slice(11);
+    const date = new Date(bucket.replace(' ', 'T'));
+    return Number.isNaN(date.getTime())
+      ? bucket.slice(11)
+      : new Intl.DateTimeFormat(locale, {
+          hour: 'numeric',
+          hour12: true,
+          numberingSystem: 'latn',
+        }).format(date);
   }
   const date = new Date(`${bucket}T00:00:00`);
   return Number.isNaN(date.getTime())
@@ -204,23 +211,23 @@ export function dashboardBucketLabel(bucket: string, locale: string): string {
     : new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(date);
 }
 
-/** Same hue per status as `orderStatusVariant`, so the donut legend and the recent-orders chips agree. */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function statusRole(status: string): ChartColorRole {
   switch (status) {
     case OrderStatus.PENDING:
       return 'warning';
     case OrderStatus.CONFIRMED:
-      return 'primary';
+      return 'muted';
     case OrderStatus.PROCESSING:
-      return 'progress';
+      return 'warning';
     case OrderStatus.SHIPPED:
-      return 'info';
+      return 'muted';
     case OrderStatus.DELIVERED:
       return 'positive';
     case OrderStatus.CANCELLED:
       return 'negative';
     case OrderStatus.REFUND_REQUESTED:
-      return 'caution';
+      return 'warning';
     case OrderStatus.REFUNDED:
       return 'muted';
     default:
@@ -228,21 +235,21 @@ export function statusRole(status: string): ChartColorRole {
   }
 }
 
-/** Same hue per status as `paymentStatusVariant`. */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function paymentRole(status: string): ChartColorRole {
   switch (status) {
     case PaymentPaymentStatus.PENDING:
       return 'warning';
     case PaymentPaymentStatus.AWAITING_CONFIRMATION:
-      return 'info';
+      return 'warning';
     case PaymentPaymentStatus.PENDING_APPROVAL:
-      return 'progress';
+      return 'warning';
     case PaymentPaymentStatus.PAID:
       return 'positive';
     case PaymentPaymentStatus.FAILED:
       return 'negative';
     case PaymentPaymentStatus.PARTIAL_REFUND:
-      return 'caution';
+      return 'muted';
     case PaymentPaymentStatus.REFUNDED:
       return 'muted';
     default:

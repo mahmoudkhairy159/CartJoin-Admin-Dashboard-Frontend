@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -72,6 +73,7 @@ import { auditLogColumns, auditLogFilters, auditTenantLabel } from '../audit-log
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

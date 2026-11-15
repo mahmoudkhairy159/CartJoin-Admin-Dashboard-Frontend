@@ -21,7 +21,10 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
 @Component({
   selector: 'app-entity-link',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.app-entity-link--on-primary]': "surface() === 'primary'" },
+  host: {
+    '[class.app-entity-link--on-primary]': "surface() === 'primary'",
+    '[class.app-entity-link--unnamed]': 'isUnnamedReference()',
+  },
   imports: [RouterLink, NgTemplateOutlet, EntityLabelComponent, MatTooltipModule],
   template: `
     <ng-template #content><ng-content /></ng-template>
@@ -49,7 +52,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
           ><ng-container [ngTemplateOutlet]="labelOrContent" /></span
       ></a>
     } @else {
-      <span class="app-entity-link__fallback" dir="auto"
+      <span #label class="app-entity-link__fallback" dir="auto"
         ><ng-container [ngTemplateOutlet]="labelOrContent"
       /></span>
     }
@@ -60,15 +63,28 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
       min-width: 0;
       max-width: 100%;
       vertical-align: bottom;
+      font-family: var(--appFontMono);
+      font-variant-numeric: tabular-nums;
+    }
+    :host {
+      --appLinkColor: var(--appHeadingColor);
+      --appLinkHoverColor: var(--heraBlueColor);
+    }
+    :host(.app-entity-link--unnamed) {
+      --appLinkColor: var(--appMutedTextColor);
+      .app-entity-link__fallback {
+        color: var(--appLinkColor);
+      }
     }
     :host(.app-entity-link--on-primary) {
       --appLinkColor: var(--appOnPrimaryColor);
       --appLinkHoverColor: var(--appOnPrimaryColor);
       --appFocusRingColor: var(--appOnPrimaryColor);
       --appTextColor: var(--appOnPrimaryColor);
+      --appMutedTextColor: var(--appOnPrimaryColor);
     }
     .app-entity-link {
-      --appEntityIdColor: currentColor;
+      --appEntityIdColor: var(--appMutedTextColor);
       display: inline-block;
       max-width: 100%;
       color: var(--appLinkColor);
@@ -97,7 +113,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
       unicode-bidi: isolate;
     }
     .app-entity-link__fallback {
-      --appEntityIdColor: var(--appTextColor);
+      --appEntityIdColor: var(--appMutedTextColor);
       color: var(--appTextColor);
       overflow-wrap: anywhere;
       unicode-bidi: isolate;
@@ -112,6 +128,12 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
 export class EntityLinkComponent {
   private readonly label = viewChild<ElementRef<HTMLElement>>('label');
   private readonly projectedText = signal('');
+  readonly isUnnamedReference = computed(() => {
+    const name = this.name();
+    return name === undefined
+      ? /^#\d+$/.test(this.projectedText())
+      : !name?.trim() || /^#\d+$/.test(name.trim());
+  });
 
   /**
    * Bound names derive the tooltip from inputs, so it follows name/id changes
@@ -121,7 +143,9 @@ export class EntityLinkComponent {
     const name = this.name();
     if (name === undefined) return this.projectedText();
     const id = this.id();
-    return [name, id != null ? `#${id}` : ''].filter(Boolean).join(' ');
+    return [name?.trim() === `#${id}` ? null : name, id != null ? `#${id}` : '']
+      .filter(Boolean)
+      .join(' ');
   });
 
   constructor() {

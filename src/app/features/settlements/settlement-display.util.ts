@@ -45,27 +45,21 @@ export function payoutStatusLabels(i18n: I18nService): Readonly<Record<string | 
   };
 }
 
-/**
- * `status-chip` derives polarity from `0 | 1`, which never matches an
- * int-backed lifecycle enum, so every chip here would otherwise render
- * neutral. One tone per stage: generating violet, closed cobalt, approved
- * sky, payout-pending amber, paid green, disputed orange (a reversal in
- * flight, not a failure), failed rose.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function settlementStatusVariant(status: Settlement['status']): StatusChipVariant {
   switch (status) {
     case SettlementStatus.GENERATING:
-      return 'progress';
+      return 'warning';
     case SettlementStatus.CLOSED:
       return 'neutral';
     case SettlementStatus.APPROVED:
-      return 'info';
+      return 'success';
     case SettlementStatus.PAYOUT_PENDING:
       return 'warning';
     case SettlementStatus.PAID:
       return 'success';
     case SettlementStatus.DISPUTED:
-      return 'caution';
+      return 'danger';
     case SettlementStatus.FAILED:
       return 'danger';
     default:
@@ -73,26 +67,21 @@ export function settlementStatusVariant(status: Settlement['status']): StatusChi
   }
 }
 
-/**
- * `HELD` is orange rather than neutral on purpose: it is money the platform
- * has deliberately paused, and it is the one payout state that needs an
- * operator to act (release it) before anything moves again. Failed stays
- * rose so a hold is never mistaken for a bank rejection; cancelled is gray.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function payoutStatusVariant(status: Payout['status']): StatusChipVariant {
   switch (status) {
     case PayoutStatus.PENDING:
       return 'warning';
     case PayoutStatus.PROCESSING:
-      return 'progress';
+      return 'warning';
     case PayoutStatus.HELD:
-      return 'caution';
+      return 'warning';
     case PayoutStatus.PAID:
       return 'success';
     case PayoutStatus.FAILED:
       return 'danger';
     case PayoutStatus.CANCELLED:
-      return 'muted';
+      return 'danger';
     default:
       return 'neutral';
   }

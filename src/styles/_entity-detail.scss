@@ -18,6 +18,8 @@
 /* Tagus profile statistics and invoice definition rows. Projected content is
  * styled here because Angular's emulated boundary belongs to its consumer. */
 .app-detail-header__title {
+  font-family: var(--appFontDisplay) !important;
+  font-weight: 500;
   font-size: 24px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -26,7 +28,7 @@
 .app-detail-section-heading {
   font-size: 16px;
   line-height: 1.5;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .app-summary-strip__fact {
@@ -47,7 +49,7 @@
     margin: 0;
     color: var(--appHeadingColor);
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
@@ -80,7 +82,7 @@
 .app-money-summary__total,
 .app-money-summary > [class*='--strong'] {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .app-detail-layout {
@@ -117,7 +119,7 @@
 }
 
 .app-technical-details bdi[dir='ltr'] {
-  font-family: var(--appFontMono);
+  font-family: var(--fontFamily);
   font-variant-numeric: tabular-nums;
 }
 
@@ -223,7 +225,7 @@
     background: var(--appElevatedSurfaceColor);
     color: var(--appTextColor);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     box-shadow: var(--appCardShadow);
   }
 }
@@ -238,7 +240,7 @@
   place-items: center;
   width: 88px;
   height: 88px;
-  border-radius: 24px;
+  border-radius: 12px;
   background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
 
@@ -274,7 +276,7 @@
     margin: 0;
     color: var(--appTextColor);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 500;
 
     i {
       color: var(--heraBlueColor);
@@ -287,7 +289,7 @@
     margin: 0;
     color: var(--appHeadingColor);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.5;
     overflow-wrap: break-word;
     word-break: break-word;
@@ -324,7 +326,7 @@
     margin: 0 0 3px;
     color: var(--appHeadingColor);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   p {
@@ -345,8 +347,8 @@
   background-color: var(--appAccentFillColor);
   color: var(--whiteColor);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .entity-detail__locale-fields {
@@ -366,7 +368,7 @@
     margin: 0 0 6px;
     color: var(--appTextColor);
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   dd {
@@ -399,4 +401,83 @@
   .entity-detail__locale-fields {
     padding-inline: 14px;
   }
+}
+
+// Definition grids and tab panels shrink with the card instead of imposing
+// a min-content width from long references, emails or module permissions.
+.app-detail-layout,
+.app-detail-layout__main,
+.app-detail-layout__aside,
+.app-detail-tabs__panel,
+app-detail-page,
+app-detail-tabs,
+app-info-card,
+app-definition-list,
+app-settings-form {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.app-detail-layout .row {
+  margin-inline: 0;
+}
+.app-detail-layout .row > [class*='col-'] {
+  min-inline-size: 0;
+}
+.app-detail-layout :is(dt, dd) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.app-detail-layout__main app-info-card + .row {
+  margin-block-start: 24px;
+}
+
+app-permission-matrix {
+  .mat-expansion-panel-header {
+    block-size: auto;
+    min-block-size: 48px;
+    padding: 12px 16px;
+  }
+  .mat-expansion-panel-body {
+    padding: 0 16px 16px;
+  }
+  .mat-mdc-checkbox {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .mat-internal-form-field {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: start;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .mdc-label {
+    margin: 0;
+    padding-block: 10px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+  .permission-matrix--readonly {
+    .mdc-label {
+      color: var(--appTextColor) !important;
+    }
+    .mat-mdc-checkbox {
+      --mat-checkbox-disabled-label-color: var(--appTextColor);
+      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
+      --mdc-checkbox-disabled-unselected-icon-color: var(--appBorderColor);
+      --mdc-checkbox-disabled-selected-checkmark-color: var(--appSurfaceColor);
+    }
+  }
+}
+
+// Keep contact addresses inside their definition column in either direction.
+.app-contact-email {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

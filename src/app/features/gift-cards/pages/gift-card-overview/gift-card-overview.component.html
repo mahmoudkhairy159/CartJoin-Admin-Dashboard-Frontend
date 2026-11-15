@@ -32,7 +32,10 @@
     >
       <i class="ri-global-line" aria-hidden="true"></i>
       @if (tenantScope.tenant(); as tenant) {
-        {{ 'header.tenantScope.scopedChip' | translate: { tenant: tenant.name } }}
+        <app-bidi-translate
+          key="header.tenantScope.scopedChip"
+          [params]="{ tenant: tenant.name }"
+        />
       } @else {
         {{ 'giftCards.allTenants' | translate }}
       }
@@ -78,7 +81,7 @@
       </ng-template>
       <!-- Money string, rendered verbatim. Never parsed, never summed. -->
       <ng-template appDataTableCell="liability" let-row>
-        <bdi dir="ltr" class="gift-cards__cell--money">{{ row.liability }}</bdi>
+        <bdi dir="ltr" class="app-money gift-cards__cell--money">{{ row.liability }}</bdi>
       </ng-template>
     </app-data-table>
   } @else {

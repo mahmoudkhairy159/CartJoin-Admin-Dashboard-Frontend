@@ -56,7 +56,8 @@ export function categoryListColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('categories.columns.tenant'),
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
+      cell: (row) =>
+        row.tenant?.name?.trim() || tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
     });
   }
 

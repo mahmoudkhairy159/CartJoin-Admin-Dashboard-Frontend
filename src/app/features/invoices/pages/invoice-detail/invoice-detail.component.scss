@@ -10,7 +10,7 @@
 }
 
 .invoice-detail__amount {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Secondary qualifier after a primary value ("EGP — Egyptian Pound",
@@ -51,16 +51,16 @@
   display: block;
   color: var(--appMutedColor);
   font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .invoice-parties__masthead-value {
   color: var(--appHeadingColor);
   font-family: var(--headingFontFamily);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .invoice-parties__card {
@@ -81,9 +81,9 @@
   margin: 0 0 8px;
   color: var(--appMutedColor);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 
   i {
     font-size: 14px;
@@ -95,7 +95,7 @@
   color: var(--appHeadingColor);
   font-family: var(--headingFontFamily);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .invoice-parties__line {
@@ -158,12 +158,12 @@
 
     dt {
       color: var(--appHeadingColor);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     dd {
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 500;
     }
   }
 }
@@ -181,7 +181,7 @@
   dd {
     font-variant-numeric: tabular-nums;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 500;
   }
 }
 
@@ -193,7 +193,7 @@
   > span:first-child {
     color: var(--appHeadingColor);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 500;
   }
 }
 
@@ -257,7 +257,7 @@
 .invoice-detail__snapshots {
   display: grid;
   gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
 
 .invoice-detail__snapshot {
@@ -270,7 +270,7 @@
 .invoice-detail__snapshot-title {
   margin: 0 0 10px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .invoice-detail__snapshot-facts {

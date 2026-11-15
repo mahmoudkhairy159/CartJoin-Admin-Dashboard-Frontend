@@ -17,7 +17,7 @@
 
   .mat-expansion-panel {
     border: 1px solid var(--appBorderColor);
-    border-radius: 10px !important;
+    border-radius: 12px !important;
     box-shadow: none;
   }
 
@@ -29,7 +29,7 @@
     align-items: center;
     gap: 9px;
     color: var(--appHeadingColor);
-    font-weight: 600;
+    font-weight: 500;
 
     i {
       color: var(--heraBlueColor);
@@ -41,7 +41,7 @@
 .order-detail__section-count {
   min-width: 22px;
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: 8px;
   background-color: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 11px;
@@ -76,7 +76,7 @@
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-weight: 600;
+    font-weight: 500;
   }
 }
 
@@ -85,7 +85,7 @@
   dd {
     color: var(--appHeadingColor);
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 500;
   }
 }
 
@@ -112,14 +112,14 @@
 .order-detail__address {
   padding: 18px 20px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: var(--appMutedSurfaceColor);
 
   h3 {
     margin: 0 0 10px;
     color: var(--appHeadingColor);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   p {
@@ -131,7 +131,7 @@
 
 .order-detail__address-name {
   color: var(--appHeadingColor) !important;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* --- notes ------------------------------------------------------------- */
@@ -157,7 +157,7 @@
 .order-detail__note {
   padding: 14px 18px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .order-detail__note-head {

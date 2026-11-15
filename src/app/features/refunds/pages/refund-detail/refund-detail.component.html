@@ -97,10 +97,12 @@
           <div class="app-summary-strip__fact">
             <dt>{{ 'refunds.columns.amount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="app-money">{{ current.amount }}</bdi>
-              @if (currencyCode(current); as code) {
-                <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
-              }
+              <bdi dir="ltr" class="app-money"
+                >{{ current.amount }}
+                @if (currencyCode(current); as code) {
+                  <span class="app-money__currency">{{ code }}</span>
+                }
+              </bdi>
             </dd>
           </div>
           <div class="app-summary-strip__fact">
@@ -126,10 +128,12 @@
                     <div>
                       <dt>{{ 'refunds.columns.amount' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr" class="app-money">{{ current.amount }}</bdi>
-                        @if (currencyCode(current); as code) {
-                          <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
-                        }
+                        <bdi dir="ltr" class="app-money"
+                          >{{ current.amount }}
+                          @if (currencyCode(current); as code) {
+                            <span class="app-money__currency">{{ code }}</span>
+                          }
+                        </bdi>
                       </dd>
                     </div>
                     <div>
@@ -192,10 +196,12 @@
                           <app-entity-link
                             type="payment"
                             [id]="current.payment_id"
-                            [name]="paymentLabel(current)"
+                            [name]="paymentReference(current) || paymentLabel(current)"
                           />
-                          @if (paymentReference(current); as reference) {
-                            <bdi dir="ltr" class="refund-detail__fact-meta">{{ reference }}</bdi>
+                          @if (paymentReference(current) && paymentLabel(current)) {
+                            <bdi dir="auto" class="refund-detail__fact-meta">{{
+                              paymentLabel(current)
+                            }}</bdi>
                           }
                         } @else {
                           <bdi dir="ltr">{{ emptyValue() }}</bdi>

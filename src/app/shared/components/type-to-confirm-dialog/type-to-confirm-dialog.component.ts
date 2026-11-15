@@ -54,7 +54,9 @@ export interface TypeToConfirmDialogData {
 
         <div class="tagus-form-group without-icon">
           <mat-form-field appearance="fill">
-            <mat-label>{{ data.expectedValue }}</mat-label>
+            <mat-label
+              ><bdi dir="auto">{{ data.expectedValue }}</bdi></mat-label
+            >
             <input
               matInput
               [id]="inputId"

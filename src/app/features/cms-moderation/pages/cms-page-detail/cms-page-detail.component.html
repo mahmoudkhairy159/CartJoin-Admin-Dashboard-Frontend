@@ -124,7 +124,12 @@
                                 <img [src]="item.url" [alt]="item.alt_text || ''" loading="lazy" />
                               }
                               <span class="cms-detail__media-name">
-                                <bdi dir="auto">{{ item.file_name || '#' + item.id }}</bdi>
+                                <bdi
+                                  dir="auto"
+                                  class="app-reference"
+                                  [class.app-reference--muted]="!item.file_name"
+                                  >{{ item.file_name || '#' + item.id }}</bdi
+                                >
                               </span>
                             </li>
                           }

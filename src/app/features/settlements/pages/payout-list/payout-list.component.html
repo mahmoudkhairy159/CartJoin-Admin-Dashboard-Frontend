@@ -26,7 +26,10 @@
         (click)="toggleStaleProcessing()"
       >
         <i class="ri-time-line" aria-hidden="true"></i>
-        {{ 'payouts.presets.staleProcessing' | translate: { hours: staleProcessingHours } }}
+        <app-bidi-translate
+          key="payouts.presets.staleProcessing"
+          [params]="{ hours: staleProcessingHours }"
+        />
       </button>
 
       <button
@@ -56,7 +59,7 @@
     @if (settlementScope(); as settlementId) {
       <span class="payout-list__scope badge text-bg-light" data-testid="payout-settlement-scope">
         <i class="ri-links-line" aria-hidden="true"></i>
-        {{ 'payouts.scope.settlement' | translate: { id: settlementId } }}
+        <app-bidi-translate key="payouts.scope.settlement" [params]="{ id: settlementId }" />
         @if (!settlementScopeIsFixed()) {
           <button
             type="button"
@@ -131,7 +134,7 @@
 
           <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="payout-list__amount">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="app-money payout-list__amount">{{ row.amount }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="provider" let-row>

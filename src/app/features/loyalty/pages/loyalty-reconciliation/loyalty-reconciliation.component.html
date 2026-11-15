@@ -92,10 +92,10 @@
         <div class="loyalty-reconciliation__bar" aria-hidden="true"><span></span></div>
         <h5 class="mb-0">{{ 'loyalty.reconciliation.running.title' | translate }}</h5>
         <p class="muted-color mb-0">
-          {{
-            'loyalty.reconciliation.running.description'
-              | translate: { scope: tenantName(tenantId()) }
-          }}
+          <app-bidi-translate
+            key="loyalty.reconciliation.running.description"
+            [params]="{ scope: tenantName(tenantId()) }"
+          />
         </p>
       </div>
     }

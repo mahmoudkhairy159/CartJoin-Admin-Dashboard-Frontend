@@ -69,7 +69,7 @@
   margin: 0 0 10px;
   color: var(--appHeadingColor);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .notification-broadcast__recipients {
@@ -92,7 +92,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 6px 5px 12px;
-  border-radius: 999px;
+  border-radius: 8px;
   background-color: var(--appMutedFillColor);
   font-size: 13px;
 }
@@ -108,8 +108,7 @@
   background-color: transparent;
   color: var(--paragraphColor);
   cursor: pointer;
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
+  transition: color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover,

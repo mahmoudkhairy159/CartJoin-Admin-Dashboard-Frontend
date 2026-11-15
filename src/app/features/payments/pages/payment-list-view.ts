@@ -53,9 +53,9 @@ export function paymentColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('payments.columns.tenant'),
-      // `PaymentResource` never embeds a tenant object (unlike coupons), so the
-      // cached session-wide lookup is the only name source.
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // Prefer an embedded name; older list payloads use the existing lookup.
+      cell: (row) =>
+        row.tenant?.name?.trim() || tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
     },
     {
       key: 'provider',

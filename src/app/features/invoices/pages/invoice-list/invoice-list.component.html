@@ -50,7 +50,9 @@
           <!-- The column's `reference` already wraps this cell in the detail
                anchor, so this stays plain text — never a nested anchor. -->
           <ng-template appDataTableCell="invoice_number" let-row>
-            <bdi dir="ltr" class="invoice-list__number">{{ row.invoice_number }}</bdi>
+            <bdi dir="ltr" class="app-order-reference invoice-list__number">{{
+              row.invoice_number
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>
@@ -79,7 +81,7 @@
 
           <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="invoice-list__amount">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-list__amount">{{ row.grand_total }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="currency" let-row>

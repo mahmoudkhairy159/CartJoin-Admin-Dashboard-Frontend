@@ -4,7 +4,7 @@
 .wallet-case-detail__content {
   display: grid;
   gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
 .wallet-case-detail__wide {
@@ -15,13 +15,13 @@
 // A UUID must never be re-ordered or hyphen-wrapped mid-token.
 .wallet-case-detail__reference {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   overflow-wrap: anywhere;
 }
 
 .wallet-case-detail__amount {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .wallet-case-detail__hint {

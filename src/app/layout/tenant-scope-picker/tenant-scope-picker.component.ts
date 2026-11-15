@@ -44,7 +44,7 @@ const SEARCH_DEBOUNCE_MS = 250;
     <div class="tenant-scope" [class.is-scoped]="scope.isScoped()">
       <button
         type="button"
-        class="tenant-scope-btn main-color fw-semibold position-relative"
+        class="tenant-scope-btn fw-medium position-relative"
         data-testid="tenant-scope-trigger"
         [matMenuTriggerFor]="menu"
         [attr.aria-label]="triggerAriaLabel()"

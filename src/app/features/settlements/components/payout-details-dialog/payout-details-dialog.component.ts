@@ -101,7 +101,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
                 <dd>
                   <bdi dir="ltr" class="app-money">{{ payout.amount }}</bdi>
                   @if (currencyCode(); as code) {
-                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                    <bdi dir="ltr" class="app-money__currency">{{ code }}</bdi>
                   }
                 </dd>
               </div>

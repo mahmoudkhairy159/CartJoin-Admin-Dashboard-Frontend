@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { TranslateService } from '@ngx-translate/core';
+import { I18nService } from '@core/i18n/i18n.service';
 
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.component';
@@ -35,15 +35,18 @@ describe('ConfirmDialogComponent', () => {
     expect(closeButton()?.getAttribute('aria-label')).toBe('dialog.close');
   });
 
-  it('forwards bodyParams to the translate pipe for body interpolation', () => {
-    const translateSpy = vi.spyOn(TestBed.inject(TranslateService), 'translate');
-    // OnPush + the shared `data` object: mutate before render so the pipe
-    // receives the params during the fixture's first change detection.
+  it('isolates interpolated record names in the confirmation body', () => {
+    vi.spyOn(TestBed.inject(I18nService), 'instant').mockImplementation((key, params) =>
+      key === 'roles.delete.body' ? `Delete ${params?.['name']}?` : key,
+    );
     data.bodyParams = { name: 'Senior Admin' };
     const withParams = TestBed.createComponent(ConfirmDialogComponent);
     withParams.detectChanges();
 
-    expect(translateSpy).toHaveBeenCalledWith('roles.delete.body', { name: 'Senior Admin' });
+    const isolated = withParams.nativeElement.querySelector('app-bidi-translate bdi');
+    expect(isolated?.textContent).toBe('Senior Admin');
+    expect(isolated?.getAttribute('dir')).toBe('auto');
+    expect(withParams.nativeElement.textContent).toContain('Delete Senior Admin?');
   });
 
   it('closes with `true` from the confirm button', () => {

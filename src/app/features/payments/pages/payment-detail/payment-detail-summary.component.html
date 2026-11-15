@@ -3,7 +3,7 @@
   <div class="app-summary-strip__fact">
     <dt>{{ 'payments.columns.amount' | translate }}</dt>
     <dd>
-      <bdi dir="ltr" class="payment-detail__amount">{{ current.amount }}</bdi>
+      <bdi dir="ltr" class="app-money payment-detail__amount">{{ current.amount }}</bdi>
     </dd>
   </div>
   <div class="app-summary-strip__fact">
@@ -15,7 +15,7 @@
   <div class="app-summary-strip__fact">
     <dt>{{ 'payments.columns.refundedAmount' | translate }}</dt>
     <dd>
-      <bdi dir="ltr">{{ current.refunded_amount }}</bdi>
+      <bdi dir="ltr" class="app-money">{{ current.refunded_amount }}</bdi>
     </dd>
   </div></app-summary-strip
 >

@@ -43,7 +43,7 @@
   place-items: center;
   color: var(--heraBlueColor);
   background: var(--appNeutralSoftColor);
-  border-radius: 10px;
+  border-radius: 12px;
   font-size: 20px;
 }
 
@@ -120,9 +120,9 @@
 }
 
 .coupon-form__code-input {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
 }
 
 .coupon-form__translation-section ::ng-deep .translatable-input__tabs .mat-mdc-tab-header {
@@ -144,7 +144,7 @@
   gap: 10px;
 
   button {
-    border-radius: 20px;
+    border-radius: 12px;
   }
 }
 

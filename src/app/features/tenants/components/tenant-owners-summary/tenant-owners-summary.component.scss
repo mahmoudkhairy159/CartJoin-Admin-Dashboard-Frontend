@@ -5,23 +5,34 @@
  * right) and the mailto affordance are feature-specific.
  */
 .tenant-owners-summary__row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
+  min-inline-size: 0;
+
+  > * {
+    min-inline-size: 0;
+  }
 }
 
 .tenant-owners-summary__email {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-width: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   color: var(--paragraphColor);
   font-size: 13.5px;
   text-decoration: none;
-  overflow-wrap: anywhere;
   transition: color var(--app-motion-duration) var(--app-motion-ease);
+
+  bdi {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
   i {
     flex: 0 0 auto;

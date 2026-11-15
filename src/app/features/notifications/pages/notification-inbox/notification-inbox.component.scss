@@ -21,14 +21,14 @@
   justify-content: space-between;
   gap: 15px;
   padding: 15px 18px;
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: var(--appMutedSurfaceColor);
   box-shadow: inset 0 0 0 1px var(--appBorderColor);
 }
 
 .notification-inbox__item.is-unread {
   background-color: color-mix(in srgb, var(--appAccentFillColor) 6%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--appAccentFillColor) 25%, transparent);
+  box-shadow: var(--appCardShadow);
 }
 
 .notification-inbox__item-main {
@@ -43,7 +43,7 @@
   margin: 0 0 6px;
   color: var(--appHeadingColor);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .notification-inbox__unread-dot {
@@ -85,3 +85,7 @@
     align-self: flex-start;
   }
 }
+
+.notification-inbox__item-title { color: var(--appTextColor); font-weight: 500; }
+.notification-inbox__item.is-unread .notification-inbox__item-title, .notification-inbox__item-title:has([class$="__unread-dot"]) { color: var(--appHeadingColor); }
+[class$="__unread-dot"] { inline-size: 6px; block-size: 6px; flex: 0 0 6px; border-radius: 50%; }

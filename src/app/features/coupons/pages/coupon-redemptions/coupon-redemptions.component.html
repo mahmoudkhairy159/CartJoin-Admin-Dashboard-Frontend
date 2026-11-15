@@ -72,32 +72,20 @@
               <bdi dir="ltr">{{ formatCreatedAt(row) }}</bdi>
             </ng-template>
 
-            <ng-template appDataTableCell="user_id" let-row>
-              @if (row.user_id; as userId) {
-                <!-- The show/list always eager-loads the user, so the name is
-                     the primary text; the shared label keeps the muted #id. -->
-                <app-entity-link type="user" [id]="userId"
-                  ><app-entity-label [name]="row.user?.name ?? null" [id]="userId"
-                /></app-entity-link>
-              } @else {
-                <bdi>{{ 'coupons.redemptions.noUser' | translate }}</bdi>
-              }
-            </ng-template>
-
             <ng-template appDataTableCell="order_id" let-row>
               @if (row.order; as order) {
                 <app-entity-link type="order" [id]="order.id">
-                  <bdi dir="ltr">{{ order.order_number ?? '#' + order.id }}</bdi>
+                  <bdi dir="ltr" class="app-order-reference">{{
+                    order.order_number ?? '#' + order.id
+                  }}</bdi>
                 </app-entity-link>
                 @if (order.grand_total; as total) {
                   <div class="coupon-redemptions__sub">
-                    <bdi dir="ltr">{{ total }}</bdi>
+                    <bdi dir="ltr" class="app-money">{{ total }}</bdi>
                   </div>
                 }
               } @else if (row.order_id; as orderId) {
-                <app-entity-link type="order" [id]="orderId">
-                  <bdi dir="ltr">#{{ orderId }}</bdi>
-                </app-entity-link>
+                <app-entity-link type="order" [id]="orderId" [name]="null" />
               } @else {
                 <bdi>{{ 'coupons.redemptions.noOrder' | translate }}</bdi>
               }

@@ -94,7 +94,7 @@ export function walletCaseStatusVariant(raw: unknown): StatusChipVariant {
     case WalletReconciliationStatus.OPEN:
       return 'danger';
     case WalletReconciliationStatus.INVESTIGATING:
-      return 'progress';
+      return 'warning';
     case WalletReconciliationStatus.RESOLVED:
       return 'success';
     case WalletReconciliationStatus.DISMISSED:
@@ -104,23 +104,13 @@ export function walletCaseStatusVariant(raw: unknown): StatusChipVariant {
   }
 }
 
-/**
- * A heat ramp — low gray, medium sky, high amber, critical rose; unknown stays
- * neutral.
- *
- * The top two rungs must differ in **hue**, not only in lightness: `caution`
- * (orange) beside `danger` (rose) is close to indistinguishable on the dark
- * palette, so HIGH is amber. That in turn moves MEDIUM off amber — `warning`
- * and `caution` are the closest pair in both themes and may never sit on two
- * adjacent rungs of the same ramp — onto sky, giving four separated hues:
- * gray -> sky -> amber -> rose.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function walletCaseSeverityVariant(raw: unknown): StatusChipVariant {
   switch (raw) {
     case WalletReconciliationSeverity.LOW:
       return 'muted';
     case WalletReconciliationSeverity.MEDIUM:
-      return 'info';
+      return 'warning';
     case WalletReconciliationSeverity.HIGH:
       return 'warning';
     case WalletReconciliationSeverity.CRITICAL:

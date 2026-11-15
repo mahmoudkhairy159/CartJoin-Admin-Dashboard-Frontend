@@ -68,15 +68,15 @@
             passed through a number pipe that would round or regroup them.
           -->
           <ng-template appDataTableCell="gross_amount" let-row>
-            <bdi dir="ltr" class="settlement-list__amount">{{ row.gross_amount }}</bdi>
+            <bdi dir="ltr" class="app-money settlement-list__amount">{{ row.gross_amount }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="commission_amount" let-row>
-            <bdi dir="ltr">{{ row.commission_amount }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ row.commission_amount }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="net_amount" let-row>
-            <bdi dir="ltr" class="settlement-list__amount">{{ row.net_amount }}</bdi>
+            <bdi dir="ltr" class="app-money settlement-list__amount">{{ row.net_amount }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

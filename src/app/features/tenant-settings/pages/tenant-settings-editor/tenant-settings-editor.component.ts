@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
@@ -58,6 +59,7 @@ type ImportMode = 'snapshot' | 'clone';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     AlertComponent,
     EntityLinkComponent,
     ReactiveFormsModule,

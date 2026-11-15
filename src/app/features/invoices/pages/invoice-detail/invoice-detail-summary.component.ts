@@ -19,6 +19,7 @@ import {
 export class InvoiceDetailSummaryComponent {
   readonly record = input.required<Invoice>();
   readonly total = input.required<string>();
+  readonly currency = input<string | null>(null);
   readonly statusLabels = input.required<Readonly<Record<string | number, string>>>();
   readonly statusTone = input.required<StatusChipVariant>();
   readonly emptyValue = input.required<string>();

@@ -61,22 +61,22 @@ describe('GiftCardSecurityAlertsComponent', () => {
       configure(of({ quarantined_cards: 3, raw_code_fields_pending_cleanup: true })),
     );
 
-    it('shows the quarantined count in a danger tone', () => {
+    it('keeps the quarantined count readable with its danger semantics', () => {
       expect(fixture.componentInstance.quarantinedCards()).toBe(3);
       expect(fixture.componentInstance.quarantinedTone()).toBe('danger');
       expect(tileValues()[0]).toBe('3');
       expect(
-        (fixture.nativeElement as HTMLElement).querySelector('.app-stat-card__value--danger'),
-      ).not.toBeNull();
+        (fixture.nativeElement as HTMLElement).querySelector('.app-stat-card__value--money'),
+      ).toBeNull();
     });
 
-    it('shows the pending raw-code column in a warning tone', () => {
+    it('keeps the pending raw-code label readable with its warning semantics', () => {
       expect(fixture.componentInstance.rawCodePending()).toBe(true);
       expect(fixture.componentInstance.rawCodeTone()).toBe('warning');
       expect(tileValues()[1]).toBe('giftCards.securityAlerts.rawCode.pending');
       expect(
-        (fixture.nativeElement as HTMLElement).querySelector('.app-stat-card__value--warning'),
-      ).not.toBeNull();
+        (fixture.nativeElement as HTMLElement).querySelector('.app-stat-card__value--money'),
+      ).toBeNull();
     });
 
     it('lists a next step for each raised flag and no all-clear note', () => {
@@ -95,14 +95,13 @@ describe('GiftCardSecurityAlertsComponent', () => {
       configure(of({ quarantined_cards: 0, raw_code_fields_pending_cleanup: false })),
     );
 
-    it('shows both tiles in a success tone', () => {
+    it('keeps clear-state semantics with primary figures', () => {
       expect(fixture.componentInstance.quarantinedTone()).toBe('success');
       expect(fixture.componentInstance.rawCodeTone()).toBe('success');
       expect(tileValues()[0]).toBe('0');
       expect(tileValues()[1]).toBe('giftCards.securityAlerts.rawCode.cleared');
       expect(
-        (fixture.nativeElement as HTMLElement).querySelectorAll('.app-stat-card__value--success')
-          .length,
+        (fixture.nativeElement as HTMLElement).querySelectorAll('.app-stat-card__value').length,
       ).toBe(2);
     });
 

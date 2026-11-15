@@ -118,7 +118,7 @@ export interface TranslatableInputField {
 
     .translatable-input__tabs ::ng-deep .mdc-tab__text-label {
       color: var(--paragraphColor);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .translatable-input__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {

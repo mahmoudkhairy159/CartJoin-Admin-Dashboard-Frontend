@@ -55,29 +55,23 @@ export function vendorReturnRecommendationLabels(
   };
 }
 
-/**
- * One tone per RMA stage: pending amber, approved sky (the request may now
- * ship back), received violet (warehouse is working it), restocked cobalt,
- * refunded green (the customer outcome), rejected rose, exchanged gray — it
- * closed through a different path, and gray keeps it out of a scan for
- * "still owed money".
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function returnStatusVariant(status: ReturnRequest['status'] | null): StatusChipVariant {
   switch (status) {
     case ReturnStatus.PENDING:
       return 'warning';
     case ReturnStatus.APPROVED:
-      return 'info';
-    case ReturnStatus.RECEIVED:
-      return 'progress';
-    case ReturnStatus.RESTOCKED:
-      return 'neutral';
-    case ReturnStatus.REFUNDED:
       return 'success';
+    case ReturnStatus.RECEIVED:
+      return 'neutral';
+    case ReturnStatus.RESTOCKED:
+      return 'success';
+    case ReturnStatus.REFUNDED:
+      return 'muted';
     case ReturnStatus.REJECTED:
       return 'danger';
     case ReturnStatus.EXCHANGED:
-      return 'muted';
+      return 'success';
     default:
       return 'neutral';
   }

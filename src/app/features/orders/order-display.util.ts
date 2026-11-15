@@ -61,14 +61,7 @@ export function orderShippingStatusLabels(
   };
 }
 
-/**
- * `status-chip` derives its polarity from `0 | 1`, which never matches a
- * string-backed enum, so every lifecycle chip would render neutral. These pin
- * a distinct tone per stage so a list scan separates "waiting" from "on its
- * way" from "done": amber → cobalt → violet → sky → green for the happy path,
- * rose for cancelled, orange for the refund that still needs a decision, gray
- * once the money has gone back.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function orderStatusVariant(status: OrderStatus | null): StatusChipVariant {
   switch (status) {
     case OrderStatus.PENDING:
@@ -76,15 +69,15 @@ export function orderStatusVariant(status: OrderStatus | null): StatusChipVarian
     case OrderStatus.CONFIRMED:
       return 'neutral';
     case OrderStatus.PROCESSING:
-      return 'progress';
+      return 'warning';
     case OrderStatus.SHIPPED:
-      return 'info';
+      return 'neutral';
     case OrderStatus.DELIVERED:
       return 'success';
     case OrderStatus.CANCELLED:
       return 'danger';
     case OrderStatus.REFUND_REQUESTED:
-      return 'caution';
+      return 'warning';
     case OrderStatus.REFUNDED:
       return 'muted';
     default:
@@ -97,15 +90,15 @@ export function orderPaymentStatusVariant(status: OrderPaymentStatus | null): St
     case OrderPaymentStatus.PENDING:
       return 'warning';
     case OrderPaymentStatus.AWAITING_CONFIRMATION:
-      return 'info';
+      return 'warning';
     case OrderPaymentStatus.PENDING_APPROVAL:
-      return 'progress';
+      return 'warning';
     case OrderPaymentStatus.PAID:
       return 'success';
     case OrderPaymentStatus.FAILED:
       return 'danger';
     case OrderPaymentStatus.PARTIAL_REFUND:
-      return 'caution';
+      return 'muted';
     case OrderPaymentStatus.REFUNDED:
       return 'muted';
     default:
@@ -118,13 +111,13 @@ export function orderShippingStatusVariant(status: ShippingStatus | null): Statu
     case ShippingStatus.PENDING:
       return 'warning';
     case ShippingStatus.PROCESSING:
-      return 'progress';
+      return 'warning';
     case ShippingStatus.SHIPPED:
-      return 'info';
+      return 'neutral';
     case ShippingStatus.DELIVERED:
       return 'success';
     case ShippingStatus.RETURNED:
-      return 'caution';
+      return 'danger';
     default:
       return 'neutral';
   }

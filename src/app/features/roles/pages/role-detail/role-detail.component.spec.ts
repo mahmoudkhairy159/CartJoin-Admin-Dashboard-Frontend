@@ -75,6 +75,31 @@ describe('RoleDetailComponent', () => {
     expect(query('[data-testid="delete-role-2"]')).toBeNull();
   });
 
+  it('shows granted and ungranted permissions in a readonly module matrix', () => {
+    permissionsApi.catalogue.mockReturnValueOnce(
+      of([
+        {
+          slug: 'roles',
+          label: 'Role management',
+          permissions: [
+            { key: ROLES_SHOW_PERMISSION, label: 'View roles' },
+            { key: ROLES_UPDATE_PERMISSION, label: 'Update roles' },
+          ],
+        },
+      ]),
+    );
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ROLES_SHOW_PERMISSION]));
+    fixture = TestBed.createComponent(RoleDetailComponent);
+    fixture.detectChanges();
+    const matrix = fixture.nativeElement.querySelector('app-permission-matrix') as HTMLElement;
+    const checks = Array.from(
+      matrix.querySelectorAll<HTMLInputElement>('.permission-matrix__permissions input'),
+    );
+    expect(matrix.textContent).toContain('Role management');
+    expect(checks.map((check) => check.checked)).toEqual([true, false]);
+    expect(checks.every((check) => check.disabled)).toBe(true);
+  });
+
   it('shows permitted role detail actions', () => {
     TestBed.inject(SessionStore).setAdmin(
       adminWithPermissions([

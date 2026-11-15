@@ -74,20 +74,21 @@ interface ClockParts {
   ],
   template: `
     <div class="tagus-form-group time-field without-icon">
+      <label class="app-field-label" [attr.for]="inputId()">{{ label() }}</label>
       <mat-form-field
         class="date-input"
         [appearance]="appearance()"
-        subscriptSizing="fixed"
+        subscriptSizing="dynamic"
         cdkOverlayOrigin
         #origin="cdkOverlayOrigin"
         [class.mat-form-field-invalid]="!!error()"
       >
-        <mat-label>{{ placeholder() || label() }}</mat-label>
         <input
           matInput
           [appFieldErrorState]="!!error()"
           #field
           [id]="inputId()"
+          [attr.aria-label]="label()"
           [attr.data-testid]="testId() || null"
           [value]="displayValue()"
           [disabled]="disabled()"
@@ -277,11 +278,11 @@ interface ClockParts {
         resolves.
       */
       background: var(--mat-menu-container-color, var(--appSurfaceColor));
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
       min-width: 330px;
       border: 1px solid color-mix(in srgb, var(--appTextColor) 22%, transparent);
-      box-shadow: 0 8px 24px color-mix(in srgb, var(--appShadowBaseColor) 18%, transparent);
+      box-shadow: var(--appOverlayShadow);
     }
 
     .time-field__columns {
@@ -303,8 +304,8 @@ interface ClockParts {
       margin: 0;
       padding: 14px 14px 10px;
       font-size: 12px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: 0;
+      text-transform: none;
       opacity: 0.6;
     }
 
@@ -358,7 +359,7 @@ interface ClockParts {
     .time-field__option--selected {
       background: var(--appAccentFillColor);
       color: var(--whiteColor);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .time-field__footer {

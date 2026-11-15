@@ -68,6 +68,11 @@ describe('CouponListComponent', () => {
     expect(query.per_page).toBe(10);
   });
 
+  it('prefers the embedded tenant name over the lookup and raw id', () => {
+    const row = { ...couponRow(), tenant: { id: 7, name: 'Embedded tenant', code: 'EMB' } };
+    expect(fixture.componentInstance.tenantName(row)).toBe('Embedded tenant');
+  });
+
   it('renders the owning tenant name from the cached lookup, with id fallback', () => {
     const html = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(html).toContain('Acme');

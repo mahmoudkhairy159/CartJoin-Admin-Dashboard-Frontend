@@ -3,8 +3,8 @@
 // selector takes the lion's share, both dates are equal and compact.
 .commission-reports__filters {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) minmax(150px, 1fr);
-  gap: 14px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
   margin-block-end: 20px;
 }
@@ -47,7 +47,7 @@
   border: none;
   background: transparent;
   color: var(--dangerColor);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -55,7 +55,7 @@
 .commission-reports__scope {
   margin-block-end: 15px;
   color: var(--headingColor);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .commission-reports__kpis {
@@ -63,8 +63,8 @@
 }
 
 .commission-reports__uncategorised {
-  color: var(--paragraphColor);
-  font-style: italic;
+  font-style: normal;
+  color: var(--appMutedTextColor);
 }
 
 @media (max-width: 991px) {

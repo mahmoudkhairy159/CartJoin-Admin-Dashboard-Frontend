@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -81,6 +82,7 @@ import { seoEntityTypeLabels, seoMetaColumns, seoMetaFilterDefinitions } from '.
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     TranslatePipe,
     DataTableCellDirective,
     DataTableComponent,

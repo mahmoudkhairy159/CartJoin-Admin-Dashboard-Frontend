@@ -104,10 +104,10 @@
 
                     @if (brokenLinkCount() > 0) {
                       <p class="cms-detail__notice mb-0" data-testid="cms-menu-broken-notice">
-                        {{
-                          'cms.menus.detail.brokenLinkNotice'
-                            | translate: { count: brokenLinkCount() }
-                        }}
+                        <app-bidi-translate
+                          key="cms.menus.detail.brokenLinkNotice"
+                          [params]="{ count: brokenLinkCount() }"
+                        />
                       </p>
                     }
                   </app-info-card>

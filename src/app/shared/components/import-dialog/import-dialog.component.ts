@@ -358,7 +358,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       margin: 0;
       padding: 12px 15px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 12px;
       color: var(--paragraphColor);
       font-size: 0.875rem;
     }
@@ -378,7 +378,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       background: none;
       border: none;
       font: inherit;
-      font-weight: 600;
+      font-weight: 500;
       text-decoration: underline;
       cursor: pointer;
     }
@@ -397,7 +397,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       padding: 20px 25px;
       text-align: center;
       border: 1px dashed var(--appControlBorderColor);
-      border-radius: 10px;
+      border-radius: 12px;
       transition:
         border-color var(--app-motion-duration) var(--app-motion-ease),
         background var(--app-motion-duration) var(--app-motion-ease);
@@ -431,7 +431,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       margin: 0;
       color: var(--blackColor);
       font-size: 0.875rem;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .app-dialog__hint {
@@ -451,7 +451,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-dialog__chosen-name {
       overflow: hidden;
       color: var(--blackColor);
-      font-weight: 600;
+      font-weight: 500;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -467,7 +467,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       background: none;
       border: none;
       font: inherit;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
     }
 
@@ -493,7 +493,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       flex-wrap: wrap;
       padding: 12px 15px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 12px;
       color: var(--paragraphColor);
       font-size: 0.875rem;
     }
@@ -507,14 +507,14 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       gap: 8px;
       padding: 15px 20px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 12px;
     }
 
     .app-dialog__preview h3 {
       margin: 0;
       color: var(--blackColor);
       font-size: 0.9375rem;
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .app-dialog__preview-list {
@@ -536,7 +536,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-dialog__preview-row dd {
       margin: 0;
       color: var(--blackColor);
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .app-dialog__dispatched {
@@ -546,7 +546,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       margin: 0;
       padding: 12px 15px;
       border: 1px solid color-mix(in srgb, var(--appAccentFillColor) 45%, transparent);
-      border-radius: 10px;
+      border-radius: 12px;
       color: var(--heraBlueColor);
       background: color-mix(in srgb, var(--appAccentFillColor) 9%, transparent);
       font-size: 0.875rem;

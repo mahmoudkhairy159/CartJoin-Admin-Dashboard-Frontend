@@ -72,12 +72,16 @@
     />
   } @else if (groups().length > 0) {
     <p class="gift-cards__summary" data-testid="gift-card-reconciliation-summary">
-      <span>{{
-        'giftCards.reconciliation.summary.divergent' | translate: { count: divergentCount() }
-      }}</span>
-      <span class="gift-cards__summary-muted">{{
-        'giftCards.reconciliation.summary.healthy' | translate: { count: healthyCount() }
-      }}</span>
+      <span
+        ><app-bidi-translate
+          key="giftCards.reconciliation.summary.divergent"
+          [params]="{ count: divergentCount() }"
+      /></span>
+      <span class="gift-cards__summary-muted"
+        ><app-bidi-translate
+          key="giftCards.reconciliation.summary.healthy"
+          [params]="{ count: healthyCount() }"
+      /></span>
     </p>
 
     <!-- Divergent first, then healthy: health is the primary grouping. -->
@@ -119,12 +123,12 @@
           </ng-template>
           <!-- Every balance is a 2dp money string, printed verbatim. -->
           <ng-template appDataTableCell="cached_balance" let-row
-            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+            ><bdi dir="ltr" class="app-money gift-cards__cell--money">{{
               row.cached_balance
             }}</bdi></ng-template
           >
           <ng-template appDataTableCell="ledger_balance" let-row
-            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+            ><bdi dir="ltr" class="app-money gift-cards__cell--money">{{
               row.ledger_balance
             }}</bdi></ng-template
           >
@@ -176,7 +180,9 @@
       icon="ri-filter-off-line"
       [title]="'giftCards.reconciliation.filteredEmpty.title' | translate"
       [description]="'giftCards.reconciliation.filteredEmpty.description' | translate"
-      [actionLabel]="tenantScopeLocked() ? null : ('giftCards.reconciliation.filteredEmpty.action' | translate)"
+      [actionLabel]="
+        tenantScopeLocked() ? null : ('giftCards.reconciliation.filteredEmpty.action' | translate)
+      "
       (action)="clearFilters()"
     />
   } @else {

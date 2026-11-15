@@ -43,11 +43,10 @@
   text-decoration: none;
   background-color: var(--boxContainerColor, transparent);
   overflow: hidden;
-  transition:
-    border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    box-shadow var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    transform var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+  transition: border-color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 
   /* Reading-edge accent rule — matches the data-table row-link affordance. */
   &::before {
@@ -58,14 +57,14 @@
     width: 3px;
     background-color: var(--heraBlueColor);
     opacity: 0;
-    transition: opacity var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+    transition: opacity var(--app-motion-duration) var(--app-motion-ease);
   }
 
   &:hover,
   &:focus-visible {
     border-color: color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--heraBlueColor) 14%, transparent);
-    transform: translateY(-2px);
+    box-shadow: var(--appCardShadow);
+    transform: none;
 
     .report-index__icon {
       background-color: var(--appAccentFillColor);
@@ -74,7 +73,7 @@
 
     .report-index__chevron {
       color: var(--heraBlueColor);
-      transform: translateX(3px);
+      transform: none;
     }
 
     &::before {
@@ -96,13 +95,12 @@
   flex: 0 0 auto;
   width: 42px;
   height: 42px;
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: color-mix(in srgb, var(--heraBlueColor) 12%, transparent);
   color: var(--heraBlueColor);
   font-size: 20px;
-  transition:
-    background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
+    color var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .report-index__body {
@@ -114,7 +112,7 @@
 
 .report-index__title {
   color: var(--headingColor);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .report-index__description {
@@ -126,9 +124,8 @@
 .report-index__chevron {
   margin-inline-start: auto;
   color: var(--paragraphColor);
-  transition:
-    color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    transform var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+  transition: color var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 }
 
 /* The glyph is directional; mirror it rather than swapping the icon name. */
@@ -137,7 +134,7 @@
 
   .report-index__tile:hover &,
   .report-index__tile:focus-visible & {
-    transform: scaleX(-1) translateX(3px);
+    transform: scaleX(-1);
   }
 }
 

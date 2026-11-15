@@ -13,6 +13,7 @@
 >
   @if (record(); as current) {
     <app-detail-header
+      class="app-reference-header"
       detailPageHeader
       [title]="title()"
       [subtitle]="subtitle()"
@@ -87,7 +88,7 @@
           </ng-template>
           <!-- DECIMAL strings, rendered verbatim — never parsed. -->
           <ng-template appDataTableCell="line_total" let-row>
-            <bdi dir="ltr" class="invoice-detail__amount">{{ row.line_total }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-detail__amount">{{ row.line_total }}</bdi>
           </ng-template>
         </app-data-table>
       } @else {
@@ -108,31 +109,46 @@
           <div class="invoice-summary__row">
             <dt>{{ 'invoices.detail.totals.subtotal' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ money(current, current.subtotal) }}</bdi>
+              <bdi dir="ltr" class="app-money"
+                >{{ current.subtotal }}
+                <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+              >
             </dd>
           </div>
           <div class="invoice-summary__row">
             <dt>{{ 'invoices.detail.totals.discount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ money(current, current.discount_total) }}</bdi>
+              <bdi dir="ltr"
+                >{{ current.discount_total }}
+                <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+              >
             </dd>
           </div>
           <div class="invoice-summary__row">
             <dt>{{ 'invoices.detail.totals.tax' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ money(current, current.tax_total) }}</bdi>
+              <bdi dir="ltr" class="app-money"
+                >{{ current.tax_total }}
+                <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+              >
             </dd>
           </div>
           <div class="invoice-summary__row">
             <dt>{{ 'invoices.detail.totals.shipping' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ money(current, current.shipping_total) }}</bdi>
+              <bdi dir="ltr" class="app-money"
+                >{{ current.shipping_total }}
+                <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+              >
             </dd>
           </div>
           <div class="invoice-summary__row invoice-summary__row--total">
             <dt>{{ 'invoices.detail.totals.total' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ money(current, current.grand_total) }}</bdi>
+              <bdi dir="ltr" class="app-money"
+                >{{ current.grand_total }}
+                <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+              >
             </dd>
           </div>
           <div class="invoice-summary__due" data-testid="invoice-summary-due">
@@ -143,7 +159,10 @@
               </span>
             </div>
             <dd>
-              <bdi dir="ltr">{{ money(current, dueAmount(current)) }}</bdi>
+              <bdi dir="ltr" class="app-money"
+                >{{ dueAmount(current) }}
+                <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+              >
             </dd>
           </div>
         </dl>
@@ -168,7 +187,7 @@
           [tableLabel]="'invoices.detail.orders.title' | translate"
         >
           <ng-template appDataTableCell="order_number" let-row>
-            <bdi dir="ltr">{{ row.order_number ?? '#' + row.id }}</bdi>
+            <bdi dir="ltr" class="app-order-reference">{{ row.order_number ?? '#' + row.id }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="status" let-row>
             @if (row.status !== null && row.status !== undefined) {
@@ -185,7 +204,7 @@
             <bdi dir="auto">{{ orderShippingStatusLabel(row) }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="invoice-detail__amount">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-detail__amount">{{ row.grand_total }}</bdi>
           </ng-template>
         </app-data-table>
       } @else {
@@ -197,7 +216,8 @@
       <ng-template appDetailTabContent="overview">
         <app-invoice-detail-summary
           [record]="current"
-          [total]="money(current, current.grand_total)"
+          [total]="current.grand_total"
+          [currency]="currencyCode(current)"
           [statusLabels]="statusLabels()"
           [statusTone]="statusVariant(current.status)"
           [emptyValue]="emptyValue()"
@@ -328,7 +348,9 @@
                           {{ 'invoices.columns.invoiceNumber' | translate }}
                         </span>
                         <strong class="invoice-parties__masthead-value">
-                          <bdi dir="ltr">{{ current.invoice_number }}</bdi>
+                          <bdi dir="ltr" class="app-order-reference">{{
+                            current.invoice_number
+                          }}</bdi>
                         </strong>
                       </div>
                       <div>
@@ -432,7 +454,7 @@
                 <div>
                   <dt>{{ 'invoices.columns.invoiceNumber' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.invoice_number }}</bdi>
+                    <bdi dir="ltr" class="app-order-reference">{{ current.invoice_number }}</bdi>
                   </dd>
                 </div>
                 <div>

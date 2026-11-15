@@ -9,6 +9,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { NavItem } from '@core/models/nav-item.model';
 import { ThemeService } from '@core/preferences/theme.service';
+import { CustomizerTriggerComponent } from '@layout/customizer/customizer-trigger.component';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
@@ -38,6 +39,7 @@ import { personInitials } from '@shared/utils/person-initials';
     NavSearchComponent,
     NotificationBellComponent,
     TenantScopePickerComponent,
+    CustomizerTriggerComponent,
   ],
   template: `
     <header
@@ -132,6 +134,8 @@ import { personInitials } from '@shared/utils/person-initials';
               ></i>
             </button>
           </li>
+
+          <li><app-customizer-trigger /></li>
 
           <li class="header-tenant-scope">
             <app-tenant-scope-picker />

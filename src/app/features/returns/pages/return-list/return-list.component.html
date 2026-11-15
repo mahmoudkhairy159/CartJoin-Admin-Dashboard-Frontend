@@ -52,7 +52,9 @@
             `#id`. Only decorated cells stay projected below.
           -->
           <ng-template appDataTableCell="return_number" let-row>
-            <bdi dir="ltr" class="return-list__number">{{ row.return_number }}</bdi>
+            <bdi dir="ltr" class="app-order-reference return-list__number">{{
+              row.return_number
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

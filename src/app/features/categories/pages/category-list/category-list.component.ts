@@ -239,7 +239,9 @@ export class CategoryListComponent implements OnInit {
   readonly sortableColumns = CATEGORY_SORTABLE_COLUMNS;
 
   tenantName(row: Category): string {
-    return this.tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`;
+    return (
+      row.tenant?.name?.trim() || this.tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`
+    );
   }
 
   private handleMutationNotFound(error: { statusCode: number }): boolean {

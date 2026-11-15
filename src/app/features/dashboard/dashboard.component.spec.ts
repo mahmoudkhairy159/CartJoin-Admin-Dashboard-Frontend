@@ -1,3 +1,4 @@
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -48,6 +49,8 @@ class ChartStubComponent {
   @Input() horizontal: unknown;
   @Input() distributed: unknown;
   @Input() donutTotalLabel: unknown;
+  @Input() tickAmount: unknown;
+  @Input() strokeCurve: unknown;
 }
 
 describe('DashboardComponent', () => {
@@ -257,12 +260,26 @@ describe('DashboardComponent', () => {
     );
   });
 
-  it('greets the signed-in operator by first name', () => {
+  it.each([
+    ['2026-09-11T12:00:00Z', 'shortTime'],
+    ['2026-09-12T12:00:00Z', 'short'],
+  ] as const)('uses the appropriate update label on %s', (now, format) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(now));
+    try {
+      configure();
+      expect(fixture.componentInstance['generatedAt']()).toBe(
+        formatBackendUtcDateTime('2026-09-11T10:00:00+00:00', 'en', format),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('names the marketplace context without a personal greeting', () => {
     configure();
-    expect(host().querySelector('#dashboard-title')?.textContent).toContain(
-      'page.dashboard.header.greeting',
-    );
-    expect(fixture.componentInstance['greetingName']()).toBe('Mona');
+    expect(host().querySelector('#dashboard-title')?.textContent).toContain('page.dashboard.title');
+    expect(host().querySelector('#dashboard-title')?.textContent).not.toContain('Mona');
   });
 
   // ---------------------------------------------------------------------
@@ -291,7 +308,7 @@ describe('DashboardComponent', () => {
     expect(testId('dashboard-chart-trend')).not.toBeNull();
   });
 
-  it('maps order status buckets to the generated enum labels and a legend', () => {
+  it('maps order status buckets to generated labels and a ranked list', () => {
     configure((key) =>
       of(
         widget(key, {
@@ -311,7 +328,7 @@ describe('DashboardComponent', () => {
       'orders.status.cancelled',
     ]);
     expect(fixture.componentInstance['orderStatusTotal']()).toBe(9);
-    expect(host().querySelectorAll('.dashboard-legend li').length).toBe(2);
+    expect(testId('dashboard-chart-status')!.querySelectorAll('li').length).toBe(2);
   });
 
   it('renders the recent orders through the shared table with status chips and order links', () => {

@@ -22,18 +22,18 @@
    ancestor; styling this element as if it were the anchor would fight it. */
 .payment-list__number {
   font-family: var(--fontFamily);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 /* Meaningful state, not missing data — muted rather than dashed out. */
 .payment-list__invoice-level {
-  color: var(--paragraphColor);
-  font-style: italic;
+  font-style: normal;
+  color: var(--appMutedTextColor);
 }
 
 .payment-list__amount {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .payment-list__actions {

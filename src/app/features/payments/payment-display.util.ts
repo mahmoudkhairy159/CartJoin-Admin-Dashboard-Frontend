@@ -47,25 +47,21 @@ export function paymentIntentStatusLabels(
   };
 }
 
-/**
- * Intent-status polarity, mirroring `paymentStatusVariant`: succeeded is
- * green, failed rose, cancelled gray (closed), and the three in-flight states
- * take amber / sky / violet.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function paymentIntentStatusVariant(status: string | null | undefined): StatusChipVariant {
   switch (status) {
     case PaymentIntentStatus.PENDING:
       return 'warning';
     case PaymentIntentStatus.REQUIRES_ACTION:
-      return 'info';
+      return 'warning';
     case PaymentIntentStatus.PROCESSING:
-      return 'progress';
+      return 'warning';
     case PaymentIntentStatus.SUCCEEDED:
       return 'success';
     case PaymentIntentStatus.FAILED:
       return 'danger';
     case PaymentIntentStatus.CANCELLED:
-      return 'muted';
+      return 'danger';
     default:
       return 'neutral';
   }
@@ -116,25 +112,21 @@ export function paymentOrderLabel(payment: Payment, i18n: I18nService): string {
     : payment.order?.order_number?.trim() || `#${payment.order_id}`;
 }
 
-/**
- * One tone per case (mirrors `orderPaymentStatusVariant`): the three
- * pre-capture states get amber / sky / violet, paid is green, failed rose, a
- * partial refund orange (money still moving) and a full refund gray (closed).
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function paymentStatusVariant(status: Payment['status'] | null): StatusChipVariant {
   switch (status) {
     case PaymentPaymentStatus.PENDING:
       return 'warning';
     case PaymentPaymentStatus.AWAITING_CONFIRMATION:
-      return 'info';
+      return 'warning';
     case PaymentPaymentStatus.PENDING_APPROVAL:
-      return 'progress';
+      return 'warning';
     case PaymentPaymentStatus.PAID:
       return 'success';
     case PaymentPaymentStatus.FAILED:
       return 'danger';
     case PaymentPaymentStatus.PARTIAL_REFUND:
-      return 'caution';
+      return 'muted';
     case PaymentPaymentStatus.REFUNDED:
       return 'muted';
     default:

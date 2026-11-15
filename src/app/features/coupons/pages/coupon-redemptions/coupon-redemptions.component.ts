@@ -23,7 +23,6 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
@@ -66,7 +65,6 @@ import { CouponsApiService } from '../../services/coupons-api.service';
     DataTableComponent,
     EmptyStateComponent,
     EntityCardComponent,
-    EntityLabelComponent,
     EntityLinkComponent,
     ErrorStateComponent,
     FilterBarComponent,
@@ -185,7 +183,7 @@ export class CouponRedemptionsComponent implements OnInit {
       case CouponRedemptionStatus.PENDING:
         return 'warning';
       case CouponRedemptionStatus.CONFIRMED:
-        return 'success';
+        return 'neutral';
       case CouponRedemptionStatus.RELEASED:
         return 'muted';
       default:
@@ -199,6 +197,10 @@ export class CouponRedemptionsComponent implements OnInit {
     {
       reference: (row: CouponRedemption) => ({ type: 'user' as const, id: row.user_id }),
       key: 'user_id',
+      referenceName: (row: CouponRedemption) =>
+        row.user_id === null
+          ? this.i18n.instant('coupons.redemptions.noUser')
+          : row.user?.name?.trim() || row.user?.email?.trim() || null,
       header: this.i18n.instant('coupons.redemptions.columns.user'),
     },
     {

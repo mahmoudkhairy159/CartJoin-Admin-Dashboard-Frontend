@@ -52,6 +52,15 @@
               [imageUrl]="admin.image_url"
             />
           </ng-template>
+          <ng-template appDataTableCell="email" let-admin>
+            <a
+              class="tenant-admin-list__email"
+              [href]="'mailto:' + admin.email"
+              [title]="admin.email"
+            >
+              <bdi dir="ltr">{{ admin.email }}</bdi>
+            </a>
+          </ng-template>
           <ng-template appDataTableCell="is_active" let-admin>
             <app-status-chip [value]="admin.is_active" [labelMap]="activeLabels()" />
           </ng-template>

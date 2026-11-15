@@ -124,7 +124,7 @@ export function loyaltyRiskAlertStatusVariant(value: number | null | undefined):
     case LoyaltyRiskAlertStatus.OPEN:
       return 'danger';
     case LoyaltyRiskAlertStatus.INVESTIGATING:
-      return 'progress';
+      return 'warning';
     case LoyaltyRiskAlertStatus.RESOLVED:
       return 'success';
     case LoyaltyRiskAlertStatus.DISMISSED:
@@ -150,16 +150,13 @@ export function loyaltyRiskAlertSeverityVariant(
   }
 }
 
-/**
- * A negative-breach alert is the one the reconciliation run writes (rose);
- * refund abuse is orange, a velocity spike amber, a manual flag cobalt.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function loyaltyRiskAlertTypeVariant(value: number | null | undefined): StatusChipVariant {
   switch (value) {
     case LoyaltyRiskAlertType.NEGATIVE_BREACH:
       return 'danger';
     case LoyaltyRiskAlertType.REFUND_ABUSE:
-      return 'caution';
+      return 'danger';
     case LoyaltyRiskAlertType.VELOCITY:
       return 'warning';
     case LoyaltyRiskAlertType.MANUAL:

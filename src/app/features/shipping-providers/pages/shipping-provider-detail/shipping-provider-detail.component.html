@@ -101,7 +101,9 @@
           </ng-template>
           <!-- DECIMAL(10,2) string + ISO code, concatenated — never parsed. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="shipping-provider-detail__amount">{{ quoteAmount(row) }}</bdi>
+            <bdi dir="ltr" class="app-money shipping-provider-detail__amount">{{
+              quoteAmount(row)
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="expires_at" let-row>
             @if (row.expires_at) {
@@ -290,10 +292,10 @@
                             />
                             @if (!driver.bound) {
                               <span class="shipping-provider-detail__note">
-                                {{
-                                  'shippingProviders.detail.driverFallback'
-                                    | translate: { driver: driver.default }
-                                }}
+                                <app-bidi-translate
+                                  key="shippingProviders.detail.driverFallback"
+                                  [params]="{ driver: driver.default }"
+                                />
                               </span>
                             }
                           </dd>
@@ -427,10 +429,10 @@
 
               @if ((current.shipments_count ?? 0) > 0) {
                 <p class="shipping-provider-detail__hint">
-                  {{
-                    'shippingProviders.detail.shipmentBreakdown.hint'
-                      | translate: { count: current.shipments_count ?? 0 }
-                  }}
+                  <app-bidi-translate
+                    key="shippingProviders.detail.shipmentBreakdown.hint"
+                    [params]="{ count: current.shipments_count ?? 0 }"
+                  />
                 </p>
               }
 

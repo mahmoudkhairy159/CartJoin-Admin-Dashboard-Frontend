@@ -69,7 +69,9 @@
 
           <!-- DECIMAL strings, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="commission_amount" let-row>
-            <bdi dir="ltr" class="commission-list__amount">{{ row.commission_amount }}</bdi>
+            <bdi dir="ltr" class="app-money commission-list__amount">{{
+              row.commission_amount
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="commission_percentage" let-row>

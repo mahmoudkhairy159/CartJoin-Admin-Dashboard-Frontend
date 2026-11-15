@@ -1,24 +1,24 @@
 .sidebar-area {
-  transition: var(--transition);
-  border-radius: 0 10px 10px 0;
+  transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+  border-radius: 0 12px 12px 0;
   overflow: hidden;
   position: fixed;
   height: 100vh;
   width: 260px;
   z-index: 222;
-  left: 0;
+  inset-inline-start: 0;
   top: 0;
 
   .logo {
     position: absolute;
     z-index: 2;
-    right: 0;
-    left: 0;
+    inset-inline-end: 0;
+    inset-inline-start: 0;
     top: 0;
     padding: {
       top: 20px;
-      left: 15px;
-      right: 15px;
+      inline-start: 15px;
+      inline-end: 15px;
       bottom: 20px;
     }
 
@@ -26,7 +26,7 @@
       color: var(--blackColor);
       font: {
         family: var(--headingFontFamily);
-        weight: 700;
+        weight: 500;
         size: 24px;
       }
     }
@@ -36,11 +36,11 @@
     top: 30px;
     z-index: 3;
     opacity: 0;
-    right: 15px;
+    inset-inline-end: 15px;
     cursor: pointer;
     position: absolute;
     visibility: hidden;
-    transition: var(--transition);
+    transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
 
     span {
       height: 1px;
@@ -48,7 +48,7 @@
       margin: 6px 0;
       display: block;
       background: var(--blackColor);
-      transition: var(--transition);
+      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
     }
 
     &.active {
@@ -79,12 +79,12 @@
       display: block;
       font-size: 14px;
       position: relative;
-      padding-left: 20px;
+      padding-inline-start: 20px;
       margin-bottom: 10px;
-      text-transform: uppercase;
+      text-transform: none;
 
       &::before {
-        left: 0;
+        inset-inline-start: 0;
         top: 50%;
         content: '';
         height: 1px;
@@ -103,8 +103,8 @@
   .sidebar-inner {
     padding: {
       top: 100px;
-      left: 15px;
-      right: 15px;
+      inline-start: 15px;
+      inline-end: 15px;
       bottom: 20px;
     }
   }
@@ -116,22 +116,22 @@
       background-color: transparent;
 
       .mat-expansion-panel-header {
-        transition: var(--transition);
+        transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
         background-color: transparent;
         color: var(--blackColor);
-        border-radius: 5px;
+        border-radius: 8px;
         position: relative;
         display: block;
         height: auto;
         font: {
           size: 14px;
-          weight: 600;
+          weight: 500;
         }
 
         padding: {
           bottom: 14px;
-          right: 60px;
-          left: 37px;
+          inline-end: 60px;
+          inline-start: 37px;
           top: 14px;
         }
 
@@ -141,7 +141,7 @@
           margin-top: 1px;
           font-size: 15px;
           line-height: 1;
-          left: 15px;
+          inset-inline-start: 15px;
           top: 50%;
         }
 
@@ -152,7 +152,7 @@
           .mat-expansion-panel-header-title,
           .mat-expansion-panel-header-description {
             display: block;
-            margin-right: 0;
+            margin-inline-end: 0;
             flex-grow: unset;
             flex-basis: unset;
             align-items: unset;
@@ -173,14 +173,14 @@
         .mat-expansion-indicator {
           transform: translateY(-50%) !important;
           position: absolute;
-          transition: 0.2s;
-          right: 15px;
+          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+          inset-inline-end: 15px;
           top: 50%;
 
           svg {
             width: 23px;
             height: 23px;
-            transition: 0.2s;
+            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
             transform: rotate(-90deg);
           }
         }
@@ -188,7 +188,7 @@
         .badge {
           top: 50%;
           padding: 0;
-          right: 32px;
+          inset-inline-end: 32px;
           width: 18px;
           height: 18px;
           color: var(--appNegativeColor);
@@ -201,7 +201,7 @@
           background: var(--appNegativeSoftColor);
           font: {
             size: 12px;
-            weight: 600;
+            weight: 500;
           }
 
           &.two {
@@ -240,7 +240,7 @@
         padding: 8px 0 3px;
 
         .sidebar-sub-menu {
-          padding-left: 0;
+          padding-inline-start: 0;
           list-style-type: none;
           margin: {
             top: 0;
@@ -250,28 +250,28 @@
           .sidemenu-item {
             .sidemenu-link {
               display: block;
-              transition: 0.3s;
+              transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
               position: relative;
-              border-radius: 5px;
+              border-radius: 8px;
               color: var(--blackColor);
               font: {
                 size: 14px;
-                weight: 600;
+                weight: 500;
               }
 
               padding: {
                 bottom: 10px;
-                left: 37px;
+                inline-start: 37px;
                 top: 10px;
               }
 
               &::after {
                 top: 50%;
-                left: 20px;
+                inset-inline-start: 20px;
                 width: 6px;
                 height: 6px;
                 content: '';
-                transition: 0.3s;
+                transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
                 border-radius: 50%;
                 position: absolute;
                 transform: translateY(-50%);
@@ -295,10 +295,10 @@
               .badge {
                 font-size: 11px;
                 padding: 4px 8px;
-                margin-left: 2px;
-                border-radius: 2px;
+                margin-inline-start: 2px;
+                border-radius: 4px;
                 color: var(--heraBlueColor);
-                transition: var(--transition);
+                transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
                 background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
               }
             }
@@ -308,23 +308,23 @@
         .mat-expansion-panel-header {
           font: {
             size: 14px;
-            weight: 600;
+            weight: 500;
           }
 
           padding: {
             bottom: 10px;
-            left: 37px;
+            inline-start: 37px;
             top: 10px;
-            right: 0;
+            inline-end: 0;
           }
 
           &::after {
             top: 50%;
-            left: 20px;
+            inset-inline-start: 20px;
             width: 6px;
             height: 6px;
             content: '';
-            transition: 0.3s;
+            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
             border-radius: 50%;
             position: absolute;
             transform: translateY(-50%);
@@ -335,7 +335,7 @@
             .mat-expansion-panel-header-title,
             .mat-expansion-panel-header-description {
               color: var(--blackColor);
-              transition: var(--transition);
+              transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
             }
           }
 
@@ -405,10 +405,10 @@
         // up — L2 sits 20px in, L3 40px. Spelled out here so a later
         // change to a child combinator cannot silently flatten L3.
         .mat-expansion-panel-body {
-          padding-left: 20px;
+          padding-inline-start: 20px;
 
           .mat-expansion-panel-body {
-            padding-left: 20px;
+            padding-inline-start: 20px;
           }
 
           // At the third level the chevron is a hint about what is
@@ -439,21 +439,21 @@
     }
 
     .sidebar-menu-link {
-      transition: var(--transition);
+      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
       color: var(--blackColor);
-      border-radius: 5px;
+      border-radius: 8px;
       position: relative;
       display: block;
       padding: {
         bottom: 14px;
-        right: 60px;
-        left: 37px;
+        inline-end: 60px;
+        inline-start: 37px;
         top: 14px;
       }
 
       font: {
         size: 14px;
-        weight: 600;
+        weight: 500;
       }
 
       i {
@@ -462,7 +462,7 @@
         margin-top: 1px;
         font-size: 15px;
         line-height: 1;
-        left: 15px;
+        inset-inline-start: 15px;
         top: 50%;
       }
 
@@ -478,8 +478,8 @@
 
     .logo {
       padding: {
-        left: 12px;
-        right: 12px;
+        inline-start: 12px;
+        inline-end: 12px;
       }
 
       a {
@@ -492,8 +492,8 @@
     .sidebar-inner {
       padding: {
         top: 80px;
-        left: 12px;
-        right: 12px;
+        inline-start: 12px;
+        inline-end: 12px;
       }
     }
 
@@ -516,8 +516,8 @@
           height: 36px;
 
           i {
-            left: 0;
-            right: 0;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
             text-align: center;
           }
 
@@ -545,8 +545,8 @@
         height: 36px;
 
         i {
-          left: 0;
-          right: 0;
+          inset-inline-start: 0;
+          inset-inline-end: 0;
           text-align: center;
         }
 
@@ -566,8 +566,8 @@
 
       .logo {
         padding: {
-          left: 15px;
-          right: 15px;
+          inline-start: 15px;
+          inline-end: 15px;
         }
 
         a {
@@ -585,8 +585,8 @@
       .sidebar-inner {
         padding: {
           top: 100px;
-          left: 15px;
-          right: 15px;
+          inline-start: 15px;
+          inline-end: 15px;
         }
       }
 
@@ -608,14 +608,14 @@
             height: auto;
             padding: {
               bottom: 14px;
-              right: 60px;
-              left: 37px;
+              inline-end: 60px;
+              inline-start: 37px;
               top: 14px;
             }
 
             i {
-              left: 15px;
-              right: auto;
+              inset-inline-start: 15px;
+              inset-inline-end: auto;
               text-align: unset;
             }
 
@@ -642,14 +642,14 @@
           height: auto;
           padding: {
             bottom: 14px;
-            right: 60px;
-            left: 37px;
+            inline-end: 60px;
+            inline-start: 37px;
             top: 14px;
           }
 
           i {
-            left: 15px;
-            right: auto;
+            inset-inline-start: 15px;
+            inset-inline-end: auto;
             text-align: unset;
           }
 
@@ -666,8 +666,8 @@
 
     .logo {
       padding: {
-        left: 12px;
-        right: 12px;
+        inline-start: 12px;
+        inline-end: 12px;
       }
 
       a {
@@ -680,8 +680,8 @@
     .sidebar-inner {
       padding: {
         top: 80px;
-        left: 12px;
-        right: 12px;
+        inline-start: 12px;
+        inline-end: 12px;
       }
     }
 
@@ -704,8 +704,8 @@
           height: 36px;
 
           i {
-            left: 0;
-            right: 0;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
             text-align: center;
           }
 
@@ -733,8 +733,8 @@
         height: 36px;
 
         i {
-          left: 0;
-          right: 0;
+          inset-inline-start: 0;
+          inset-inline-end: 0;
           text-align: center;
         }
 
@@ -754,8 +754,8 @@
 
       .logo {
         padding: {
-          left: 15px;
-          right: 15px;
+          inline-start: 15px;
+          inline-end: 15px;
         }
 
         a {
@@ -768,8 +768,8 @@
       .sidebar-inner {
         padding: {
           top: 100px;
-          left: 15px;
-          right: 15px;
+          inline-start: 15px;
+          inline-end: 15px;
         }
       }
 
@@ -791,14 +791,14 @@
             height: auto;
             padding: {
               bottom: 14px;
-              right: 60px;
-              left: 37px;
+              inline-end: 60px;
+              inline-start: 37px;
               top: 14px;
             }
 
             i {
-              left: 15px;
-              right: auto;
+              inset-inline-start: 15px;
+              inset-inline-end: auto;
               text-align: unset;
             }
 
@@ -825,14 +825,14 @@
           height: auto;
           padding: {
             bottom: 14px;
-            right: 60px;
-            left: 37px;
+            inline-end: 60px;
+            inline-start: 37px;
             top: 14px;
           }
 
           i {
-            left: 15px;
-            right: auto;
+            inset-inline-start: 15px;
+            inset-inline-end: auto;
             text-align: unset;
           }
 
@@ -1034,14 +1034,14 @@
   }
 
   &.right-sidebar {
-    border-radius: 10px 0 0 10px;
-    left: auto;
-    right: 0;
+    border-radius: 12px 0 0 12px;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
   }
 
   .ng-scroll-viewport > .ng-scroll-content,
   .ng-scrollbar-external-viewport .ng-scroll-viewport > .ng-scroll-content {
-    padding-right: 0 !important;
+    padding-inline-end: 0 !important;
   }
 }
 
@@ -1247,24 +1247,24 @@
 // RTL CSS
 .rtl-enabled {
   .sidebar-area {
-    left: auto;
-    right: 0;
+    inset-inline-end: auto;
+    inset-inline-start: 0;
 
     .burger-menu {
-      right: auto;
-      left: 15px;
+      inset-inline-start: auto;
+      inset-inline-end: 15px;
     }
 
     .sidebar-menu {
       .sub-title {
         padding: {
-          left: 0;
-          right: 20px;
+          inline-end: 0;
+          inline-start: 20px;
         }
 
         &::before {
-          left: auto;
-          right: 0;
+          inset-inline-end: auto;
+          inset-inline-start: 0;
         }
       }
     }
@@ -1273,19 +1273,19 @@
       .mat-expansion-panel {
         .mat-expansion-panel-header {
           padding: {
-            right: 37px;
-            left: 60px;
+            inline-start: 37px;
+            inline-end: 60px;
           }
 
           i {
-            left: auto;
-            right: 15px;
+            inset-inline-end: auto;
+            inset-inline-start: 15px;
           }
 
           .mat-content {
             .mat-expansion-panel-header-title,
             .mat-expansion-panel-header-description {
-              margin-left: 0;
+              margin-inline-end: 0;
             }
           }
 
@@ -1298,8 +1298,8 @@
           }
 
           .mat-expansion-indicator {
-            right: auto;
-            left: 15px;
+            inset-inline-start: auto;
+            inset-inline-end: 15px;
 
             svg {
               transform: rotate(90deg);
@@ -1307,31 +1307,31 @@
           }
 
           .badge {
-            right: auto;
-            left: 32px;
+            inset-inline-start: auto;
+            inset-inline-end: 32px;
           }
         }
 
         .mat-expansion-panel-body {
           .sidebar-sub-menu {
-            padding-right: 0;
+            padding-inline-start: 0;
 
             .sidemenu-item {
               .sidemenu-link {
                 padding: {
-                  right: 37px;
-                  left: 0;
+                  inline-start: 37px;
+                  inline-end: 0;
                 }
 
                 &::after {
-                  left: auto;
-                  right: 20px;
+                  inset-inline-end: auto;
+                  inset-inline-start: 20px;
                 }
 
                 .badge {
                   margin: {
-                    left: 0;
-                    right: 2px;
+                    inline-end: 0;
+                    inline-start: 2px;
                   }
                 }
               }
@@ -1340,13 +1340,13 @@
 
           .mat-expansion-panel-header {
             padding: {
-              right: 37px;
-              left: 0;
+              inline-start: 37px;
+              inline-end: 0;
             }
 
             &::after {
-              left: auto;
-              right: 20px;
+              inset-inline-end: auto;
+              inset-inline-start: 20px;
             }
           }
 
@@ -1356,14 +1356,14 @@
           // in Arabic exactly as it does in English.
           .mat-expansion-panel-body {
             padding: {
-              left: 0;
-              right: 20px;
+              inline-end: 0;
+              inline-start: 20px;
             }
 
             .mat-expansion-panel-body {
               padding: {
-                left: 0;
-                right: 20px;
+                inline-end: 0;
+                inline-start: 20px;
               }
             }
           }
@@ -1372,13 +1372,13 @@
 
       .sidebar-menu-link {
         padding: {
-          left: 60px;
-          right: 37px;
+          inline-end: 60px;
+          inline-start: 37px;
         }
 
         i {
-          left: auto;
-          right: 15px;
+          inset-inline-end: auto;
+          inset-inline-start: 15px;
         }
       }
     }
@@ -1395,8 +1395,8 @@
             padding: 0;
 
             i {
-              left: 0;
-              right: 0;
+              inset-inline-end: 0;
+              inset-inline-start: 0;
             }
           }
         }
@@ -1405,8 +1405,8 @@
           padding: 0;
 
           i {
-            left: 0;
-            right: 0;
+            inset-inline-end: 0;
+            inset-inline-start: 0;
           }
         }
       }
@@ -1422,14 +1422,14 @@
             .mat-expansion-panel-header {
               padding: {
                 bottom: 14px;
-                left: 60px;
-                right: 37px;
+                inline-end: 60px;
+                inline-start: 37px;
                 top: 14px;
               }
 
               i {
-                right: 15px;
-                left: auto;
+                inset-inline-start: 15px;
+                inset-inline-end: auto;
               }
             }
           }
@@ -1437,14 +1437,14 @@
           .sidebar-menu-link {
             padding: {
               bottom: 14px;
-              left: 60px;
-              right: 37px;
+              inline-end: 60px;
+              inline-start: 37px;
               top: 14px;
             }
 
             i {
-              right: 15px;
-              left: auto;
+              inset-inline-start: 15px;
+              inset-inline-end: auto;
             }
           }
         }
@@ -1463,8 +1463,8 @@
             padding: 0;
 
             i {
-              left: 0;
-              right: 0;
+              inset-inline-end: 0;
+              inset-inline-start: 0;
             }
           }
         }
@@ -1473,8 +1473,8 @@
           padding: 0;
 
           i {
-            left: 0;
-            right: 0;
+            inset-inline-end: 0;
+            inset-inline-start: 0;
           }
         }
       }
@@ -1490,14 +1490,14 @@
             .mat-expansion-panel-header {
               padding: {
                 bottom: 14px;
-                left: 60px;
-                right: 37px;
+                inline-end: 60px;
+                inline-start: 37px;
                 top: 14px;
               }
 
               i {
-                left: auto;
-                right: 15px;
+                inset-inline-end: auto;
+                inset-inline-start: 15px;
               }
             }
           }
@@ -1505,14 +1505,14 @@
           .sidebar-menu-link {
             padding: {
               bottom: 14px;
-              left: 60px;
-              right: 37px;
+              inline-end: 60px;
+              inline-start: 37px;
               top: 14px;
             }
 
             i {
-              left: auto;
-              right: 15px;
+              inset-inline-end: auto;
+              inset-inline-start: 15px;
             }
           }
         }
@@ -1520,8 +1520,8 @@
     }
 
     &.right-sidebar {
-      left: 0;
-      right: auto;
+      inset-inline-end: 0;
+      inset-inline-start: auto;
     }
   }
 } /* Max width 767px */
@@ -1529,7 +1529,7 @@
 @media only screen and (max-width: 767px) {
   .sidebar-area {
     width: 250px;
-    left: -100%;
+    inset-inline-start: -100%;
 
     .logo {
       padding: {
@@ -1546,7 +1546,7 @@
 
     .burger-menu {
       top: 25px;
-      right: 12px;
+      inset-inline-end: 12px;
     }
 
     .sidebar-inner {
@@ -1559,18 +1559,18 @@
           font-size: 13.5px;
           padding: {
             bottom: 13px;
-            right: 50px;
-            left: 34px;
+            inline-end: 50px;
+            inline-start: 34px;
             top: 13px;
           }
 
           i {
             font-size: 14px;
-            left: 12px;
+            inset-inline-start: 12px;
           }
 
           .mat-expansion-indicator {
-            right: 12px;
+            inset-inline-end: 12px;
 
             &::after {
               padding: 2px;
@@ -1578,7 +1578,7 @@
           }
 
           .badge {
-            right: 25px;
+            inset-inline-end: 25px;
             font-size: 11px;
             padding: 0 7px 1px;
           }
@@ -1591,12 +1591,12 @@
                 font-size: 13.5px;
                 padding: {
                   bottom: 9px;
-                  left: 30px;
+                  inline-start: 30px;
                   top: 9px;
                 }
 
                 &::after {
-                  left: 15px;
+                  inset-inline-start: 15px;
                   width: 5px;
                   height: 5px;
                 }
@@ -1608,12 +1608,12 @@
             font-size: 13.5px;
             padding: {
               bottom: 9px;
-              left: 30px;
+              inline-start: 30px;
               top: 9px;
             }
 
             &::after {
-              left: 15px;
+              inset-inline-start: 15px;
               width: 5px;
               height: 5px;
             }
@@ -1625,26 +1625,26 @@
         font-size: 13.5px;
         padding: {
           bottom: 13px;
-          right: 50px;
-          left: 34px;
+          inline-end: 50px;
+          inline-start: 34px;
           top: 13px;
         }
 
         i {
           font-size: 14px;
-          left: 12px;
+          inset-inline-start: 12px;
         }
       }
     }
 
     &.active {
       width: 250px;
-      left: 0;
+      inset-inline-start: 0;
 
       .logo {
         padding: {
-          left: 12px;
-          right: 12px;
+          inline-start: 12px;
+          inline-end: 12px;
         }
 
         a {
@@ -1662,8 +1662,8 @@
       .sidebar-inner {
         padding: {
           top: 75px;
-          left: 12px;
-          right: 12px;
+          inline-start: 12px;
+          inline-end: 12px;
         }
       }
 
@@ -1685,14 +1685,14 @@
             height: auto;
             padding: {
               bottom: 13px;
-              right: 50px;
-              left: 34px;
+              inline-end: 50px;
+              inline-start: 34px;
               top: 13px;
             }
 
             i {
-              left: 12px;
-              right: auto;
+              inset-inline-start: 12px;
+              inset-inline-end: auto;
               text-align: unset;
             }
 
@@ -1719,14 +1719,14 @@
           height: auto;
           padding: {
             bottom: 13px;
-            right: 50px;
-            left: 34px;
+            inline-end: 50px;
+            inline-start: 34px;
             top: 13px;
           }
 
           i {
-            left: 12px;
-            right: auto;
+            inset-inline-start: 12px;
+            inset-inline-end: auto;
             text-align: unset;
           }
 
@@ -1741,8 +1741,8 @@
 
         .logo {
           padding: {
-            left: 12px;
-            right: 12px;
+            inline-start: 12px;
+            inline-end: 12px;
           }
 
           a {
@@ -1760,8 +1760,8 @@
         .sidebar-inner {
           padding: {
             top: 75px;
-            left: 12px;
-            right: 12px;
+            inline-start: 12px;
+            inline-end: 12px;
           }
         }
 
@@ -1783,14 +1783,14 @@
               height: auto;
               padding: {
                 bottom: 13px;
-                right: 50px;
-                left: 34px;
+                inline-end: 50px;
+                inline-start: 34px;
                 top: 13px;
               }
 
               i {
-                left: 12px;
-                right: auto;
+                inset-inline-start: 12px;
+                inset-inline-end: auto;
                 text-align: unset;
               }
 
@@ -1817,14 +1817,14 @@
             height: auto;
             padding: {
               bottom: 13px;
-              right: 50px;
-              left: 34px;
+              inline-end: 50px;
+              inline-start: 34px;
               top: 13px;
             }
 
             i {
-              left: 12px;
-              right: auto;
+              inset-inline-start: 12px;
+              inset-inline-end: auto;
               text-align: unset;
             }
 
@@ -1837,12 +1837,12 @@
     }
 
     &.right-sidebar {
-      right: -100%;
-      left: auto;
+      inset-inline-end: -100%;
+      inset-inline-start: auto;
 
       &.active {
-        left: auto;
-        right: 0;
+        inset-inline-start: auto;
+        inset-inline-end: 0;
       }
     }
   }
@@ -1850,35 +1850,35 @@
   // RTL CSS
   .rtl-enabled {
     .sidebar-area {
-      left: auto;
-      right: -100%;
+      inset-inline-end: auto;
+      inset-inline-start: -100%;
 
       .burger-menu {
-        right: auto;
-        left: 12px;
+        inset-inline-start: auto;
+        inset-inline-end: 12px;
       }
 
       .mat-accordion {
         .mat-expansion-panel {
           .mat-expansion-panel-header {
             padding: {
-              left: 50px;
-              right: 34px;
+              inline-end: 50px;
+              inline-start: 34px;
             }
 
             i {
-              left: auto;
-              right: 12px;
+              inset-inline-end: auto;
+              inset-inline-start: 12px;
             }
 
             .mat-expansion-indicator {
-              right: auto;
-              left: 12px;
+              inset-inline-start: auto;
+              inset-inline-end: 12px;
             }
 
             .badge {
-              right: auto;
-              left: 25px;
+              inset-inline-start: auto;
+              inset-inline-end: 25px;
             }
           }
 
@@ -1887,13 +1887,13 @@
               .sidemenu-item {
                 .sidemenu-link {
                   padding: {
-                    left: 0;
-                    right: 30px;
+                    inline-end: 0;
+                    inline-start: 30px;
                   }
 
                   &::after {
-                    left: auto;
-                    right: 15px;
+                    inset-inline-end: auto;
+                    inset-inline-start: 15px;
                   }
                 }
               }
@@ -1901,13 +1901,13 @@
 
             .mat-expansion-panel-header {
               padding: {
-                left: 0;
-                right: 30px;
+                inline-end: 0;
+                inline-start: 30px;
               }
 
               &::after {
-                left: auto;
-                right: 15px;
+                inset-inline-end: auto;
+                inset-inline-start: 15px;
               }
             }
           }
@@ -1915,20 +1915,20 @@
 
         .sidebar-menu-link {
           padding: {
-            left: 50px;
-            right: 34px;
+            inline-end: 50px;
+            inline-start: 34px;
           }
 
           i {
-            left: auto;
-            right: 12px;
+            inset-inline-end: auto;
+            inset-inline-start: 12px;
           }
         }
       }
 
       &.active {
-        left: auto;
-        right: 0;
+        inset-inline-end: auto;
+        inset-inline-start: 0;
 
         .mat-accordion {
           .mat-expansion-panel {
@@ -1940,14 +1940,14 @@
             .mat-expansion-panel-header {
               padding: {
                 bottom: 13px;
-                left: 50px;
-                right: 34px;
+                inline-end: 50px;
+                inline-start: 34px;
                 top: 13px;
               }
 
               i {
-                right: 12px;
-                left: auto;
+                inset-inline-start: 12px;
+                inset-inline-end: auto;
               }
             }
           }
@@ -1955,14 +1955,14 @@
           .sidebar-menu-link {
             padding: {
               bottom: 13px;
-              left: 50px;
-              right: 34px;
+              inline-end: 50px;
+              inline-start: 34px;
               top: 13px;
             }
 
             i {
-              left: auto;
-              right: 12px;
+              inset-inline-end: auto;
+              inset-inline-start: 12px;
             }
           }
         }
@@ -1978,14 +1978,14 @@
               .mat-expansion-panel-header {
                 padding: {
                   bottom: 13px;
-                  left: 50px;
-                  right: 34px;
+                  inline-end: 50px;
+                  inline-start: 34px;
                   top: 13px;
                 }
 
                 i {
-                  right: 12px;
-                  left: auto;
+                  inset-inline-start: 12px;
+                  inset-inline-end: auto;
                 }
               }
             }
@@ -1993,14 +1993,14 @@
             .sidebar-menu-link {
               padding: {
                 bottom: 13px;
-                left: 50px;
-                right: 34px;
+                inline-end: 50px;
+                inline-start: 34px;
                 top: 13px;
               }
 
               i {
-                right: 12px;
-                left: auto;
+                inset-inline-start: 12px;
+                inset-inline-end: auto;
               }
             }
           }
@@ -2008,12 +2008,12 @@
       }
 
       &.right-sidebar {
-        left: -100%;
-        right: auto;
+        inset-inline-end: -100%;
+        inset-inline-start: auto;
 
         &.active {
-          right: auto;
-          left: 0;
+          inset-inline-start: auto;
+          inset-inline-end: 0;
         }
       }
     }
@@ -2022,7 +2022,7 @@
 
 @media only screen and (min-width: 768px) and (max-width: 991px) {
   .sidebar-area {
-    left: -100%;
+    inset-inline-start: -100%;
 
     .sidebar-inner {
       padding-top: 85px;
@@ -2030,12 +2030,12 @@
 
     &.active {
       width: 260px;
-      left: 0;
+      inset-inline-start: 0;
 
       .logo {
         padding: {
-          left: 15px;
-          right: 15px;
+          inline-start: 15px;
+          inline-end: 15px;
         }
 
         a {
@@ -2053,8 +2053,8 @@
       .sidebar-inner {
         padding: {
           top: 80px;
-          left: 15px;
-          right: 15px;
+          inline-start: 15px;
+          inline-end: 15px;
         }
       }
 
@@ -2076,14 +2076,14 @@
             height: auto;
             padding: {
               bottom: 14px;
-              right: 60px;
-              left: 37px;
+              inline-end: 60px;
+              inline-start: 37px;
               top: 14px;
             }
 
             i {
-              left: 15px;
-              right: auto;
+              inset-inline-start: 15px;
+              inset-inline-end: auto;
               text-align: unset;
             }
 
@@ -2110,14 +2110,14 @@
           height: auto;
           padding: {
             bottom: 14px;
-            right: 60px;
-            left: 37px;
+            inline-end: 60px;
+            inline-start: 37px;
             top: 14px;
           }
 
           i {
-            left: 15px;
-            right: auto;
+            inset-inline-start: 15px;
+            inset-inline-end: auto;
             text-align: unset;
           }
 
@@ -2137,12 +2137,12 @@
     }
 
     &.right-sidebar {
-      left: auto;
-      right: -100%;
+      inset-inline-start: auto;
+      inset-inline-end: -100%;
 
       &.active {
-        left: auto;
-        right: 0;
+        inset-inline-start: auto;
+        inset-inline-end: 0;
       }
     }
   }
@@ -2150,12 +2150,12 @@
   // RTL CSS
   .rtl-enabled {
     .sidebar-area {
-      right: -100%;
-      left: auto;
+      inset-inline-start: -100%;
+      inset-inline-end: auto;
 
       &.active {
-        left: auto;
-        right: 0;
+        inset-inline-end: auto;
+        inset-inline-start: 0;
 
         .mat-accordion {
           .mat-expansion-panel {
@@ -2167,14 +2167,14 @@
             .mat-expansion-panel-header {
               padding: {
                 bottom: 14px;
-                left: 60px;
-                right: 37px;
+                inline-end: 60px;
+                inline-start: 37px;
                 top: 14px;
               }
 
               i {
-                left: auto;
-                right: 15px;
+                inset-inline-end: auto;
+                inset-inline-start: 15px;
               }
             }
           }
@@ -2182,26 +2182,26 @@
           .sidebar-menu-link {
             padding: {
               bottom: 14px;
-              left: 60px;
-              right: 37px;
+              inline-end: 60px;
+              inline-start: 37px;
               top: 14px;
             }
 
             i {
-              left: auto;
-              right: 15px;
+              inset-inline-end: auto;
+              inset-inline-start: 15px;
             }
           }
         }
       }
 
       &.right-sidebar {
-        right: auto;
-        left: -100%;
+        inset-inline-start: auto;
+        inset-inline-end: -100%;
 
         &.active {
-          right: auto;
-          left: 0;
+          inset-inline-start: auto;
+          inset-inline-end: 0;
         }
       }
     }
@@ -2210,16 +2210,16 @@
 
 @media only screen and (min-width: 992px) and (max-width: 1199px) {
   .sidebar-area {
-    left: -100%;
+    inset-inline-start: -100%;
 
     &.active {
       width: 260px;
-      left: 0;
+      inset-inline-start: 0;
 
       .logo {
         padding: {
-          left: 15px;
-          right: 15px;
+          inline-start: 15px;
+          inline-end: 15px;
         }
 
         a {
@@ -2237,8 +2237,8 @@
       .sidebar-inner {
         padding: {
           top: 80px;
-          left: 15px;
-          right: 15px;
+          inline-start: 15px;
+          inline-end: 15px;
         }
       }
 
@@ -2260,14 +2260,14 @@
             height: auto;
             padding: {
               bottom: 14px;
-              right: 60px;
-              left: 37px;
+              inline-end: 60px;
+              inline-start: 37px;
               top: 14px;
             }
 
             i {
-              left: 15px;
-              right: auto;
+              inset-inline-start: 15px;
+              inset-inline-end: auto;
               text-align: unset;
             }
 
@@ -2294,14 +2294,14 @@
           height: auto;
           padding: {
             bottom: 14px;
-            right: 60px;
-            left: 37px;
+            inline-end: 60px;
+            inline-start: 37px;
             top: 14px;
           }
 
           i {
-            left: 15px;
-            right: auto;
+            inset-inline-start: 15px;
+            inset-inline-end: auto;
             text-align: unset;
           }
 
@@ -2321,12 +2321,12 @@
     }
 
     &.right-sidebar {
-      left: auto;
-      right: -100%;
+      inset-inline-start: auto;
+      inset-inline-end: -100%;
 
       &.active {
-        left: auto;
-        right: 0;
+        inset-inline-start: auto;
+        inset-inline-end: 0;
       }
     }
   }
@@ -2334,12 +2334,12 @@
   // RTL CSS
   .rtl-enabled {
     .sidebar-area {
-      left: auto;
-      right: -100%;
+      inset-inline-end: auto;
+      inset-inline-start: -100%;
 
       &.active {
-        left: auto;
-        right: 0;
+        inset-inline-end: auto;
+        inset-inline-start: 0;
 
         .mat-accordion {
           .mat-expansion-panel {
@@ -2351,14 +2351,14 @@
             .mat-expansion-panel-header {
               padding: {
                 bottom: 14px;
-                left: 60px;
-                right: 37px;
+                inline-end: 60px;
+                inline-start: 37px;
                 top: 14px;
               }
 
               i {
-                left: auto;
-                right: 15px;
+                inset-inline-end: auto;
+                inset-inline-start: 15px;
               }
             }
           }
@@ -2366,26 +2366,26 @@
           .sidebar-menu-link {
             padding: {
               bottom: 14px;
-              left: 60px;
-              right: 37px;
+              inline-end: 60px;
+              inline-start: 37px;
               top: 14px;
             }
 
             i {
-              left: auto;
-              right: 15px;
+              inset-inline-end: auto;
+              inset-inline-start: 15px;
             }
           }
         }
       }
 
       &.right-sidebar {
-        left: -100%;
-        right: auto;
+        inset-inline-end: -100%;
+        inset-inline-start: auto;
 
         &.active {
-          left: 0;
-          right: auto;
+          inset-inline-end: 0;
+          inset-inline-start: auto;
         }
       }
     }
@@ -2422,19 +2422,19 @@
 
     .logo {
       padding: {
-        left: 25px;
-        right: 25px;
+        inline-start: 25px;
+        inline-end: 25px;
       }
     }
 
     .burger-menu {
-      right: 25px;
+      inset-inline-end: 25px;
     }
 
     .sidebar-inner {
       padding: {
-        left: 25px;
-        right: 25px;
+        inline-start: 25px;
+        inline-end: 25px;
       }
     }
 
@@ -2446,21 +2446,21 @@
           }
 
           padding: {
-            right: 75px;
-            left: 45px;
+            inline-end: 75px;
+            inline-start: 45px;
           }
 
           i {
-            left: 20px;
+            inset-inline-start: 20px;
             font-size: 16px;
           }
 
           .mat-expansion-indicator {
-            right: 20px;
+            inset-inline-end: 20px;
           }
 
           .badge {
-            right: 40px;
+            inset-inline-end: 40px;
           }
         }
 
@@ -2473,11 +2473,11 @@
                 }
 
                 padding: {
-                  left: 45px;
+                  inline-start: 45px;
                 }
 
                 &::after {
-                  left: 26px;
+                  inset-inline-start: 26px;
                 }
               }
             }
@@ -2489,12 +2489,12 @@
             }
 
             padding: {
-              left: 45px;
-              right: 0;
+              inline-start: 45px;
+              inline-end: 0;
             }
 
             &::after {
-              left: 26px;
+              inset-inline-start: 26px;
             }
           }
         }
@@ -2502,8 +2502,8 @@
 
       .sidebar-menu-link {
         padding: {
-          right: 75px;
-          left: 45px;
+          inline-end: 75px;
+          inline-start: 45px;
         }
 
         font: {
@@ -2511,7 +2511,7 @@
         }
 
         i {
-          left: 20px;
+          inset-inline-start: 20px;
           font-size: 16px;
         }
       }
@@ -2525,15 +2525,15 @@
 
         .logo {
           padding: {
-            left: 25px;
-            right: 25px;
+            inline-start: 25px;
+            inline-end: 25px;
           }
         }
 
         .sidebar-inner {
           padding: {
-            left: 25px;
-            right: 25px;
+            inline-start: 25px;
+            inline-end: 25px;
           }
         }
 
@@ -2541,26 +2541,26 @@
           .mat-expansion-panel {
             .mat-expansion-panel-header {
               padding: {
-                right: 75px;
-                left: 45px;
+                inline-end: 75px;
+                inline-start: 45px;
               }
 
               i {
-                left: 20px;
-                right: auto;
+                inset-inline-start: 20px;
+                inset-inline-end: auto;
               }
             }
           }
 
           .sidebar-menu-link {
             padding: {
-              right: 75px;
-              left: 45px;
+              inline-end: 75px;
+              inline-start: 45px;
             }
 
             i {
-              left: 20px;
-              right: auto;
+              inset-inline-start: 20px;
+              inset-inline-end: auto;
             }
           }
         }
@@ -2575,15 +2575,15 @@
 
         .logo {
           padding: {
-            left: 25px;
-            right: 25px;
+            inline-start: 25px;
+            inline-end: 25px;
           }
         }
 
         .sidebar-inner {
           padding: {
-            left: 25px;
-            right: 25px;
+            inline-start: 25px;
+            inline-end: 25px;
           }
         }
 
@@ -2591,26 +2591,26 @@
           .mat-expansion-panel {
             .mat-expansion-panel-header {
               padding: {
-                right: 75px;
-                left: 45px;
+                inline-end: 75px;
+                inline-start: 45px;
               }
 
               i {
-                left: 20px;
-                right: auto;
+                inset-inline-start: 20px;
+                inset-inline-end: auto;
               }
             }
           }
 
           .sidebar-menu-link {
             padding: {
-              right: 75px;
-              left: 45px;
+              inline-end: 75px;
+              inline-start: 45px;
             }
 
             i {
-              left: 20px;
-              right: auto;
+              inset-inline-start: 20px;
+              inset-inline-end: auto;
             }
           }
         }
@@ -2622,31 +2622,31 @@
   .rtl-enabled {
     .sidebar-area {
       .burger-menu {
-        right: auto;
-        left: 25px;
+        inset-inline-start: auto;
+        inset-inline-end: 25px;
       }
 
       .mat-accordion {
         .mat-expansion-panel {
           .mat-expansion-panel-header {
             padding: {
-              left: 75px;
-              right: 45px;
+              inline-end: 75px;
+              inline-start: 45px;
             }
 
             i {
-              left: auto;
-              right: 20px;
+              inset-inline-end: auto;
+              inset-inline-start: 20px;
             }
 
             .mat-expansion-indicator {
-              left: 20px;
-              right: auto;
+              inset-inline-end: 20px;
+              inset-inline-start: auto;
             }
 
             .badge {
-              left: 40px;
-              right: auto;
+              inset-inline-end: 40px;
+              inset-inline-start: auto;
             }
           }
 
@@ -2655,13 +2655,13 @@
               .sidemenu-item {
                 .sidemenu-link {
                   padding: {
-                    left: 0;
-                    right: 45px;
+                    inline-end: 0;
+                    inline-start: 45px;
                   }
 
                   &::after {
-                    left: auto;
-                    right: 26px;
+                    inset-inline-end: auto;
+                    inset-inline-start: 26px;
                   }
                 }
               }
@@ -2669,13 +2669,13 @@
 
             .mat-expansion-panel-header {
               padding: {
-                left: 0;
-                right: 45px;
+                inline-end: 0;
+                inline-start: 45px;
               }
 
               &::after {
-                left: auto;
-                right: 26px;
+                inset-inline-end: auto;
+                inset-inline-start: 26px;
               }
             }
           }
@@ -2683,13 +2683,13 @@
 
         .sidebar-menu-link {
           padding: {
-            left: 75px;
-            right: 45px;
+            inline-end: 75px;
+            inline-start: 45px;
           }
 
           i {
-            left: auto;
-            right: 20px;
+            inset-inline-end: auto;
+            inset-inline-start: 20px;
           }
         }
       }
@@ -2700,26 +2700,26 @@
             .mat-expansion-panel {
               .mat-expansion-panel-header {
                 padding: {
-                  left: 75px;
-                  right: 45px;
+                  inline-end: 75px;
+                  inline-start: 45px;
                 }
 
                 i {
-                  left: auto;
-                  right: 20px;
+                  inset-inline-end: auto;
+                  inset-inline-start: 20px;
                 }
               }
             }
 
             .sidebar-menu-link {
               padding: {
-                left: 75px;
-                right: 45px;
+                inline-end: 75px;
+                inline-start: 45px;
               }
 
               i {
-                right: 20px;
-                left: auto;
+                inset-inline-start: 20px;
+                inset-inline-end: auto;
               }
             }
           }
@@ -2732,31 +2732,131 @@
             .mat-expansion-panel {
               .mat-expansion-panel-header {
                 padding: {
-                  left: 75px;
-                  right: 45px;
+                  inline-end: 75px;
+                  inline-start: 45px;
                 }
 
                 i {
-                  left: auto;
-                  right: 20px;
+                  inset-inline-end: auto;
+                  inset-inline-start: 20px;
                 }
               }
             }
 
             .sidebar-menu-link {
               padding: {
-                left: 75px;
-                right: 45px;
+                inline-end: 75px;
+                inline-start: 45px;
               }
 
               i {
-                left: auto;
-                right: 20px;
+                inset-inline-end: auto;
+                inset-inline-start: 20px;
               }
             }
           }
         }
       }
     }
+  }
+}
+
+/* Compact merchant navigation; logical geometry also covers expanded RTL groups. */
+.sidebar-area {
+  .logo a {
+    font-weight: 500;
+    font-size: 20px;
+  }
+  .logo-mark {
+    font-size: var(--appIconSize);
+    inline-size: var(--appSpace6);
+    color: var(--heraBlueColor);
+    text-align: center;
+  }
+  .sidebar-inner {
+    padding-block-start: 80px;
+    padding-inline: var(--appSpace4);
+  }
+  .sidebar-menu .sub-title {
+    padding: 0 !important;
+    margin-block: var(--appSpace6) var(--appSpace2) !important;
+    color: var(--appMutedTextColor) !important;
+    font-size: var(--appTextSmall);
+    font-weight: 400;
+    letter-spacing: 0;
+    &::before {
+      content: none;
+    }
+  }
+  .mat-accordion .sidebar-menu-link,
+  .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
+  .mat-accordion .sidemenu-link {
+    display: flex !important;
+    align-items: center;
+    min-block-size: var(--appNavRowHeight);
+    block-size: var(--appNavRowHeight) !important;
+    margin-block: 2px;
+    padding-block: 0 !important;
+    padding-inline: 36px 32px !important;
+    border: var(--appHairlineWidth) solid transparent;
+    border-radius: var(--appRadiusControl);
+    font-weight: 400;
+    color: var(--appTextColor) !important;
+    background: transparent;
+    i {
+      inset-inline-start: var(--appSpace2) !important;
+      inset-inline-end: auto !important;
+      inline-size: var(--appIconSize);
+      font-size: var(--appIconSize);
+      margin: 0;
+      text-align: center;
+      color: inherit;
+    }
+    &:hover {
+      background: var(--appHoverSurfaceColor) !important;
+    }
+    &.active,
+    &.mat-expanded {
+      background: var(--appRaisedSurfaceColor) !important;
+      border-color: var(--appHairlineColor);
+      color: var(--appHeadingColor) !important;
+      font-weight: 500;
+    }
+    .mat-expansion-panel-header-title {
+      color: inherit !important;
+      font-weight: inherit;
+    }
+    .mat-expansion-indicator {
+      inset-inline-end: var(--appSpace2) !important;
+      inset-inline-start: auto !important;
+    }
+  }
+  .mat-accordion .mat-expansion-panel-body {
+    padding-block: var(--appSpace1);
+  }
+  .mat-accordion .sidemenu-link::after {
+    inset-inline-start: var(--appSpace4) !important;
+    inset-inline-end: auto !important;
+  }
+  @media (min-width: 1200px) {
+    &.active:not(:hover),
+    &.hide-sidebar:not(:hover) {
+      .mat-accordion .sidebar-menu-link,
+      .mat-accordion .mat-expansion-panel-header {
+        padding-inline: 0 !important;
+        i {
+          inset-inline: 0 !important;
+          margin-inline: auto;
+        }
+      }
+    }
+  }
+}
+@media (pointer: coarse), (max-width: 575px) {
+  .sidebar-area .mat-accordion .sidebar-menu-link,
+  .sidebar-area .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
+  .sidebar-area .mat-accordion .sidemenu-link {
+    min-block-size: var(--appTouchTarget);
+    block-size: var(--appTouchTarget) !important;
   }
 }

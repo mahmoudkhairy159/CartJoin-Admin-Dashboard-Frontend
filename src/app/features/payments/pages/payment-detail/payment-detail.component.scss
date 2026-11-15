@@ -13,7 +13,7 @@
 
 .payment-detail__tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 0 20px;
 }
 
@@ -47,11 +47,11 @@
 }
 
 .payment-detail__amount {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Meaningful state, not missing data — muted rather than dashed out. */
 .payment-detail__invoice-level {
-  color: var(--paragraphColor);
-  font-style: italic;
+  font-style: normal;
+  color: var(--appMutedTextColor);
 }

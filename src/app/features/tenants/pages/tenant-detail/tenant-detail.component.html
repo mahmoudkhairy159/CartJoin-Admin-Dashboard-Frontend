@@ -132,7 +132,9 @@
             <dt class="fw-semibold">{{ 'tenants.detail.fields.email' | translate }}</dt>
             <dd class="gray-color">
               @if (currentTenant.email; as email) {
-                <a [href]="'mailto:' + email">{{ email }}</a>
+                <a class="app-contact-email" [href]="'mailto:' + email" [title]="email"
+                  ><bdi dir="ltr">{{ email }}</bdi></a
+                >
               } @else {
                 {{ 'tenants.detail.emptyValue' | translate }}
               }
@@ -205,7 +207,9 @@
                       <dt class="fw-semibold">{{ 'tenants.detail.fields.email' | translate }}</dt>
                       <dd class="gray-color">
                         @if (currentTenant.email; as email) {
-                          <a [href]="'mailto:' + email">{{ email }}</a>
+                          <a class="app-contact-email" [href]="'mailto:' + email" [title]="email"
+                            ><bdi dir="ltr">{{ email }}</bdi></a
+                          >
                         } @else {
                           {{ 'tenants.detail.emptyValue' | translate }}
                         }

@@ -134,6 +134,12 @@ describe('PriceListDetailComponent', () => {
    * gates the anchor on the destination's own `user_groups.show` key, and the
    * label degrades to the muted `#id` (the payload carries no group name).
    */
+  it('renders the embedded user group name when available', () => {
+    configure('31', of({ ...priceListRow(), user_group_name: 'Wholesale buyers' }));
+    const link = fixture.nativeElement.querySelector('a[href="/user-groups/7"]');
+    expect(link.textContent).toContain('Wholesale buyers');
+  });
+
   it('links the owning user group only when the admin holds user_groups.show', () => {
     configure('31', of(priceListRow()));
     let host = fixture.nativeElement as HTMLElement;

@@ -124,6 +124,38 @@ describe('ProductFormComponent', () => {
     expect(fixture.componentInstance.existingTenantLabel()).toBe('Acme Store (ACME)');
   });
 
+  it('keeps the embedded category name after the form writes its ids again', () => {
+    params$.next(convertToParamMap({ id: '91' }));
+    fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.form.controls.categories.setValue([12]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.entity-multi-picker__chip bdi')?.textContent).toBe(
+      'Widgets',
+    );
+  });
+
+  it('resolves a category name from the existing lookup when the record omits it', async () => {
+    productsApi.show.mockReturnValueOnce(
+      of({ ...record(), categories: [{ id: 12, name: null, primary: true }] }),
+    );
+    TestBed.overrideProvider(CategoriesApiService, {
+      useValue: {
+        dropdownSource: () => of({ ...tenantPage(), items: [{ id: 12, name: 'Shop supplies' }] }),
+      },
+    });
+    params$.next(convertToParamMap({ id: '91' }));
+    fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    fixture.componentInstance.form.controls.categories.setValue([12]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.entity-multi-picker__chip bdi')?.textContent).toBe(
+      'Shop supplies',
+    );
+  });
+
   it('renders not-found on a 404 show', () => {
     productsApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 404 })));
     params$.next(convertToParamMap({ id: '99' }));

@@ -13,6 +13,7 @@
 >
   @if (record(); as current) {
     <app-detail-header
+      class="app-reference-header"
       detailPageHeader
       [title]="title()"
       [subtitle]="subtitle()"
@@ -80,7 +81,7 @@
               approved refund figure (this module records none). Actual
               refunded money lives in the Refunds section.
             -->
-            <bdi dir="ltr">{{ row.line_total ?? emptyValue() }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ row.line_total ?? emptyValue() }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="condition" let-row>
             <bdi dir="auto">{{ conditionLabel(row) }}</bdi>
@@ -199,7 +200,7 @@
                     <div>
                       <dt>{{ 'returns.columns.returnNumber' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr">{{ current.return_number }}</bdi>
+                        <bdi dir="ltr" class="app-order-reference">{{ current.return_number }}</bdi>
                       </dd>
                     </div>
                     <div>
@@ -368,7 +369,7 @@
                             <app-entity-label [id]="payment.id" />
                           </app-entity-link>
                           <span class="return-detail__fact-meta">
-                            <bdi dir="ltr">{{ payment.amount }}</bdi>
+                            <bdi dir="ltr" class="app-money">{{ payment.amount }}</bdi>
                           </span>
                         } @else {
                           <bdi dir="ltr">{{ emptyValue() }}</bdi>
@@ -389,7 +390,7 @@
                                 <app-entity-link type="refund" [id]="refund.id">
                                   <app-entity-label [id]="refund.id" />
                                 </app-entity-link>
-                                <bdi dir="ltr" class="return-detail__refund-amount">{{
+                                <bdi dir="ltr" class="app-money return-detail__refund-amount">{{
                                   refund.amount
                                 }}</bdi>
                                 <app-status-chip
@@ -461,13 +462,15 @@
                       <div>
                         <dt>{{ 'returns.detail.orderSnapshot.grandTotal' | translate }}</dt>
                         <dd>
-                          <bdi dir="ltr" class="return-detail__amount">{{ order.grand_total }}</bdi>
+                          <bdi dir="ltr" class="app-money return-detail__amount">{{
+                            order.grand_total
+                          }}</bdi>
                         </dd>
                       </div>
                       <div>
                         <dt>{{ 'returns.detail.orderSnapshot.refundedTotal' | translate }}</dt>
                         <dd>
-                          <bdi dir="ltr" class="return-detail__amount">{{
+                          <bdi dir="ltr" class="app-money return-detail__amount">{{
                             order.refunded_total
                           }}</bdi>
                         </dd>

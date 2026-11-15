@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -46,7 +47,7 @@ interface DayView {
   selector: 'app-working-hours-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, EntityCardComponent, EmptyStateComponent],
+  imports: [BidiTranslateComponent, TranslatePipe, EntityCardComponent, EmptyStateComponent],
   templateUrl: './working-hours-summary.component.html',
   styleUrl: './working-hours-summary.component.scss',
 })

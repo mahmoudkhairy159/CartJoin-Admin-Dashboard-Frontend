@@ -51,11 +51,11 @@
 }
 
 .ms-auto {
-  margin-left: auto !important;
+  margin-inline-start: auto !important;
 }
 
 .me-auto {
-  margin-right: auto !important;
+  margin-inline-end: auto !important;
 }
 
 .text-center {
@@ -83,15 +83,15 @@
 }
 
 .border-top-radius {
-  border-radius: 10px 10px 0 0 !important;
+  border-radius: 12px 12px 0 0 !important;
 }
 
 .border-bottom-radius {
-  border-radius: 0 0 10px 10px !important;
+  border-radius: 0 0 12px 12px !important;
 }
 
 .border-radius {
-  border-radius: 10px !important;
+  border-radius: 12px !important;
 }
 
 .rounded-circle {
@@ -103,7 +103,7 @@
 }
 
 .ps-0 {
-  padding-left: 0 !important;
+  padding-inline-start: 0 !important;
 }
 
 .p-20 {
@@ -175,15 +175,15 @@
 }
 
 .ms-15 {
-  margin-left: 15px !important;
+  margin-inline-start: 15px !important;
 }
 
 .me-15 {
-  margin-right: 15px !important;
+  margin-inline-end: 15px !important;
 }
 
 .fw-semibold {
-  font-weight: 600 !important;
+  font-weight: 500 !important;
 }
 
 .fw-medium {
@@ -199,7 +199,7 @@
 }
 
 .box-shadow {
-  box-shadow: 0px 4px 20px color-mix(in srgb, var(--appAccentFillColor) 7%, transparent) !important;
+  box-shadow: var(--appCardShadow);
 }
 
 .bg-gray {
@@ -222,8 +222,8 @@
   display: flex;
   flex-wrap: wrap;
   margin: {
-    left: -12.5px;
-    right: -12.5px;
+    inline-start: -12.5px;
+    inline-end: -12.5px;
   }
 
   > * {
@@ -231,8 +231,8 @@
     flex-shrink: 0;
     max-width: 100%;
     padding: {
-      left: 12.5px;
-      right: 12.5px;
+      inline-start: 12.5px;
+      inline-end: 12.5px;
     }
   }
 }
@@ -291,31 +291,31 @@ small {
 // RTL CSS
 .rtl-enabled {
   .ms-auto {
-    margin-right: auto !important;
+    margin-inline-start: auto !important;
   }
 
   .me-auto {
-    margin-left: auto !important;
+    margin-inline-end: auto !important;
   }
 
   .border-top-radius {
-    border-radius: 10px 10px 0 0 !important;
+    border-radius: 12px 12px 0 0 !important;
   }
 
   .border-bottom-radius {
-    border-radius: 0 0 10px 10px !important;
+    border-radius: 0 0 12px 12px !important;
   }
 
   .ps-0 {
-    padding-right: 0 !important;
+    padding-inline-start: 0 !important;
   }
 
   .ms-15 {
-    margin-right: 15px !important;
+    margin-inline-start: 15px !important;
   }
 
   .me-15 {
-    margin-left: 15px !important;
+    margin-inline-end: 15px !important;
   }
 } /* Min width 576px */
 
@@ -444,7 +444,7 @@ small {
    DECIMAL string — this class styles, never reformats (CLAUDE.md rule 6).
    Pair with .app-money-suffix for a muted currency-code suffix. */
 .app-money {
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -453,4 +453,15 @@ small {
   color: var(--appMutedTextColor);
   font-size: 12.5px;
   font-weight: 500;
+}
+
+// Entity references remain readable without a resolved name or destination.
+.app-reference,
+.app-reference--muted {
+  font-family: var(--appFontMono);
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+.app-reference--muted {
+  color: var(--appMutedTextColor);
 }

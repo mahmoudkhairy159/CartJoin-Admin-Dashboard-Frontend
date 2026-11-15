@@ -36,14 +36,7 @@ export function walletAccountStatusLabels(i18n: I18nService): Record<number, str
   };
 }
 
-/**
- * Chip variant per account status.
- *
- * ACTIVE is the healthy state; FROZEN is a compliance hold an operator placed
- * and should see; CLOSING is a lifecycle *in progress*, so it takes the same
- * violet `progress` rung every other mid-flight state in this dashboard uses;
- * CLOSED is settled history and recedes to `muted`.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function walletAccountStatusVariant(raw: unknown): StatusChipVariant {
   switch (raw) {
     case WalletAccountStatus.ACTIVE:
@@ -51,7 +44,7 @@ export function walletAccountStatusVariant(raw: unknown): StatusChipVariant {
     case WalletAccountStatus.FROZEN:
       return 'warning';
     case WalletAccountStatus.CLOSING:
-      return 'progress';
+      return 'warning';
     case WalletAccountStatus.CLOSED:
       return 'muted';
     default:
@@ -74,7 +67,7 @@ export function walletSeverityChartRole(raw: unknown): ChartColorRole {
     case WalletReconciliationSeverity.MEDIUM:
       return 'warning';
     case WalletReconciliationSeverity.HIGH:
-      return 'caution';
+      return 'warning';
     case WalletReconciliationSeverity.CRITICAL:
       return 'negative';
     default:

@@ -14,7 +14,7 @@
 .feature-flags-page__stat {
   padding: 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: var(--appMutedSurfaceColor);
 
   span,
@@ -47,8 +47,7 @@
   gap: 16px;
   padding: 15px 8px;
   border-bottom: 1px solid var(--appBorderColor);
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
+  transition: color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease),
     box-shadow var(--app-motion-duration) var(--app-motion-ease),
@@ -73,7 +72,7 @@
 
 .feature-flags-page__row.is-enabled .feature-flags-page__status-dot {
   background-color: var(--aareRiverColor);
-  box-shadow: 0 0 0 5px var(--appPositiveSoftColor);
+  box-shadow: none;
 }
 
 .feature-flags-page__info {
@@ -84,13 +83,13 @@
 
 .feature-flags-page__name {
   color: var(--appHeadingColor);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .feature-flags-page__key {
   overflow: hidden;
   color: var(--paragraphColor);
-  font-family: var(--appFontMono);
+  font-family: var(--fontFamily);
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -124,14 +123,14 @@
     gap: 10px;
     padding: 15px 15px 15px 34px;
     border: 1px solid var(--appBorderColor);
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 12px;
   }
 
   .feature-flags-page__status-dot {
     position: absolute;
     top: 20px;
-    left: 15px;
+    inset-inline-start: 15px;
   }
 
   .feature-flags-page__toggle {

@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   ChangeDetectionStrategy,
@@ -70,6 +71,7 @@ export type ReconciliationRunStatus = 'idle' | 'running' | 'done' | 'error';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
@@ -149,7 +151,9 @@ export class LoyaltyReconciliationComponent {
     // only pre-fills the picker. A URL that auto-fired this endpoint would let
     // a bookmark, a browser prefetch or a back-button restore mutate the
     // database (Constraint 4).
-    const initial = this.tenantScope.tenantId() ?? positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
+    const initial =
+      this.tenantScope.tenantId() ??
+      positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
     if (this.tenantScopeLocked()) {
       this.tenantControl.disable({ emitEvent: false });
     }

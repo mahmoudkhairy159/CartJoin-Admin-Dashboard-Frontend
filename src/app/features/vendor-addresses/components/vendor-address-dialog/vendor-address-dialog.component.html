@@ -10,7 +10,10 @@
   <form [formGroup]="form" (ngSubmit)="submit()">
     <div mat-dialog-content>
       <p class="gray-color app-dialog__lede">
-        {{ 'vendorAddresses.dialog.subtitle' | translate: { vendor: data.vendorName ?? '' } }}
+        <app-bidi-translate
+          key="vendorAddresses.dialog.subtitle"
+          [params]="{ vendor: data.vendorName ?? '' }"
+        />
       </p>
 
       @if (formError(); as summary) {

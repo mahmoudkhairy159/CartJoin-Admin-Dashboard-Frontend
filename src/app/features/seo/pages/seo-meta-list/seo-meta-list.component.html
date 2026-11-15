@@ -103,7 +103,7 @@
           </button>
 
           <span class="seo-meta__pager-position" aria-live="polite">
-            {{ 'seo.meta.pager.page' | translate: { page: currentPage() } }}
+            <app-bidi-translate key="seo.meta.pager.page" [params]="{ page: currentPage() }" />
           </span>
 
           <button

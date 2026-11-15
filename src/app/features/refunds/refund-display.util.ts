@@ -59,17 +59,13 @@ export function refundTenantLabel(
   );
 }
 
-/**
- * `status-chip` polarity: succeeded is green, failed is rose, an automatic
- * refund still queued is amber, and one waiting on a human (`MANUAL_PENDING`)
- * is violet so the two kinds of "not done yet" never look alike.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function refundStatusVariant(status: Refund['status'] | null): StatusChipVariant {
   switch (status) {
     case RefundStatus.PENDING:
       return 'warning';
     case RefundStatus.MANUAL_PENDING:
-      return 'progress';
+      return 'warning';
     case RefundStatus.SUCCEEDED:
       return 'success';
     case RefundStatus.FAILED:

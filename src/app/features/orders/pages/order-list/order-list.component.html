@@ -56,7 +56,9 @@
             anchors). Same destination either way, so the link is unchanged.
           -->
           <ng-template appDataTableCell="order_number" let-row>
-            <bdi dir="ltr" class="order-list__number">{{ row.order_number }}</bdi>
+            <bdi dir="ltr" class="app-order-reference order-list__number">{{
+              row.order_number
+            }}</bdi>
           </ng-template>
 
           <!--
@@ -128,7 +130,7 @@
 
           <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="order-list__total">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="app-money order-list__total">{{ row.grand_total }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

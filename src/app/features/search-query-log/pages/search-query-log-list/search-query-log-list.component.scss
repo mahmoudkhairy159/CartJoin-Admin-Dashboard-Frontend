@@ -22,8 +22,7 @@
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
+  transition: color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease),
     box-shadow var(--app-motion-duration) var(--app-motion-ease),
@@ -74,7 +73,7 @@
 
 .search-log__summary-header h6 {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--appHeadingColor);
 }
 
@@ -106,7 +105,7 @@
 }
 
 .search-log__summary-query {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--appHeadingColor);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -133,7 +132,7 @@
 }
 
 .search-log__count {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Zero results is the signal a merchandiser scans for, so it is the only
@@ -166,7 +165,7 @@
 }
 
 .search-log__chip-key {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--heraBlueColor);
 }
 

@@ -16,7 +16,7 @@ export interface MoneySummaryRow {
       <div [class.app-money-summary__total]="row.total">
         <dt>{{ row.label }}</dt>
         <dd>
-          <bdi dir="ltr">{{ row.value ?? emptyLabel() }}</bdi>
+          <bdi dir="ltr" class="app-money">{{ row.value ?? emptyLabel() }}</bdi>
         </dd>
       </div>
     }

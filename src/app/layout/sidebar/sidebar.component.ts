@@ -246,7 +246,7 @@ const MOBILE_BREAKPOINT = 767;
       display: none;
       opacity: 0;
       background: var(--appScrimColor);
-      transition: opacity 0.25s ease;
+      transition: opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     @media only screen and (width <= 767px) {

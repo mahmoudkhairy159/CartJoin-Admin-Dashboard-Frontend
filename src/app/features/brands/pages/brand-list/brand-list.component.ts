@@ -229,7 +229,9 @@ export class BrandListComponent implements OnInit {
   }
 
   tenantName(row: Brand): string {
-    return this.tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`;
+    return (
+      row.tenant?.name?.trim() || this.tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`
+    );
   }
 
   readonly sortableColumns = BRAND_SORTABLE_COLUMNS;

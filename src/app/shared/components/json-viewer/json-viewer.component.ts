@@ -89,14 +89,14 @@ export interface JsonViewerRow {
       margin: 0;
       padding: 8px 12px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--appElevatedSurfaceColor);
       color: var(--appHeadingColor);
       text-align: start;
       cursor: pointer;
       transition:
-        background-color var(--app-motion-duration, 200ms) var(--app-motion-ease, ease),
-        border-color var(--app-motion-duration, 200ms) var(--app-motion-ease, ease);
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
 
       &:hover {
         background: var(--appMutedSurfaceColor);
@@ -122,7 +122,7 @@ export interface JsonViewerRow {
     }
 
     .app-json-viewer__title {
-      font-weight: 600;
+      font-weight: 500;
       min-width: 0;
       overflow-wrap: anywhere;
     }
@@ -130,11 +130,11 @@ export interface JsonViewerRow {
     .app-json-viewer__count {
       flex: 0 0 auto;
       padding: 1px 9px;
-      border-radius: 30px;
+      border-radius: 8px;
       background: color-mix(in srgb, var(--heraBlueColor) 10%, transparent);
       color: var(--heraBlueColor);
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
     }
 
@@ -143,7 +143,7 @@ export interface JsonViewerRow {
       flex: 0 0 auto;
       font-size: 20px;
       color: var(--paragraphColor);
-      transition: transform 0.18s var(--app-motion-ease, ease);
+      transition: transform var(--app-motion-duration) var(--app-motion-ease);
     }
 
     /* Logical rotation: the caret opens toward the reading direction. */
@@ -170,7 +170,7 @@ export interface JsonViewerRow {
     .app-json-viewer__panel {
       padding: 14px 16px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--appMutedSurfaceColor);
     }
 
@@ -196,7 +196,7 @@ export interface JsonViewerRow {
       dt {
         color: var(--paragraphColor);
         font-size: 12.5px;
-        font-weight: 600;
+        font-weight: 500;
         overflow-wrap: anywhere;
       }
 

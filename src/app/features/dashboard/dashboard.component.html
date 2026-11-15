@@ -8,19 +8,23 @@
 <header class="dashboard-header mb-25">
   <div class="dashboard-header__copy">
     <h2 class="mb-0" id="dashboard-title">
-      @if (greetingName(); as name) {
-        {{ 'page.dashboard.header.greeting' | translate: { name } }}
-      } @else {
-        {{ 'page.dashboard.title' | translate }}
-      }
+      {{ 'page.dashboard.title' | translate }}
     </h2>
     <p class="gray-color mb-0" data-testid="dashboard-generated">
-      {{ 'page.dashboard.header.generatedAt' | translate: { timestamp: generatedAt() } }}
+      {{ 'page.dashboard.widgets.period.' + period() | translate }}
+      <span aria-hidden="true"> &middot; </span>
+      <app-bidi-translate
+        key="page.dashboard.header.generatedAt"
+        [params]="{ timestamp: generatedAt() }"
+      />
     </p>
     @if (tenantScope.tenant(); as tenant) {
       <p class="dashboard-header__scope mb-0" data-testid="dashboard-tenant-scope">
         <i class="ri-store-2-line" aria-hidden="true"></i>
-        <span>{{ 'page.dashboard.header.scopedTo' | translate: { tenant: tenant.name } }}</span>
+        <app-bidi-translate
+          key="page.dashboard.header.scopedTo"
+          [params]="{ tenant: tenant.name }"
+        />
       </p>
     }
   </div>
@@ -92,7 +96,9 @@
         >
           <!-- bcmath 2dp string, projected verbatim: never parsed, never locale-formatted. -->
           <app-stat-card
+            money
             class="dashboard-kpi"
+            flat
             data-testid="dashboard-metric-revenue"
             icon="ri-money-dollar-circle-line"
             [label]="'page.dashboard.kpis.paidRevenue' | translate"
@@ -112,6 +118,7 @@
         >
           <app-stat-card
             class="dashboard-kpi"
+            flat
             data-testid="dashboard-metric-orders"
             [icon]="counterIcon('orders')"
             [label]="'page.dashboard.kpis.ordersPlaced' | translate"
@@ -119,7 +126,7 @@
           >
             <a
               *appHasPermission="permissionKeys.orders"
-              class="dashboard-kpi__link main-color"
+              class="dashboard-kpi__link"
               data-testid="dashboard-link-orders"
               [routerLink]="ordersLink"
             >
@@ -140,6 +147,7 @@
         >
           <app-stat-card
             class="dashboard-kpi"
+            flat
             data-testid="dashboard-metric-new_users"
             icon="ri-user-add-line"
             [label]="'page.dashboard.kpis.newCustomers' | translate"
@@ -151,7 +159,7 @@
           >
             <a
               *appHasPermission="permissionKeys.users"
-              class="dashboard-kpi__link main-color"
+              class="dashboard-kpi__link"
               data-testid="dashboard-link-users"
               [routerLink]="usersLink"
             >
@@ -173,6 +181,7 @@
         >
           <app-stat-card
             class="dashboard-kpi"
+            flat
             data-testid="dashboard-metric-payment_health"
             [icon]="counterIcon('failed_payments')"
             [label]="'page.dashboard.widgets.metrics.failed_payments' | translate"
@@ -181,7 +190,7 @@
           >
             <a
               *appHasPermission="permissionKeys.payments"
-              class="dashboard-kpi__link main-color"
+              class="dashboard-kpi__link"
               data-testid="dashboard-link-payments"
               [routerLink]="paymentsLink"
               [queryParams]="paymentsQuery"
@@ -213,6 +222,8 @@
                 [height]="320"
                 [series]="trendSeries()"
                 [categories]="trendCategories()"
+                [tickAmount]="5"
+                strokeCurve="stepline"
                 [colors]="trendColors"
                 [yFormatter]="wholeNumber"
                 [secondaryYAxis]="revenueAxis"
@@ -238,29 +249,17 @@
           (retry)="retry('orders_by_status')"
         >
           @if (orderStatusBuckets().length > 0) {
-            <div class="dashboard-donut" data-testid="dashboard-chart-status">
-              <app-chart
-                type="donut"
-                [height]="260"
-                [series]="orderStatusSeries()"
-                [labels]="orderStatusLabelsList()"
-                [colors]="orderStatusRoles()"
-                legend="none"
-              />
-              <div class="dashboard-donut__center" aria-hidden="true">
-                <strong>{{ figure(orderStatusTotal()) }}</strong>
-                <span class="gray-color">{{ 'page.dashboard.charts.orders' | translate }}</span>
-              </div>
-            </div>
-            <ul class="dashboard-legend">
-              @for (bucket of orderStatusBuckets(); track bucket.status; let index = $index) {
+            <ul class="dashboard-status-list" data-testid="dashboard-chart-status">
+              @for (bucket of orderStatusBuckets(); track bucket.status) {
                 <li>
-                  <span
-                    class="dashboard-legend__swatch"
-                    [style.background]="orderStatusColors()[index]"
-                  ></span>
-                  <span class="dashboard-legend__label">{{ orderStatusLabelsList()[index] }}</span>
-                  <bdi dir="ltr" class="dashboard-legend__value">{{ figure(bucket.count) }}</bdi>
+                  <div class="dashboard-status-list__row">
+                    <span>{{ orderStatusLabels()[bucket.status] ?? bucket.status }}</span>
+                    <bdi dir="ltr">{{ figure(bucket.count) }}</bdi>
+                  </div>
+                  <mat-progress-bar
+                    mode="determinate"
+                    [value]="orderStatusTotal() ? (bucket.count / orderStatusTotal()) * 100 : 0"
+                  />
                 </li>
               }
             </ul>
@@ -290,7 +289,7 @@
           <a
             tileActions
             *appHasPermission="permissionKeys.orders"
-            class="dashboard-tile__action main-color"
+            class="dashboard-tile__action"
             data-testid="dashboard-link-all-orders"
             [routerLink]="ordersLink"
           >
@@ -308,7 +307,7 @@
               [tableLabel]="'page.dashboard.recentOrders.title' | translate"
             >
               <ng-template appDataTableCell="order_number" let-row>
-                <bdi dir="ltr" class="fw-semibold">{{ row.order_number }}</bdi>
+                <bdi dir="ltr" class="app-order-reference">{{ row.order_number }}</bdi>
               </ng-template>
               <ng-template appDataTableCell="status" let-row>
                 <app-status-chip
@@ -324,7 +323,7 @@
               </ng-template>
               <!-- Money string, verbatim. -->
               <ng-template appDataTableCell="grand_total" let-row>
-                <bdi dir="ltr" class="fw-semibold">{{ row.grand_total }}</bdi>
+                <bdi dir="ltr" class="app-money">{{ row.grand_total }}</bdi>
               </ng-template>
             </app-data-table>
           } @else {
@@ -403,9 +402,14 @@
                       [name]="row.name ?? null"
                     />
                     <span class="dashboard-ranking__meta gray-color">
-                      {{ 'page.dashboard.top.orders' | translate: { count: figure(row.orders) } }}
+                      <app-bidi-translate
+                        key="page.dashboard.top.orders"
+                        [params]="{ count: figure(row.orders) }"
+                      />
                     </span>
-                    <bdi dir="ltr" class="dashboard-ranking__value">{{ row.revenue }}</bdi>
+                    <bdi dir="ltr" class="dashboard-ranking__value app-money">{{
+                      row.revenue
+                    }}</bdi>
                   </div>
                   <mat-progress-bar mode="determinate" [value]="share(row, topTenants())" />
                 </li>
@@ -442,9 +446,14 @@
                       [name]="row.name ?? null"
                     />
                     <span class="dashboard-ranking__meta gray-color">
-                      {{ 'page.dashboard.top.orders' | translate: { count: figure(row.orders) } }}
+                      <app-bidi-translate
+                        key="page.dashboard.top.orders"
+                        [params]="{ count: figure(row.orders) }"
+                      />
                     </span>
-                    <bdi dir="ltr" class="dashboard-ranking__value">{{ row.revenue }}</bdi>
+                    <bdi dir="ltr" class="dashboard-ranking__value app-money">{{
+                      row.revenue
+                    }}</bdi>
                   </div>
                   <mat-progress-bar mode="determinate" [value]="share(row, topVendors())" />
                 </li>
@@ -469,18 +478,20 @@
           (retry)="retry('payments_by_status')"
         >
           @if (paymentStatusBuckets().length > 0) {
-            <div class="dashboard-chart" data-testid="dashboard-chart-payments">
-              <app-chart
-                type="bar"
-                [height]="240"
-                [series]="paymentStatusSeries()"
-                [categories]="paymentStatusCategories()"
-                [colors]="paymentStatusRoles()"
-                [horizontal]="true"
-                [distributed]="true"
-                legend="none"
-              />
-            </div>
+            <ul class="dashboard-status-list" data-testid="dashboard-chart-payments">
+              @for (bucket of paymentStatusBuckets(); track bucket.status) {
+                <li>
+                  <div class="dashboard-status-list__row">
+                    <span>{{ paymentStatusLabels()[bucket.status] ?? bucket.status }}</span>
+                    <bdi dir="ltr">{{ figure(bucket.count) }}</bdi>
+                  </div>
+                  <mat-progress-bar
+                    mode="determinate"
+                    [value]="paymentStatusTotal() ? (bucket.count / paymentStatusTotal()) * 100 : 0"
+                  />
+                </li>
+              }
+            </ul>
           } @else {
             <app-empty-state
               icon="ri-bank-card-line"

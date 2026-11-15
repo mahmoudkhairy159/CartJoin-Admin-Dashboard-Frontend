@@ -78,6 +78,26 @@ describe('InventoryBalanceListComponent', () => {
     expect(host.querySelector('input[type="search"]')).not.toBeNull();
   });
 
+  it('uses SKU and location code when the embedded names are absent', async () => {
+    api.listRecords.mockReturnValueOnce(
+      of(
+        page([
+          {
+            ...balanceRow(),
+            variant_label: { id: 900, product_name: null, sku: 'SKU-900' },
+            location_label: { id: 12, name: null, code: 'COUNTER-12' },
+          },
+        ]),
+      ),
+    );
+    fixture.componentInstance.retry();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('td.mat-column-variant_id')?.textContent).toContain('SKU-900');
+    expect(host.querySelector('td.mat-column-location_id')?.textContent).toContain('COUNTER-12');
+  });
+
   it('resolves the owning tenant name from the cached lookup', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acme');
   });

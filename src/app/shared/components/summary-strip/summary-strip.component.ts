@@ -33,28 +33,31 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
     :host {
       display: block;
       min-width: 0;
-      margin-block-end: 24px;
+      margin-block-end: var(--appSpace6);
     }
     dl {
       margin: 0;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--appSummaryColumn)), 1fr));
+      gap: var(--appSpace4);
     }
     .app-summary-strip__id {
       display: flex;
       align-items: center;
-      gap: 4px;
-      font-family: var(--appFontMono);
+      gap: var(--appSpace1);
+      font-family: var(--fontFamily);
       font-variant-numeric: tabular-nums;
     }
     .app-summary-strip__id app-copy-button {
-      margin-block: -12px;
+      margin-block: calc(var(--appSpace3) * -1);
     }
     @media (max-width: 575px) {
       dl {
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(
+          auto-fit,
+          minmax(min(100%, var(--appSummaryCompactColumn)), 1fr)
+        );
+        gap: var(--appSpace3);
       }
     }
   `,

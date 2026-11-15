@@ -345,7 +345,11 @@ export class OrderDetailComponent {
   }
 
   tenantName(record: Order): string {
-    return this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
+    return (
+      record.tenant?.name?.trim() ||
+      this.tenantLookup.nameFor(record.tenant_id) ||
+      `#${record.tenant_id}`
+    );
   }
 
   customerName(record: Order): string {

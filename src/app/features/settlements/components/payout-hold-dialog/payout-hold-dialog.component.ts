@@ -1,3 +1,5 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -63,6 +65,8 @@ export type PayoutHoldDialogResult =
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EntityLinkComponent,
+    BidiTranslateComponent,
     DialogShellComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -96,13 +100,17 @@ export type PayoutHoldDialogResult =
             <div>
               <dt class="fw-semibold">{{ 'payouts.columns.tenant' | translate }}</dt>
               <dd>
-                <bdi dir="auto">{{ tenantLabel() }}</bdi>
+                <app-entity-link type="tenant" [id]="payout.tenant_id" [name]="tenantLabel()" />
               </dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'payouts.columns.vendor' | translate }}</dt>
               <dd>
-                <bdi dir="ltr">#{{ payout.vendor_id }}</bdi>
+                <app-entity-link
+                  type="vendor"
+                  [id]="payout.vendor_id"
+                  [name]="payout.vendor_name ?? null"
+                />
               </dd>
             </div>
             <div>
@@ -143,7 +151,10 @@ export type PayoutHoldDialogResult =
               }
             </mat-form-field>
             <p class="mb-0 mt-8 gray-color payout-hold__hint">
-              {{ 'payouts.hold.reasonHint' | translate: { min: minLength, max: maxLength } }}
+              <app-bidi-translate
+                key="payouts.hold.reasonHint"
+                [params]="{ min: minLength, max: maxLength }"
+              />
             </p>
           </div>
         </div>
@@ -183,7 +194,7 @@ export type PayoutHoldDialogResult =
     }
 
     .payout-hold__amount {
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .payout-hold__hint {

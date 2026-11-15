@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -57,6 +58,7 @@ const STATE_GAP = 'gap';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     ReactiveFormsModule,
     TranslatePipe,
     EmptyStateComponent,
@@ -138,7 +140,9 @@ export class InvoiceSequenceIntegrityComponent {
     // patterns"). The param is the dashboard-wide camelCase `tenantId`; the
     // snake_case `tenant_id` the endpoint wants is applied at the wire edge by
     // `InvoicesApiService.sequenceIntegrity()`, and never leaks into the URL.
-    const initial = this.tenantScope.tenantId() ?? positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
+    const initial =
+      this.tenantScope.tenantId() ??
+      positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
     if (this.tenantScopeLocked()) {
       this.tenantControl.disable({ emitEvent: false });
     }

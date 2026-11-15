@@ -24,9 +24,15 @@
     />
   } @else {
     <p class="working-hours-summary__summary">
-      {{ 'tenants.workingHours.summary.openDays' | translate: { count: openDayCount() } }}
+      <app-bidi-translate
+        key="tenants.workingHours.summary.openDays"
+        [params]="{ count: openDayCount() }"
+      />
       <span class="working-hours-summary__sep" aria-hidden="true">&middot;</span>
-      {{ 'tenants.workingHours.summary.weekly' | translate: { duration: weeklyTotal() } }}
+      <app-bidi-translate
+        key="tenants.workingHours.summary.weekly"
+        [params]="{ duration: weeklyTotal() }"
+      />
     </p>
 
     <ul class="working-hours-summary__list">

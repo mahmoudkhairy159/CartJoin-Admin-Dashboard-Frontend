@@ -40,13 +40,13 @@
 // column unreadable, and the table already scrolls horizontally.
 .wallet-cases__reference {
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
 .wallet-cases__amount {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .wallet-cases__actions {

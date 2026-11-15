@@ -80,28 +80,34 @@
           <div class="app-summary-strip__fact">
             <dt>{{ 'commissions.columns.grossAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="app-money">{{ current.gross_amount }}</bdi>
-              @if (currencyCode(current); as code) {
-                <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
-              }
+              <bdi dir="ltr" class="app-money"
+                >{{ current.gross_amount }}
+                @if (currencyCode(current); as code) {
+                  <span class="app-money__currency">{{ code }}</span>
+                }
+              </bdi>
             </dd>
           </div>
           <div class="app-summary-strip__fact">
             <dt>{{ 'commissions.columns.commissionBaseAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="app-money">{{ current.commission_base_amount }}</bdi>
-              @if (currencyCode(current); as code) {
-                <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
-              }
+              <bdi dir="ltr" class="app-money"
+                >{{ current.commission_base_amount }}
+                @if (currencyCode(current); as code) {
+                  <span class="app-money__currency">{{ code }}</span>
+                }
+              </bdi>
             </dd>
           </div>
           <div class="app-summary-strip__fact">
             <dt>{{ 'commissions.columns.commissionAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr" class="app-money">{{ current.commission_amount }}</bdi>
-              @if (currencyCode(current); as code) {
-                <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
-              }
+              <bdi dir="ltr" class="app-money"
+                >{{ current.commission_amount }}
+                @if (currencyCode(current); as code) {
+                  <span class="app-money__currency">{{ code }}</span>
+                }
+              </bdi>
             </dd>
           </div>
         </app-summary-strip>
@@ -113,28 +119,34 @@
                   <div>
                     <dt>{{ 'commissions.columns.grossAmount' | translate }}</dt>
                     <dd>
-                      <bdi dir="ltr" class="app-money">{{ current.gross_amount }}</bdi>
-                      @if (currencyCode(current); as code) {
-                        <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
-                      }
+                      <bdi dir="ltr" class="app-money"
+                        >{{ current.gross_amount }}
+                        @if (currencyCode(current); as code) {
+                          <span class="app-money__currency">{{ code }}</span>
+                        }
+                      </bdi>
                     </dd>
                   </div>
                   <div>
                     <dt>{{ 'commissions.columns.commissionBaseAmount' | translate }}</dt>
                     <dd>
-                      <bdi dir="ltr" class="app-money">{{ current.commission_base_amount }}</bdi>
-                      @if (currencyCode(current); as code) {
-                        <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
-                      }
+                      <bdi dir="ltr" class="app-money"
+                        >{{ current.commission_base_amount }}
+                        @if (currencyCode(current); as code) {
+                          <span class="app-money__currency">{{ code }}</span>
+                        }
+                      </bdi>
                     </dd>
                   </div>
                   <div>
                     <dt>{{ 'commissions.columns.commissionAmount' | translate }}</dt>
                     <dd>
-                      <bdi dir="ltr" class="app-money">{{ current.commission_amount }}</bdi>
-                      @if (currencyCode(current); as code) {
-                        <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
-                      }
+                      <bdi dir="ltr" class="app-money"
+                        >{{ current.commission_amount }}
+                        @if (currencyCode(current); as code) {
+                          <span class="app-money__currency">{{ code }}</span>
+                        }
+                      </bdi>
                     </dd>
                   </div>
                   <div>

@@ -83,7 +83,7 @@ body.dark-theme {
   color: var(--blackColor);
   font: {
     size: 16px;
-    weight: 600;
+    weight: 500;
     family: var(--headingFontFamily);
   }
 
@@ -101,7 +101,7 @@ body.dark-theme {
     place-items: center;
     color: var(--whiteColor);
     background: var(--appAccentFillColor);
-    font-weight: 700;
+    font-weight: 500;
   }
 
   .title {
@@ -167,7 +167,7 @@ body.dark-theme {
     min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     border: 1px solid var(--appControlBorderColor);
 
     i {
@@ -195,7 +195,7 @@ body.dark-theme {
     min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
 
     i {
       position: static;
@@ -223,7 +223,7 @@ body.dark-theme {
     min-height: 38px !important;
     padding-inline: 14px !important;
     border-radius: var(--appRadiusButton) !important;
-    font-weight: 600 !important;
+    font-weight: 500 !important;
     border: 1px solid var(--appNegativeColor);
     background-color: transparent !important;
 
@@ -327,9 +327,9 @@ body.dark-theme {
     background-color: var(--appAccentFillColor);
     color: var(--whiteColor);
     font-size: 22px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
-    text-transform: uppercase;
+    text-transform: none;
 
     img {
       width: 100%;
@@ -338,14 +338,13 @@ body.dark-theme {
     }
 
     &.app-detail-header__avatar--icon {
-      width: 62px;
-      height: 62px;
-      border-radius: 12px;
-      background: var(--appNeutralSoftColor);
-      color: var(--heraBlueColor);
-
+      width: var(--appIconSize);
+      height: var(--appIconSize);
+      border-radius: 0;
+      background: transparent;
+      color: var(--appMutedTextColor);
       i {
-        font-size: 28px;
+        font-size: var(--appIconSize);
         line-height: 1;
       }
     }
@@ -410,7 +409,7 @@ body.dark-theme {
   .app-detail-header__status-label {
     color: var(--appTextColor);
     font-size: 13.5px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1;
     white-space: nowrap;
   }
@@ -434,7 +433,7 @@ body.dark-theme {
     background-color: var(--appNeutralSoftColor);
     color: var(--heraBlueColor);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 18px;
   }
 }
@@ -661,7 +660,7 @@ body.dark-theme {
       &.app-detail-header__avatar--icon {
         width: 52px;
         height: 52px;
-        border-radius: 10px;
+        border-radius: 12px;
       }
     }
 
@@ -678,7 +677,7 @@ body.dark-theme {
     .icon {
       width: 50px;
       height: 50px;
-      border-radius: 5px;
+      border-radius: 8px;
       font-size: 25px;
     }
 
@@ -689,5 +688,153 @@ body.dark-theme {
         font-size: 17px;
       }
     }
+  }
+}
+
+/* Receipt figures and order references keep a stable scan line in either direction. */
+.app-money,
+.app-order-summary .app-summary-strip__id,
+.app-order-reference,
+.order-list__number,
+.mat-column-order_number app-entity-link {
+  font-family: var(--appFontMono);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.app-money__currency {
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+  font-weight: 400;
+}
+.app-order-reference,
+.order-list__number {
+  color: var(--appHeadingColor);
+}
+a:hover .app-order-reference,
+a:hover .order-list__number {
+  color: var(--heraBlueColor);
+}
+app-entity-link:has(.app-order-reference, .order-list__number) a,
+.mat-column-order_number app-entity-link a {
+  color: var(--appLinkColor) !important;
+  font-weight: 400;
+  &:hover {
+    color: var(--appLinkHoverColor) !important;
+  }
+}
+.mat-mdc-card.tagus-card .tagus-mat-table .mat-mdc-table,
+.tagus-mat-table .mat-mdc-table {
+  .mat-mdc-header-cell,
+  .mat-mdc-cell {
+    text-align: start !important;
+    padding-block: var(--appSpace3) !important;
+    padding-inline: var(--appSpace4);
+    font-variant-numeric: tabular-nums;
+  }
+  .mat-mdc-header-cell {
+    font-weight: 500 !important;
+    color: var(--appMutedTextColor) !important;
+    background: var(--appRaisedSurfaceColor);
+    border-inline: none !important;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+  .mat-mdc-row {
+    height: var(--appTableRowHeight);
+  }
+  .mat-mdc-header-row {
+    height: var(--appTouchTarget);
+  }
+  .mat-sort-header-container {
+    justify-content: flex-start !important;
+  }
+  .mat-sort-header-content {
+    text-align: start;
+  }
+  .app-datatable__cell--end {
+    text-align: end !important;
+    .mat-sort-header-container {
+      justify-content: flex-end !important;
+    }
+    .mat-sort-header-content {
+      text-align: end;
+    }
+    .mat-sort-header-arrow {
+      order: -1;
+      margin-inline: 0 var(--appSpace1);
+    }
+  }
+}
+
+.app-money app-entity-link,
+.app-order-reference app-entity-link {
+  font-family: var(--appFontMono);
+  font-variant-numeric: tabular-nums;
+  a {
+    color: var(--appHeadingColor);
+  }
+  a:hover {
+    color: var(--heraBlueColor);
+  }
+}
+
+app-entity-link .app-order-reference {
+  color: inherit;
+}
+.app-order-reference.app-reference--muted {
+  color: var(--appMutedTextColor);
+}
+
+// A detail tab owns vertical flow; wide tables own their horizontal scrolling.
+app-detail-tabs {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  .mat-mdc-tab-group,
+  .mat-mdc-tab-body-wrapper,
+  .mat-mdc-tab-body,
+  .mat-mdc-tab-body-content {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .mat-mdc-tab-body-content {
+    overflow-x: hidden;
+    > * {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    :is(
+      app-entity-card,
+      app-detail-section,
+      app-info-card,
+      app-stat-card,
+      app-data-table,
+      .mat-mdc-card,
+      .mat-mdc-card-content,
+      .mat-expansion-panel,
+      .mat-expansion-panel-body
+    ) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+    :is(dt, dd, p) {
+      overflow-wrap: anywhere;
+    }
+  }
+  .tagus-mat-table {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  .tagus-table-card,
+  .tagus-table-card > div {
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
 }

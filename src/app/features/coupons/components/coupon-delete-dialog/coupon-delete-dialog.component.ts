@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -30,6 +31,7 @@ export type CouponDeleteDialogResult = { kind: 'deleted' } | { kind: 'not-found'
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     DialogShellComponent,
     MatButtonModule,
     MatDialogContent,
@@ -48,7 +50,9 @@ export type CouponDeleteDialogResult = { kind: 'deleted' } | { kind: 'not-found'
       [busy]="busy()"
     >
       <div mat-dialog-content>
-        <p class="mb-0">{{ 'coupons.delete.prompt' | translate: { code: data.code } }}</p>
+        <p class="mb-0">
+          <app-bidi-translate key="coupons.delete.prompt" [params]="{ code: data.code }" />
+        </p>
         @if (errorMessage(); as message) {
           <p class="coupon-delete-dialog__error" role="alert" data-testid="coupon-delete-error">
             {{ message }}

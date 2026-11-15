@@ -3,7 +3,9 @@
   <div class="app-summary-strip__fact">
     <dt>{{ 'invoices.detail.totals.total' | translate }}</dt>
     <dd>
-      <bdi dir="ltr">{{ total() }}</bdi>
+      <bdi dir="ltr" class="app-money"
+        >{{ total() }} <span class="app-money__currency">{{ currency() }}</span></bdi
+      >
     </dd>
   </div>
   <div class="app-summary-strip__fact">

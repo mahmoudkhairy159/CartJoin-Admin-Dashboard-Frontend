@@ -81,24 +81,10 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
       class="tagus-form-group without-icon entity-select"
       [class.entity-select--compact]="compact()"
     >
-      <mat-form-field
-        appearance="fill"
-        [subscriptSizing]="compact() ? 'dynamic' : 'fixed'"
-        [hideRequiredMarker]="compact()"
-        [floatLabel]="searchText() ? 'always' : 'auto'"
-      >
-        <!-- Form mode: floating label only — a matching input placeholder stacks
-             on top of the value when MatAutocomplete briefly writes a non-string
-             selection. floatLabel is driven off the text signal because the
-             value arrives through a value binding: MatInput recomputes its empty
-             state from user events only, so a programmatic write (restoring a
-             filter from the URL, resolving a label by id) would otherwise leave
-             the label sitting on top of the value.
-             Compact / filter-bar mode: no mat-label (41px fields have no room to
-             float one). Placeholder shows only while empty, matching mat-select. -->
-        @if (!compact()) {
-          <mat-label>{{ label() }}</mat-label>
-        }
+      @if (!compact()) {
+        <label class="app-field-label" [attr.for]="inputId">{{ label() }}</label>
+      }
+      <mat-form-field appearance="fill" subscriptSizing="dynamic" [hideRequiredMarker]="compact()">
         <input
           matInput
           [appFieldErrorState]="!compact() && !!errorMessage()"
@@ -107,7 +93,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [value]="searchText()"
           [disabled]="disabled()"
           [required]="required()"
-          [attr.aria-label]="compact() ? label() : null"
+          [attr.aria-label]="label()"
           [attr.placeholder]="compactPlaceholder()"
           [matAutocomplete]="autocomplete"
           #autocompleteTrigger="matAutocompleteTrigger"
@@ -168,6 +154,8 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   styles: `
     :host {
       display: block;
+      min-inline-size: 0;
+      max-inline-size: 100%;
     }
 
     .entity-select mat-form-field {

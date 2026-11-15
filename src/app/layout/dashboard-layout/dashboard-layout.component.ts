@@ -3,6 +3,8 @@ import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ThemeService } from '@core/preferences/theme.service';
+import { CustomizerComponent } from '@layout/customizer/customizer.component';
+import { CustomizerStateService } from '@layout/customizer/customizer-state.service';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
@@ -13,6 +15,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   selector: 'app-dashboard-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
+  providers: [CustomizerStateService],
   imports: [
     RouterOutlet,
     SidebarComponent,
@@ -20,6 +23,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     FooterComponent,
     PageHeaderComponent,
     TranslatePipe,
+    CustomizerComponent,
   ],
   template: `
     <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
@@ -41,6 +45,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         </main>
         <app-footer />
       </div>
+      <app-customizer />
     </div>
   `,
   styles: `
@@ -58,7 +63,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       padding: 10px 20px;
       color: var(--blackColor);
       background: var(--whiteColor);
-      border-radius: 5px;
+      border-radius: 8px;
       text-decoration: none;
     }
 

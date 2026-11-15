@@ -85,7 +85,7 @@
   align-items: flex-end;
   padding: 8px 16px 10px;
   /* Quiet filled surface — same language as the inputs beside it, no box. */
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent);
   color: var(--appHeadingColor);
   overflow: hidden;
@@ -110,7 +110,7 @@
   gap: 10px;
 
   button {
-    border-radius: 20px;
+    border-radius: 12px;
   }
 }
 /* --- Cover image + gallery (multipart uploads riding on the write) --- */
@@ -203,12 +203,12 @@
   gap: 6px;
   padding: 22px 14px;
   border: 1px dashed var(--appBorderColor);
-  border-radius: 10px;
+  border-radius: 12px;
   background-color: color-mix(in srgb, var(--heraBlueColor) 4%, transparent);
   color: var(--paragraphColor);
   font-size: 13px;
   cursor: pointer;
-  transition: border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+  transition: border-color var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover {
     border-color: color-mix(in srgb, var(--heraBlueColor) 45%, var(--appBorderColor));

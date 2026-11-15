@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,6 +28,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    BidiTranslateComponent,
     MatButtonModule,
     MatCardModule,
     TranslatePipe,
@@ -80,7 +82,10 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
           />
         } @else {
           <p class="muted-color devices__summary">
-            {{ 'profile.devices.count' | translate: { count: devices().length } }}
+            <app-bidi-translate
+              key="profile.devices.count"
+              [params]="{ count: devices().length }"
+            />
           </p>
           <p class="muted-color devices__summary">
             {{
@@ -156,7 +161,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       gap: 12px;
       padding: 14px 16px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 10px;
+      border-radius: 12px;
       background: var(--whiteColor);
     }
 
@@ -177,11 +182,11 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       display: inline-block;
       margin-inline-start: 8px;
       padding: 2px 8px;
-      border-radius: 999px;
+      border-radius: 8px;
       background: var(--appNeutralSoftColor);
       color: var(--heraBlueColor);
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 500;
       vertical-align: middle;
     }
 

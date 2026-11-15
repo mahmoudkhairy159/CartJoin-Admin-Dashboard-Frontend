@@ -1,3 +1,5 @@
+import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
@@ -53,6 +55,8 @@ const SUPER_ADMIN_ROLE_ID = 1;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PermissionMatrixComponent,
+    BidiTranslateComponent,
     TechnicalDetailsComponent,
     SummaryStripComponent,
     TranslatePipe,

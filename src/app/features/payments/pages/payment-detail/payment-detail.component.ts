@@ -148,16 +148,19 @@ export class PaymentDetailComponent {
 
   readonly title = computed(() => {
     const current = this.record();
-    return current ? (current.provider_transaction_id ?? `#${current.id}`) : '';
+    return current ? current.provider_transaction_id?.trim() || `#${current.id}` : '';
   });
 
   /**
-   * The owning order's number, or the invoice-level label when `order_id` is
-   * null (079-multi-vendor-checkout) — never `#null`.
+   * Name the owning order, or the umbrella invoice for an invoice-level payment.
    */
   readonly subtitle = computed(() => {
     const current = this.record();
-    return current ? paymentOrderLabel(current, this.i18n) : '';
+    if (!current) return '';
+    if (current.order_id) return current.order?.order_number?.trim() || `#${current.order_id}`;
+    return current.invoice_id
+      ? current.invoice?.invoice_number?.trim() || `#${current.invoice_id}`
+      : paymentOrderLabel(current, this.i18n);
   });
 
   /**
@@ -223,6 +226,7 @@ export class PaymentDetailComponent {
       key: 'order_number',
       header: this.i18n.instant('payments.detail.settledOrders.orderNumber'),
       reference: (row) => ({ type: 'order' as const, id: row.id }),
+      referenceName: (row) => row.order_number,
     },
     { key: 'status', header: this.i18n.instant('payments.detail.settledOrders.status') },
     {
@@ -393,6 +397,7 @@ export class PaymentDetailComponent {
   currencyName(record: Payment): string {
     return (
       record.currency?.name?.trim() ||
+      record.currency?.code?.trim() ||
       (record.currency_id ? `#${record.currency_id}` : this.emptyValue())
     );
   }

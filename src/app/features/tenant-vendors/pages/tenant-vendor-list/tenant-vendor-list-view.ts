@@ -18,11 +18,7 @@ export function tenantVendorStatusLabels(
   };
 }
 
-/**
- * `status-chip` would otherwise derive polarity from the raw int and paint
- * `PENDING = 1` green. Pending amber, approved green, suspended orange (a
- * reversible hold), rejected rose.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function tenantVendorStatusVariant(
   status: TenantVendorStatus | null | undefined,
 ): StatusChipVariant {
@@ -32,7 +28,7 @@ export function tenantVendorStatusVariant(
     case TenantVendorStatus.APPROVED:
       return 'success';
     case TenantVendorStatus.SUSPENDED:
-      return 'caution';
+      return 'danger';
     case TenantVendorStatus.REJECTED:
       return 'danger';
     default:

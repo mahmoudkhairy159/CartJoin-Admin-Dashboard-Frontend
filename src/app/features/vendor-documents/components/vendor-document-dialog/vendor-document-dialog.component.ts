@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import {
   ChangeDetectionStrategy,
@@ -63,6 +64,7 @@ export interface VendorDocumentDialogData {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     DialogShellComponent,
     ReactiveFormsModule,
     TranslatePipe,

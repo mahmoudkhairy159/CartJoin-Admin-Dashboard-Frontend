@@ -91,7 +91,7 @@ import { FaqListItem } from '@domain/models/faq.model';
     }
 
     .faq-reorder__item.cdk-drag-preview {
-      box-shadow: 0 12px 28px color-mix(in srgb, var(--appShadowBaseColor) 18%, transparent);
+      box-shadow: var(--appOverlayShadow);
     }
 
     .faq-reorder__placeholder {
@@ -130,7 +130,7 @@ import { FaqListItem } from '@domain/models/faq.model';
       min-width: 22px;
       color: var(--paragraphColor);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       text-align: center;
     }
 
@@ -138,7 +138,7 @@ import { FaqListItem } from '@domain/models/faq.model';
       flex: 1 1 auto;
       min-width: 0;
       color: var(--blackColor);
-      font-weight: 600;
+      font-weight: 500;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -147,7 +147,7 @@ import { FaqListItem } from '@domain/models/faq.model';
     .faq-reorder__category {
       flex: 0 0 auto;
       padding: 2px 10px;
-      border-radius: 999px;
+      border-radius: 8px;
       background-color: var(--appNeutralSoftColor);
       color: var(--heraBlueColor);
       font-size: 12px;

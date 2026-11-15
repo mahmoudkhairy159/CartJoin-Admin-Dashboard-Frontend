@@ -16,7 +16,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (name(); as label) {
+    @if (displayName(); as label) {
       <span class="app-entity-label">
         <bdi dir="auto">{{ label }}</bdi>
         @if (hasId()) {
@@ -32,13 +32,15 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   styles: `
     :host {
       display: inline;
+      font-family: var(--appFontMono);
+      font-variant-numeric: tabular-nums;
     }
 
     /* The muted reference tone every name+ID pair shares — themed for light
        and dark in styles/_tokens.scss, never hardcoded per screen. */
     .app-entity-label__id {
       color: var(--appEntityIdColor, var(--appMutedTextColor));
-      font-size: 0.86em;
+      font-size: max(12px, 0.86em);
     }
 
     bdi {
@@ -49,6 +51,11 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export class EntityLabelComponent {
   readonly name = input<string | null | undefined>(null);
   readonly id = input<number | null | undefined>(null);
+
+  readonly displayName = computed(() => {
+    const name = this.name()?.trim();
+    return name && name !== `#${this.id()}` ? name : null;
+  });
 
   /** Only a safe, positive id may render as `#id`. */
   readonly hasId = computed(() => {

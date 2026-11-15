@@ -26,7 +26,10 @@
     >
       <i class="ri-global-line" aria-hidden="true"></i>
       @if (tenantScope.tenant(); as tenant) {
-        {{ 'header.tenantScope.scopedChip' | translate: { tenant: tenant.name } }}
+        <app-bidi-translate
+          key="header.tenantScope.scopedChip"
+          [params]="{ tenant: tenant.name }"
+        />
       } @else {
         {{ 'auditLogs.list.allTenants' | translate }}
       }

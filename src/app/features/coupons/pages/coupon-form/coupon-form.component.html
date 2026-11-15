@@ -354,6 +354,7 @@
                   [label]="'coupons.form.restrictions.products' | translate"
                   [placeholder]="'coupons.form.placeholders.products' | translate"
                   [source]="productSource"
+                  [labels]="productLabels()"
                   (change)="onRestrictionsTouched()"
                 />
                 @if (controlError('product_ids'); as error) {
@@ -366,6 +367,7 @@
                   [label]="'coupons.form.restrictions.categories' | translate"
                   [placeholder]="'coupons.form.placeholders.categories' | translate"
                   [source]="categorySource"
+                  [labels]="categoryLabels()"
                   (change)="onRestrictionsTouched()"
                 />
                 @if (controlError('category_ids'); as error) {

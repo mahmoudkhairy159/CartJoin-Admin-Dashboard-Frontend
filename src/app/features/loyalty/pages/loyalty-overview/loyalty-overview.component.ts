@@ -1,3 +1,4 @@
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -58,6 +59,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    BidiTranslateComponent,
     TranslatePipe,
     EmptyStateComponent,
     EntityCardComponent,

@@ -8,7 +8,7 @@
   align-items: center;
   gap: 7px;
   padding: 4px 12px 5px;
-  border-radius: 30px;
+  border-radius: 8px;
   background: var(--appNegativeSoftColor);
   color: var(--appNegativeColor);
   font-size: 13px;
@@ -82,16 +82,16 @@
 
 .working-hours-summary__day-name {
   color: var(--appHeadingColor);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .working-hours-summary__today {
   padding: 1px 7px;
-  border-radius: 30px;
+  border-radius: 8px;
   background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 17px;
 }
 
@@ -118,7 +118,7 @@
   &.is-live {
     background: var(--appPositiveSoftColor);
     color: var(--appPositiveColor);
-    font-weight: 600;
+    font-weight: 500;
   }
 }
 

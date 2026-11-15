@@ -30,7 +30,7 @@ import { MatCardModule } from '@angular/material/card';
     }
     h2 {
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 500;
       overflow-wrap: anywhere;
     }
     mat-card-header {

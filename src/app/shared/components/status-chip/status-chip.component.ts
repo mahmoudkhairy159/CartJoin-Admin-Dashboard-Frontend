@@ -1,30 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/**
- * Visual treatment of the chip — the Tagus table-badge triad, the two tones
- * Tagus's ui-kit badges add (`text-bg-warning`, `text-bg-secondary`), and
- * three lifecycle tones so a workflow enum can give every stage its own hue:
- *
- * - `success`  green   (Tagus `.delivered` / `.completed`)  — delivered, paid, approved, active
- * - `danger`   rose    (Tagus `.outOfStock` / `.pending`)   — cancelled, failed, rejected, blocked
- * - `neutral`  cobalt  (Tagus default badge)                — confirmed / closed / informational enums
- * - `warning`  amber                                        — pending, awaiting, queued
- * - `muted`    gray                                         — draft, archived, expired, dismissed
- * - `info`     sky                                          — shipped, dispatched, issued, available
- * - `progress` violet                                       — processing, picked, investigating
- * - `caution`  orange                                       — refund requested, returned, held, disputed
- *
- * Tokens: `--app{Positive,Negative,Neutral,Warning,Muted,Info,Progress,Caution}Color`
- * with a matching `…SoftColor` tint, themed for light and dark in `_tokens.scss`.
- *
- * Specificity note: styles.scss' `.mat-mdc-card … .tagus-mat-table … .badge`
- * rule (five classes) pins in-table badges to the default cobalt with
- * `.delivered`/`.outOfStock` as the only variants. The variant rules below
- * therefore bind the doubled host class plus the stable
- * `.app-status-chip__badge` class on the span itself — compiled, that is
- * six class-level selectors, which outranks the table rule at any depth
- * without !important.
- */
+/** Four semantic roles; legacy variant names remain compatible aliases. */
 export type StatusChipVariant =
   'success' | 'danger' | 'neutral' | 'warning' | 'muted' | 'info' | 'progress' | 'caution';
 
@@ -72,21 +48,32 @@ export type StatusChipVariant =
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 8px;
       max-width: 100%;
-      padding: 4px 13px 5px;
+      padding: 4px 8px;
       border: 1px solid transparent;
       border-radius: var(--appRadiusBadge);
-      background: var(--appNeutralSoftColor) !important;
+      background: transparent !important;
       color: var(--appNeutralColor) !important;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 500;
       line-height: 1.35;
       white-space: nowrap;
     }
 
+    .badge::before {
+      content: '';
+      inline-size: 4px;
+      block-size: 4px;
+      flex: none;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .badge:has(i)::before {
+      display: none;
+    }
     .badge i {
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1;
     }
 
@@ -96,37 +83,37 @@ export type StatusChipVariant =
     }
 
     :host(.app-status-chip.app-status-chip--success) .app-status-chip__badge {
-      background: var(--appPositiveSoftColor) !important;
+      background: transparent !important;
       color: var(--appPositiveColor) !important;
     }
 
     :host(.app-status-chip.app-status-chip--danger) .app-status-chip__badge {
-      background: var(--appNegativeSoftColor) !important;
+      background: transparent !important;
       color: var(--appNegativeColor) !important;
     }
 
     :host(.app-status-chip.app-status-chip--warning) .app-status-chip__badge {
-      background: var(--appWarningSoftColor) !important;
+      background: transparent !important;
       color: var(--appWarningColor) !important;
     }
 
     :host(.app-status-chip.app-status-chip--muted) .app-status-chip__badge {
-      background: var(--appMutedSoftColor) !important;
+      background: transparent !important;
       color: var(--appMutedColor) !important;
     }
 
     :host(.app-status-chip.app-status-chip--info) .app-status-chip__badge {
-      background: var(--appInfoSoftColor) !important;
+      background: transparent !important;
       color: var(--appInfoColor) !important;
     }
 
     :host(.app-status-chip.app-status-chip--progress) .app-status-chip__badge {
-      background: var(--appProgressSoftColor) !important;
+      background: transparent !important;
       color: var(--appProgressColor) !important;
     }
 
     :host(.app-status-chip.app-status-chip--caution) .app-status-chip__badge {
-      background: var(--appCautionSoftColor) !important;
+      background: transparent !important;
       color: var(--appCautionColor) !important;
     }
 

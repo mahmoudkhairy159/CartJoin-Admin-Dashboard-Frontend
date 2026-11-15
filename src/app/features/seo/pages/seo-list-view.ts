@@ -40,23 +40,13 @@ export function seoRedirectTypeLabels(
   };
 }
 
-/**
- * Neither code is a success or a failure — only `is_active` has polarity on
- * this screen — but a single shared constant painted 301 and 302 the same
- * cobalt, so the column carried no signal at all.
- *
- * The permanent redirect is the consequential one (search engines bake it
- * in), so it keeps the neutral informational treatment and the temporary 302
- * takes `info` (sky). `warning` is deliberately not used: a 302 is not an
- * error and nothing is waiting on anyone. An unrecognised code — the column
- * renders whatever the wire sent — falls to `muted`.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function seoRedirectTypeVariant(type: SeoRedirectType | null): StatusChipVariant {
   switch (type) {
     case SeoRedirectType.MOVED_PERMANENTLY:
       return 'neutral';
     case SeoRedirectType.FOUND:
-      return 'info';
+      return 'neutral';
     default:
       return 'muted';
   }

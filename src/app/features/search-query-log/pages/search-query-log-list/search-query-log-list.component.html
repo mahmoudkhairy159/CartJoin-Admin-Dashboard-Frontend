@@ -75,13 +75,16 @@
           <section class="search-log__summary" data-testid="search-log-top-queries">
             <header class="search-log__summary-header">
               <h6 class="mb-0">
-                {{ 'searchQueryLog.topQueries.title' | translate: { limit: topQueryLimit } }}
+                <app-bidi-translate
+                  key="searchQueryLog.topQueries.title"
+                  [params]="{ limit: topQueryLimit }"
+                />
               </h6>
               <p class="search-log__summary-note mb-0">
-                {{
-                  'searchQueryLog.topQueries.scopeNote'
-                    | translate: { rows: topQueriesRowCount(), total: logPage.pagination.total }
-                }}
+                <app-bidi-translate
+                  key="searchQueryLog.topQueries.scopeNote"
+                  [params]="{ rows: topQueriesRowCount(), total: logPage.pagination.total }"
+                />
               </p>
             </header>
             <ul class="search-log__summary-list">
@@ -89,17 +92,17 @@
                 <li class="search-log__summary-item">
                   <bdi dir="auto" class="search-log__summary-query">{{ entry.query }}</bdi>
                   <span class="search-log__summary-count">
-                    {{
-                      'searchQueryLog.topQueries.occurrences'
-                        | translate: { count: entry.occurrences }
-                    }}
+                    <app-bidi-translate
+                      key="searchQueryLog.topQueries.occurrences"
+                      [params]="{ count: entry.occurrences }"
+                    />
                   </span>
                   @if (entry.zeroResults > 0) {
                     <span class="search-log__summary-zero">
-                      {{
-                        'searchQueryLog.topQueries.zeroResults'
-                          | translate: { count: entry.zeroResults }
-                      }}
+                      <app-bidi-translate
+                        key="searchQueryLog.topQueries.zeroResults"
+                        [params]="{ count: entry.zeroResults }"
+                      />
                     </span>
                   }
                 </li>

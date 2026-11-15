@@ -128,7 +128,7 @@ export interface SettlementDetailsDialogData {
                 <dd>
                   <bdi dir="ltr" class="app-money">{{ settlement.gross_amount }}</bdi>
                   @if (currencyCode(); as code) {
-                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                    <bdi dir="ltr" class="app-money__currency">{{ code }}</bdi>
                   }
                 </dd>
               </div>
@@ -137,7 +137,7 @@ export interface SettlementDetailsDialogData {
                 <dd>
                   <bdi dir="ltr" class="app-money">{{ settlement.commission_amount }}</bdi>
                   @if (currencyCode(); as code) {
-                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                    <bdi dir="ltr" class="app-money__currency">{{ code }}</bdi>
                   }
                 </dd>
               </div>
@@ -146,7 +146,7 @@ export interface SettlementDetailsDialogData {
                 <dd>
                   <bdi dir="ltr" class="app-money">{{ settlement.net_amount }}</bdi>
                   @if (currencyCode(); as code) {
-                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                    <bdi dir="ltr" class="app-money__currency">{{ code }}</bdi>
                   }
                 </dd>
               </div>
@@ -155,7 +155,7 @@ export interface SettlementDetailsDialogData {
                 <dd>
                   <bdi dir="ltr" class="app-money">{{ settlement.carry_forward_amount }}</bdi>
                   @if (currencyCode(); as code) {
-                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                    <bdi dir="ltr" class="app-money__currency">{{ code }}</bdi>
                   }
                 </dd>
               </div>

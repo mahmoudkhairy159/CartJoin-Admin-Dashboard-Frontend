@@ -195,10 +195,20 @@
                         <dd>
                           @if (ownerEntityType(current); as ownerType) {
                             <app-entity-link [type]="ownerType" [id]="owner.id">
-                              <bdi dir="auto">{{ owner.name || '#' + owner.id }}</bdi>
+                              <bdi
+                                dir="auto"
+                                class="app-reference"
+                                [class.app-reference--muted]="!owner.name"
+                                >{{ owner.name || '#' + owner.id }}</bdi
+                              >
                             </app-entity-link>
                           } @else {
-                            <bdi dir="auto">{{ owner.name || '#' + owner.id }}</bdi>
+                            <bdi
+                              dir="auto"
+                              class="app-reference"
+                              [class.app-reference--muted]="!owner.name"
+                              >{{ owner.name || '#' + owner.id }}</bdi
+                            >
                           }
                         </dd>
                       </div>

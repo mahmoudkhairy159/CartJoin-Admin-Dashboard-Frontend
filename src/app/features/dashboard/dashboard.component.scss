@@ -11,7 +11,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 15px;
+  gap: 16px;
 }
 
 .dashboard-header h2 {
@@ -19,7 +19,7 @@
 }
 
 .dashboard-header__copy p {
-  margin-top: 4px;
+  margin-block-start: 4px;
   font-size: 13px;
 }
 
@@ -29,8 +29,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--heraBlueColor);
-  font-weight: 600;
+  color: var(--appTextColor);
+  font-weight: 500;
 }
 
 .dashboard-header__scope i {
@@ -55,10 +55,9 @@
   border-radius: var(--appRadiusButton);
   color: var(--appHeadingColor);
   background: var(--appControlSurfaceColor);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
+  transition: color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
@@ -87,9 +86,9 @@
   gap: 6px;
   color: var(--appTextColor);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .dashboard-jump__list {
@@ -106,29 +105,30 @@
   align-items: center;
   gap: 7px;
   min-height: 36px;
-  padding: 0 14px 0 10px;
+  padding-block: 0;
+  padding-inline: 12px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusPill);
   color: var(--appHeadingColor);
   background: var(--appSurfaceColor);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
+  transition: color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .dashboard-jump__chip i {
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   place-items: center;
   border-radius: 50%;
   color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
-  font-size: 13px;
+  background: transparent;
+  color: var(--appMutedTextColor);
+  font-size: 18px;
 }
 
 .dashboard-jump__chip:focus-visible,
@@ -147,7 +147,7 @@
   padding: 0;
 }
 
-.dashboard-kpi ::ng-deep .single-stats-box {
+.dashboard-kpi ::ng-deep .app-stat-card {
   margin-bottom: 0 !important;
   box-shadow: none;
 }
@@ -157,20 +157,22 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 12px;
+  color: var(--appTextColor);
+  margin-block-start: 12px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .dashboard-tile__action {
-  margin-top: 0;
+  margin-block-start: 0;
 }
 
 .dashboard-kpi__link:hover,
 .dashboard-kpi__link:focus-visible,
 .dashboard-tile__action:hover,
 .dashboard-tile__action:focus-visible {
+  color: var(--heraBlueColor);
   text-decoration: underline;
 }
 
@@ -179,67 +181,28 @@
   margin-inline: -8px;
 }
 
-.dashboard-donut {
-  position: relative;
-}
-
-.dashboard-donut__center {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.dashboard-donut__center strong {
-  color: var(--appHeadingColor);
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.dashboard-donut__center span {
-  font-size: 12px;
-}
-
-.dashboard-legend {
+/* Ranked status counts use the Tagus sales-by-location list treatment. */
+.dashboard-status-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
-  margin: 15px 0 0;
+  gap: 16px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-
-.dashboard-legend li {
+.dashboard-status-list__row {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 13px;
-}
-
-.dashboard-legend__swatch {
-  flex: 0 0 10px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.dashboard-legend__label {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 8px;
   color: var(--appTextColor);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  bdi { color: var(--appHeadingColor); font-variant-numeric: tabular-nums; }
 }
-
-.dashboard-legend__value {
-  color: var(--appHeadingColor);
-  font-weight: 600;
+.dashboard-status-list ::ng-deep .mat-mdc-progress-bar,
+.dashboard-ranking ::ng-deep .mat-mdc-progress-bar {
+  --mdc-linear-progress-active-indicator-color: var(--appMutedTextColor);
+  --mdc-linear-progress-track-color: var(--appMutedFillColor);
+  --mdc-linear-progress-active-indicator-height: 4px;
+  --mdc-linear-progress-track-height: 4px;
 }
 
 /* ---- Attention queue (Tagus activity-timeline list) ----------------- */
@@ -265,30 +228,31 @@
 
 .dashboard-attention__icon {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 18px;
+  height: 18px;
   place-items: center;
   border-radius: var(--appRadiusControl);
   color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
+  background: transparent;
+  color: var(--appMutedTextColor);
   font-size: 18px;
 }
 
 .dashboard-attention__item.is-danger .dashboard-attention__icon {
   color: var(--appNegativeColor);
-  background: var(--appNegativeSoftColor);
+  background: transparent;
 }
 
 .dashboard-attention__item.is-warning .dashboard-attention__icon {
   color: var(--appWarningColor);
-  background: var(--appWarningSoftColor);
+  background: transparent;
 }
 
 .dashboard-attention__label {
   min-width: 0;
   color: var(--appHeadingColor);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -296,7 +260,7 @@
   min-width: 2ch;
   color: var(--appHeadingColor);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 500;
   text-align: end;
 }
 
@@ -317,8 +281,7 @@
   color: var(--appTextColor);
   background: var(--appMutedFillColor);
   font-size: 18px;
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
+  transition: color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
@@ -357,7 +320,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--appHeadingColor);
-  font-weight: 600;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -370,6 +333,7 @@
 .dashboard-ranking__name ::ng-deep a:hover,
 .dashboard-ranking__name ::ng-deep a:focus-visible {
   color: var(--heraBlueColor);
+  color: var(--heraBlueColor);
   text-decoration: underline;
 }
 
@@ -381,12 +345,12 @@
 .dashboard-ranking__value {
   flex: 0 0 auto;
   color: var(--appHeadingColor);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .dashboard-ranking ::ng-deep .mdc-linear-progress {
   height: 5px;
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 /* ---- Marketplace facts --------------------------------------------- */
@@ -426,7 +390,7 @@
   margin: 0;
   color: var(--appHeadingColor);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .dashboard-facts dd span {
@@ -435,51 +399,15 @@
   font-weight: 500;
 }
 
-/* ---- Staggered reveal on load -----------------------------------------
-   Reuses the route-level `app-fade-rise` keyframe from `styles/_motion.scss`
-   (kept there, not redefined here, so there's one source of truth for the
-   animation curve) and staggers its direct children by `nth-child` instead
-   of a per-item binding, since this grid is a fixed, static template rather
-   than an `@for` loop. Capped at 6 children / 50ms apart so a 4-tile grid
-   settles in ~250ms — orchestrated, not sluggish. The global
-   `prefers-reduced-motion` guard in `_motion.scss` already zeroes
-   `animation-delay`/`animation-duration` on every element via a `*`
-   selector, so it covers this without a local override. */
-.dashboard-stagger > * {
-  animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) backwards;
-}
-
-.dashboard-stagger > *:nth-child(1) {
-  animation-delay: 0ms;
-}
-.dashboard-stagger > *:nth-child(2) {
-  animation-delay: 50ms;
-}
-.dashboard-stagger > *:nth-child(3) {
-  animation-delay: 100ms;
-}
-.dashboard-stagger > *:nth-child(4) {
-  animation-delay: 150ms;
-}
-.dashboard-stagger > *:nth-child(5) {
-  animation-delay: 200ms;
-}
-.dashboard-stagger > *:nth-child(n + 6) {
-  animation-delay: 250ms;
-}
-
 /* ---- RTL, responsive, motion --------------------------------------- */
 :host-context(body.rtl-enabled) .dashboard-arrow {
   transform: scaleX(-1);
 }
 
 :host-context(body.rtl-enabled) .dashboard-jump__label {
-  letter-spacing: normal;
+  letter-spacing: 0;
 }
 
-:host-context(body.rtl-enabled) .dashboard-jump__chip {
-  padding: 0 10px 0 14px;
-}
 
 @media (max-width: 767px) {
   .dashboard-header h2 {
@@ -515,4 +443,10 @@
   .dashboard-attention__link {
     transition: none;
   }
+}
+
+.dashboard-kpis { align-items: stretch; }
+.dashboard-kpis app-dashboard-tile { display: block; height: calc(100% - 25px); }
+@media (pointer: coarse), (max-width: 575px) {
+  .dashboard-attention__link, .dashboard-jump__chip { min-inline-size: 44px; min-block-size: 44px; }
 }

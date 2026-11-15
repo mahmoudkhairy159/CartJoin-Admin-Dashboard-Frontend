@@ -121,7 +121,7 @@
                       <app-entity-link
                         type="user-group"
                         [id]="current.user_group_id"
-                        [name]="null"
+                        [name]="current.user_group_name ?? null"
                       />
                     } @else {
                       <bdi dir="ltr">{{ emptyValue() }}</bdi>
@@ -211,7 +211,7 @@
                   <!-- Raw model attribute: rendered verbatim, never parsed and
                        never used in arithmetic (CLAUDE.md hard rule 6). -->
                   <ng-template appDataTableCell="price" let-row>
-                    <bdi dir="ltr" class="price-list-detail__price">{{ row.price }}</bdi>
+                    <bdi dir="ltr" class="app-money price-list-detail__price">{{ row.price }}</bdi>
                   </ng-template>
 
                   <ng-template appDataTableCell="min_quantity" let-row>

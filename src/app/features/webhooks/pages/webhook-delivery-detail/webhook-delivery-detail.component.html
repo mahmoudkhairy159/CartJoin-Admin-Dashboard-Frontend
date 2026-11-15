@@ -49,10 +49,11 @@
       -->
       <p class="webhook-delivery-detail__note" data-testid="webhook-delivery-replay-note">
         <i class="ri-information-line" aria-hidden="true"></i>
-        <span>{{
-          'webhooks.deliveries.detail.noReplayNote'
-            | translate: { count: current.manual_replay_count }
-        }}</span>
+        <span
+          ><app-bidi-translate
+            key="webhooks.deliveries.detail.noReplayNote"
+            [params]="{ count: current.manual_replay_count }"
+        /></span>
       </p>
 
       @if (attempts().length > 0) {

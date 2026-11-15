@@ -27,7 +27,7 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
   template: `
-    @if (message(); as key) {
+    @if (messageKey(); as key) {
       <div
         class="alert"
         [class.alert-danger]="tone() === 'danger'"
@@ -96,6 +96,9 @@ export class AuthAlertComponent {
   /** Translation key; `null` renders nothing. */
   readonly message = input<string | null>(null);
   readonly tone = input<AuthAlertTone>('danger');
+  readonly messageKey = computed(() =>
+    this.message() === 'validation.summary' ? 'auth.validationSummary' : this.message(),
+  );
 
   private readonly banner = viewChild<ElementRef<HTMLElement>>('banner');
 

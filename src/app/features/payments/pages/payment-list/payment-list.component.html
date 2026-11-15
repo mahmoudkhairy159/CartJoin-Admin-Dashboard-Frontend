@@ -91,7 +91,7 @@
 
           <!-- DECIMAL strings, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="payment-list__amount">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="app-money payment-list__amount">{{ row.amount }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
@@ -107,7 +107,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="refunded_amount" let-row>
-            <bdi dir="ltr">{{ row.refunded_amount }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ row.refunded_amount }}</bdi>
           </ng-template>
 
           <!-- Currency: no projected cell — the column's own `cell` resolver

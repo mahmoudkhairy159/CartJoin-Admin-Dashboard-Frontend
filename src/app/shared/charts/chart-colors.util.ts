@@ -59,7 +59,7 @@ const CHART_TOKENS: Readonly<Record<keyof ChartColors, string>> = {
   progress: '--appProgressColor',
   caution: '--appCautionColor',
   muted: '--appMutedTextColor',
-  grid: '--appBorderColor',
+  grid: '--appHairlineColor',
   text: '--appTextColor',
   surface: '--appElevatedSurfaceColor',
 };

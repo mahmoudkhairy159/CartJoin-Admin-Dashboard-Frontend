@@ -84,7 +84,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="description" let-row>
-            <bdi dir="auto" class="user-group-list__description">{{ description(row) }}</bdi>
+            <bdi dir="auto" class="user-group-list__description" [title]="description(row)">{{
+              description(row)
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

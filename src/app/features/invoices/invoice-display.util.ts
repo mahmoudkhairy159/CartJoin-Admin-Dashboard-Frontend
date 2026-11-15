@@ -34,20 +34,13 @@ export function invoiceSeriesLabels(i18n: I18nService): Readonly<Record<string |
   };
 }
 
-/**
- * `status-chip` derives its polarity from `0 | 1`, which never matches a
- * seven-case int enum, so every lifecycle chip would render neutral. This pins
- * one tone per case: draft gray, issued sky (since spec 079 the *normal*
- * post-checkout state, so it must not look like an alarm), partially paid
- * amber, paid green, cancelled rose, credited orange (a full reversal),
- * partially credited violet.
- */
+/** Status tones express positive, negative, attention or neutral meaning. */
 export function invoiceStatusVariant(status: InvoiceStatus | null | undefined): StatusChipVariant {
   switch (status) {
     case InvoiceStatus.DRAFT:
       return 'muted';
     case InvoiceStatus.ISSUED:
-      return 'info';
+      return 'neutral';
     case InvoiceStatus.PARTIALLY_PAID:
       return 'warning';
     case InvoiceStatus.PAID:
@@ -55,9 +48,9 @@ export function invoiceStatusVariant(status: InvoiceStatus | null | undefined): 
     case InvoiceStatus.CANCELLED:
       return 'danger';
     case InvoiceStatus.CREDITED:
-      return 'caution';
+      return 'muted';
     case InvoiceStatus.PARTIALLY_CREDITED:
-      return 'progress';
+      return 'muted';
     default:
       return 'neutral';
   }

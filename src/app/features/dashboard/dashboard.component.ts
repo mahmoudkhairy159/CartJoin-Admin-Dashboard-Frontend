@@ -48,9 +48,10 @@ import {
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatBackendUtcDateTime, normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 import {
   DashboardTileComponent,
   DashboardTileStatus,
@@ -120,6 +121,7 @@ import { DashboardWidgetsApiService } from './services/dashboard-widgets-api.ser
     EmptyStateComponent,
     EntityLinkComponent,
     StatCardComponent,
+    BidiTranslateComponent,
     StatusChipComponent,
   ],
   templateUrl: './dashboard.component.html',
@@ -158,12 +160,6 @@ export class DashboardComponent {
   protected readonly hasVisibleWidgets = computed(() =>
     DASHBOARD_WIDGET_KEYS.some((key) => this.states()[key].status !== 'hidden'),
   );
-
-  /** The signed-in operator's first name for the greeting; falls back to the plain title. */
-  protected readonly greetingName = computed(() => {
-    const name = this.session.admin()?.name?.trim() ?? '';
-    return name.split(/\s+/)[0] || null;
-  });
 
   /**
    * Permission-filtered shortcuts, rendered as a compact chip strip under the
@@ -216,13 +212,13 @@ export class DashboardComponent {
   protected readonly trendCategories = computed(() =>
     this.trendPoints().map((point) => dashboardBucketLabel(point.bucket, this.locale)),
   );
-  protected readonly trendColors: readonly ChartColorRole[] = ['primary', 'positive'];
+  protected readonly trendColors: readonly ChartColorRole[] = ['muted', 'primary'];
   protected readonly wholeNumber = (value: number): string => String(Math.round(value));
   /** Revenue is plotted against its own axis on the opposite edge. */
   protected readonly revenueAxis: ChartAxisSpec = {};
 
-  protected readonly orderStatusBuckets = computed<readonly DashboardStatusBucket[]>(
-    () => this.data('orders_by_status')?.items ?? [],
+  protected readonly orderStatusBuckets = computed<readonly DashboardStatusBucket[]>(() =>
+    [...(this.data('orders_by_status')?.items ?? [])].sort((a, b) => b.count - a.count),
   );
   protected readonly orderStatusSeries = computed<ChartValueSeries>(() =>
     this.orderStatusBuckets().map((bucket) => bucket.count),
@@ -242,8 +238,11 @@ export class DashboardComponent {
     this.orderStatusBuckets().reduce((sum, bucket) => sum + bucket.count, 0),
   );
 
-  protected readonly paymentStatusBuckets = computed<readonly DashboardStatusBucket[]>(
-    () => this.data('payments_by_status')?.items ?? [],
+  protected readonly paymentStatusBuckets = computed<readonly DashboardStatusBucket[]>(() =>
+    [...(this.data('payments_by_status')?.items ?? [])].sort((a, b) => b.count - a.count),
+  );
+  protected readonly paymentStatusTotal = computed(() =>
+    this.paymentStatusBuckets().reduce((sum, bucket) => sum + bucket.count, 0),
   );
   protected readonly paymentStatusSeries = computed<ChartAxisSeries>(() =>
     paymentSeriesFor(
@@ -417,9 +416,19 @@ export class DashboardComponent {
   /** `generated_at` is an ISO-8601 UTC timestamp; render it in the local zone. */
   protected generatedAt(key: DashboardWidgetKey = 'overview'): string {
     const value = this.state(key).widget?.generated_at;
-    return typeof value === 'string' && value
-      ? formatBackendUtcDateTime(value, this.locale, 'short', this.emptyValue())
-      : this.emptyValue();
+    if (typeof value !== 'string' || !value) return this.emptyValue();
+    const generated = new Date(normalizeBackendUtc(value));
+    const today = new Date();
+    const sameDay =
+      generated.getFullYear() === today.getFullYear() &&
+      generated.getMonth() === today.getMonth() &&
+      generated.getDate() === today.getDate();
+    return formatBackendUtcDateTime(
+      value,
+      this.locale,
+      sameDay ? 'shortTime' : 'short',
+      this.emptyValue(),
+    );
   }
 
   protected emptyValue(): string {

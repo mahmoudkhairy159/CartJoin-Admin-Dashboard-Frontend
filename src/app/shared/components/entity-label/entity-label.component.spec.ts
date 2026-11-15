@@ -26,6 +26,14 @@ describe('EntityLabelComponent', () => {
     expect(element.querySelector('.app-entity-label__id')).toBeTruthy();
   });
 
+  it('renders an id-shaped placeholder once, as a muted reference', () => {
+    const host = TestBed.createComponent(Host);
+    host.componentInstance.name = '#42';
+    host.detectChanges();
+    expect(host.nativeElement.textContent.trim()).toBe('#42');
+    expect(host.nativeElement.querySelector('.app-entity-label__id')).not.toBeNull();
+  });
+
   it('degrades to the muted #id alone when no name is available', () => {
     const host = TestBed.createComponent(Host);
     host.componentRef.instance.name = null;

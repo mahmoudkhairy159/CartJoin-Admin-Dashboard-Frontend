@@ -56,6 +56,15 @@ describe('UserGroupListComponent', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
+  it('exposes the full description when the cell is truncated', async () => {
+    await configure();
+    const description = fixture.nativeElement.querySelector(
+      '.user-group-list__description',
+    ) as HTMLElement;
+    expect(description.title).toBe('Repeat wholesale customers');
+    expect(description.textContent?.trim()).toBe(description.title);
+  });
+
   it('round-trips the URL query through the list request', async () => {
     await configure();
     await fixture.whenStable();

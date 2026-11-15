@@ -3,8 +3,8 @@
  * subtle, and fully respects reduced-motion preferences.
  */
 :root {
-  --app-motion-duration: 220ms;
-  --app-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --app-motion-duration: 180ms;
+  --app-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --app-motion-stagger-step: 35ms;
   --app-motion-press-scale: 0.98;
 }
@@ -63,8 +63,7 @@
 .tagus-table-card,
 .sidebar-menu-link,
 .sidemenu-link {
-  transition:
-    background-color var(--app-motion-duration) var(--app-motion-ease),
+  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
     color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
 }
@@ -74,7 +73,7 @@
   background-color: var(--appPrimarySoftColor);
 } /* Every data row answers hover with a soft tint. Rows that open a detail
    page (`rowLink` on app-data-table) go further: a pointer cursor, a slightly
-   stronger tint and a primary rule along the reading edge so the affordance
+   clear keyboard outline so the affordance
    reads as "this row is a link", in light and dark alike. */
 
 .tagus-mat-table table tbody tr:hover,
@@ -85,37 +84,25 @@
 .tagus-mat-table table tbody tr.app-datatable__row--link,
 .tagus-table-card.app-datatable__row--link {
   cursor: pointer;
-  box-shadow: inset 3px 0 0 transparent;
 }
-
-.tagus-mat-table table tbody tr.app-datatable__row--link:hover,
-.tagus-table-card.app-datatable__row--link:hover,
 .tagus-mat-table table tbody tr.app-datatable__row--link:focus-visible,
 .tagus-table-card.app-datatable__row--link:focus-visible {
-  background-color: var(--appPrimarySoftColor);
-  box-shadow: inset 3px 0 0 var(--heraBlueColor);
-  outline: none;
-}
-
-body.rtl-enabled .tagus-mat-table table tbody tr.app-datatable__row--link:hover,
-body.rtl-enabled .tagus-table-card.app-datatable__row--link:hover,
-body.rtl-enabled .tagus-mat-table table tbody tr.app-datatable__row--link:focus-visible,
-body.rtl-enabled .tagus-table-card.app-datatable__row--link:focus-visible {
-  box-shadow: inset -3px 0 0 var(--heraBlueColor);
+  background-color: var(--appHoverSurfaceColor);
+  outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  outline-offset: -2px;
 }
 
 .dot-btn,
 .action-button,
 .default-btn {
-  transition:
-    background-color var(--app-motion-duration) var(--app-motion-ease),
+  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
     color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
 } /* Press feedback for buttons/icon-buttons — apply `.app-pressable` to a
    clickable element to get a subtle, tactile scale-down on `:active`. */
 
 .app-pressable {
-  transition: transform calc(var(--app-motion-duration) / 2) var(--app-motion-ease);
+  transition: transform var(--app-motion-duration) var(--app-motion-ease);
 
   &:active {
     transform: scale(var(--app-motion-press-scale));
@@ -128,8 +115,7 @@ body.rtl-enabled .tagus-table-card.app-datatable__row--link:focus-visible {
    delay by one step. */
 
 .app-stagger-in > * {
-  animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) both;
-  animation-delay: calc(var(--app-stagger-index, 0) * var(--app-motion-stagger-step));
+  animation: none;
 } /* Dialog/drawer choreography — set as the CDK overlay `panelClass` so
    Material's abrupt default is replaced with a deliberate entrance. */
 

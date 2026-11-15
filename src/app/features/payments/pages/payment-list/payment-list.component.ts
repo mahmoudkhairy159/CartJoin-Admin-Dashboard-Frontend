@@ -170,7 +170,9 @@ export class PaymentListComponent implements OnInit {
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
   tenantName(row: Payment): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+    return (
+      row.tenant?.name?.trim() || this.tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`
+    );
   }
 
   /**

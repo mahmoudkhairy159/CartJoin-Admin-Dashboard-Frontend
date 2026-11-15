@@ -100,7 +100,7 @@ html {
     var(--appShadowBaseColor) 45%,
     transparent
   );
-  --mdc-dialog-container-shape: 10px;
+  --mdc-dialog-container-shape: var(--appRadiusCard);
   --mdc-dialog-container-color: var(--whiteColor);
   --mat-select-panel-background-color: var(--whiteColor);
   --mat-option-selected-state-layer-color: color-mix(in srgb, var(--appTextColor) 8%, transparent);
@@ -165,7 +165,7 @@ html {
 .mdc-button {
   display: inline-block !important;
   padding: 14px 35px !important;
-  border-radius: 5px !important;
+  border-radius: 8px !important;
   min-width: unset !important;
   height: auto !important;
   min-height: unset;
@@ -184,7 +184,7 @@ html {
   }
 
   &.fw-semibold {
-    font-weight: 600 !important;
+    font-weight: 500 !important;
   }
 
   &.d-block {
@@ -197,7 +197,7 @@ html {
     padding: 11px 22px !important;
     font: {
       size: 14px !important;
-      weight: 600 !important;
+      weight: 500 !important;
     }
   }
 
@@ -419,8 +419,8 @@ a {
 .mat-mdc-form-field-icon-suffix,
 [dir='rtl'] .mat-mdc-form-field-icon-prefix {
   padding: {
-    left: 0 !important;
-    right: 8px !important;
+    inline-end: 0 !important;
+    inline-start: 8px !important;
   }
 }
 
@@ -461,7 +461,7 @@ a {
 
 .mat-mdc-option .mat-icon,
 .mat-mdc-option .mat-pseudo-checkbox-full {
-  margin-right: 10px !important;
+  margin-inline-end: 10px !important;
 }
 
 // Mat Calendar — Tagus treatment for the shared datepicker popup. M3's
@@ -479,11 +479,11 @@ a {
   --mat-datepicker-calendar-container-text-color: var(--headingColor);
   --mat-datepicker-calendar-header-text-color: var(--paragraphColor);
   --mat-datepicker-calendar-header-text-size: 11px;
-  --mat-datepicker-calendar-header-text-weight: 600;
+  --mat-datepicker-calendar-header-text-weight: 500;
   --mat-datepicker-calendar-header-divider-color: var(--appBorderColor);
   --mat-datepicker-calendar-body-label-text-color: var(--paragraphColor);
   --mat-datepicker-calendar-body-label-text-size: 11px;
-  --mat-datepicker-calendar-body-label-text-weight: 600;
+  --mat-datepicker-calendar-body-label-text-weight: 500;
   --mat-datepicker-calendar-date-text-color: var(--headingColor);
   --mat-datepicker-calendar-date-hover-state-background-color: color-mix(
     in srgb,
@@ -501,7 +501,7 @@ a {
   --mat-datepicker-calendar-date-selected-state-text-color: var(--whiteColor);
   --mat-datepicker-calendar-period-button-text-color: var(--headingColor);
   --mat-datepicker-calendar-period-button-text-size: 13px;
-  --mat-datepicker-calendar-period-button-text-weight: 600;
+  --mat-datepicker-calendar-period-button-text-weight: 500;
   --mat-datepicker-calendar-period-button-icon-color: var(--heraBlueColor);
   --mat-datepicker-calendar-navigation-button-icon-color: var(--paragraphColor);
 
@@ -520,9 +520,9 @@ a {
   // The period control reads as one of the app's chips, not M3's filled block.
   .mat-calendar-period-button {
     padding: 6px 12px;
-    border-radius: 30px;
+    border-radius: 8px;
     background-color: color-mix(in srgb, var(--heraBlueColor) 8%, transparent);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
   }
 
   .mat-calendar-arrow {
@@ -534,8 +534,8 @@ a {
   }
 
   .mat-calendar-table-header th {
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    text-transform: none;
+    letter-spacing: 0;
   }
 }
 
@@ -548,7 +548,7 @@ a {
   --alert-color: inherit;
   --alert-border-color: transparent;
   --alert-border: var(--border-width) solid var(--alert-border-color);
-  --alert-border-radius: 0.375rem;
+  --alert-border-radius: var(--appRadiusControl);
   --alert-link-color: inherit;
   position: relative;
   padding: var(--alert-padding-y) var(--alert-padding-x);
@@ -597,16 +597,16 @@ a {
   --border-style: solid;
   --border-color: var(--appBorderColor);
   --border-color-translucent: color-mix(in srgb, var(--appShadowBaseColor) 17.5%, transparent);
-  --border-radius: 0.375rem;
-  --border-radius-sm: 0.25rem;
-  --border-radius-lg: 0.5rem;
-  --border-radius-xl: 1rem;
-  --border-radius-2xl: 2rem;
-  --border-radius-pill: 5normal;
+  --border-radius: var(--appRadiusControl);
+  --border-radius-sm: var(--appRadiusBadge);
+  --border-radius-lg: var(--appRadiusCard);
+  --border-radius-xl: var(--appRadiusCard);
+  --border-radius-2xl: var(--appRadiusCard);
+  --border-radius-pill: var(--appRadiusControl);
 
   i {
     font-size: 20px;
-    margin-right: 5px;
+    margin-inline-end: 5px;
   }
 
   button {
@@ -644,7 +644,7 @@ a {
   --badge-padding-x: 12px;
   --badge-padding-y: 0.4em;
   --badge-font-size: 13px;
-  --badge-font-weight: 600;
+  --badge-font-weight: 500;
   --badge-color: var(--whiteColor);
   --badge-border-radius: 0.375rem;
   display: inline-block;
@@ -892,13 +892,13 @@ a {
   --pagination-disabled-bg: var(--secondary-bg);
   --pagination-disabled-border-color: var(--border-color);
   display: flex;
-  padding-left: 0;
+  padding-inline-start: 0;
   list-style: none;
   --link-color: var(--heraBlueColor);
   --body-bg: var(--whiteColor);
   --border-width: 1px;
   --border-color: var(--appBorderColor);
-  --border-radius: 0.375rem;
+  --border-radius: var(--appRadiusControl);
   --link-hover-color: var(--heraBlueColor);
   --tertiary-bg: var(--appMutedSurfaceColor);
 }
@@ -939,7 +939,7 @@ a {
   }
 
   .mat-internal-form-field > label {
-    padding-left: 8px !important;
+    padding-inline-start: 8px !important;
   }
 }
 
@@ -1019,7 +1019,7 @@ blockquote {
 
   &::before {
     top: 0;
-    left: 50%;
+    inset-inline-start: 50%;
     width: 2px;
     content: '';
     height: 100%;
@@ -1040,9 +1040,9 @@ blockquote {
 
     .inner {
       width: 45%;
-      float: left;
-      text-align: right;
-      border-radius: 5px;
+      float: inline-start;
+      text-align: end;
+      border-radius: 8px;
 
       .date {
         background: var(--appAccentFillColor);
@@ -1055,7 +1055,7 @@ blockquote {
         display: block;
         height: 50px;
         width: 50px;
-        left: 50%;
+        inset-inline-start: 50%;
         top: 0;
       }
 
@@ -1066,8 +1066,8 @@ blockquote {
 
     &:nth-child(2n + 2) {
       .inner {
-        float: right;
-        text-align: left;
+        float: inline-end;
+        text-align: start;
 
         .d-flex {
           justify-content: unset;
@@ -1081,13 +1081,10 @@ blockquote {
 .cdk-drag-preview {
   display: flex;
   padding: 20px;
-  border-radius: 5px;
+  border-radius: 8px;
   align-items: center;
   background-color: var(--whiteColor);
-  box-shadow:
-    0 5px 5px -3px color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent),
-    0 8px 10px 1px color-mix(in srgb, var(--appShadowBaseColor) 14%, transparent),
-    0 3px 14px 2px color-mix(in srgb, var(--appShadowBaseColor) 12%, transparent);
+  box-shadow: var(--appOverlayShadow);
 }
 
 .cdk-drag-placeholder {
@@ -1095,7 +1092,7 @@ blockquote {
 }
 
 .cdk-drag-animating {
-  transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  transition: transform var(--app-motion-duration) cubic-bezier(0, 0, 0.2, 1);
 }
 
 // Mat Table
@@ -1117,19 +1114,19 @@ blockquote {
 
       .mdc-text-field {
         padding: {
-          left: 0 !important;
-          right: 0 !important;
+          inline-start: 0 !important;
+          inline-end: 0 !important;
         }
       }
 
       .mat-mdc-select-value {
         width: auto;
-        margin-right: 5px;
+        margin-inline-end: 5px;
       }
 
       .mat-mdc-select-min-line {
         color: var(--blackColor);
-        font-weight: 600;
+        font-weight: 500;
       }
 
       .mat-mdc-paginator
@@ -1154,7 +1151,7 @@ blockquote {
 
       .mat-mdc-paginator-range-label {
         color: var(--paragraphColor);
-        margin-left: 0;
+        margin-inline-start: 0;
       }
 
       .mat-mdc-icon-button {
@@ -1196,7 +1193,7 @@ blockquote {
 
       &::after {
         top: 50%;
-        right: 0;
+        inset-inline-end: 0;
         width: 1px;
         content: '';
         height: 17px;
@@ -1623,7 +1620,7 @@ blockquote {
   }
 
   .mat-drawer-side {
-    border-right-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+    border-inline-end-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
   }
 
   // Mat Pagination
@@ -1724,7 +1721,7 @@ blockquote {
 
   .mat-stepper-vertical-line {
     &::before {
-      border-left-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+      border-inline-start-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
     }
   }
 
@@ -1741,7 +1738,7 @@ blockquote {
 
   .mat-button-toggle-group-appearance-standard {
     .mat-button-toggle + .mat-button-toggle {
-      border-left-color: var(--appTextColor);
+      border-inline-start-color: var(--appTextColor);
     }
   }
 
@@ -1971,8 +1968,8 @@ blockquote {
     .mdc-data-table__header-row {
       .mdc-data-table__header-cell {
         &::after {
-          right: auto;
-          left: 0;
+          inset-inline-start: auto;
+          inset-inline-end: 0;
         }
       }
     }
@@ -1985,7 +1982,7 @@ blockquote {
 
     .mat-mdc-option {
       .mdc-list-item__primary-text {
-        margin-right: 0;
+        margin-inline-start: 0;
       }
     }
   }
@@ -1994,8 +1991,8 @@ blockquote {
   .mat-button-toggle-group-appearance-standard {
     .mat-button-toggle + .mat-button-toggle {
       border: {
-        left: none;
-        right: solid 1px var(--appBorderColor);
+        inline-end: none;
+        inline-start: solid 1px var(--appBorderColor);
       }
     }
   }
@@ -2003,8 +2000,8 @@ blockquote {
   .mat-mdc-form-field-icon-suffix,
   [dir='rtl'] .mat-mdc-form-field-icon-prefix {
     padding: {
-      right: 0 !important;
-      left: 8px !important;
+      inline-start: 0 !important;
+      inline-end: 8px !important;
     }
   }
 
@@ -2012,8 +2009,8 @@ blockquote {
   .mat-mdc-extended-fab > .mat-icon,
   .mat-mdc-extended-fab > .material-icons {
     margin: {
-      right: calc(12px - 20px);
-      left: 12px;
+      inline-start: calc(12px - 20px);
+      inline-end: 12px;
     }
   }
 
@@ -2022,8 +2019,8 @@ blockquote {
     &.mdc-evolution-chip--with-primary-graphic {
       .mdc-evolution-chip__action--primary {
         padding: {
-          left: 12px;
-          right: 0;
+          inline-end: 12px;
+          inline-start: 0;
         }
       }
     }
@@ -2031,8 +2028,8 @@ blockquote {
     &.mdc-evolution-chip--with-trailing-action {
       .mdc-evolution-chip__action--primary {
         padding: {
-          left: 0;
-          right: 12px;
+          inline-end: 0;
+          inline-start: 12px;
         }
       }
     }
@@ -2042,57 +2039,57 @@ blockquote {
   .mat-expansion-panel-header-title,
   .mat-expansion-panel-header-description {
     margin: {
-      right: 0;
-      left: 16px;
+      inline-start: 0;
+      inline-end: 16px;
     }
   }
 
   // Mat Form Field
   .mdc-text-field {
     padding: {
-      right: 16px;
-      left: 16px;
+      inline-start: 16px;
+      inline-end: 16px;
     }
   }
 
   .mat-mdc-form-field-has-icon-suffix {
     .mat-mdc-text-field-wrapper {
       padding: {
-        right: 16px;
-        left: 0;
+        inline-start: 16px;
+        inline-end: 0;
       }
     }
   }
 
   .mdc-notched-outline__leading {
     border: {
-      right: 1px solid;
-      left: none;
+      inline-start: 1px solid;
+      inline-end: none;
     }
   }
 
   .mdc-text-field--outlined {
     .mdc-notched-outline {
       .mdc-notched-outline__leading {
-        border-top-left-radius: 0;
-        border-top-right-radius: var(--mdc-shape-small, 4px);
-        border-bottom-right-radius: var(--mdc-shape-small, 4px);
-        border-bottom-left-radius: 0;
+        border-start-end-radius: 0;
+        border-start-start-radius: var(--mdc-shape-small, 4px);
+        border-end-start-radius: var(--mdc-shape-small, 4px);
+        border-end-end-radius: 0;
       }
     }
 
     .mdc-notched-outline {
       .mdc-notched-outline__trailing {
-        border-top-left-radius: var(--mdc-shape-small, 4px);
-        border-top-right-radius: 0;
-        border-bottom-right-radius: 0;
-        border-bottom-left-radius: var(--mdc-shape-small, 4px);
+        border-start-end-radius: var(--mdc-shape-small, 4px);
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+        border-end-end-radius: var(--mdc-shape-small, 4px);
       }
     }
   }
 
   .mat-mdc-form-field {
-    text-align: right;
+    text-align: start;
 
     &.mat-mdc-form-field {
       &.mat-mdc-form-field {
@@ -2100,8 +2097,8 @@ blockquote {
           &.mat-mdc-form-field {
             .mdc-notched-outline__notch {
               border: {
-                left: 1px solid color-mix(in srgb, var(--appShadowBaseColor) 38%, transparent);
-                right: 1px solid transparent;
+                inline-end: 1px solid color-mix(in srgb, var(--appShadowBaseColor) 38%, transparent);
+                inline-start: 1px solid transparent;
               }
             }
           }
@@ -2112,29 +2109,29 @@ blockquote {
 
   .mdc-notched-outline__trailing {
     border: {
-      right: none;
-      left: 1px solid;
+      inline-start: none;
+      inline-end: 1px solid;
     }
   }
 
   .mdc-text-field--outlined {
-    padding-right: 16px;
-    padding-left: max(16px, var(--mdc-shape-small, 4px));
+    padding-inline-start: 16px;
+    padding-inline-end: max(16px, var(--mdc-shape-small, 4px));
   }
 
   // Mat List
   .mdc-list-item--with-trailing-checkbox {
     .mdc-list-item__end {
       margin: {
-        right: 24px;
-        left: 8px;
+        inline-start: 24px;
+        inline-end: 8px;
       }
     }
 
     &.mdc-list-item {
       padding: {
-        right: auto;
-        left: 0;
+        inline-start: auto;
+        inline-end: 0;
       }
     }
   }
@@ -2142,15 +2139,15 @@ blockquote {
   .mdc-list-item--with-leading-icon {
     &.mdc-list-item {
       padding: {
-        right: 0;
-        left: auto;
+        inline-start: 0;
+        inline-end: auto;
       }
     }
 
     .mdc-list-item__start {
       margin: {
-        right: 16px;
-        left: 32px;
+        inline-start: 16px;
+        inline-end: 32px;
       }
     }
   }
@@ -2158,22 +2155,22 @@ blockquote {
   .mdc-list-item--with-trailing-radio {
     .mdc-list-item__end {
       margin: {
-        right: 24px;
-        left: 8px;
+        inline-start: 24px;
+        inline-end: 8px;
       }
     }
 
     &.mdc-list-item {
       padding: {
-        right: auto;
-        left: 0;
+        inline-start: auto;
+        inline-end: 0;
       }
     }
   }
 
   // Pagination
   .pagination {
-    padding-right: 0;
+    padding-inline-start: 0;
   }
 
   // Mat Progress
@@ -2183,28 +2180,28 @@ blockquote {
 
   // Mat Table
   .mdc-data-table__cell {
-    text-align: right;
+    text-align: start;
   }
 
   .timeline {
     position: relative;
 
     &::before {
-      left: auto;
-      right: 50%;
+      inset-inline-end: auto;
+      inset-inline-start: 50%;
       margin: 0 -1px 0 0;
     }
 
     .event {
       .inner {
-        float: right;
-        text-align: left;
+        float: inline-start;
+        text-align: end;
       }
 
       &:nth-child(2n + 2) {
         .inner {
-          float: left;
-          text-align: right;
+          float: inline-end;
+          text-align: start;
         }
       }
     }
@@ -2217,16 +2214,16 @@ blockquote {
 
     .mat-calendar-next-button {
       &::after {
-        border-right-width: 0;
-        border-left-width: 2px;
+        border-inline-start-width: 0;
+        border-inline-end-width: 2px;
         transform: translateX(2px) rotate(-45deg);
       }
     }
 
     .mat-calendar-previous-button {
       &::after {
-        border-left-width: 0;
-        border-right-width: 2px;
+        border-inline-end-width: 0;
+        border-inline-start-width: 2px;
         transform: translateX(2px) rotate(45deg);
       }
     }
@@ -2236,8 +2233,8 @@ blockquote {
     .mat-datepicker-content-container {
       .mat-calendar-arrow {
         margin: {
-          left: 0;
-          right: 5px;
+          inline-end: 0;
+          inline-start: 5px;
         }
       }
     }
@@ -2245,8 +2242,8 @@ blockquote {
 
   .mat-calendar-arrow {
     margin: {
-      left: 0;
-      right: 5px;
+      inline-end: 0;
+      inline-start: 5px;
     }
   }
 
@@ -2254,24 +2251,24 @@ blockquote {
   .mat-horizontal-stepper-header {
     .mat-step-icon {
       margin: {
-        right: 0;
-        left: 8px;
+        inline-start: 0;
+        inline-end: 8px;
       }
     }
   }
 
   .mat-stepper-vertical-line {
     &::before {
-      left: auto;
-      right: 0;
+      inset-inline-end: auto;
+      inset-inline-start: 0;
     }
   }
 
   .mat-vertical-stepper-header {
     .mat-step-icon {
       margin: {
-        right: 0;
-        left: 12px;
+        inline-start: 0;
+        inline-end: 12px;
       }
     }
   }
@@ -2283,15 +2280,15 @@ blockquote {
 
     .mat-mdc-option {
       .mdc-list-item__primary-text {
-        margin-right: 0;
+        margin-inline-start: 0;
       }
     }
 
     .mat-mdc-option .mat-icon,
     .mat-mdc-option .mat-pseudo-checkbox-full {
       margin: {
-        right: 0 !important;
-        left: 10px !important;
+        inline-start: 0 !important;
+        inline-end: 10px !important;
       }
     }
   }
@@ -2306,22 +2303,22 @@ blockquote {
 
   .timeline {
     &::before {
-      left: 19px;
+      inset-inline-start: 19px;
     }
 
     .event {
       .inner {
         width: 100%;
         float: unset;
-        text-align: left;
-        padding-left: 55px;
+        text-align: start;
+        padding-inline-start: 55px;
 
         .date {
           line-height: 38px;
           height: 40px;
           width: 40px;
           margin: 0;
-          left: 0;
+          inset-inline-start: 0;
         }
 
         .d-flex {
@@ -2332,7 +2329,7 @@ blockquote {
       &:nth-child(2n + 2) {
         .inner {
           float: unset;
-          text-align: left;
+          text-align: start;
         }
       }
     }
@@ -2342,25 +2339,25 @@ blockquote {
   .rtl-enabled {
     .timeline {
       &::before {
-        left: auto;
-        right: 19px;
+        inset-inline-end: auto;
+        inset-inline-start: 19px;
       }
 
       .event {
         .inner {
           float: unset;
-          text-align: right;
-          padding-left: 55px;
+          text-align: start;
+          padding-inline-end: 55px;
           padding: {
-            left: 0;
-            right: 55px;
+            inline-end: 0;
+            inline-start: 55px;
           }
         }
 
         &:nth-child(2n + 2) {
           .inner {
             float: unset;
-            text-align: right;
+            text-align: start;
           }
         }
       }

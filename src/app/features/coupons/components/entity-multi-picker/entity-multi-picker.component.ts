@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
+import { tap } from 'rxjs';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  forwardRef,
+  input,
+  signal,
+  computed,
+} from '@angular/core';
 import {
   ControlValueAccessor,
   FormsModule,
@@ -39,13 +47,13 @@ import {
       <app-entity-select
         [label]="label()"
         [placeholder]="placeholder()"
-        [source]="source()"
+        [source]="labelledSource"
         (selectedOptionChange)="onSelected($event)"
       />
 
       @if (entries().length > 0) {
         <div class="entity-multi-picker__chips" role="list" [attr.aria-label]="label()">
-          @for (entry of entries(); track entry.id) {
+          @for (entry of displayEntries(); track entry.id) {
             <span class="entity-multi-picker__chip" role="listitem">
               <bdi dir="auto">{{ entry.name }}</bdi>
               <button
@@ -85,7 +93,7 @@ import {
       max-width: 100%;
       padding: 4px 6px 4px 12px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 20px;
+      border-radius: 12px;
       background-color: var(--appMutedSurfaceColor);
       font-size: 0.8125rem;
 
@@ -137,6 +145,28 @@ export class EntityMultiPickerComponent implements ControlValueAccessor {
   readonly source = input.required<EntitySelectSource>();
   readonly label = input('');
   readonly placeholder = input('');
+  /** Readable names already embedded by the parent; updates may arrive after CVA hydration. */
+  readonly labels = input<Readonly<Record<number, string>>>({});
+  private readonly knownLabels = signal<Readonly<Record<number, string>>>({});
+  readonly displayEntries = computed(() =>
+    this.entries().map((entry) => ({
+      ...entry,
+      name: this.labels()[entry.id]?.trim() || this.knownLabels()[entry.id]?.trim() || entry.name,
+    })),
+  );
+  /** Reuse the picker's existing lookup results; no extra request or contract. */
+  readonly labelledSource: EntitySelectSource = (query) =>
+    this.source()(query).pipe(
+      tap((page) =>
+        this.labelEntries(
+          Object.fromEntries(
+            (page?.items ?? [])
+              .filter((option) => option.name?.trim())
+              .map((option) => [option.id, option.name]),
+          ),
+        ),
+      ),
+    );
 
   readonly entries = signal<readonly { id: number; name: string }[]>([]);
   readonly disabled = signal(false);
@@ -145,7 +175,12 @@ export class EntityMultiPickerComponent implements ControlValueAccessor {
   private onTouched: () => void = () => undefined;
 
   writeValue(value: readonly number[] | null): void {
-    this.entries.set((value ?? []).map((id) => ({ id, name: `#${id}` })));
+    this.entries.set(
+      (value ?? []).map((id) => ({
+        id,
+        name: this.labels()[id]?.trim() || this.knownLabels()[id]?.trim() || `#${id}`,
+      })),
+    );
   }
 
   registerOnChange(fn: (value: readonly number[]) => void): void {
@@ -162,6 +197,7 @@ export class EntityMultiPickerComponent implements ControlValueAccessor {
 
   /** Pre-seeds readable names for ids already on the form (edit hydration). */
   labelEntries(labels: Readonly<Record<number, string>>): void {
+    this.knownLabels.update((known) => ({ ...known, ...labels }));
     this.entries.update((current) =>
       current.map((entry) => ({ ...entry, name: labels[entry.id] ?? entry.name })),
     );
@@ -171,6 +207,7 @@ export class EntityMultiPickerComponent implements ControlValueAccessor {
     if (option === null) {
       return;
     }
+    this.labelEntries({ [option.id]: option.name });
     this.entries.update((current) =>
       current.some((entry) => entry.id === option.id)
         ? current

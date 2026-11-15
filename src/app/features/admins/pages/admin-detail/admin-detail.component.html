@@ -30,7 +30,11 @@
         />
         <span class="app-detail-header__meta-chip">
           <i class="ri-shield-user-line" aria-hidden="true"></i>
-          {{ currentAdmin.role.name }}
+          <app-entity-link
+            type="role"
+            [id]="currentAdmin.role.id"
+            [name]="currentAdmin.role.name"
+          />
         </span>
       </ng-container>
 
@@ -94,78 +98,20 @@
         <div class="app-detail-layout">
           <div class="app-detail-layout__main">
             <div class="app-detail-tabs__panel">
-              <div class="row app-detail-main-stack">
-                <div class="col-xxl-4 col-md-4">
-                  <mat-card class="mb-25 tagus-card single-stats-box">
-                    <div class="d-flex align-items-center">
-                      <div class="icon" aria-hidden="true">
-                        <i class="ri-login-circle-line"></i>
-                      </div>
-                      <div class="title">
-                        <span class="d-block gray-color">
-                          {{ 'admins.detail.signIn.lastLogin' | translate }}
-                        </span>
-                        <h3>
-                          @if (currentAdmin.last_login_at; as lastLoginAt) {
-                            {{ lastLoginAt | localDateTime: 'mediumDate' }}
-                          } @else {
-                            {{ 'admins.detail.emptyValue' | translate }}
-                          }
-                        </h3>
-                        @if (currentAdmin.last_login_at; as lastLoginAt) {
-                          <span class="d-block muted-color app-detail-stat-note">
-                            {{ lastLoginAt | localDateTime: 'shortTime' }}
-                          </span>
-                        }
-                      </div>
-                    </div>
-                  </mat-card>
+              <app-info-card [title]="'admins.detail.signIn.title' | translate">
+                <div infoCardRow>
+                  <dt>{{ 'admins.detail.signIn.lastLogin' | translate }}</dt>
+                  <dd><app-relative-date [value]="currentAdmin.last_login_at" /></dd>
                 </div>
-                <div class="col-xxl-4 col-md-4">
-                  <mat-card class="mb-25 tagus-card single-stats-box">
-                    <div
-                      class="d-flex align-items-center"
-                      [class.is-warning]="currentAdmin.login_attempts > 0"
-                    >
-                      <div class="icon" aria-hidden="true">
-                        <i class="ri-error-warning-line"></i>
-                      </div>
-                      <div class="title">
-                        <span class="d-block gray-color">
-                          {{ 'admins.detail.signIn.loginAttempts' | translate }}
-                        </span>
-                        <h3>{{ currentAdmin.login_attempts }}</h3>
-                      </div>
-                    </div>
-                  </mat-card>
+                <div infoCardRow>
+                  <dt>{{ 'admins.detail.signIn.loginAttempts' | translate }}</dt>
+                  <dd>{{ currentAdmin.login_attempts }}</dd>
                 </div>
-                <div class="col-xxl-4 col-md-4">
-                  <mat-card class="mb-25 tagus-card single-stats-box">
-                    <div class="d-flex align-items-center">
-                      <div class="icon" aria-hidden="true">
-                        <i class="ri-close-circle-line"></i>
-                      </div>
-                      <div class="title">
-                        <span class="d-block gray-color">
-                          {{ 'admins.detail.signIn.lastFailedLogin' | translate }}
-                        </span>
-                        <h3>
-                          @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
-                            {{ lastFailedLoginAt | localDateTime: 'mediumDate' }}
-                          } @else {
-                            {{ 'admins.detail.emptyValue' | translate }}
-                          }
-                        </h3>
-                        @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
-                          <span class="d-block muted-color app-detail-stat-note">
-                            {{ lastFailedLoginAt | localDateTime: 'shortTime' }}
-                          </span>
-                        }
-                      </div>
-                    </div>
-                  </mat-card>
+                <div infoCardRow>
+                  <dt>{{ 'admins.detail.signIn.lastFailedLogin' | translate }}</dt>
+                  <dd><app-relative-date [value]="currentAdmin.last_failed_login_at" /></dd>
                 </div>
-              </div>
+              </app-info-card>
 
               <div class="row app-detail-main-stack">
                 <div class="col-xxl-6 col-md-12">

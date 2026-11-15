@@ -108,8 +108,17 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
       display: block;
     }
 
+    .geo-cascade {
+      row-gap: 16px;
+      align-items: flex-start;
+    }
+    .geo-cascade > div {
+      min-inline-size: 0;
+    }
     .geo-cascade__hint {
-      margin: 4px 0 0;
+      margin: 4px 0 12px;
+      line-height: 18px;
+      overflow-wrap: anywhere;
       color: var(--paragraphColor);
       font-size: 0.75rem;
     }

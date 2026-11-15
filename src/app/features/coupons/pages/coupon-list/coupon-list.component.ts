@@ -164,7 +164,9 @@ export class CouponListComponent implements OnInit {
   );
 
   tenantName(row: Coupon): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+    return (
+      row.tenant?.name?.trim() || this.tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`
+    );
   }
   readonly filterDefinitions = translatedComputed(() =>
     couponFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)),

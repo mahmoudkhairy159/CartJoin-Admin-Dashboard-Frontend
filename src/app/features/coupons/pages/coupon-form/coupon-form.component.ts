@@ -142,6 +142,8 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   /** True while a tenant change awaits its submit-time confirmation. */
   readonly tenantReassignmentPending = signal(false);
   readonly restrictionsDirty = signal(false);
+  readonly productLabels = signal<Readonly<Record<number, string>>>({});
+  readonly categoryLabels = signal<Readonly<Record<number, string>>>({});
   /** True once edit-mode tenant diverges from the loaded coupon. */
   readonly tenantDirty = computed(() => {
     const original = this.original;
@@ -539,6 +541,20 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Coupon): void {
+    this.productLabels.set(
+      Object.fromEntries(
+        (record.restricted_products ?? [])
+          .filter((item) => item.name?.trim())
+          .map((item) => [item.id, item.name!]),
+      ),
+    );
+    this.categoryLabels.set(
+      Object.fromEntries(
+        (record.restricted_categories ?? [])
+          .filter((item) => item.name?.trim())
+          .map((item) => [item.id, item.name!]),
+      ),
+    );
     this.form.reset(couponFormValueFromRecord(record));
 
     this.original = originalSnapshotFromRecord(record);

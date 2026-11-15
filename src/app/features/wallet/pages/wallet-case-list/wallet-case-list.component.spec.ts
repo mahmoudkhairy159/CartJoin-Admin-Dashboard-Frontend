@@ -136,18 +136,14 @@ describe('WalletCaseListComponent', () => {
     const instance = fixture.componentInstance;
 
     expect(instance.statusVariant(WalletReconciliationStatus.OPEN)).toBe('danger');
-    expect(instance.statusVariant(WalletReconciliationStatus.INVESTIGATING)).toBe('progress');
+    expect(instance.statusVariant(WalletReconciliationStatus.INVESTIGATING)).toBe('warning');
     expect(instance.statusVariant(WalletReconciliationStatus.RESOLVED)).toBe('success');
     // A judgement call, not a fixed discrepancy — never coloured as success.
     expect(instance.statusVariant(WalletReconciliationStatus.DISMISSED)).toBe('muted');
-    // Four separated hues — rose, amber, sky, gray. The top two rungs have to
-    // differ in hue, not only lightness: `caution` (orange) beside `danger`
-    // (rose) is near-indistinguishable on the dark palette, and `warning` and
-    // `caution` are the closest pair in both themes, so neither may sit on two
-    // adjacent rungs.
+    // Severity uses semantic roles; the written label distinguishes amber levels.
     expect(instance.severityVariant(WalletReconciliationSeverity.CRITICAL)).toBe('danger');
     expect(instance.severityVariant(WalletReconciliationSeverity.HIGH)).toBe('warning');
-    expect(instance.severityVariant(WalletReconciliationSeverity.MEDIUM)).toBe('info');
+    expect(instance.severityVariant(WalletReconciliationSeverity.MEDIUM)).toBe('warning');
     expect(instance.severityVariant(WalletReconciliationSeverity.LOW)).toBe('muted');
   });
 

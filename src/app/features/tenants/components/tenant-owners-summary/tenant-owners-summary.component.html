@@ -16,7 +16,11 @@
           }</app-user-info
       ></app-entity-link>
 
-      <a class="tenant-owners-summary__email" [href]="'mailto:' + owner.email">
+      <a
+        class="tenant-owners-summary__email"
+        [href]="'mailto:' + owner.email"
+        [title]="owner.email"
+      >
         <i class="ri-mail-line" aria-hidden="true"></i>
         <bdi dir="ltr">{{ owner.email }}</bdi>
       </a>

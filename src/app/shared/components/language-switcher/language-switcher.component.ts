@@ -95,7 +95,7 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       color: var(--paragraphColor);
       background: transparent;
       border: none;
-      border-radius: 6px;
+      border-radius: 8px;
       font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
@@ -113,10 +113,11 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
     }
 
     .language-switcher .is-active {
-      color: var(--heraBlueColor);
+      color: var(--appTextColor);
       background-color: var(--whiteColor);
-      font-weight: 600;
-      box-shadow: 0 1px 3px color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent);
+      font-weight: 500;
+      box-shadow: var(--appCardShadow);
+      outline: 1px solid var(--appBorderColor);
     }
 
     :host-context(body.dark-theme) {
@@ -134,7 +135,8 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
 
       .language-switcher .is-active {
         color: var(--whiteColor);
-        background-color: var(--appAccentFillColor);
+        background-color: var(--appElevatedSurfaceColor);
+        box-shadow: none;
       }
     }
 

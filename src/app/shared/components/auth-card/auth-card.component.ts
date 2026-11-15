@@ -54,7 +54,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     .tagus-form {
       padding: 35px;
       background-color: var(--whiteColor);
-      border-radius: 15px;
+      border-radius: 12px;
       box-shadow: var(--boxShadow);
     }
 
@@ -73,8 +73,8 @@ import { I18nService } from '@core/i18n/i18n.service';
       color: var(--blackColor);
       font-family: var(--headingFontFamily);
       font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
+      font-weight: 500;
+      letter-spacing: 0;
     }
 
     /* Ported from Tagus login.component.scss (.tagus-form .title). */

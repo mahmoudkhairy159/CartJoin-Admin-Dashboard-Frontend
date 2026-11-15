@@ -11,7 +11,10 @@
   <form [formGroup]="form" (ngSubmit)="submit()">
     <div mat-dialog-content>
       <p class="gray-color mb-12">
-        {{ 'webhooks.block.description' | translate: { tenant: data.tenantName } }}
+        <app-bidi-translate
+          key="webhooks.block.description"
+          [params]="{ tenant: data.tenantName }"
+        />
       </p>
 
       <p class="webhook-block-dialog__target mb-20">
