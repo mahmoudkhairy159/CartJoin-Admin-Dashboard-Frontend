@@ -11,7 +11,7 @@
 [![Generated types](https://img.shields.io/badge/enums%20%26%20permissions-code%20generated-1F6FEB?style=flat-square)](scripts/generate-backend-types.mjs)
 [![Live](https://img.shields.io/badge/%E2%97%8F%20live-admin--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://admin-cart-join.mahmoud-khairy.com)
 
-*Frontend #2 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) platform.*
+*Frontend #2 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/CartJoin-Backend) platform.*
 
 </div>
 
@@ -41,7 +41,7 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 
 ## Run locally and try the demo
 
-Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB#running-locally) first. Use Node.js 24.15+ (24.x) and npm with the checked-in lockfile.
+Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend#running-locally) first. Use Node.js 24.15+ (24.x) and npm with the checked-in lockfile.
 
 In `src/environments/environment.development.ts`, set `apiBaseUrl` to `http://localhost:8000/api/admin/v1`.
 
@@ -60,9 +60,9 @@ Open the tenants or vendors list to explore the seeded marketplace.
 
 ## The platform
 
-One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB):
+One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/CartJoin-Backend):
 
-[Platform core (Laravel 12)](https://github.com/mahmoudkhairy159/Laravel-Multitenancy-Ecommerce-Single-DB) · [Storefront](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Storefront-Frontend) · [Tenant back office](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Tenant-Dashboard-Frontend) · [Vendor portal](https://github.com/mahmoudkhairy159/Angular-Multitenancy-Ecommerce-Vendor-Dashboard-Frontend)
+[Platform core (Laravel 12)](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Storefront](https://github.com/mahmoudkhairy159/CartJoin-Storefront-Frontend) · [Tenant back office](https://github.com/mahmoudkhairy159/CartJoin-Tenant-Dashboard-Frontend) · [Vendor portal](https://github.com/mahmoudkhairy159/CartJoin-Vendor-Dashboard-Frontend)
 
 ---
 
