@@ -1,6 +1,6 @@
+import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { ShippingProviderDetailSummaryComponent } from './shipping-provider-detail-summary.component';
 import {
   DetailTabsComponent,
@@ -36,7 +36,6 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
-import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
@@ -78,7 +77,7 @@ export interface ShipmentStatusBreakdownRow {
   imports: [
     BidiTranslateComponent,
     RelativeDateComponent,
-    TechnicalDetailsComponent,
+    CopyButtonComponent,
     ShippingProviderDetailSummaryComponent,
     NgTemplateOutlet,
     DetailTabsComponent,
@@ -95,7 +94,6 @@ export interface ShipmentStatusBreakdownRow {
     HasPermissionDirective,
     InfoCardComponent,
     ShippingProviderTenantsSummaryComponent,
-    StatCardComponent,
     StatusChipComponent,
   ],
   templateUrl: './shipping-provider-detail.component.html',

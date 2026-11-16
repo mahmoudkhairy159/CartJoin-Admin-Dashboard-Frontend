@@ -18,6 +18,7 @@ import { InlineStateComponent } from '@shared/components/inline-state/inline-sta
       [title]="title()"
       [message]="description()"
       [actionLabel]="actionLabel()"
+      [actionClass]="actionVariant() === 'secondary' ? 'gray' : 'tagus'"
       (action)="action.emit()"
     />
   `,
@@ -26,6 +27,7 @@ export class EmptyStateComponent {
   readonly icon = input('ri-inbox-line');
   readonly title = input.required<string>();
   readonly description = input('');
+  readonly actionVariant = input<'primary' | 'secondary'>('primary');
   readonly actionLabel = input<string | null>(null);
   readonly action = output<void>();
 }

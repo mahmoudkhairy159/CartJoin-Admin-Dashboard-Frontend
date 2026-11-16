@@ -107,6 +107,21 @@ describe('AuditLogListComponent', () => {
     );
   });
 
+  it('humanizes unknown events and suppresses a duplicate description', () => {
+    const component = fixture.componentInstance;
+    expect(component.eventLabel({ ...auditRow(), event: 'future.custom-event' })).toBe(
+      'Custom event',
+    );
+    expect(component.descriptionText(auditRow())).toBe('');
+    expect(component.columns().map((column) => column.key)).not.toContain('description');
+    expect(component.descriptionText({ ...auditRow(), description: 'Changed the price' })).toBe(
+      'Changed the price',
+    );
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[title="updated"]'),
+    ).not.toBeNull();
+  });
+
   describe('polymorphic types', () => {
     it('never renders a raw FQCN for subject or causer', () => {
       const host = fixture.nativeElement as HTMLElement;
@@ -114,8 +129,8 @@ describe('AuditLogListComponent', () => {
       expect(host.textContent).not.toContain('App\\Models');
     });
 
-    it('reduces an unmapped subject FQCN to a humanized basename', () => {
-      expect(fixture.componentInstance.subjectLabel(auditRow())).toBe('Product #12');
+    it('uses a quiet ID fallback when the resource supplies no subject name', () => {
+      expect(fixture.componentInstance.subjectLabel(auditRow())).toBe('#12');
     });
 
     it('links only the causer kinds with an implemented detail route', () => {

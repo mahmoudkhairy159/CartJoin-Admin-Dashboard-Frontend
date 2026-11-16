@@ -12,14 +12,24 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as current) {
-    <app-detail-header
-      detailPageHeader
-      [title]="current.name"
-      [subtitle]="current.code"
-      icon="ri-truck-line"
-    >
+    <app-detail-header detailPageHeader [title]="current.name">
+      <bdi detailHeaderSubtitle class="app-detail-header__reference" dir="ltr">{{
+        current.code
+      }}</bdi>
       <ng-container detailHeaderChips>
         <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+        @if (current.supports_labels) {
+          <app-status-chip
+            [value]="'shippingProviders.capabilities.labels' | translate"
+            variant="neutral"
+          />
+        }
+        @if (current.supports_tracking) {
+          <app-status-chip
+            [value]="'shippingProviders.capabilities.tracking' | translate"
+            variant="neutral"
+          />
+        }
       </ng-container>
 
       <ng-container detailHeaderActions>
@@ -131,316 +141,158 @@
       <ng-template appDetailTabContent="overview">
         <app-shipping-provider-detail-summary
           [record]="current"
-          [statusLabels]="statusLabels()"
-          [activeTenantCount]="count(current.active_tenant_bindings_count)"
+          [tenantCount]="count(current.tenant_bindings_count)"
           [labelCount]="count(current.labels_count)"
         />
-        <div class="app-detail-layout">
-          <div class="app-detail-layout__main">
-            <div class="app-detail-tabs__panel">
-              <div class="row shipping-provider-detail__kpis">
-                <div class="col-xxl-3 col-sm-6">
-                  <app-stat-card
-                    [label]="'shippingProviders.detail.kpis.tenants' | translate"
-                    [value]="count(current.tenant_bindings_count)"
-                    [hint]="tenantsHint(current)"
-                    icon="ri-store-2-line"
-                  />
+        <div class="app-detail-columns">
+          <main>
+            <app-info-card [title]="'shippingProviders.detail.integration' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'shippingProviders.detail.webhookUrl' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi
+                      dir="ltr"
+                      class="shipping-provider-detail__endpoint"
+                      [attr.title]="current.webhook_url"
+                      >{{ current.webhook_url ?? emptyValue() }}</bdi
+                    >
+                    @if (current.webhook_url) {
+                      <app-copy-button [value]="current.webhook_url" />
+                    }
+                    <span class="shipping-provider-detail__note">
+                      {{ 'shippingProviders.detail.webhookUrlNote' | translate }}
+                    </span>
+                  </dd>
                 </div>
-                <div class="col-xxl-3 col-sm-6">
-                  <app-stat-card
-                    [label]="'shippingProviders.detail.kpis.labels' | translate"
-                    [value]="count(current.labels_count)"
-                    [hint]="labelsHint(current)"
-                    icon="ri-price-tag-3-line"
-                  />
-                </div>
-                <div class="col-xxl-3 col-sm-6">
-                  <app-stat-card
-                    [label]="'shippingProviders.detail.kpis.rateQuotes' | translate"
-                    [value]="count(current.rate_quotes_count)"
-                    [hint]="rateQuotesHint(current)"
-                    icon="ri-money-dollar-circle-line"
-                  />
-                </div>
-                <div class="col-xxl-3 col-sm-6">
-                  <app-stat-card
-                    [label]="'shippingProviders.detail.kpis.lastUsed' | translate"
-                    [value]="lastUsedValue(current)"
-                    [hint]="'shippingProviders.detail.kpis.lastUsedHint' | translate"
-                    valueDir="auto"
-                    icon="ri-time-line"
-                  />
-                </div>
-              </div>
-
-              <div class="shipping-provider-detail__grid app-detail-main-stack">
-                <div class="shipping-provider-detail__grid-item app-detail-main-stack">
-                  <app-info-card [title]="'shippingProviders.detail.identity' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.columns.code' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ current.code }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.columns.name' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="auto">{{ current.name }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.columns.status' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
-                </div>
-
-                <div class="shipping-provider-detail__grid-item app-detail-main-stack">
-                  <app-info-card [title]="'shippingProviders.detail.capabilities' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.columns.supportsLabels' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <app-status-chip
-                            [value]="current.supports_labels"
-                            [labelMap]="booleanLabels()"
-                            [variant]="capabilityVariant(current.supports_labels)"
+                @if (current.driver; as driver) {
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.detail.driverBinding' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <code class="shipping-provider-detail__code" [attr.title]="driver.binding">
+                        <bdi dir="ltr">{{ driver.binding }}</bdi>
+                      </code>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.detail.driverRegistered' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <app-status-chip
+                        [value]="driver.bound ? 1 : 0"
+                        [labelMap]="booleanLabels()"
+                        [variant]="capabilityVariant(driver.bound)"
+                      />
+                      @if (!driver.bound) {
+                        <span
+                          class="shipping-provider-detail__note shipping-provider-detail__attention"
+                        >
+                          <app-bidi-translate
+                            key="shippingProviders.detail.driverFallback"
+                            [params]="{ driver: driver.default }"
                           />
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.columns.supportsTracking' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <app-status-chip
-                            [value]="current.supports_tracking"
-                            [labelMap]="booleanLabels()"
-                            [variant]="capabilityVariant(current.supports_tracking)"
-                          />
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.vendorLabelPurchase' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{
-                            count(current.vendor_label_purchase_tenants_count)
-                          }}</bdi>
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
-                </div>
-
-                <!--
-              Integration. The webhook address is PUBLIC, unauthenticated and
-              POST-only — it is not a secret, and it is not clickable either:
-              a GET from the browser would only 405. Rendered as plain,
-              LTR-isolated text so an Arabic layout cannot reorder the path.
-            -->
-                <div class="shipping-provider-detail__grid-item app-detail-main-stack">
-                  <app-info-card [title]="'shippingProviders.detail.integration' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.webhookUrl' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr" class="shipping-provider-detail__endpoint">{{
-                            current.webhook_url ?? emptyValue()
-                          }}</bdi>
-                          <span class="shipping-provider-detail__note">
-                            {{ 'shippingProviders.detail.webhookUrlNote' | translate }}
-                          </span>
-                        </dd>
-                      </div>
-                      @if (current.driver; as driver) {
-                        <div>
-                          <dt class="fw-semibold">
-                            {{ 'shippingProviders.detail.driverBinding' | translate }}
-                          </dt>
-                          <dd class="gray-color">
-                            <code class="shipping-provider-detail__code">
-                              <bdi dir="ltr">{{ driver.binding }}</bdi>
-                            </code>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt class="fw-semibold">
-                            {{ 'shippingProviders.detail.driverRegistered' | translate }}
-                          </dt>
-                          <dd class="gray-color">
-                            <app-status-chip
-                              [value]="driver.bound ? 1 : 0"
-                              [labelMap]="booleanLabels()"
-                              [variant]="capabilityVariant(driver.bound)"
-                            />
-                            @if (!driver.bound) {
-                              <span class="shipping-provider-detail__note">
-                                <app-bidi-translate
-                                  key="shippingProviders.detail.driverFallback"
-                                  [params]="{ driver: driver.default }"
-                                />
-                              </span>
-                            }
-                          </dd>
-                        </div>
+                        </span>
                       }
-                    </ng-container>
-                  </app-info-card>
+                    </dd>
+                  </div>
+                }
+              </ng-container> </app-info-card
+            ><app-info-card [title]="'shippingProviders.detail.activity' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'shippingProviders.detail.rateQuotesRecorded' | translate }}</dt>
+                  <dd>{{ count(current.rate_quotes_count) }}</dd>
                 </div>
-
-                <div class="shipping-provider-detail__grid-item app-detail-main-stack">
-                  <app-info-card [title]="'shippingProviders.detail.adoption' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.tenantsEnabled' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ count(current.tenant_bindings_count) }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.tenantsActive' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ count(current.active_tenant_bindings_count) }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.tenantsCredentialed' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{
-                            count(current.credentialed_tenant_bindings_count)
-                          }}</bdi>
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
+                <div>
+                  <dt>{{ 'shippingProviders.detail.activeRateQuotes' | translate }}</dt>
+                  <dd>{{ count(current.active_rate_quotes_count) }}</dd>
                 </div>
-
-                <div class="shipping-provider-detail__grid-item app-detail-main-stack">
-                  <app-info-card [title]="'shippingProviders.detail.usage' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.labelsIssued' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ count(current.labels_count) }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.lastLabelAt' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr"
-                            ><app-relative-date
-                              [value]="current.last_label_at"
-                              [empty]="emptyValue()"
-                          /></bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.rateQuotesRecorded' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ count(current.rate_quotes_count) }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.activeRateQuotes' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ count(current.active_rate_quotes_count) }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'shippingProviders.detail.lastRateQuoteAt' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr"
-                            ><app-relative-date
-                              [value]="current.last_rate_quote_at"
-                              [empty]="emptyValue()"
-                          /></bdi>
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
-                </div>
-
-                <div class="shipping-provider-detail__grid-item app-detail-main-stack"></div>
-              </div>
-
-              <!--
-            Labelled shipments only: `shipments` has no provider_id, so the
-            only provider→shipment path is through shipment_labels. The copy
-            says "labelled through this provider" for exactly that reason.
-          -->
+                @if (current.last_label_at) {
+                  <div>
+                    <dt>{{ 'shippingProviders.detail.lastLabelAt' | translate }}</dt>
+                    <dd><app-relative-date [value]="current.last_label_at" /></dd>
+                  </div>
+                }
+                @if (current.last_rate_quote_at) {
+                  <div>
+                    <dt>{{ 'shippingProviders.detail.lastRateQuoteAt' | translate }}</dt>
+                    <dd><app-relative-date [value]="current.last_rate_quote_at" /></dd>
+                  </div>
+                }
+              </ng-container>
+              @if (recentLabels().length || recentRateQuotes().length) {
+                @if (recentLabels().length) {
+                  <h3 class="shipping-provider-detail__activity-title">
+                    {{ 'shippingProviders.detail.labels.title' | translate }}
+                  </h3>
+                  <ng-container *ngTemplateOutlet="labelsContent" />
+                }
+                @if (recentRateQuotes().length) {
+                  <h3 class="shipping-provider-detail__activity-title">
+                    {{ 'shippingProviders.detail.rateQuotes.title' | translate }}
+                  </h3>
+                  <ng-container *ngTemplateOutlet="rateQuotesContent" />
+                }
+              } @else {
+                <p class="shipping-provider-detail__hint">
+                  {{ 'shippingProviders.detail.noActivity' | translate }}
+                </p>
+              }
+            </app-info-card>
+            @if ((current.shipments_count ?? 0) > 0) {
               <app-info-card
-                class="shipping-provider-detail__breakdown"
                 [title]="'shippingProviders.detail.shipmentBreakdown.title' | translate"
               >
-                @if ((current.shipments_count ?? 0) > 0) {
-                  <ng-container infoCardRow>
-                    @for (row of shipmentBreakdown(); track row.status) {
-                      <div>
-                        <dt class="fw-semibold">{{ shipmentStatusLabel(row.status) }}</dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ row.count }}</bdi>
-                        </dd>
-                      </div>
-                    }
-                  </ng-container>
-                } @else {
-                  <app-empty-state
-                    icon="ri-truck-line"
-                    [title]="'shippingProviders.detail.shipmentBreakdown.empty.title' | translate"
-                    [description]="
-                      'shippingProviders.detail.shipmentBreakdown.empty.description' | translate
-                    "
-                  />
-                }
-              </app-info-card>
-
-              @if ((current.shipments_count ?? 0) > 0) {
+                <ng-container infoCardRow>
+                  @for (row of shipmentBreakdown(); track row.status) {
+                    <div>
+                      <dt>{{ shipmentStatusLabel(row.status) }}</dt>
+                      <dd>{{ row.count }}</dd>
+                    </div>
+                  }
+                </ng-container>
                 <p class="shipping-provider-detail__hint">
                   <app-bidi-translate
                     key="shippingProviders.detail.shipmentBreakdown.hint"
                     [params]="{ count: current.shipments_count ?? 0 }"
                   />
                 </p>
-              }
-
+              </app-info-card>
+            }
+            @if (tenantBindings().length) {
               <app-shipping-provider-tenants-summary [bindings]="tenantBindings()" />
-            </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-info-card [title]="'shippingProviders.detail.audit' | translate">
+            }
+          </main>
+          <aside>
+            <app-info-card [title]="'shippingProviders.detail.adoption' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'shippingProviders.detail.tenantsActive' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ count(current.active_tenant_bindings_count) }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'shippingProviders.detail.tenantsCredentialed' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ count(current.credentialed_tenant_bindings_count) }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'shippingProviders.detail.vendorLabelPurchase' | translate }}</dt>
+                  <dd>{{ count(current.vendor_label_purchase_tenants_count) }}</dd>
+                </div></ng-container
+              > </app-info-card
+            ><app-info-card [title]="'shippingProviders.detail.audit' | translate">
               <ng-container infoCardRow>
                 <div>
                   <dt class="fw-semibold">

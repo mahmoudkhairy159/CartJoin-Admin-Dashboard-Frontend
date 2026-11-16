@@ -35,6 +35,8 @@ import { MatCardModule } from '@angular/material/card';
     }
     mat-card-header {
       gap: 16px;
+      margin-block-end: 16px;
+      padding: 0;
       align-items: center;
       justify-content: space-between;
     }

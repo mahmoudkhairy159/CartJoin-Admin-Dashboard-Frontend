@@ -38,7 +38,7 @@ export interface TranslatableInputField {
   template: `
     <div class="translatable-input" [formGroup]="form()">
       <mat-tab-group
-        class="translatable-input__tabs"
+        class="translatable-input__tabs app-language-tabs"
         mat-stretch-tabs="false"
         mat-align-tabs="start"
         animationDuration="0ms"
@@ -105,31 +105,6 @@ export interface TranslatableInputField {
       display: block;
     }
 
-    /* Matches the tab treatment in settings-form so every tabbed surface in
-       the dashboard reads the same. */
-    .translatable-input__tabs ::ng-deep .mat-mdc-tab-header {
-      border-bottom: 1px solid var(--appBorderColor);
-    }
-
-    .translatable-input__tabs ::ng-deep .mat-mdc-tab {
-      min-width: auto;
-      padding: 0 16px;
-    }
-
-    .translatable-input__tabs ::ng-deep .mdc-tab__text-label {
-      color: var(--paragraphColor);
-      font-weight: 500;
-    }
-
-    .translatable-input__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
-      color: var(--blackColor);
-    }
-
-    .translatable-input__tabs ::ng-deep .mdc-tab-indicator__content--underline {
-      border-color: var(--blackColor);
-      border-width: 2px;
-    }
-
     .translatable-input__tab-label {
       display: inline-flex;
       align-items: center;
@@ -162,25 +137,6 @@ export interface TranslatableInputField {
     :host-context(body.dark-theme) .translatable-input__panel {
       background-color: var(--appSurfaceColor);
       border-color: var(--appBorderColor);
-    }
-
-    :host-context(body.dark-theme) .translatable-input__tabs ::ng-deep .mat-mdc-tab-header {
-      border-color: var(--appBorderColor);
-    }
-
-    :host-context(body.dark-theme)
-      .translatable-input__tabs
-      ::ng-deep
-      .mdc-tab--active
-      .mdc-tab__text-label {
-      color: var(--whiteColor);
-    }
-
-    :host-context(body.dark-theme)
-      .translatable-input__tabs
-      ::ng-deep
-      .mdc-tab-indicator__content--underline {
-      border-color: var(--whiteColor);
     }
   `,
 })

@@ -71,7 +71,7 @@ export function auditTypeLabel(i18n: I18nService, type: string | null | undefine
 }
 
 /**
- * "Kind #id" — the best label the payload supports, because the resource
+ * Quiet ID fallback — the best label the payload supports, because the resource
  * serializes the morph columns only and embeds no name for either side.
  */
 export function auditTypeWithId(
@@ -83,7 +83,7 @@ export function auditTypeWithId(
     return i18n.instant('auditLogs.entityTypes.none');
   }
   const label = auditTypeLabel(i18n, type);
-  return id === null || id === undefined ? label : `${label} #${id}`;
+  return id === null || id === undefined ? label : `#${id}`;
 }
 
 /**
@@ -91,8 +91,9 @@ export function auditTypeWithId(
  * logger writes the event name into it, so a blank-after-trim value still
  * degrades to the event and finally to a neutral dash.
  */
-export function auditDescriptionText(i18n: I18nService, row: AuditLog): string {
-  return row.description?.trim() || row.event?.trim() || i18n.instant('auditLogs.emptyValue');
+export function auditDescriptionText(_i18n: I18nService, row: AuditLog): string {
+  const description = row.description?.trim();
+  return description && description !== row.event?.trim() ? description : '';
 }
 
 /**
@@ -132,4 +133,19 @@ function humanizeBasename(basename: string | null): string {
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Event names verified in the tenancy service and the conventional model audit events. */
+export function auditEventLabel(i18n: I18nService, event: string | null | undefined): string {
+  if (!event?.trim()) return i18n.instant('auditLogs.emptyValue');
+  const key = `auditLogs.events.${event.trim().replace(/[.-]/g, '_')}`;
+  const translated = i18n.instant(key);
+  if (translated !== key) return translated;
+  const words = event
+    .trim()
+    .split('.')
+    .pop()!
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

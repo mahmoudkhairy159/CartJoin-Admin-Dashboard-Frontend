@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { WebhookDelivery } from '@domain/models/webhook.model';
@@ -80,7 +80,19 @@ describe('WebhookDeliveryListComponent', () => {
     const host = await render([deliveryRow()], { page: '1', tenantWebhookId: '12' });
 
     expect(api.listDeliveries.mock.calls[0]![0].tenantWebhookId).toBe('12');
-    expect(host.querySelector('[data-testid="webhook-deliveries-scope"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="webhook-deliveries-scope"]')).toBeNull();
+    const chip = host.querySelector<HTMLButtonElement>(
+      '.filter-bar__chip[title="hooks.acme.test/order-placed"]',
+    );
+    expect(chip).not.toBeNull();
+    expect(host.querySelector('.filter-bar__count')).toBeNull();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    chip!.click();
+    fixture.detectChanges();
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: expect.objectContaining({ tenantWebhookId: null }) }),
+    );
   });
 
   /**

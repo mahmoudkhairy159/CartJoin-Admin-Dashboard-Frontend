@@ -1,3 +1,5 @@
+import { DefinitionListComponent } from '@shared/components/definition-list/definition-list.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
@@ -30,7 +32,6 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { STOREFRONT_SETTINGS_PERMISSIONS } from '../../storefront-settings.permissions';
 import { StorefrontSettingsApiService } from '../../services/storefront-settings-api.service';
 import {
@@ -106,7 +107,8 @@ export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'error'
     JsonViewerComponent,
     LoadingBlockComponent,
     StatusChipComponent,
-    LocalDateTimePipe,
+    DefinitionListComponent,
+    RelativeDateComponent,
   ],
   templateUrl: './storefront-settings-viewer.component.html',
   styleUrl: './storefront-settings-viewer.component.scss',
@@ -160,6 +162,41 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
   readonly tenantPlaceholder = translatedComputed(() =>
     this.i18n.instant('storefrontSettings.tenant.placeholder'),
   );
+  readonly socialLinks = computed(() => {
+    const links = this.settings()?.social_links;
+    if (!links || typeof links !== 'object' || Array.isArray(links)) return [];
+    return Object.entries(links)
+      .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+      .map(([platform, url]) => ({
+        platform,
+        url,
+        href: /^https?:\/\//i.test(url) ? safeAssetUrl(url) : null,
+      }));
+  });
+  readonly hasSocialData = computed(() => {
+    const links = this.settings()?.social_links;
+    return links != null && (typeof links !== 'object' || Object.keys(links).length > 0);
+  });
+  readonly homeSections = computed(() => {
+    const config = this.settings()?.home_config;
+    if (
+      !config ||
+      typeof config !== 'object' ||
+      !('sections' in config) ||
+      !Array.isArray(config.sections)
+    )
+      return [];
+    return config.sections;
+  });
+  readonly hasHomeConfig = computed(() => {
+    const config = this.settings()?.home_config;
+    return (
+      config != null &&
+      typeof config === 'object' &&
+      Object.keys(config).some((key) => key !== 'sections' || this.homeSections().length > 0)
+    );
+  });
+
   readonly socialLinksTitle = translatedComputed(() =>
     this.i18n.instant('storefrontSettings.sections.socialLinks'),
   );

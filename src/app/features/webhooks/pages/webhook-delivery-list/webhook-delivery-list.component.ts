@@ -1,5 +1,4 @@
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,7 +26,10 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { FilterBarQuery } from '@shared/components/filter-bar/filter-bar.component';
+import {
+  FilterBarComponent,
+  FilterBarQuery,
+} from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { PathCellComponent } from '@shared/components/path-cell/path-cell.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -73,7 +75,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ActionButtonComponent,
-    BidiTranslateComponent,
+    FilterBarComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -161,6 +163,22 @@ export class WebhookDeliveryListComponent implements OnInit {
 
   /** The webhook id currently narrowing the queue, if any. */
   readonly scopedWebhookId = computed(() => this.query().tenantWebhookId);
+
+  readonly scopeChipLabels = translatedComputed((): Readonly<Record<string, string>> => {
+    const id = this.scopedWebhookId();
+    if (!id) return {};
+    const url = this.page()?.items.find((row) => row.webhook_id === Number(id))?.webhook_url;
+    let label = this.i18n.instant('webhooks.deliveries.list.webhookScope', { id });
+    if (url) {
+      try {
+        const endpoint = new URL(url);
+        label = endpoint.host + endpoint.pathname;
+      } catch {
+        label = url;
+      }
+    }
+    return { tenantWebhookId: label };
+  });
 
   statusVariant = webhookDeliveryStatusVariant;
   shortId = shortDeliveryId;

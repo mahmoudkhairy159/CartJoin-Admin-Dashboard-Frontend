@@ -56,7 +56,7 @@ describe('ShippingProviderDetailComponent', () => {
     ]);
   });
 
-  it('renders code, name, status and both capability flags', () => {
+  it('renders the name, code and only supported capability chips', () => {
     fixture = TestBed.createComponent(ShippingProviderDetailComponent);
     fixture.detectChanges();
 
@@ -64,7 +64,8 @@ describe('ShippingProviderDetailComponent', () => {
     expect(rendered).toContain('manual');
     expect(rendered).toContain('Manual carrier');
     expect(rendered).toContain('shippingProviders.status.active');
-    expect(rendered).toContain('shippingProviders.boolean.yes');
+    expect(rendered).toContain('shippingProviders.capabilities.labels');
+    expect(rendered).not.toContain('shippingProviders.capabilities.tracking');
     expect(rendered).toContain('shippingProviders.boolean.no');
   });
 
@@ -82,15 +83,17 @@ describe('ShippingProviderDetailComponent', () => {
     expect(query('app-related-list')).toBeNull();
   });
 
-  it('renders the KPI tiles from the detail aggregates', () => {
+  it('renders aggregates once in the summary and activity definitions', () => {
     fixture = TestBed.createComponent(ShippingProviderDetailComponent);
     fixture.detectChanges();
 
     const rendered = text();
-    expect(rendered).toContain('shippingProviders.detail.kpis.tenants');
-    expect(rendered).toContain('shippingProviders.detail.kpis.labels');
-    expect(rendered).toContain('shippingProviders.detail.kpis.rateQuotes');
+    expect(rendered).toContain('shippingProviders.detail.tenantsEnabled');
+    expect(rendered).toContain('shippingProviders.detail.labelsIssued');
+    expect(rendered).toContain('shippingProviders.detail.rateQuotesRecorded');
     expect(rendered).toContain('shippingProviders.detail.kpis.lastUsed');
+    expect(query('app-stat-card')).toBeNull();
+    expect(rendered.split('shippingProviders.detail.labelsIssued').length - 1).toBe(1);
   });
 
   /**
@@ -130,11 +133,14 @@ describe('ShippingProviderDetailComponent', () => {
     expect(rows.find((row) => row.status === 1)?.count).toBe(0);
   });
 
-  it('shows an empty state for a provider that has never labelled a shipment', () => {
+  it('shows a single quiet line for a provider with no activity', () => {
     api.show.mockReturnValue(
       of(
         providerRow({
           shipments_count: 0,
+          recent_labels: [],
+          recent_rate_quotes: [],
+          tenant_bindings: [],
           shipment_status_breakdown: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '7': 0 },
         }),
       ),
@@ -142,7 +148,8 @@ describe('ShippingProviderDetailComponent', () => {
     fixture = TestBed.createComponent(ShippingProviderDetailComponent);
     fixture.detectChanges();
 
-    expect(text()).toContain('shippingProviders.detail.shipmentBreakdown.empty.title');
+    expect(text()).toContain('shippingProviders.detail.noActivity');
+    expect(query('app-empty-state')).toBeNull();
   });
 
   /**

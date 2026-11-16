@@ -2,7 +2,15 @@
   <header class="storefront-settings__header">
     <div>
       <h1 class="mb-0">{{ 'storefrontSettings.title' | translate }}</h1>
-      <p class="gray-color mb-0">{{ 'storefrontSettings.viewer.description' | translate }}</p>
+      @if (status() === 'ready') {
+        @if (selectedTenant(); as tenant) {
+          <p class="storefront-settings__scope" data-testid="storefront-scope">
+            <app-entity-link type="tenant" [id]="tenant.id"
+              ><bdi>{{ tenant.name }}</bdi></app-entity-link
+            >
+          </p>
+        }
+      }
     </div>
     <app-status-chip
       data-testid="storefront-readonly"
@@ -36,25 +44,6 @@
         </p>
       }
     </div>
-    <!-- The API omits tenant_id, so the tenant link comes from the resolved picker option. -->
-    @if (status() === 'ready') {
-      @if (settings(); as record) {
-        <div class="storefront-settings__metadata">
-          <p class="mb-0">
-            <strong>{{ 'storefrontSettings.fields.updatedAt' | translate }}</strong>
-            <bdi>{{ record.updated_at | localDateTime: 'medium' }}</bdi>
-          </p>
-          @if (selectedTenant(); as tenant) {
-            <p class="storefront-settings__scope" data-testid="storefront-scope">
-              {{ 'storefrontSettings.viewer.scope' | translate }}
-              <app-entity-link type="tenant" [id]="tenant.id">
-                <bdi dir="auto">{{ tenant.name }}</bdi>
-              </app-entity-link>
-            </p>
-          }
-        </div>
-      }
-    }
   </div>
 </section>
 
@@ -125,224 +114,263 @@
             {{ 'storefrontSettings.viewer.upsertHint' | translate }}
           </app-alert>
         }
-
-        <section class="storefront-settings__card">
-          <h2 class="storefront-settings__section-title">
-            <i class="ri-megaphone-line" aria-hidden="true"></i>
-            {{ 'storefrontSettings.sections.announcement' | translate }}
-          </h2>
-          <dl class="tagus-dl storefront-settings__rows">
-            <div>
-              <dt class="fw-semibold">
-                {{ 'storefrontSettings.fields.announcementBarEnabled' | translate }}
-              </dt>
-              <dd>
-                <app-status-chip
-                  data-testid="storefront-announcement-enabled"
-                  [variant]="record.announcement_bar_enabled ? 'success' : 'muted'"
-                  [value]="
-                    (record.announcement_bar_enabled
-                      ? 'storefrontSettings.values.enabled'
-                      : 'storefrontSettings.values.disabled'
-                    ) | translate
-                  "
-                />
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">
-                {{ 'storefrontSettings.fields.announcementBarText' | translate }}
-              </dt>
-              <dd class="gray-color">
-                <bdi dir="auto">{{
-                  record.announcement_bar_text || ('storefrontSettings.emptyValue' | translate)
-                }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">
-                {{ 'storefrontSettings.fields.announcementBarUrl' | translate }}
-              </dt>
-              <dd class="gray-color">
-                <bdi dir="ltr">{{
-                  record.announcement_bar_url || ('storefrontSettings.emptyValue' | translate)
-                }}</bdi>
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        <section class="storefront-settings__card">
-          <h2 class="storefront-settings__section-title">
-            <i class="ri-shield-check-line" aria-hidden="true"></i>
-            {{ 'storefrontSettings.sections.availability' | translate }}
-          </h2>
-          <dl class="tagus-dl storefront-settings__rows">
-            <div>
-              <dt class="fw-semibold">
-                {{ 'storefrontSettings.fields.maintenanceMode' | translate }}
-              </dt>
-              <dd>
-                <app-status-chip
-                  data-testid="storefront-maintenance-mode"
-                  [variant]="record.maintenance_mode ? 'warning' : 'muted'"
-                  [value]="
-                    (record.maintenance_mode
-                      ? 'storefrontSettings.values.on'
-                      : 'storefrontSettings.values.off'
-                    ) | translate
-                  "
-                />
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">
-                {{ 'storefrontSettings.fields.maintenanceMessage' | translate }}
-              </dt>
-              <dd class="gray-color">
-                <bdi dir="auto">{{
-                  record.maintenance_message || ('storefrontSettings.emptyValue' | translate)
-                }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">
-                {{ 'storefrontSettings.fields.cookieConsentEnabled' | translate }}
-              </dt>
-              <dd>
-                <app-status-chip
-                  data-testid="storefront-cookie-consent"
-                  [variant]="record.cookie_consent_enabled ? 'success' : 'muted'"
-                  [value]="
-                    (record.cookie_consent_enabled
-                      ? 'storefrontSettings.values.enabled'
-                      : 'storefrontSettings.values.disabled'
-                    ) | translate
-                  "
-                />
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">
-                {{ 'storefrontSettings.fields.footerCopyrightText' | translate }}
-              </dt>
-              <dd class="gray-color">
-                <bdi dir="auto">{{
-                  record.footer_copyright_text || ('storefrontSettings.emptyValue' | translate)
-                }}</bdi>
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        <!--
-            Assets. `src` is bound only to an http(s) or same-origin value that
-            `safeAssetUrl()` cleared; a `javascript:`/`data:` value renders the
-            unavailable fallback and its raw text, never an image and never a
-            link. The raw value is always shown as LTR-isolated text so a URL
-            with Arabic path segments stays readable and copyable.
-          -->
-        <section class="storefront-settings__card storefront-settings__wide">
-          <h2 class="storefront-settings__section-title">
-            <i class="ri-image-line" aria-hidden="true"></i>
-            {{ 'storefrontSettings.sections.branding' | translate }}
-          </h2>
-          <div class="storefront-settings__assets">
-            @for (key of assetKeys; track key) {
-              <figure
-                class="storefront-settings__asset"
-                [attr.data-testid]="'storefront-asset-' + key"
-              >
-                <div class="storefront-settings__asset-frame">
-                  @if (assetUrl(key); as source) {
-                    <img
-                      [src]="source"
-                      [alt]="'storefrontSettings.assets.' + key + '.alt' | translate"
-                      loading="lazy"
-                      (error)="onAssetLoadError(key)"
+        <div class="app-detail-columns">
+          <main>
+            <section class="storefront-settings__card">
+              <h2 class="storefront-settings__section-title">
+                {{ 'storefrontSettings.sections.announcement' | translate }}
+              </h2>
+              <app-definition-list class="storefront-settings__rows">
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'storefrontSettings.fields.status' | translate }}
+                  </dt>
+                  <dd>
+                    <app-status-chip
+                      data-testid="storefront-announcement-enabled"
+                      [variant]="record.announcement_bar_enabled ? 'success' : 'muted'"
+                      [value]="
+                        (record.announcement_bar_enabled
+                          ? 'storefrontSettings.values.enabled'
+                          : 'storefrontSettings.values.disabled'
+                        ) | translate
+                      "
                     />
-                  } @else {
-                    <span
-                      class="storefront-settings__asset-fallback"
-                      [attr.data-testid]="'storefront-asset-fallback-' + key"
-                    >
-                      <i class="ri-image-line" aria-hidden="true"></i>
-                      <span>{{ 'storefrontSettings.assets.unavailable' | translate }}</span>
-                    </span>
-                  }
+                  </dd>
                 </div>
-                <figcaption>
-                  <span class="fw-semibold">{{
-                    'storefrontSettings.assets.' + key + '.label' | translate
-                  }}</span>
-                  @if (rawAssetValue(key); as raw) {
-                    @if (assetUrl(key); as href) {
-                      <a
-                        class="storefront-settings__asset-url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        [href]="href"
-                        ><bdi dir="ltr">{{ raw }}</bdi></a
-                      >
-                    } @else {
-                      <bdi class="storefront-settings__asset-url gray-color" dir="ltr">{{
-                        raw
-                      }}</bdi>
-                    }
-                  } @else {
-                    <span class="gray-color">{{
-                      'storefrontSettings.emptyValue' | translate
-                    }}</span>
-                  }
-                </figcaption>
-              </figure>
-            }
-          </div>
-        </section>
-
-        <section class="storefront-settings__card storefront-settings__wide">
-          <h2 class="storefront-settings__section-title">
-            <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-            {{ 'storefrontSettings.sections.advanced' | translate }}
-          </h2>
-          <div class="storefront-settings__advanced">
-            <details class="storefront-settings__disclosure">
-              <summary>
-                {{ 'storefrontSettings.sections.customCss' | translate }}
-                <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
-              </summary>
-              <div class="storefront-settings__disclosure-content">
-                <p class="gray-color storefront-settings__note">
-                  {{ 'storefrontSettings.customCss.note' | translate }}
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'storefrontSettings.fields.announcementBarText' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi dir="auto">{{
+                      record.announcement_bar_text || ('storefrontSettings.emptyValue' | translate)
+                    }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'storefrontSettings.fields.announcementBarUrl' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{
+                      record.announcement_bar_url || ('storefrontSettings.emptyValue' | translate)
+                    }}</bdi>
+                  </dd>
+                </div>
+              </app-definition-list>
+            </section>
+            <section class="storefront-settings__card">
+              <h2 class="storefront-settings__section-title">
+                {{ 'storefrontSettings.sections.availability' | translate }}
+              </h2>
+              <app-definition-list class="storefront-settings__rows">
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'storefrontSettings.fields.maintenanceMode' | translate }}
+                  </dt>
+                  <dd>
+                    <app-status-chip
+                      data-testid="storefront-maintenance-mode"
+                      [variant]="record.maintenance_mode ? 'warning' : 'muted'"
+                      [value]="
+                        (record.maintenance_mode
+                          ? 'storefrontSettings.values.on'
+                          : 'storefrontSettings.values.off'
+                        ) | translate
+                      "
+                    />
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'storefrontSettings.fields.maintenanceMessage' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi dir="auto">{{
+                      record.maintenance_message || ('storefrontSettings.emptyValue' | translate)
+                    }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'storefrontSettings.fields.cookieConsentEnabled' | translate }}
+                  </dt>
+                  <dd>
+                    <app-status-chip
+                      data-testid="storefront-cookie-consent"
+                      [variant]="record.cookie_consent_enabled ? 'success' : 'muted'"
+                      [value]="
+                        (record.cookie_consent_enabled
+                          ? 'storefrontSettings.values.enabled'
+                          : 'storefrontSettings.values.disabled'
+                        ) | translate
+                      "
+                    />
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'storefrontSettings.fields.footerCopyrightText' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi dir="auto">{{
+                      record.footer_copyright_text || ('storefrontSettings.emptyValue' | translate)
+                    }}</bdi>
+                  </dd>
+                </div>
+              </app-definition-list>
+            </section>
+            <section class="storefront-settings__card" data-testid="storefront-home-config">
+              <h2 class="storefront-settings__section-title">{{ homeConfigTitle() }}</h2>
+              <div class="storefront-settings__content">
+                <p class="gray-color">
+                  {{
+                    (homeSections().length
+                      ? 'storefrontSettings.layout.sections'
+                      : 'storefrontSettings.layout.empty'
+                    ) | translate: { count: homeSections().length }
+                  }}
                 </p>
-                @if (record.custom_css) {
-                  <!-- Tenant CSS is displayed as inert text only. -->
-                  <pre
-                    class="storefront-settings__css"
-                    dir="ltr"
-                    data-testid="storefront-custom-css"
-                    >{{ record.custom_css }}</pre>
-                } @else {
-                  <p class="gray-color mb-0" data-testid="storefront-custom-css-empty">
-                    {{ 'storefrontSettings.customCss.empty' | translate }}
-                  </p>
+                @if (hasHomeConfig()) {
+                  <app-json-viewer
+                    [title]="'detailPresentation.technicalDetails' | translate"
+                    [data]="record.home_config"
+                  />
                 }
               </div>
-            </details>
-            <app-json-viewer
-              data-testid="storefront-social-links"
-              [title]="socialLinksTitle()"
-              [data]="record.social_links"
-              icon="ri-links-line"
-            />
-            <app-json-viewer
-              data-testid="storefront-home-config"
-              [title]="homeConfigTitle()"
-              [data]="record.home_config"
-              icon="ri-layout-line"
-            />
-          </div>
-        </section>
+            </section>
+            <section class="storefront-settings__card storefront-settings__content">
+              <details class="storefront-settings__disclosure">
+                <summary>
+                  {{ 'storefrontSettings.sections.customCss' | translate }}
+                  <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+                </summary>
+                <div class="storefront-settings__disclosure-content">
+                  <p class="gray-color storefront-settings__note">
+                    {{ 'storefrontSettings.customCss.note' | translate }}
+                  </p>
+                  @if (record.custom_css) {
+                    <!-- Tenant CSS is displayed as inert text only. -->
+                    <pre
+                      class="storefront-settings__css"
+                      dir="ltr"
+                      data-testid="storefront-custom-css"
+                      >{{ record.custom_css }}</pre>
+                  } @else {
+                    <p class="gray-color mb-0" data-testid="storefront-custom-css-empty">
+                      {{ 'storefrontSettings.customCss.empty' | translate }}
+                    </p>
+                  }
+                </div>
+              </details>
+            </section>
+          </main>
+          <aside>
+            <section class="storefront-settings__card">
+              <h2 class="storefront-settings__section-title">
+                {{ 'storefrontSettings.sections.branding' | translate }}
+              </h2>
+              <app-definition-list class="storefront-settings__rows">
+                @for (key of assetKeys; track key) {
+                  <div [attr.data-testid]="'storefront-asset-' + key">
+                    <dt>{{ 'storefrontSettings.assets.' + key + '.label' | translate }}</dt>
+                    <dd>
+                      @if (assetUrl(key); as source) {
+                        <a
+                          class="storefront-settings__asset-link"
+                          [href]="source"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <img
+                            class="storefront-settings__thumbnail"
+                            [src]="source"
+                            [alt]="'storefrontSettings.assets.' + key + '.alt' | translate"
+                            loading="lazy"
+                            (error)="onAssetLoadError(key)"
+                          />
+                          <bdi
+                            class="storefront-settings__asset-url"
+                            dir="ltr"
+                            [attr.title]="rawAssetValue(key)"
+                            >{{ rawAssetValue(key) }}</bdi
+                          >
+                        </a>
+                      } @else {
+                        <span
+                          class="gray-color"
+                          [attr.data-testid]="'storefront-asset-fallback-' + key"
+                          >{{
+                            (rawAssetValue(key)
+                              ? 'storefrontSettings.assets.unavailable'
+                              : 'storefrontSettings.assets.' + key + '.empty'
+                            ) | translate
+                          }}</span
+                        >
+                        @if (rawAssetValue(key); as raw) {
+                          <bdi
+                            class="storefront-settings__asset-url"
+                            dir="ltr"
+                            [attr.title]="raw"
+                            >{{ raw }}</bdi
+                          >
+                        }
+                      }
+                    </dd>
+                  </div>
+                }
+              </app-definition-list>
+            </section>
+            <section class="storefront-settings__card" data-testid="storefront-social-links">
+              <h2 class="storefront-settings__section-title">{{ socialLinksTitle() }}</h2>
+              <app-definition-list class="storefront-settings__rows">
+                @for (link of socialLinks(); track link.platform) {
+                  <div>
+                    <dt>
+                      <bdi>{{ link.platform }}</bdi>
+                    </dt>
+                    <dd>
+                      @if (link.href) {
+                        <a [href]="link.href" target="_blank" rel="noopener noreferrer"
+                          ><bdi dir="ltr">{{ link.url }}</bdi></a
+                        >
+                      } @else {
+                        <bdi dir="ltr">{{ link.url }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                }
+              </app-definition-list>
+              @if (!socialLinks().length) {
+                <div class="storefront-settings__content">
+                  @if (hasSocialData()) {
+                    <app-json-viewer
+                      [title]="socialLinksTitle()"
+                      [data]="record.social_links"
+                      [inlineFlat]="true"
+                      [initiallyExpanded]="true"
+                    />
+                  } @else {
+                    <p class="gray-color mb-0">
+                      {{ 'storefrontSettings.social.empty' | translate }}
+                    </p>
+                  }
+                </div>
+              }
+            </section>
+            <section class="storefront-settings__card">
+              <h2 class="storefront-settings__section-title">
+                {{ 'detailPresentation.record' | translate }}
+              </h2>
+              <app-definition-list class="storefront-settings__rows"
+                ><div>
+                  <dt>{{ 'storefrontSettings.fields.updatedAt' | translate }}</dt>
+                  <dd><app-relative-date [value]="record.updated_at" /></dd></div
+              ></app-definition-list>
+            </section>
+          </aside>
+        </div>
       </div>
     }
   }

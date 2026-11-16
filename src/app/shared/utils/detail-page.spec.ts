@@ -34,6 +34,7 @@ describe('createDetailPage', () => {
     expect(page.record()).toEqual({ id: 5, name: 'Acme' });
     expect(page.refreshing()).toBe(false);
     expect(page.errorMessage()).toBe('errors.generic');
+    expect(page.errorStatus()).toBeNull();
   });
 
   it('renders not-found for an invalid or missing route id without fetching', () => {
@@ -69,6 +70,7 @@ describe('createDetailPage', () => {
 
     expect(page.status()).toBe('not-found');
     expect(page.record()).toBeNull();
+    expect(page.errorStatus()).toBe(404);
   });
 
   it('maps any other failure on a first load to the error state with the backend message', () => {
@@ -79,6 +81,7 @@ describe('createDetailPage', () => {
 
     expect(page.status()).toBe('error');
     expect(page.errorMessage()).toBe('boom');
+    expect(page.errorStatus()).toBe(500);
 
     fetch.mockReturnValueOnce(throwError(() => ({ statusCode: 500, message: '' })));
     navigate({ id: '5' });

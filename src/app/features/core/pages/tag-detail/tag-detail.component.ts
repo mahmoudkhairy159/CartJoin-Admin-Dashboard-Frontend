@@ -68,6 +68,7 @@ export class TagDetailComponent {
   readonly status = this.detail.status;
   readonly refreshing = this.detail.refreshing;
   readonly errorMessage = this.detail.errorMessage;
+  readonly errorStatus = this.detail.errorStatus;
   readonly record = this.detail.record;
 
   reload(): void {

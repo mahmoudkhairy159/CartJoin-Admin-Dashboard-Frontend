@@ -50,6 +50,7 @@ export function createDetailPage<T extends { id: number }>(options: {
   readonly status: () => PageStatus;
   readonly refreshing: () => boolean;
   readonly errorMessage: () => string;
+  readonly errorStatus: () => number | null;
   readonly record: () => T | null;
   reload: () => void;
   /** Forces the not-found state, e.g. after a mutation 404s on a stale record. */
@@ -62,6 +63,7 @@ export function createDetailPage<T extends { id: number }>(options: {
   const status = signal<PageStatus>('loading');
   const refreshing = signal(false);
   const errorMessage = signal('errors.generic');
+  const errorStatus = signal<number | null>(null);
   const record = signal<T | null>(null);
   const reloadRequest = new Subject<void>();
   const destroyRef = inject(DestroyRef);
@@ -72,6 +74,7 @@ export function createDetailPage<T extends { id: number }>(options: {
   let generation = 0;
 
   function load(id: number) {
+    errorStatus.set(null);
     const gen = generation;
     const isRefresh = record()?.id === id;
     if (isRefresh) {
@@ -102,6 +105,7 @@ export function createDetailPage<T extends { id: number }>(options: {
           return of(undefined);
         }
         refreshing.set(false);
+        errorStatus.set(error.statusCode ?? null);
         if (notFoundOn.includes(error.statusCode)) {
           status.set('not-found');
           record.set(null);
@@ -122,6 +126,7 @@ export function createDetailPage<T extends { id: number }>(options: {
         const id = numericRouteId(params.get(paramName));
         if (id === null) {
           status.set('not-found');
+          errorStatus.set(null);
           refreshing.set(false);
           record.set(null);
           return EMPTY;
@@ -140,6 +145,7 @@ export function createDetailPage<T extends { id: number }>(options: {
     status: status.asReadonly(),
     refreshing: refreshing.asReadonly(),
     errorMessage: errorMessage.asReadonly(),
+    errorStatus: errorStatus.asReadonly(),
     record: record.asReadonly(),
     reload: () => reloadRequest.next(),
     markNotFound: () => {

@@ -264,34 +264,28 @@ body.dark-theme {
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 25px; /* Tagus blank-page / not-found composition: the glyph sits in a soft
-     tinted well so the placeholder has a focal point without an
-     illustration. */
+  padding: 48px 24px;
 
-  i {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background-color: var(--appNeutralSoftColor);
-    color: var(--heraBlueColor);
-    font-size: 1.75rem;
+  > i {
+    inline-size: 24px;
+    block-size: 24px;
+    background: transparent;
+    color: var(--appMutedTextColor);
+    font-size: 24px;
     line-height: 1;
   }
-
-  .app-inline-state__icon--danger {
-    background-color: var(--appNegativeSoftColor);
-    color: var(--appNegativeColor);
-  }
-
   h5 {
     margin: 0;
     color: var(--appHeadingColor);
+    font-family: var(--fontFamily);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
   }
-
   p {
-    max-width: 46ch;
+    max-inline-size: 48ch;
+    font-size: 14px;
+    line-height: 1.5;
   }
 } /*
  * Shared detail-screen vocabulary, composed from Tagus profile identity,

@@ -6,7 +6,11 @@
   [notFoundDescription]="'tags.detail.notFound.description' | translate"
   [notFoundActionLabel]="'tags.actions.backToList' | translate"
   [errorTitle]="'tags.detail.error.title' | translate"
-  [errorMessage]="errorMessage() | translate"
+  [errorMessage]="
+    errorStatus()
+      ? ('tags.detail.error.http' | translate: { status: errorStatus() })
+      : (errorMessage() | translate)
+  "
   [retryLabel]="'actions.retry' | translate"
   (retry)="reload()"
   (notFoundAction)="backToList()"

@@ -1368,3 +1368,33 @@ form,
     padding: 16px;
   }
 }
+
+// Settings screens share a stacked heading; a subtitle never overlaps its title.
+.app-settings-heading > div {
+  display: grid;
+  gap: 4px;
+  h5,
+  p {
+    margin: 0 !important;
+  }
+}
+.app-language-tabs {
+  .mat-mdc-tab-header {
+    border-block-end: 1px solid var(--appBorderColor);
+  }
+  .mat-mdc-tab {
+    min-inline-size: auto;
+    padding-inline: 16px;
+  }
+  .mdc-tab__text-label {
+    color: var(--appMutedTextColor);
+    font-weight: 500;
+  }
+  .mdc-tab--active .mdc-tab__text-label {
+    color: var(--appTextColor);
+  }
+  .mdc-tab-indicator__content--underline {
+    border-color: var(--appTextColor);
+    border-width: 2px;
+  }
+}

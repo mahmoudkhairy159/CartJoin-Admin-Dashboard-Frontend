@@ -44,6 +44,24 @@ describe('SettingsFormComponent', () => {
     expect(saves).toEqual([{ title_en: 'CartJoin Admin' }]);
   });
 
+  it('does not repeat the active section title and labels a field only once', () => {
+    fixture.componentRef.setInput('entries', [entry('limit', 'number', 10)]);
+    fixture.componentRef.setInput('sectionDescriptions', { general: 'Review the limits' });
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.settings-form__panel-title')).toBeNull();
+    expect(host.querySelector('.settings-form__section-description')?.textContent).toContain(
+      'Review the limits',
+    );
+    expect(host.querySelector('label[for="config-limit"]')).not.toBeNull();
+    expect(host.querySelector('mat-label')).toBeNull();
+    expect(host.querySelectorAll('.settings-form__actions button:disabled').length).toBe(2);
+    (component.form.get('limit') as unknown as FormControl).setValue(20);
+    component.form.get('limit')!.markAsDirty();
+    fixture.detectChanges();
+    expect(host.querySelectorAll('.settings-form__actions button:disabled').length).toBe(0);
+  });
+
   it('disables every control when read-only', () => {
     fixture.componentRef.setInput('entries', [entry('maintenance_mode', 'boolean', 1)]);
     fixture.componentRef.setInput('readOnly', true);

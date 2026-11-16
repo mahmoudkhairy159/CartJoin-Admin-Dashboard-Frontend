@@ -1,9 +1,10 @@
 .tax-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   justify-content: flex-end;
-  min-width: 0;
+  min-inline-size: 0;
+  align-items: flex-start;
 }
 
 .tax-list__actions {

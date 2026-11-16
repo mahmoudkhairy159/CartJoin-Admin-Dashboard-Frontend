@@ -2,7 +2,7 @@
   [title]="'auditLogs.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center audit-log-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start audit-log-list__toolbar">
     <app-filter-bar
       class="audit-log-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
@@ -73,7 +73,9 @@
 
           <ng-template appDataTableCell="event" let-row>
             @if (row.event) {
-              <app-status-chip [value]="eventLabel(row)" [variant]="eventVariant(row.event)" />
+              <span [attr.title]="row.event"
+                ><app-status-chip [value]="eventLabel(row)" [variant]="eventVariant(row.event)"
+              /></span>
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }
@@ -93,20 +95,40 @@
           <ng-template appDataTableCell="subject" let-row>
             @if (subjectDestination(row); as subjectType) {
               <app-entity-link [type]="subjectType" [id]="row.subject_id">
-                <bdi dir="auto">{{ subjectLabel(row) }}</bdi>
+                <bdi
+                  dir="auto"
+                  class="app-detail-reference muted-color"
+                  [attr.title]="subjectKind(row)"
+                  >{{ subjectLabel(row) }}</bdi
+                >
               </app-entity-link>
             } @else {
-              <bdi dir="auto">{{ subjectLabel(row) }}</bdi>
+              <bdi
+                dir="auto"
+                class="app-detail-reference muted-color"
+                [attr.title]="subjectKind(row)"
+                >{{ subjectLabel(row) }}</bdi
+              >
             }
           </ng-template>
 
           <ng-template appDataTableCell="causer" let-row>
             @if (causerDestination(row); as causerType) {
               <app-entity-link [type]="causerType" [id]="row.causer_id">
-                <bdi dir="auto">{{ causerLabel(row) }}</bdi>
+                <bdi
+                  dir="auto"
+                  class="app-detail-reference muted-color"
+                  [attr.title]="causerKind(row)"
+                  >{{ causerLabel(row) }}</bdi
+                >
               </app-entity-link>
             } @else {
-              <bdi dir="auto">{{ causerLabel(row) }}</bdi>
+              <bdi
+                dir="auto"
+                class="app-detail-reference muted-color"
+                [attr.title]="causerKind(row)"
+                >{{ causerLabel(row) }}</bdi
+              >
             }
           </ng-template>
 

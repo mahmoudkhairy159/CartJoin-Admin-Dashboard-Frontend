@@ -4,9 +4,10 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { auditDescriptionText, auditTypeWithId } from '../audit-log-display.util';
+import { auditEventLabel, auditDescriptionText, auditTypeWithId } from '../audit-log-display.util';
 
 export {
+  auditEventLabel,
   auditDescriptionText,
   auditEventVariant,
   auditTypeDestination,
@@ -43,7 +44,7 @@ export function auditLogColumns(
     {
       key: 'event',
       header: i18n.instant('auditLogs.columns.event'),
-      cell: (row) => row.event?.trim() || dash,
+      cell: (row) => auditEventLabel(i18n, row.event),
     },
     {
       key: 'description',

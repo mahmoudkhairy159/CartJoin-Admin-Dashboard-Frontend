@@ -180,6 +180,30 @@ describe('StorefrontSettingsViewerComponent', () => {
     });
   });
 
+  it('lists social URLs and uses quiet missing-asset and empty-layout text', async () => {
+    await configure({
+      settings: storefrontSettings({
+        social_links: { instagram: 'https://instagram.example/shop' },
+        home_config: { sections: [] },
+      }),
+    });
+    selectTenant(tenants[0]!);
+    const element = host();
+    expect(
+      element.querySelector('[data-testid="storefront-social-links"] a')?.getAttribute('href'),
+    ).toBe('https://instagram.example/shop');
+    expect(element.querySelector('[data-testid="storefront-social-links"]')?.textContent).toContain(
+      'instagram',
+    );
+    expect(element.querySelector('[data-testid="storefront-home-config"]')?.textContent).toContain(
+      'storefrontSettings.layout.empty',
+    );
+    expect(
+      element.querySelector('[data-testid="storefront-asset-logo_url"]')?.textContent,
+    ).toContain('storefrontSettings.assets.logo_url.empty');
+    expect(element.querySelector('[data-testid="storefront-asset-logo_url"] img')).toBeNull();
+  });
+
   describe('custom_css', () => {
     /** A hostile stylesheet: escape attempts for <style>, </pre> and a URL sink. */
     const hostileCss = [

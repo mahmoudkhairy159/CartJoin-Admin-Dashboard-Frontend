@@ -3411,7 +3411,8 @@
     },
     "detail": {
       "error": {
-        "title": "Unable to load tag"
+        "title": "Unable to load tag",
+        "http": "Could not load this tag (HTTP {{status}}). Try again."
       },
       "identity": "Tag details",
       "loading": "Loading tag",
@@ -3519,10 +3520,10 @@
     "filters": {
       "code": "Code",
       "codePlaceholder": "#FF5733",
-      "searchHint": "Matches color names",
+      "searchHint": "Matches titles; code has its own filter",
       "title": "Title",
       "titlePlaceholder": "Sunset orange",
-      "titleSearch": "Search title",
+      "titleSearch": "Search",
       "searchTooltip": "The main search is sent to the title filter; code has its own filter"
     },
     "form": {
@@ -5543,7 +5544,9 @@
       "tabs": {
         "labels": "Recent labels",
         "rateQuotes": "Recent rate quotes"
-      }
+      },
+      "activity": "Activity",
+      "noActivity": "No labels or rate quotes yet."
     },
     "form": {
       "createTitle": "Create shipping provider",
@@ -5595,6 +5598,10 @@
       "tenantId": "Tenant ID",
       "title": "Tenant activations",
       "updatedAt": "Updated at"
+    },
+    "capabilities": {
+      "labels": "Labels",
+      "tracking": "Tracking"
     }
   },
   "inventoryBalances": {
@@ -7103,7 +7110,7 @@
     "detail": {
       "title": "Audit entry",
       "loading": "Loading audit entry",
-      "summary": "Entry summary",
+      "summary": "Entry",
       "properties": "Recorded properties",
       "propertiesToggle": "Properties",
       "notFound": {
@@ -7116,6 +7123,17 @@
     },
     "actions": {
       "backToList": "Back to audit logs"
+    },
+    "events": {
+      "created": "Created",
+      "updated": "Updated",
+      "deleted": "Deleted",
+      "restored": "Restored",
+      "force_deleted": "Permanently deleted",
+      "tenancy_central_access_started": "Central access started",
+      "tenancy_central_access_ended": "Central access ended",
+      "tenancy_act_as_started": "Tenant session started",
+      "tenancy_act_as_ended": "Tenant session ended"
     }
   },
   "jobs": {
@@ -7870,7 +7888,7 @@
         "viewDelivery": "View delivery",
         "viewDeliveryFor": "View delivery {{id}}",
         "scopedToWebhook": "Showing deliveries for webhook #{{id}} only",
-        "noReplayNote": "Deliveries cannot be resent from here. Redelivery is a tenant-side action; the tenant retries column shows when one has already been tried.",
+        "noReplayNote": "Tenants can retry deliveries from their dashboard.",
         "empty": {
           "title": "No deliveries yet",
           "description": "Deliveries appear as soon as a tenant event matches a registered webhook"
@@ -7883,7 +7901,8 @@
         "error": {
           "title": "Deliveries could not be loaded"
         },
-        "searchTooltip": "Matches the event type, the endpoint URL, and the tenant name or code"
+        "searchTooltip": "Matches the event type, the endpoint URL, and the tenant name or code",
+        "webhookScope": "Webhook {{id}}"
       },
       "detail": {
         "title": "Delivery",
@@ -8472,7 +8491,8 @@
       "maintenanceMessage": "Maintenance message",
       "cookieConsentEnabled": "Cookie consent banner",
       "footerCopyrightText": "Footer copyright",
-      "updatedAt": "Last updated"
+      "updatedAt": "Last updated",
+      "status": "Status"
     },
     "values": {
       "enabled": "Enabled",
@@ -8484,20 +8504,30 @@
       "unavailable": "Image unavailable",
       "logo_url": {
         "label": "Logo",
-        "alt": "Tenant storefront logo"
+        "alt": "Tenant storefront logo",
+        "empty": "No logo set"
       },
       "favicon_url": {
         "label": "Favicon",
-        "alt": "Tenant storefront favicon"
+        "alt": "Tenant storefront favicon",
+        "empty": "No favicon set"
       },
       "og_default_image_url": {
         "label": "Default share image",
-        "alt": "Tenant default social sharing image"
+        "alt": "Tenant default social sharing image",
+        "empty": "No share image set"
       }
     },
     "customCss": {
       "note": "Shown as plain text only. This dashboard never applies tenant CSS and offers no storefront preview.",
       "empty": "This tenant has no custom CSS"
+    },
+    "layout": {
+      "empty": "No custom sections",
+      "sections": "{{count}} sections"
+    },
+    "social": {
+      "empty": "No social links set"
     }
   },
   "header": {

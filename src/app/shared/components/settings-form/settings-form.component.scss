@@ -8,13 +8,13 @@
 }
 
 .settings-form__panel-title {
-  margin-block-end: 22px;
+  margin-block-end: 20px;
   font-weight: 500;
 }
 
 .settings-form__section-description {
   max-width: 70ch;
-  margin-block: -12px 22px;
+  margin: 0;
   color: var(--paragraphColor);
 }
 
@@ -25,33 +25,30 @@
 
 .settings-form__tabs ::ng-deep .mat-mdc-tab-header,
 .settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
-  margin-block-end: 22px;
+  margin-block-end: 20px;
   border-bottom: 1px solid var(--appBorderColor);
 }
 
 .settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
   margin-block-start: 4px;
+  margin-block-end: 0;
 }
 
-.settings-form__tabs ::ng-deep .mat-mdc-tab,
-.settings-form__locale-tabs ::ng-deep .mat-mdc-tab {
+.settings-form__tabs ::ng-deep .mat-mdc-tab {
   min-width: auto;
-  padding: 0 18px;
+  padding: 0 16px;
 }
 
-.settings-form__tabs ::ng-deep .mdc-tab__text-label,
-.settings-form__locale-tabs ::ng-deep .mdc-tab__text-label {
+.settings-form__tabs ::ng-deep .mdc-tab__text-label {
   color: var(--paragraphColor);
   font-weight: 500;
 }
 
-.settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label,
-.settings-form__locale-tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+.settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
   color: var(--appHeadingColor);
 }
 
-.settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline,
-.settings-form__locale-tabs ::ng-deep .mdc-tab-indicator__content--underline {
+.settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline {
   border-color: var(--appHeadingColor);
   border-width: 2px;
 }
@@ -59,7 +56,7 @@
 .settings-form__tab-label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .settings-form__tab-flag {
@@ -71,11 +68,13 @@
 .settings-form__locale-panel {
   display: grid;
   gap: 20px;
-  padding: 20px;
-  margin-block-end: 22px;
+  padding: 16px;
+  margin-block-end: 20px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  background-color: var(--appMutedSurfaceColor);
+  border-block-start: 0;
+  border-end-start-radius: 8px;
+  border-end-end-radius: 8px;
+  background-color: var(--appSurfaceColor);
 }
 
 .settings-form__field-label {
@@ -128,6 +127,7 @@
 
 .settings-form__actions {
   gap: 8px;
+  justify-content: flex-end;
   margin-block-start: 24px;
   padding-block-start: 16px;
   border-block-start: 1px solid var(--appBorderColor);
@@ -162,7 +162,7 @@
 
 @media (max-width: 767px) {
   .settings-form__locale-panel {
-    padding: 15px;
+    padding: 16px;
   }
 
   .settings-form__tabs ::ng-deep .mat-mdc-tab,
@@ -194,7 +194,7 @@
 }
 .settings-form__panel > .row {
   margin-inline: 0;
-  row-gap: 16px;
+  row-gap: 0;
 }
 .settings-form__panel .row > div {
   min-inline-size: 0;
@@ -218,4 +218,26 @@
 .settings-form__tabs ::ng-deep .mat-mdc-tab-body-content,
 .settings-form__locale-tabs ::ng-deep .mat-mdc-tab-body-content {
   overflow-x: hidden;
+}
+
+.settings-form__section-header {
+  display: grid;
+  gap: 4px;
+  margin-block-end: 20px;
+  &:empty {
+    display: none;
+  }
+  .settings-form__panel-title {
+    margin: 0;
+  }
+}
+.settings-form__field-label {
+  display: block;
+  margin-block-end: 8px;
+  color: var(--paragraphColor);
+  font-size: 14px;
+  font-weight: 400;
+}
+.settings-form__field {
+  margin-block-end: 20px;
 }

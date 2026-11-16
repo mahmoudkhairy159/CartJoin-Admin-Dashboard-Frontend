@@ -49,8 +49,11 @@ import {
 import { AuditLogsApiService } from '../../services/audit-logs-api.service';
 import {
   auditEventVariant,
+  auditEventLabel,
+  auditDescriptionText,
   auditTypeDestination,
   auditTypeWithId,
+  auditTypeLabel,
 } from '../../audit-log-display.util';
 import { auditLogColumns, auditLogFilters, auditTenantLabel } from '../audit-log-list-view';
 
@@ -147,18 +150,22 @@ export class AuditLogListComponent implements OnInit {
   }
 
   readonly columns = translatedComputed(() =>
-    auditLogColumns(this.i18n, this.locale, this.tenantLookup),
+    auditLogColumns(this.i18n, this.locale, this.tenantLookup).filter(
+      (column) =>
+        column.key !== 'description' ||
+        this.page()?.items.some((row) => auditDescriptionText(this.i18n, row)),
+    ),
   );
   readonly filterDefinitions = translatedComputed(() => auditLogFilters(this.i18n));
 
   eventVariant = auditEventVariant;
 
   eventLabel(row: AuditLog): string {
-    return row.event?.trim() || this.emptyValue();
+    return auditEventLabel(this.i18n, row.event);
   }
 
   descriptionText(row: AuditLog): string {
-    return row.description?.trim() || row.event?.trim() || this.emptyValue();
+    return auditDescriptionText(this.i18n, row);
   }
 
   logNameText(row: AuditLog): string {
@@ -166,6 +173,13 @@ export class AuditLogListComponent implements OnInit {
   }
 
   /** Never the raw FQCN — basename → translated or humanized label, plus the id. */
+  subjectKind(row: AuditLog): string {
+    return auditTypeLabel(this.i18n, row.subject_type);
+  }
+  causerKind(row: AuditLog): string {
+    return auditTypeLabel(this.i18n, row.causer_type);
+  }
+
   subjectLabel(row: AuditLog): string {
     return auditTypeWithId(this.i18n, row.subject_type, row.subject_id);
   }

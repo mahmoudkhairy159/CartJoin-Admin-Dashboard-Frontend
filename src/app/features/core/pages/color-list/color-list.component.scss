@@ -1,9 +1,10 @@
 .color-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   justify-content: flex-end;
-  min-width: 0;
+  min-inline-size: 0;
+  align-items: flex-start;
 }
 
 .color-list__grid {
@@ -22,7 +23,8 @@
   border-radius: 8px;
   background-color: var(--appElevatedSurfaceColor);
   box-shadow: var(--appCardShadow);
-  transition: border-color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    border-color var(--app-motion-duration) var(--app-motion-ease),
     box-shadow var(--app-motion-duration) var(--app-motion-ease),
     transform var(--app-motion-duration) var(--app-motion-ease);
 }
@@ -84,7 +86,8 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 34px;
-  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    background-color var(--app-motion-duration) var(--app-motion-ease),
     color var(--app-motion-duration) var(--app-motion-ease);
 }
 

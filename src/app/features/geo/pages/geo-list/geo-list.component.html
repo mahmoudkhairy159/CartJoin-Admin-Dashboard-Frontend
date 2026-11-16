@@ -2,7 +2,7 @@
   [title]="config.namespace + '.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center geo-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start geo-list__toolbar">
     <app-filter-bar
       class="geo-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"

@@ -1,7 +1,5 @@
-import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   DetailTabsComponent,
@@ -14,10 +12,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { AuditLog } from '@domain/models/audit-log.model';
-import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 
+import { DefinitionListComponent } from '@shared/components/definition-list/definition-list.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -28,9 +26,11 @@ import { AUDIT_LOG_PERMISSIONS } from '../../audit-logs.permissions';
 import { AuditLogsApiService } from '../../services/audit-logs-api.service';
 import {
   auditDescriptionText,
+  auditEventLabel,
   auditEventVariant,
   auditTypeDestination,
   auditTypeWithId,
+  auditTypeLabel,
 } from '../../audit-log-display.util';
 
 /**
@@ -54,18 +54,16 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CopyButtonComponent,
     RelativeDateComponent,
     DetailSectionComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     TranslatePipe,
-    ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     EntityLinkComponent,
+    DefinitionListComponent,
     JsonViewerComponent,
     StatusChipComponent,
   ],
@@ -95,15 +93,17 @@ export class AuditLogDetailComponent {
   }
 
   readonly eventVariant = auditEventVariant;
+  readonly description = translatedComputed(() =>
+    this.record() ? auditDescriptionText(this.i18n, this.record()!) : '',
+  );
+  readonly hasProperties = computed(() => {
+    const data = this.record()?.properties;
+    return data != null && (typeof data !== 'object' || Object.keys(data).length > 0);
+  });
 
   readonly title = translatedComputed(() => {
     const current = this.record();
-    return current ? auditDescriptionText(this.i18n, current) : '';
-  });
-
-  readonly subtitle = computed(() => {
-    const current = this.record();
-    return current ? `#${current.id}` : '';
+    return current ? auditEventLabel(this.i18n, current.event) : '';
   });
 
   /** Only the keys this feature recognises; the viewer humanizes the rest. */
@@ -124,6 +124,13 @@ export class AuditLogDetailComponent {
     return this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
   }
 
+  subjectKind(record: AuditLog): string {
+    return auditTypeLabel(this.i18n, record.subject_type);
+  }
+  causerKind(record: AuditLog): string {
+    return auditTypeLabel(this.i18n, record.causer_type);
+  }
+
   subjectLabel(record: AuditLog): string {
     return auditTypeWithId(this.i18n, record.subject_type, record.subject_id);
   }
@@ -142,7 +149,7 @@ export class AuditLogDetailComponent {
   }
 
   eventLabel(record: AuditLog): string {
-    return record.event?.trim() || this.emptyValue();
+    return auditEventLabel(this.i18n, record.event);
   }
 
   logNameLabel(record: AuditLog): string {

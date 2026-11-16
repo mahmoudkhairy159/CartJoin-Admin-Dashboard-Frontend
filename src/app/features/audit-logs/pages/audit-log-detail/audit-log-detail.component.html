@@ -12,217 +12,115 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as current) {
-    <app-detail-header
-      detailPageHeader
-      [title]="title()"
-      [subtitle]="subtitle()"
-      icon="ri-history-line"
-    >
-      <ng-container detailHeaderChips>
-        @if (current.event) {
-          <app-status-chip [value]="eventLabel(current)" [variant]="eventVariant(current.event)" />
+    <app-detail-header detailPageHeader [title]="title()">
+      <div detailHeaderSubtitle class="app-detail-header__subline">
+        <bdi class="app-detail-reference" dir="ltr" [attr.title]="current.event">{{
+          current.event
+        }}</bdi>
+        @if (current.log_name) {
+          <app-status-chip [value]="current.log_name" />
         }
-      </ng-container>
-
-      <ng-container detailHeaderActions>
-        <!-- Read-only module: navigation is the only action that exists. -->
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          (clicked)="backToList()"
-        >
-          {{ 'auditLogs.actions.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
+        <app-entity-link type="tenant" [id]="current.tenant_id">{{
+          tenantName(current)
+        }}</app-entity-link>
+      </div>
     </app-detail-header>
   }
-
-  <!--
-    A second @if rather than one block: `detailPageHeader` only reaches its
-    slot when it is the sole root node of its control-flow block (NG8011).
-  -->
   @if (record(); as current) {
-    <app-detail-tabs
-      [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]"
-      ><ng-template appDetailTabContent="overview">
+    <app-detail-tabs [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]">
+      <ng-template appDetailTabContent="overview">
         <app-summary-strip
           [recordId]="current.id"
           [label]="'detailPresentation.summary' | translate"
         >
           <div class="app-summary-strip__fact">
-            <dt>
-              <i class="ri-calendar-line" aria-hidden="true"></i>
-              {{ 'auditLogs.columns.recordedAt' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
-            </dd>
+            <dt>{{ 'auditLogs.columns.recordedAt' | translate }}</dt>
+            <dd><app-relative-date [value]="current.created_at" /></dd>
           </div>
           <div class="app-summary-strip__fact">
-            <dt>
-              <i class="ri-refresh-line" aria-hidden="true"></i>
-              {{ 'auditLogs.columns.updatedAt' | translate }}
-            </dt>
+            <dt>{{ 'auditLogs.columns.causer' | translate }}</dt>
             <dd>
-              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
-            </dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt>
-              <i class="ri-flashlight-line" aria-hidden="true"></i>
-              {{ 'auditLogs.columns.event' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="auto">{{ eventLabel(current) }}</bdi>
+              @if (causerDestination(current); as kind) {
+                <app-entity-link [type]="kind" [id]="current.causer_id"
+                  ><bdi
+                    class="app-detail-reference muted-color"
+                    [attr.title]="causerKind(current)"
+                    >{{ causerLabel(current) }}</bdi
+                  ></app-entity-link
+                >
+              } @else {
+                <bdi class="app-detail-reference muted-color" [attr.title]="causerKind(current)">{{
+                  causerLabel(current)
+                }}</bdi>
+              }
             </dd>
           </div>
         </app-summary-strip>
-        <div class="app-detail-layout">
-          <div class="app-detail-layout__main">
-            <div class="audit-log-detail__content app-detail-main-stack">
-              <app-detail-section [title]="'auditLogs.detail.summary' | translate">
-                <dl class="entity-detail__facts audit-log-detail__facts">
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-calendar-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.recordedAt' | translate }}
-                    </dt>
+        <div class="app-detail-columns">
+          <main>
+            <app-detail-section [title]="'auditLogs.detail.summary' | translate">
+              <app-definition-list>
+                <div>
+                  <dt>{{ 'auditLogs.columns.subject' | translate }}</dt>
+                  <dd>
+                    @if (subjectDestination(current); as kind) {
+                      <app-entity-link [type]="kind" [id]="current.subject_id"
+                        ><bdi
+                          class="app-detail-reference muted-color"
+                          [attr.title]="subjectKind(current)"
+                          >{{ subjectLabel(current) }}</bdi
+                        ></app-entity-link
+                      >
+                    } @else {
+                      <bdi
+                        class="app-detail-reference muted-color"
+                        [attr.title]="subjectKind(current)"
+                        >{{ subjectLabel(current) }}</bdi
+                      >
+                    }
+                  </dd>
+                </div>
+                @if (description()) {
+                  <div>
+                    <dt>{{ 'auditLogs.columns.description' | translate }}</dt>
                     <dd>
-                      <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
+                      <bdi>{{ description() }}</bdi>
                     </dd>
                   </div>
-
-                  <!-- Free Spatie text; may be Arabic on an Arabic install. -->
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-file-text-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.description' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="auto">{{ title() }}</bdi>
-                    </dd>
+                }
+                @if (current.updated_at && current.updated_at !== current.created_at) {
+                  <div>
+                    <dt>{{ 'auditLogs.columns.updatedAt' | translate }}</dt>
+                    <dd><app-relative-date [value]="current.updated_at" /></dd>
                   </div>
-
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-flashlight-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.event' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="auto">{{ eventLabel(current) }}</bdi>
-                    </dd>
-                  </div>
-
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-price-tag-3-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.logName' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="auto">{{ logNameLabel(current) }}</bdi>
-                    </dd>
-                  </div>
-
-                  <!--
-            `subject_type` is a raw PHP FQCN and must never reach the DOM.
-            `subjectLabel()` reduces it to a readable "Kind #id"; the anchor
-            appears only for a kind with an implemented detail route that the
-            operator holds the show permission for.
-          -->
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-focus-3-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.subject' | translate }}
-                    </dt>
-                    <dd>
-                      @if (subjectDestination(current); as subjectType) {
-                        <app-entity-link [type]="subjectType" [id]="current.subject_id">
-                          <bdi dir="auto">{{ subjectLabel(current) }}</bdi>
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ subjectLabel(current) }}</bdi>
-                      }
-                    </dd>
-                  </div>
-
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.causer' | translate }}
-                    </dt>
-                    <dd>
-                      @if (causerDestination(current); as causerType) {
-                        <app-entity-link [type]="causerType" [id]="current.causer_id">
-                          <bdi dir="auto">{{ causerLabel(current) }}</bdi>
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ causerLabel(current) }}</bdi>
-                      }
-                    </dd>
-                  </div>
-
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-store-2-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.tenant' | translate }}
-                    </dt>
-                    <dd>
-                      @if (current.tenant_id) {
-                        <app-entity-link type="tenant" [id]="current.tenant_id">
-                          <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                      }
-                    </dd>
-                  </div>
-
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-refresh-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.updatedAt' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
-                    </dd>
-                  </div>
-                </dl>
-              </app-detail-section>
-
-              <!--
-        `properties` is redacted, untyped JSON whose shape varies per event.
-        The generic viewer renders top-level scalars as labelled rows and
-        pretty-prints anything nested — a fixed field list would be a guess.
-      -->
-              <app-detail-section [title]="'auditLogs.detail.properties' | translate">
-                <app-technical-details
-                  ><app-json-viewer
-                    data-testid="audit-log-properties"
-                    [title]="'auditLogs.detail.propertiesToggle' | translate"
-                    [data]="current.properties"
-                    [labels]="propertyLabels()"
-                    [initiallyExpanded]="true"
-                /></app-technical-details>
-              </app-detail-section>
-            </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details
-              ><dl class="tagus-dl">
+                }
                 @if (current.batch_uuid) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-stack-line" aria-hidden="true"></i>
-                      {{ 'auditLogs.columns.batch' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'auditLogs.columns.batch' | translate }}</dt>
                     <dd>
-                      <bdi dir="ltr">{{ current.batch_uuid }}</bdi>
-                      <app-copy-button [value]="current.batch_uuid" />
+                      <bdi class="app-detail-reference" [attr.title]="current.batch_uuid">{{
+                        current.batch_uuid
+                      }}</bdi>
                     </dd>
                   </div>
-                }</dl
-            ></app-technical-details>
-          </aside></div></ng-template
-    ></app-detail-tabs>
+                }
+              </app-definition-list>
+            </app-detail-section>
+          </main>
+          @if (hasProperties()) {
+            <aside>
+              <app-detail-section [title]="'auditLogs.detail.properties' | translate">
+                <app-json-viewer
+                  [title]="'detailPresentation.technicalDetails' | translate"
+                  [data]="current.properties"
+                  [labels]="propertyLabels()"
+                  [inlineFlat]="true"
+                />
+              </app-detail-section>
+            </aside>
+          }
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

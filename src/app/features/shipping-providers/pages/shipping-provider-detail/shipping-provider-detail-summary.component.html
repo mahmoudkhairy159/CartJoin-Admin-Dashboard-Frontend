@@ -1,27 +1,14 @@
-@let current = record();
 <app-summary-strip [recordId]="record().id" [label]="'detailPresentation.summary' | translate">
   <div class="app-summary-strip__fact">
-    <dt class="fw-semibold">
-      {{ 'shippingProviders.columns.status' | translate }}
-    </dt>
-    <dd class="gray-color">
-      <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
-    </dd>
+    <dt>{{ 'shippingProviders.detail.tenantsEnabled' | translate }}</dt>
+    <dd>{{ tenantCount() }}</dd>
   </div>
   <div class="app-summary-strip__fact">
-    <dt class="fw-semibold">
-      {{ 'shippingProviders.detail.tenantsActive' | translate }}
-    </dt>
-    <dd class="gray-color">
-      <bdi dir="ltr">{{ activeTenantCount() }}</bdi>
-    </dd>
+    <dt>{{ 'shippingProviders.detail.labelsIssued' | translate }}</dt>
+    <dd>{{ labelCount() }}</dd>
   </div>
   <div class="app-summary-strip__fact">
-    <dt class="fw-semibold">
-      {{ 'shippingProviders.detail.labelsIssued' | translate }}
-    </dt>
-    <dd class="gray-color">
-      <bdi dir="ltr">{{ labelCount() }}</bdi>
-    </dd>
+    <dt>{{ 'shippingProviders.detail.kpis.lastUsed' | translate }}</dt>
+    <dd><app-relative-date [value]="record().last_used_at" /></dd>
   </div>
 </app-summary-strip>

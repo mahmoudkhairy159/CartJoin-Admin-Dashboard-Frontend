@@ -2,7 +2,16 @@
   [title]="'webhooks.deliveries.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center webhook-delivery-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start webhook-delivery-list__toolbar">
+    <app-filter-bar
+      [searchHint]="'webhooks.deliveries.list.searchHint'"
+      [searchTooltip]="'webhooks.deliveries.list.searchTooltip'"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [chipLabels]="scopeChipLabels()"
+      [badgeExcludedKeys]="['tenantWebhookId']"
+      (queryChange)="applyFilters($event)"
+    />
     <app-action-button variant="secondary" icon="ri-webhook-line" [routerLink]="['/webhooks']">{{
       'webhooks.deliveries.list.viewRegistrations' | translate
     }}</app-action-button>
@@ -17,17 +26,6 @@
     <i class="ri-information-line" aria-hidden="true"></i>
     <span>{{ 'webhooks.deliveries.list.noReplayNote' | translate }}</span>
   </p>
-
-  @if (scopedWebhookId(); as webhookId) {
-    <p class="webhook-delivery-list__scope" data-testid="webhook-deliveries-scope">
-      <i class="ri-filter-3-line" aria-hidden="true"></i>
-      <span
-        ><app-bidi-translate
-          key="webhooks.deliveries.list.scopedToWebhook"
-          [params]="{ id: webhookId }"
-      /></span>
-    </p>
-  }
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'webhooks.deliveries.list.loading' | translate" />
@@ -128,6 +126,7 @@
       } @else if (isFiltered()) {
         <app-empty-state
           icon="ri-filter-off-line"
+          actionVariant="secondary"
           [title]="'webhooks.deliveries.list.filteredEmpty.title' | translate"
           [description]="'webhooks.deliveries.list.filteredEmpty.description' | translate"
           [actionLabel]="'webhooks.deliveries.list.filteredEmpty.action' | translate"

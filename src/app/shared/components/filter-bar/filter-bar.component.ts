@@ -272,9 +272,10 @@ const TENANT_FILTER_KEY = 'tenantId';
               class="filter-bar__chip"
               role="listitem"
               [attr.aria-label]="'filters.clearChip' | translate: { label: chip.label }"
+              [attr.title]="chip.label"
               (click)="clearChip(chip.key)"
             >
-              <span>{{ chip.label }}</span>
+              <span class="filter-bar__chip-label">{{ chip.label }}</span>
               <i class="ri-close-line" aria-hidden="true"></i>
             </button>
           }
@@ -866,6 +867,15 @@ const TENANT_FILTER_KEY = 'tenantId';
         transform var(--app-motion-duration) var(--app-motion-ease);
     }
 
+    .filter-bar__chip-label {
+      min-inline-size: 0;
+      max-inline-size: 40ch;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      unicode-bidi: isolate;
+    }
+
     .filter-bar__clear i {
       font-size: 16px;
       line-height: 1;
@@ -942,6 +952,9 @@ export class FilterBarComponent {
   /** Entity keys with a name lookup in flight, so an effect re-run cannot double-fetch. */
   private readonly pendingEntityLookups = new Set<string>();
 
+  /** Optional readable labels for externally scoped filters; values on the wire stay unchanged. */
+  readonly chipLabels = input<Readonly<Record<string, string>>>({});
+  readonly badgeExcludedKeys = input<readonly string[]>([]);
   readonly searchLabel = input('filters.search');
   readonly clearLabel = input('filters.clearAll');
   /**
@@ -996,7 +1009,9 @@ export class FilterBarComponent {
     () =>
       this.visibleFilters().filter((filter) => {
         const value = this.query()[filter.key];
-        return value !== undefined && value !== '';
+        return (
+          value !== undefined && value !== '' && !this.badgeExcludedKeys().includes(filter.key)
+        );
       }).length,
   );
 
@@ -1011,6 +1026,12 @@ export class FilterBarComponent {
     for (const filter of this.visibleFilters()) {
       const value = current[filter.key];
       if (value === undefined || value === '') {
+        continue;
+      }
+
+      const label = this.chipLabels()[filter.key];
+      if (label) {
+        chips.push({ key: filter.key, label });
         continue;
       }
 

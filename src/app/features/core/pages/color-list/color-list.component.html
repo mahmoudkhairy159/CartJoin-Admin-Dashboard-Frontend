@@ -2,10 +2,10 @@
   [title]="'colors.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center color-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start color-list__toolbar">
     <app-filter-bar
       class="color-list__filters"
-      [searchLabel]="'colors.filters.titleSearch' | translate"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
       [searchHint]="'colors.filters.searchHint' | translate"
       [searchTooltip]="'colors.filters.searchTooltip' | translate"
       [clearLabel]="'filters.clearAll' | translate"

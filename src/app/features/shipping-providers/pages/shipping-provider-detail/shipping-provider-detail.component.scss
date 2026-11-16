@@ -1,60 +1,41 @@
-.shipping-provider-detail__grid {
-  display: grid;
-  gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-}
-
-.shipping-provider-detail__grid-item {
-  min-width: 0;
-}
-
-/* The KPI row uses the Tagus bootstrap grid; the tiles carry their own
-   bottom margin, so only the trailing gap is added here. */
-.shipping-provider-detail__kpis {
-  margin-bottom: 0;
-}
-
-.shipping-provider-detail__breakdown {
-  display: block;
-}
-
-/* An address, not a link: the webhook endpoint is POST-only, so it reads as
-   monospaced copyable text with no affordance suggesting navigation. */
 .shipping-provider-detail__endpoint,
 .shipping-provider-detail__code {
   display: inline-block;
-  max-width: 100%;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--appRaisedSurfaceColor);
-  color: var(--appHeadingColor);
-  font-family: var(--bs-font-monospace, monospace);
-  font-size: 12.5px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
+  max-inline-size: 100%;
+  color: var(--appTextColor);
+  font-family: var(--appFontMono);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
   user-select: all;
 }
-
 .shipping-provider-detail__note {
   display: block;
   margin-block-start: 4px;
-  color: var(--paragraphColor);
+  color: var(--appMutedTextColor);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
 }
-
 .shipping-provider-detail__hint {
-  margin: 0 0 14px;
-  color: var(--paragraphColor);
-  font-size: 12.5px;
-  line-height: 1.6;
+  margin-block: 16px;
+  color: var(--appMutedTextColor);
+  font-size: 13px;
+  line-height: 1.5;
 }
-
 .shipping-provider-detail__amount {
   font-variant-numeric: tabular-nums;
 }
-
 .shipping-provider-detail__expiry.is-expired {
-  color: var(--appMutedColor);
+  color: var(--appMutedTextColor);
   text-decoration: line-through;
+}
+.shipping-provider-detail__activity-title {
+  margin-block: 24px 8px;
+  font: 500 16px/24px var(--fontFamily);
+}
+.shipping-provider-detail__attention {
+  color: var(--appCautionColor);
 }

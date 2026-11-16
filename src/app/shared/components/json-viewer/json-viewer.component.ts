@@ -31,29 +31,33 @@ export interface JsonViewerRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe],
   template: `
-    <section class="app-json-viewer">
-      <button
-        type="button"
-        class="app-json-viewer__toggle"
-        [attr.aria-expanded]="expanded()"
-        [attr.aria-controls]="panelId"
-        (click)="toggle()"
-      >
-        <span class="app-json-viewer__chip" aria-hidden="true">
-          <i [class]="icon()"></i>
-        </span>
-        <span class="app-json-viewer__title">{{ title() }}</span>
-        <span class="app-json-viewer__count">{{ rows().length }}</span>
-        <i
-          class="ri-arrow-right-s-line app-json-viewer__caret"
-          [class.is-open]="expanded()"
-          aria-hidden="true"
-        ></i>
-      </button>
+    <section class="app-json-viewer" [class.app-json-viewer--flat]="flat() && inlineFlat()">
+      @if (!flat() || !inlineFlat()) {
+        <button
+          type="button"
+          class="app-json-viewer__toggle"
+          [attr.aria-expanded]="expanded()"
+          [attr.aria-controls]="panelId"
+          (click)="toggle()"
+        >
+          <span class="app-json-viewer__chip" aria-hidden="true">
+            <i [class]="icon()"></i>
+          </span>
+          <span class="app-json-viewer__title">{{ title() }}</span>
+          @if (flat() && rows().length) {
+            <span class="app-json-viewer__count">{{ rows().length }}</span>
+          }
+          <i
+            class="ri-arrow-right-s-line app-json-viewer__caret"
+            [class.is-open]="expanded()"
+            aria-hidden="true"
+          ></i>
+        </button>
+      }
 
-      @if (expanded()) {
+      @if ((flat() && inlineFlat()) || expanded()) {
         <div [id]="panelId" class="app-json-viewer__panel">
-          @if (rows().length > 0) {
+          @if (flat() && rows().length > 0) {
             <dl class="app-json-viewer__rows">
               @for (row of rows(); track row.key) {
                 <div class="app-json-viewer__row">
@@ -76,7 +80,7 @@ export interface JsonViewerRow {
   styles: `
     .app-json-viewer {
       display: grid;
-      gap: 10px;
+      gap: 8px;
     }
 
     /* Full-width header row: icon chip, title, count pill, far-edge caret. */
@@ -111,14 +115,14 @@ export interface JsonViewerRow {
 
     .app-json-viewer__chip {
       display: grid;
-      width: 32px;
-      height: 32px;
+      inline-size: 16px;
+      block-size: 16px;
       flex: 0 0 auto;
       place-items: center;
       color: var(--heraBlueColor);
       background: var(--appNeutralSoftColor);
       border-radius: 8px;
-      font-size: 17px;
+      font-size: 16px;
     }
 
     .app-json-viewer__title {
@@ -129,7 +133,7 @@ export interface JsonViewerRow {
 
     .app-json-viewer__count {
       flex: 0 0 auto;
-      padding: 1px 9px;
+      padding: 0 4px;
       border-radius: 8px;
       background: color-mix(in srgb, var(--heraBlueColor) 10%, transparent);
       color: var(--heraBlueColor);
@@ -168,7 +172,7 @@ export interface JsonViewerRow {
 
     /* Payload surface: inset muted card so nested data reads as data. */
     .app-json-viewer__panel {
-      padding: 14px 16px;
+      padding: 16px;
       border: 1px solid var(--appBorderColor);
       border-radius: 12px;
       background: var(--appMutedSurfaceColor);
@@ -182,10 +186,10 @@ export interface JsonViewerRow {
 
     .app-json-viewer__row {
       display: grid;
-      grid-template-columns: minmax(120px, 38%) 1fr;
+      grid-template-columns: 140px minmax(0, 1fr);
       gap: 4px 16px;
       align-items: baseline;
-      padding-block: 6px;
+      padding-block: 8px;
       border-bottom: 1px dashed var(--appBorderColor);
 
       &:last-child {
@@ -223,6 +227,24 @@ export interface JsonViewerRow {
       word-break: break-word;
     }
 
+    .app-json-viewer--flat .app-json-viewer__panel {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .app-json-viewer__chip {
+      background: transparent;
+      color: var(--appMutedTextColor);
+    }
+    .app-json-viewer__count {
+      background: transparent;
+      color: var(--appMutedTextColor);
+    }
+    @media (max-width: 575px) {
+      .app-json-viewer__row {
+        grid-template-columns: 1fr;
+      }
+    }
     .app-json-viewer__empty {
       color: var(--paragraphColor);
     }
@@ -233,6 +255,12 @@ export class JsonViewerComponent {
   readonly data = input<unknown>(null);
   /** Backend key → translated label, for the keys the feature recognises. */
   readonly labels = input<Readonly<Record<string, string>>>({});
+  readonly inlineFlat = input(false);
+  readonly flat = computed(
+    () =>
+      isPlainObject(this.data()) &&
+      Object.values(this.data() as Record<string, unknown>).every(isScalar),
+  );
   readonly initiallyExpanded = input(false);
   /** Remix-icon class for the header chip; defaults to a JSON glyph. */
   readonly icon = input('ri-braces-line');
