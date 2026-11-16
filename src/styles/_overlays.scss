@@ -1235,3 +1235,120 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
     }
   }
 }
+
+/* Jump-to-page autocomplete: ported from the Vendor header's overlay.
+ * The page label shrinks; section metadata keeps one line at the logical end. */
+.nav-search-panel.mat-mdc-autocomplete-panel {
+  .mat-mdc-option {
+    box-sizing: border-box;
+    block-size: 40px;
+    min-block-size: 40px;
+  }
+  .mdc-list-item__primary-text {
+    display: block;
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+  .nav-search__hit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-inline-size: 0;
+    inline-size: 100%;
+    > i {
+      flex: 0 0 16px;
+      inline-size: 16px;
+      block-size: 16px;
+      color: var(--appMutedTextColor);
+      font-size: 16px;
+      line-height: 1;
+    }
+  }
+  .nav-search__hit-label {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nav-search__hit-section {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    padding-inline-start: 12px;
+    color: var(--appMutedTextColor);
+    font-size: 12px;
+    text-align: end;
+    white-space: nowrap;
+  }
+}
+
+// Forms scroll in the content region; their last field always clears the footer.
+.app-dialog-shell > form {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+.app-dialog-shell :is([mat-dialog-content], mat-dialog-content).mat-mdc-dialog-content {
+  padding: 24px !important;
+  margin: 0;
+  overflow-y: auto;
+  > :last-child {
+    margin-block-end: 0;
+  }
+}
+.app-dialog-shell :is(mat-dialog-actions, [mat-dialog-actions]) {
+  position: static;
+  flex-shrink: 0;
+  gap: 8px;
+  .action-button {
+    block-size: 40px !important;
+    min-block-size: 40px !important;
+  }
+  .action-button--secondary {
+    font-weight: 400 !important;
+  }
+}
+.app-dialog-shell .tagus-form-group {
+  margin-block-end: 20px;
+}
+.app-dialog-shell .tagus-form-group .tagus-form-group {
+  margin-block-end: 0;
+}
+.app-dialog-shell .app-field-hint {
+  margin-block: 4px 0;
+  color: var(--appMutedTextColor);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.app-dialog-shell .app-dialog-toggle {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.app-dialog-shell .app-dialog-toggle .mdc-label {
+  font-family: var(--fontFamily);
+  font-weight: 400;
+}
+.app-dialog__drop {
+  min-block-size: 160px;
+  padding: 20px;
+  background: var(--appMutedSurfaceColor);
+}
+.app-dialog__drop-inner {
+  gap: 8px;
+}
+.app-dialog__drop-icon {
+  inline-size: 24px;
+  block-size: 24px;
+  background: none;
+  border-radius: 0;
+  color: var(--appMutedTextColor);
+}
+.tagus-form-group .app-dialog__drop i,
+.rtl-enabled .tagus-form-group .app-dialog__drop i {
+  color: var(--appMutedTextColor);
+  font-size: 24px;
+}
+.tagus-form-group .app-dialog__drop:is(.is-dragging, :focus-within) i,
+.rtl-enabled .tagus-form-group .app-dialog__drop:is(.is-dragging, :focus-within) i {
+  color: var(--heraBlueColor);
+}

@@ -1,4 +1,4 @@
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
@@ -24,7 +24,6 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { TenantOwnersSummaryComponent } from '../../components/tenant-owners-summary/tenant-owners-summary.component';
 import { WorkingHoursSummaryComponent } from '../../components/working-hours-summary/working-hours-summary.component';
 import { personInitials } from '@shared/utils/person-initials';
@@ -55,7 +54,7 @@ import { createDetailPage } from '@shared/utils/detail-page';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TechnicalDetailsComponent,
+    RelativeDateComponent,
     SummaryStripComponent,
     TranslatePipe,
     RouterLink,
@@ -68,7 +67,6 @@ import { createDetailPage } from '@shared/utils/detail-page';
     DetailTabContentDirective,
     HasPermissionDirective,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
     TenantOwnersSummaryComponent,
     WorkingHoursSummaryComponent,
@@ -81,6 +79,58 @@ import { createDetailPage } from '@shared/utils/detail-page';
   templateUrl: './tenant-detail.component.html',
 })
 export class TenantDetailComponent {
+  readonly tabGroups = [
+    { id: 'overview', labelKey: 'relationships.groups.overview', tabIds: ['overview'] },
+    {
+      id: 'people',
+      labelKey: 'relationships.groups.people',
+      tabIds: ['branches', 'admins', 'roles', 'users', 'user-groups'],
+    },
+    {
+      id: 'catalog',
+      labelKey: 'relationships.groups.catalog',
+      tabIds: ['products', 'categories', 'brands', 'price-lists', 'taxes', 'inventory-balances'],
+    },
+    {
+      id: 'marketing',
+      labelKey: 'relationships.groups.marketing',
+      tabIds: ['banners', 'coupons', 'flash-sales'],
+    },
+    {
+      id: 'vendors',
+      labelKey: 'relationships.groups.vendors',
+      tabIds: ['tenant-vendors', 'vendor-addresses', 'payout-accounts'],
+    },
+    {
+      id: 'orders',
+      labelKey: 'relationships.groups.orders',
+      tabIds: ['orders', 'invoices', 'payments', 'refunds', 'returns', 'shipments', 'reviews'],
+    },
+    {
+      id: 'finance',
+      labelKey: 'relationships.groups.finance',
+      tabIds: ['settlements', 'payouts', 'commissions', 'commission-adjustments'],
+    },
+    {
+      id: 'content',
+      labelKey: 'relationships.groups.content',
+      tabIds: [
+        'faq-categories',
+        'faqs',
+        'cms-pages',
+        'content-blocks',
+        'navigation-menus',
+        'seo-meta',
+        'seo-redirects',
+        'search-query-log',
+      ],
+    },
+    {
+      id: 'support',
+      labelKey: 'relationships.groups.support',
+      tabIds: ['support-tickets', 'webhooks', 'webhook-deliveries'],
+    },
+  ];
   readonly relatedTabs = computed(() => relatedDetailTabs('tenant', this.tenant()?.id));
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly route = inject(ActivatedRoute);

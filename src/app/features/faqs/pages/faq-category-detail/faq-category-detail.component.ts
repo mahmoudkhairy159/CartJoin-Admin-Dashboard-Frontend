@@ -1,5 +1,4 @@
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
@@ -43,7 +42,6 @@ interface FaqCategoryActionTarget extends ResourceActionTarget {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     EntityLinkComponent,
     RouterLink,
@@ -97,22 +95,21 @@ export class FaqCategoryDetailComponent {
 
   readonly togglingId = this.actions.togglingId;
   readonly statusLabels = translatedComputed(() => faqCategoryStatusLabels(this.i18n));
-  readonly englishName = computed(() => {
+  readonly locales = ['en', 'ar'] as const;
+  readonly localizedName = computed(() => this.nameForLocale(this.i18n.language()));
+
+  nameForLocale(locale: 'en' | 'ar'): string {
     const current = this.record();
-    return current ? translationField(current.translations, 'en', 'name') : '';
-  });
-  readonly arabicName = computed(() => {
+    return current ? translationField(current.translations, locale, 'name') || current.name : '';
+  }
+
+  slugForLocale(locale: 'en' | 'ar'): string {
     const current = this.record();
-    return current ? translationField(current.translations, 'ar', 'name') : '';
-  });
-  readonly englishSlug = computed(() => {
-    const current = this.record();
-    return current ? translationField(current.translations, 'en', 'slug') : '';
-  });
-  readonly arabicSlug = computed(() => {
-    const current = this.record();
-    return current ? translationField(current.translations, 'ar', 'slug') : '';
-  });
+    return current
+      ? translationField(current.translations, locale, 'slug') ||
+          (locale === this.i18n.language() ? current.slug : '')
+      : '';
+  }
 
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'faqCategories.tabs.overview', icon: 'ri-stack-line' },

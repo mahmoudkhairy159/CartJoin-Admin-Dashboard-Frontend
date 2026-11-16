@@ -147,7 +147,7 @@ describe('PriceListListComponent', () => {
    * pre-refresh payloads; without `user_groups.show` the text stays readable
    * (unlinked), and a group-less price list keeps the dash.
    */
-  it('renders the user group as a name+ID link from the payload name', async () => {
+  it('renders the user group as a readable name link from the payload name', async () => {
     await configure({ rows: [{ ...priceListRow(), user_group_name: 'Wholesale' }] });
     await fixture.whenStable();
     fixture.detectChanges();
@@ -155,7 +155,7 @@ describe('PriceListListComponent', () => {
     const link = host.querySelector('a[href="/user-groups/7"]');
     expect(link).not.toBeNull();
     expect(link?.textContent).toContain('Wholesale');
-    expect(link?.textContent).toContain('#7');
+    expect(link?.textContent).not.toContain('#7');
 
     const resolve = fixture.componentInstance
       .columns()

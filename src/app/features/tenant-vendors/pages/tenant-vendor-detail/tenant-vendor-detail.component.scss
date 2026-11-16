@@ -14,3 +14,27 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+
+.tenant-vendor-detail__title {
+  display: inline;
+}
+.tenant-vendor-detail__figure {
+  color: var(--heraBlueColor) !important;
+  font-family: var(--appFontMono);
+  font-variant-numeric: tabular-nums;
+}
+[data-testid='commission-update-form'] {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+[data-testid='commission-update-form'] .tagus-form-group {
+  flex: 1 1 120px;
+  margin: 0;
+}
+.tenant-vendor-detail__form .action-button--danger {
+  background: transparent !important;
+  color: var(--appNegativeColor) !important;
+  border: 1px solid var(--appNegativeColor);
+}

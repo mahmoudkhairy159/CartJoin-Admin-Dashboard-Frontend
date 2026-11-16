@@ -8,19 +8,9 @@
       [compact]="true"
       [formControl]="tenantControl"
       [label]="'invoices.sequences.filters.tenant' | translate"
-      [placeholder]="'invoices.sequences.filters.tenant' | translate"
+      [placeholder]="'invoices.sequences.allTenants' | translate"
       [source]="tenantSource"
     />
-
-    @if (isAllTenants()) {
-      <span
-        class="invoice-sequences__all-tenants badge text-bg-light"
-        data-testid="invoice-sequences-all-tenants"
-      >
-        <i class="ri-global-line" aria-hidden="true"></i>
-        {{ 'invoices.sequences.allTenants' | translate }}
-      </span>
-    }
   </div>
 
   <p class="invoice-sequences__description">
@@ -43,7 +33,7 @@
           key="invoices.sequences.summary.total"
           [params]="{ count: rows().length }"
       /></span>
-      <span class="invoice-sequences__summary-gaps">
+      <span class="invoice-sequences__summary-gaps" [class.has-gaps]="gapCount() > 0">
         <app-bidi-translate
           key="invoices.sequences.summary.gaps"
           [params]="{ count: gapCount() }"
@@ -66,13 +56,13 @@
         <bdi dir="auto">{{ seriesLabel(row) }}</bdi>
       </ng-template>
       <ng-template appDataTableCell="period" let-row>
-        <bdi dir="ltr">{{ row.period }}</bdi>
+        <bdi dir="auto" [title]="row.period">{{ periodLabel(row.period) }}</bdi>
       </ng-template>
       <ng-template appDataTableCell="state" let-row>
         <app-status-chip
           [value]="stateValue(row)"
           [labelMap]="stateLabels()"
-          [variant]="row.gap ? 'danger' : 'success'"
+          [variant]="row.gap ? 'warning' : 'muted'"
         />
       </ng-template>
     </app-data-table>

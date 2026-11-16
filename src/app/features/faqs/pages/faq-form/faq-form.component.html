@@ -108,7 +108,13 @@
         }
 
         <div class="faq-form__actions d-flex flex-wrap">
-          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="busy()"
+            class="action-button action-button--primary"
+          >
             {{
               (busy()
                 ? 'faqs.form.submitting'

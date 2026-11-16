@@ -1,4 +1,4 @@
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
@@ -33,7 +33,6 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { personInitials } from '@shared/utils/person-initials';
 import { VendorTenantsSummaryComponent } from '../../components/vendor-tenants-summary/vendor-tenants-summary.component';
@@ -51,7 +50,7 @@ import { VendorsApiService } from '../../services/vendors-api.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TechnicalDetailsComponent,
+    RelativeDateComponent,
     SummaryStripComponent,
     TranslatePipe,
     MatCardModule,
@@ -63,7 +62,6 @@ import { VendorsApiService } from '../../services/vendors-api.service';
     DetailTabContentDirective,
     HasPermissionDirective,
     InfoCardComponent,
-    LocalDateTimePipe,
     StatusChipComponent,
     VendorAdminsTabComponent,
     VendorAddressesTabComponent,
@@ -75,6 +73,31 @@ import { VendorsApiService } from '../../services/vendors-api.service';
   templateUrl: './vendor-detail.component.html',
 })
 export class VendorDetailComponent {
+  readonly tabGroups = [
+    { id: 'overview', labelKey: 'relationships.groups.overview', tabIds: ['overview'] },
+    { id: 'team', labelKey: 'relationships.groups.team', tabIds: ['admins', 'roles'] },
+    {
+      id: 'compliance',
+      labelKey: 'relationships.groups.compliance',
+      tabIds: ['documents', 'payout-accounts', 'addresses'],
+    },
+    {
+      id: 'marketplaces',
+      labelKey: 'relationships.groups.marketplaces',
+      tabIds: ['tenant-vendors', 'tenants'],
+    },
+    {
+      id: 'catalog',
+      labelKey: 'relationships.groups.catalog',
+      tabIds: ['products', 'inventory-balances'],
+    },
+    { id: 'orders', labelKey: 'relationships.groups.orders', tabIds: ['orders', 'shipments'] },
+    {
+      id: 'finance',
+      labelKey: 'relationships.groups.finance',
+      tabIds: ['commissions', 'commission-adjustments', 'settlements', 'payouts'],
+    },
+  ];
   readonly relatedTabs = computed(() => relatedDetailTabs('vendor', this.vendor()?.id));
   private readonly vendorsApi = inject(VendorsApiService);
   private readonly route = inject(ActivatedRoute);

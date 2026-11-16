@@ -1,5 +1,4 @@
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   DetailTabsComponent,
@@ -45,7 +44,6 @@ import { userActiveLabels, userBlockedLabels, userVerifiedLabels } from '../../u
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,

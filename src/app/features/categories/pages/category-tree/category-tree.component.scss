@@ -1,8 +1,8 @@
 .category-tree__toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 16px;
+  align-items: flex-end;
+  gap: 8px;
   min-inline-size: 0;
   margin-block-end: 24px;
 }

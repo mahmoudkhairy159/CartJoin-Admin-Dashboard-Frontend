@@ -87,21 +87,7 @@ interface BranchAddress {
   updated_at: string;
 }
 
-/**
- * One row of `GET /tenant-branches`.
- *
- * Both `indexSelected()` and `showSelected()` return `['id', 'tenant_id']`, so
- * the `phone`, `email`, `created_at` and `updated_at` keys the resource emits
- * serialize as `null` on every branch — on the detail view as well as the list
- * (B-001). They are omitted from the type entirely so no component can read
- * them by accident. This does **not** mean the columns are unused: they are
- * real, writable columns, which is why the edit form must never blank them.
- *
- * Relations are unaffected by the column select: `tenant`, `address`,
- * `createdBy` and `updatedBy` are eager-loaded and arrive populated. `address`
- * is nonetheless nullable — the 1:1 row is created by the API write path, but
- * a branch imported through another route may not have one.
- */
+/** Admin branch resources include audit dates; older payloads may omit them. */
 export interface TenantBranchListItem {
   id: number;
   tenant_id: number;
@@ -110,15 +96,11 @@ export interface TenantBranchListItem {
   address: BranchAddress | null;
   tenant: BranchOwningTenant;
   translations: TenantBranchTranslations;
+  created_at?: string | null;
+  updated_at?: string | null;
   created_by: BranchAuditActor | null;
   updated_by: BranchAuditActor | null;
 }
 
-/**
- * `GET /tenant-branches/{id}`.
- *
- * Unusually, this is no richer than a list row — `showSelected()` applies the
- * same two-column restriction (B-001), and both resources now emit
- * `translations` unconditionally.
- */
+/** Detail uses the same resource fields as the index. */
 export type TenantBranch = TenantBranchListItem;

@@ -24,17 +24,18 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
   host: {
     '[class.app-entity-link--on-primary]': "surface() === 'primary'",
     '[class.app-entity-link--unnamed]': 'isUnnamedReference()',
+    '[class.app-entity-link--reference]': 'isReference()',
   },
   imports: [RouterLink, NgTemplateOutlet, EntityLabelComponent, MatTooltipModule],
   template: `
     <ng-template #content><ng-content /></ng-template>
     <!-- The name+ID pattern: when a name is bound, the projected label is
-         the shared app-entity-label treatment (readable name + muted #id,
+         the shared app-entity-label treatment (readable name without internal ID metadata,
          muted-#id-only fallback). Bind "?? null" so a missing name still
          renders the fallback rather than falling through to ng-content. -->
     <ng-template #labelOrContent>
       @if (name() !== undefined) {
-        <app-entity-label [name]="name()" [id]="id()" />
+        <app-entity-label [name]="name()" [id]="id()" [reference]="isReference()" />
       } @else {
         <ng-container [ngTemplateOutlet]="content" />
       }
@@ -45,6 +46,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
       <a
         class="app-entity-link"
         [matTooltip]="tooltip()"
+        [attr.title]="tooltip()"
         [routerLink]="target"
         draggable="false"
         (click)="$event.stopPropagation()"
@@ -108,14 +110,24 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
     .app-entity-link__label {
       display: block;
       max-inline-size: 100%;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       unicode-bidi: isolate;
     }
     .app-entity-link__fallback {
       --appEntityIdColor: var(--appMutedTextColor);
       color: var(--appTextColor);
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
       unicode-bidi: isolate;
+    }
+    :host(.app-entity-link--reference) {
+      font-family: var(--appFontMono);
+      .app-entity-link__label,
+      .app-entity-link__fallback {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       .app-entity-link {
@@ -127,6 +139,9 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
 export class EntityLinkComponent {
   private readonly label = viewChild<ElementRef<HTMLElement>>('label');
   private readonly projectedText = signal('');
+  readonly isReference = computed(() =>
+    ['order', 'invoice', 'payment', 'refund', 'order-return'].includes(this.type()),
+  );
   readonly isUnnamedReference = computed(() => {
     const name = this.name();
     return name === undefined

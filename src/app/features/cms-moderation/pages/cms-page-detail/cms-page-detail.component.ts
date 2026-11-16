@@ -1,5 +1,4 @@
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
@@ -57,7 +56,6 @@ import { cmsPageStatusLabels, cmsPageStatusVariant } from '../cms-list-view';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     NgTemplateOutlet,
     TranslatePipe,

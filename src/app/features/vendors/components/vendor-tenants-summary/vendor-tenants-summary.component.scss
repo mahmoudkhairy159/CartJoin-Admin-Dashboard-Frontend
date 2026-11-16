@@ -25,3 +25,24 @@
   color: var(--paragraphColor);
   font-size: 12px;
 }
+
+:host {
+  display: block;
+}
+.vendor-tenants-summary__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.app-card-list__notes {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--appMutedTextColor);
+  line-height: 1.5;
+}
+.app-card-list__meta dd {
+  min-inline-size: 0;
+}

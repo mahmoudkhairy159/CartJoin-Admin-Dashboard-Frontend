@@ -1,3 +1,7 @@
+import { TenantVendorsApiService } from '@features/tenant-vendors/services/tenant-vendors-api.service';
+import { TENANT_VENDOR_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
+import { signInWith } from '../../../../../testing/session.stub';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -56,6 +60,30 @@ describe('CommissionAdjustmentFormComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CommissionAdjustmentFormComponent],
       providers: [
+        {
+          provide: TenantVendorsApiService,
+          useValue: {
+            list: vi.fn(() =>
+              of({
+                items: [{ vendor_id: 42, vendor: { name: 'Nile Traders', logo_url: null } }],
+                pagination: { total: 1, per_page: 100, current_page: 1, last_page: 1 },
+              }),
+            ),
+          },
+        },
+        {
+          provide: CurrencyLookupService,
+          useValue: {
+            codes: () =>
+              of(
+                new Map([
+                  [41, 'EGP'],
+                  [1, 'USD'],
+                  [2, 'EUR'],
+                ]),
+              ),
+          },
+        },
         // The success path navigates to the ledger; without a matching route the
         // real Router rejects with NG04002 outside the assertion's reach.
         provideRouter([{ path: 'commission-adjustments', children: [] }]),
@@ -119,6 +147,23 @@ describe('CommissionAdjustmentFormComponent', () => {
    * 3 correction / 4 goodwill / 5 manual. Refund (1) and return (2) belong to
    * the clawback pipeline and are rejected server-side.
    */
+  it('uses the verified tenant-vendor list when the operator can read associations', async () => {
+    signInWith([TENANT_VENDOR_PERMISSIONS.show]);
+    fixture.componentInstance.form.controls.tenant_id.setValue(4);
+    const source = TestBed.inject(TenantVendorsApiService);
+    let names: string[] = [];
+    fixture.componentInstance
+      .vendorSource({ search: 'Nile', per_page: 25 })
+      .subscribe((page) => (names = page?.items.map((row) => row.name) ?? []));
+    expect(source.list).toHaveBeenCalledWith({
+      tenantId: 4,
+      search: 'Nile',
+      per_page: 25,
+      page: undefined,
+    });
+    expect(names).toEqual(['Nile Traders']);
+  });
+
   it('offers only correction, goodwill and manual as adjustment types', () => {
     expect(fixture.componentInstance.typeOptions().map((option) => option.value)).toEqual([
       CommissionAdjustmentType.CORRECTION,
@@ -160,9 +205,9 @@ describe('CommissionAdjustmentFormComponent', () => {
   it('surfaces the sign meaning of the typed amount', () => {
     fillValidForm({ amount: '-25.00' });
     expect(fixture.componentInstance.amountSign()).toBe('debit');
-    expect(
-      host().querySelector('[data-testid="commission-adjustment-sign"]')?.textContent,
-    ).toContain('commissions.adjustments.form.sign.debit');
+    expect(host().querySelector('app-money-input mat-hint')?.textContent).toContain(
+      'commissions.adjustments.form.sign.debit',
+    );
 
     fillValidForm({ amount: '25.00' });
     expect(fixture.componentInstance.amountSign()).toBe('credit');

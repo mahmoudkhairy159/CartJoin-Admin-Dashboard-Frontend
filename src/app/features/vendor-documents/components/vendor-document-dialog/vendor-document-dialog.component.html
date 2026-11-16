@@ -115,12 +115,18 @@
     </div>
 
     <mat-dialog-actions align="end">
-      <button mat-flat-button class="gray" type="button" (click)="close()" [disabled]="busy()">
+      <button
+        mat-flat-button
+        class="gray action-button action-button--secondary"
+        type="button"
+        (click)="close()"
+        [disabled]="busy()"
+      >
         {{ 'actions.cancel' | translate }}
       </button>
       <button
         mat-flat-button
-        class="tagus"
+        class="tagus action-button action-button--primary"
         type="submit"
         data-testid="vendor-document-submit"
         [disabled]="busy()"

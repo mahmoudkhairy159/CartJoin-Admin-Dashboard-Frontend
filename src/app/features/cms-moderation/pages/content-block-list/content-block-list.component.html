@@ -3,11 +3,12 @@
   [count]="page()?.pagination.total ?? null"
 >
   <!-- Filters only: no create, no edit, no delete, no export, no upload. -->
-  <div entityCardActions class="d-flex align-items-center cms-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start cms-list__toolbar">
     <app-filter-bar
       class="cms-list__filters"
       [searchLabel]="'cms.blocks.filters.searchPlaceholder' | translate"
       [searchHint]="'cms.filters.searchHint' | translate"
+      [searchTooltip]="'cms.filters.searchTooltip' | translate"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
       [initialQuery]="filterQuery()"

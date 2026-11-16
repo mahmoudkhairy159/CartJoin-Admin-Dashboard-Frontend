@@ -140,9 +140,9 @@ describe('ReturnDetailComponent', () => {
     expect(host.textContent).toContain('Cairo Textiles');
     expect(host.textContent).toContain('Nile Retail');
     expect(host.textContent).toContain('EGP');
-    // The shared name+ID treatment keeps the id as the muted secondary
+    // The shared readable name treatment keeps the id as the muted secondary
     // reference — readable name first, `#9001` demoted to meta.
-    expect(host.textContent).toContain('#9001');
+    expect(host.textContent).not.toContain('#9001');
   });
 
   /** The invoice link was missing entirely; it comes through the order. */

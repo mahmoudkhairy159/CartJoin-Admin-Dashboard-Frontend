@@ -3,30 +3,9 @@
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-center webhook-delivery-list__toolbar">
-    <app-filter-bar
-      class="webhook-delivery-list__filters"
-      [searchLabel]="'webhooks.deliveries.list.searchPlaceholder' | translate"
-      [searchHint]="'webhooks.deliveries.list.searchHint'"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-
-    @if (isAllTenants()) {
-      <span
-        class="webhook-delivery-list__all-tenants badge text-bg-light"
-        data-testid="webhook-deliveries-all-tenants"
-      >
-        <i class="ri-global-line" aria-hidden="true"></i>
-        {{ 'webhooks.list.allTenants' | translate }}
-      </span>
-    }
-
-    <a class="webhook-delivery-list__registrations-link" routerLink="/webhooks">
-      <i class="ri-webhook-line" aria-hidden="true"></i>
-      {{ 'webhooks.deliveries.list.viewRegistrations' | translate }}
-    </a>
+    <app-action-button variant="secondary" icon="ri-webhook-line" [routerLink]="['/webhooks']">{{
+      'webhooks.deliveries.list.viewRegistrations' | translate
+    }}</app-action-button>
   </div>
 
   <!--

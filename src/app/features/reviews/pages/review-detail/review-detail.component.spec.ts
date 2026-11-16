@@ -120,8 +120,8 @@ describe('ReviewDetailComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Running Shoe');
     expect(host.textContent).toContain('Salma Ahmed');
-    expect(host.textContent).toContain('#77');
-    expect(host.textContent).toContain('#12');
+    expect(host.textContent).not.toContain('#77');
+    expect(host.textContent).not.toContain('#12');
   });
 
   it('keeps unnamed review and related records as quiet references', async () => {

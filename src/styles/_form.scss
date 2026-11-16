@@ -241,16 +241,6 @@ input[type='file'] {
     }
   }
 
-  .mdc-text-field--no-label {
-    &:not(.mdc-text-field--outlined) {
-      &:not(.mdc-text-field--textarea) {
-        .mat-mdc-form-field-infix {
-          padding-top: 18px;
-        }
-      }
-    }
-  }
-
   .mat-calendar {
     .mat-calendar-header {
       padding: 0;
@@ -993,9 +983,6 @@ body.dark-theme {
 form .row {
   align-items: flex-start;
 }
-form .mat-mdc-form-field-subscript-wrapper {
-  min-block-size: 20px;
-}
 
 // One 44px control system. Existing Material labels sit above the surface,
 // remain associated with their controls, and never move into the value area.
@@ -1047,7 +1034,10 @@ form,
     overflow: visible;
   }
   .mat-mdc-form-field-subscript-wrapper {
-    min-block-size: 20px;
+    min-block-size: 0;
+    &:not(:has(mat-hint, mat-error)) {
+      display: none;
+    }
   }
   .mat-mdc-form-field-hint-wrapper,
   .mat-mdc-form-field-error-wrapper {
@@ -1082,6 +1072,36 @@ form,
     min-block-size: 88px;
     resize: vertical;
   }
+  // External labels leave a single control surface, without Material's label padding.
+  .mat-mdc-form-field:not(:has(mat-label, textarea)) {
+    .mat-mdc-text-field-wrapper.mat-mdc-text-field-wrapper {
+      box-sizing: border-box;
+      block-size: 44px;
+      padding-block: 0;
+    }
+    .mat-mdc-form-field-flex {
+      block-size: 100%;
+      align-items: center;
+    }
+    .mat-mdc-text-field-wrapper .mat-mdc-form-field-infix.mat-mdc-form-field-infix {
+      display: flex;
+      align-items: center;
+      block-size: 42px;
+      min-block-size: 0;
+      padding-block: 0;
+    }
+    input.mat-mdc-input-element {
+      block-size: 100%;
+      margin: 0;
+      padding-block: 0;
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+  .mat-mdc-select-arrow-wrapper {
+    --mat-select-arrow-transform: none;
+    transform: none;
+  }
   > label + .mat-mdc-form-field:has(mat-label) {
     padding-block-start: 0;
     .mdc-floating-label {
@@ -1089,9 +1109,11 @@ form,
     }
   }
 }
+.tagus-form-group > label,
+.tagus-form-group > span.d-block,
 .app-field-label {
   display: block;
-  margin-block-end: 8px;
+  margin-block-end: 8px !important;
   color: var(--appTextColor);
   font-size: 13px;
   font-weight: 500;
@@ -1320,5 +1342,29 @@ form,
   .mat-mdc-form-field-subscript-wrapper:not(:has(mat-hint, mat-error)) {
     display: none;
     min-block-size: 0;
+  }
+}
+
+// One section heading recipe for every sectioned form; no decorative icon tile.
+.app-form-section-header {
+  padding: 16px 20px;
+  border-block-end: 1px solid var(--appBorderColor);
+  h6 {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+  p {
+    margin: 4px 0 0;
+    color: var(--appMutedTextColor);
+    font-size: 13px;
+    line-height: 20px;
+  }
+}
+@media (max-width: 575px) {
+  .app-form-section-header {
+    padding: 16px;
   }
 }

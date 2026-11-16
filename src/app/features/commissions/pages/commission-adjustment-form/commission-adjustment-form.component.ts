@@ -1,3 +1,8 @@
+import { TenantVendorsApiService } from '@features/tenant-vendors/services/tenant-vendors-api.service';
+import { TENANT_VENDOR_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,7 +28,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { of, take } from 'rxjs';
+import { catchError, combineLatest, map, of, take } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -118,9 +123,13 @@ import {
 export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(CommissionsApiService);
+  private readonly tenantVendorsApi = inject(TenantVendorsApiService);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly vendorsApi = inject(VendorsApiService);
   private readonly currenciesApi = inject(CurrenciesApiService);
+  private readonly currencyLookup = inject(CurrencyLookupService);
   private readonly ordersApi = inject(OrdersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -146,11 +155,68 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   );
 
   readonly tenantSource = (query: { search?: string; per_page: number }) =>
-    this.tenantsApi.listDropdown(query.search, query.per_page);
-  readonly vendorSource = (query: { search?: string; per_page: number }) =>
-    this.vendorsApi.listDropdown(query.search, query.per_page);
+    this.tenantsApi
+      .listDropdown(query.search, query.per_page)
+      .pipe(
+        map((page) =>
+          page
+            ? {
+                ...page,
+                items: page.items.map((option) => ({
+                  ...option,
+                  name:
+                    'code' in option && typeof option.code === 'string' && option.code
+                      ? `${option.name} (${option.code})`
+                      : option.name,
+                })),
+              }
+            : page,
+        ),
+      );
+  readonly vendorSource: EntitySelectSource = (query) => {
+    const tenantId = this.tenantId();
+    if (
+      tenantId !== null &&
+      this.permissions.has(this.session.admin()?.role, TENANT_VENDOR_PERMISSIONS.show)
+    ) {
+      return this.tenantVendorsApi
+        .list({ tenantId, search: query.search, per_page: query.per_page, page: query.page })
+        .pipe(
+          map((page) =>
+            page
+              ? {
+                  ...page,
+                  items: page.items.map((row) => ({
+                    id: row.vendor_id,
+                    name: row.vendor?.name || `#${row.vendor_id}`,
+                    image: row.vendor?.logo_url ?? null,
+                  })),
+                }
+              : page,
+          ),
+        );
+    }
+    return this.vendorsApi.listDropdown(query.search, query.per_page);
+  };
   readonly currencySource = (query: { search?: string; per_page: number }) =>
-    this.currenciesApi.listDropdown(query.search, query.per_page);
+    combineLatest([
+      this.currenciesApi.listDropdown(query.search, query.per_page),
+      this.currencyLookup.codes().pipe(catchError(() => of(new Map<number, string>()))),
+    ]).pipe(
+      map(([page, codes]) =>
+        page
+          ? {
+              ...page,
+              items: page.items.map((option) => ({
+                ...option,
+                name: codes.get(option.id)
+                  ? `${codes.get(option.id)} - ${option.name}`
+                  : option.name,
+              })),
+            }
+          : page,
+      ),
+    );
 
   /**
    * The link scope, mirrored into signals so the sources and reload tokens can
@@ -239,6 +305,7 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   readonly commissionReloadToken = computed(
     () => `${this.tenantId()}|${this.vendorId()}|${this.currencyId()}|${this.orderId()}`,
   );
+  readonly vendorReloadToken = computed(() => this.tenantId());
   readonly orderReloadToken = computed(() => this.tenantId());
   readonly orderItemReloadToken = computed(() => this.orderId());
 

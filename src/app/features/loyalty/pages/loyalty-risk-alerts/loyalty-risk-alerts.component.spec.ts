@@ -72,6 +72,23 @@ describe('LoyaltyRiskAlertsComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  it('displays recorded expected, actual and signed drift without recomputing them', () => {
+    configure({
+      response: of(
+        alertPage([
+          alertRow({ evidence: { ledger_sum: 100, cached_balance: 75, difference: -25 } }),
+        ]),
+      ),
+    });
+    expect(host().querySelector('td.mat-column-points')?.textContent).toContain('100 / 75');
+    expect(
+      host().querySelector('td.mat-column-drift .loyalty-alerts__negative')?.textContent,
+    ).toContain('-25');
+    expect(
+      fixture.componentInstance.evidencePoint(alertRow({ evidence: {} }), 'difference'),
+    ).toBeNull();
+  });
+
   it('loads the queue from the URL query and renders the rows', () => {
     configure();
 
@@ -105,7 +122,7 @@ describe('LoyaltyRiskAlertsComponent', () => {
    * `order_number` rides the attached attributes: the order reference renders
    * the shared name+ID treatment, linked to the order detail.
    */
-  it('links the order by its number with the muted id beside it', () => {
+  it('links the order by its number without the internal id beside it', () => {
     configure({
       permissions: ['orders.show', 'refunds.show', 'tenants.show'],
       response: of(
@@ -123,7 +140,7 @@ describe('LoyaltyRiskAlertsComponent', () => {
     )!;
     expect(orderCell).not.toBeNull();
     expect(orderCell.textContent).toContain('ORD-367');
-    expect(orderCell.textContent).toContain('#367');
+    expect(orderCell.textContent).not.toContain('#367');
 
     // No readable refund number exists: the id is canonical, rendered through
     // the shared muted label, still linked to the refund detail.

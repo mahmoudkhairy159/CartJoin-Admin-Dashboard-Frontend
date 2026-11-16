@@ -88,7 +88,7 @@ describe('SettlementDetailsDialogComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('999.90');
   });
 
-  it('renders the shared name+ID treatment for tenant, vendor and currency', async () => {
+  it('renders the shared readable name treatment for tenant, vendor and currency', async () => {
     await create(settlementRow(), [
       'settlements.show-all',
       'tenants.show',
@@ -98,19 +98,19 @@ describe('SettlementDetailsDialogComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('Acme Retail');
-    expect(host.textContent).toContain('#4');
+    expect(host.textContent).not.toContain('#4');
     // Payload `vendor_name` leads; the session lookup covers a stale payload.
     expect(host.textContent).toContain('Nile Traders');
-    expect(host.textContent).toContain('#12');
+    expect(host.textContent).not.toContain('#12');
     expect(host.textContent).toContain('Egyptian Pound');
-    expect(host.textContent).toContain('#1');
+    expect(host.textContent).not.toContain('#1');
   });
 
-  it('falls back to the muted #id vendor when the payload carries no name', async () => {
+  it('uses the cached vendor name when the payload carries no name', async () => {
     await create({ ...settlementRow(), vendor_name: null }, []);
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.textContent).toContain('#12');
+    expect(host.textContent).not.toContain('#12');
   });
 
   it('prints the money strings verbatim inside LTR-isolated figures', () => {

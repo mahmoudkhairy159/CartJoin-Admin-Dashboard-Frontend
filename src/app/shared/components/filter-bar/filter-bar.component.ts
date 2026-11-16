@@ -19,6 +19,7 @@ import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenu, MatMenuModule } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -124,7 +125,7 @@ const TENANT_FILTER_KEY = 'tenantId';
  * List toolbar: pill-shaped triggers on the left (surface background, 1px
  * border, small icon + label) and a bordered search box on the right. All
  * controls share one recipe — white surface, 1px `var(--appControlBorderColor)` border, 8px
- * radius, 41px height — so the toolbar reads as a single family.
+ * radius, 44px height — so the toolbar reads as a single family.
  *
  * Left pills:
  * - **Filters** (rendered only while `filters` is non-empty) opens a MatMenu
@@ -161,11 +162,15 @@ const TENANT_FILTER_KEY = 'tenantId';
     MatInputModule,
     MatMenuModule,
     MatSelectModule,
+    MatTooltipModule,
     TranslatePipe,
   ],
   template: `
     <div class="filter-bar-shell">
-      <div class="filter-bar d-flex align-items-start flex-wrap">
+      <div
+        class="filter-bar d-flex align-items-start flex-wrap"
+        [class.filter-bar--no-search]="!searchable()"
+      >
         <div class="filter-bar__group d-flex align-items-center">
           @if (hasPopoverContent()) {
             <button
@@ -229,16 +234,14 @@ const TENANT_FILTER_KEY = 'tenantId';
               <i class="ri-search-line" aria-hidden="true"></i>
             </button>
             @if (searchHint(); as hint) {
-              <!-- Sighted hover affordance only; the input's aria-describedby
-                   already carries the same text, so this stays out of the a11y
-                   tree instead of announcing it a second time. -->
-              <span
+              <button
+                type="button"
                 class="filter-bar__search-hint-icon"
-                aria-hidden="true"
-                [attr.title]="hint | translate"
+                [attr.aria-label]="'filters.searchHelp' | translate"
+                [matTooltip]="searchTooltip() || hint | translate"
               >
-                <i class="ri-information-line"></i>
-              </span>
+                <i class="ri-information-line" aria-hidden="true"></i>
+              </button>
               <p class="filter-bar__search-hint" [attr.id]="searchHintId">
                 {{ hint | translate }}
               </p>
@@ -453,6 +456,7 @@ const TENANT_FILTER_KEY = 'tenantId';
     /* Grow enough to sit Filters + Search on one row, but cap so a
        search-only toolbar (e.g. roles) does not stretch edge-to-edge. */
     .filter-bar {
+      align-items: flex-start !important;
       order: 1;
       flex: 1 1 240px;
       max-width: 480px;
@@ -461,13 +465,17 @@ const TENANT_FILTER_KEY = 'tenantId';
       row-gap: 8px;
     }
 
+    .filter-bar--no-search {
+      flex: 0 0 auto;
+    }
+
     .filter-bar__group {
       flex: 0 0 auto;
       column-gap: 8px;
     }
 
     /* Bordered surface controls: pills and the search box share one recipe
-       (white surface, 1px border, 8px radius, 41px height) so the toolbar
+       (white surface, 1px border, 8px radius, 44px height) so the toolbar
        reads as a single family. */
     .filter-bar__pill {
       display: inline-flex;
@@ -480,7 +488,7 @@ const TENANT_FILTER_KEY = 'tenantId';
       border-radius: var(--appRadiusControl);
       color: var(--appTextColor);
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 400;
       line-height: 1;
       cursor: pointer;
       transition:
@@ -539,6 +547,8 @@ const TENANT_FILTER_KEY = 'tenantId';
     /* Fill leftover space inside .filter-bar (next to Filters pills) without
        exceeding a comfortable control width on wide headers. */
     .filter-bar__search {
+      align-self: flex-start;
+      margin-block: 0;
       position: relative;
       flex: 1 1 200px;
       width: auto;
@@ -548,7 +558,7 @@ const TENANT_FILTER_KEY = 'tenantId';
     }
 
     .filter-bar__search.has-hint .filter-bar__search-input {
-      padding-inline-end: 38px;
+      padding-inline-end: 44px;
     }
 
     .filter-bar__search-hint {
@@ -556,8 +566,9 @@ const TENANT_FILTER_KEY = 'tenantId';
       color: var(--appMutedTextColor);
       font-size: var(--appTextMeta);
       line-height: 1.5;
-      white-space: normal;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .filter-bar__search-input {
@@ -619,14 +630,17 @@ const TENANT_FILTER_KEY = 'tenantId';
     .filter-bar__search-hint-icon {
       position: absolute;
       inset-block-start: calc(var(--appTouchTarget) / 2);
-      inset-inline-end: 13px;
+      inset-inline-end: 4px;
       transform: translateY(-50%);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
+      inline-size: 36px;
+      block-size: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
       color: var(--appMutedTextColor);
       font-size: 15px;
       line-height: 1;
@@ -639,7 +653,11 @@ const TENANT_FILTER_KEY = 'tenantId';
     }
 
     .filter-bar__search-hint-icon:hover {
-      color: var(--heraBlueColor);
+      color: var(--appHeadingColor);
+    }
+    .filter-bar__search-hint-icon:focus-visible {
+      outline: 2px solid var(--appFocusRingColor);
+      outline-offset: -2px;
     }
 
     .filter-bar__chips {
@@ -931,6 +949,7 @@ export class FilterBarComponent {
    * resources whose search matches more than the visible columns suggest
    * (the tenant list matches email and phone it does not display).
    */
+  readonly searchTooltip = input<string | null>(null);
   readonly searchHint = input<string | null>(null);
   /**
    * Set to `false` for a resource whose backend filter implements **no**

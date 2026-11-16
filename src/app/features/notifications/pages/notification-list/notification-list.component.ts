@@ -1,3 +1,4 @@
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -81,6 +82,7 @@ import { notificationColumns, notificationFilters } from '../notification-list-v
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

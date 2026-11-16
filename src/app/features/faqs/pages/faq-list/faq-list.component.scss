@@ -1,17 +1,9 @@
-.faq-list__toolbar {
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
 .faq-list__body {
   position: relative;
 }
 
 .faq-list__actions {
-  gap: 10px;
+  gap: 8px;
   white-space: nowrap;
 }
 

@@ -42,3 +42,27 @@
     }
   }
 }
+
+.support-ticket-form {
+  display: grid;
+  gap: 20px;
+}
+.support-ticket-form .tagus-form-group {
+  margin: 0;
+}
+.support-ticket-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(144px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.support-ticket-form__hint {
+  margin-block-start: 4px !important;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.support-ticket-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

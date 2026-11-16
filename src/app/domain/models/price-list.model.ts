@@ -24,6 +24,8 @@ export interface PriceListItem {
   id: number;
   price_list_id: number;
   variant_id: number;
+  /** Owning product exposed by PriceListItemResource; nullable for an orphaned variant. */
+  product_id?: number | null;
   /**
    * Display-only variant label attached by the admin show endpoint's bounded
    * lookup (FK-level, no Product import on the backend). Absent on surfaces

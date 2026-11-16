@@ -1,15 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-/**
- * The app's single name+ID treatment: a readable name as the primary text
- * with the numeric `#id` kept as a muted secondary reference — `Acme Corp ·
- * #42`. When no name is available it degrades to the muted `#id` alone, the
- * documented fallback for payloads that genuinely carry no display name.
- *
- * Presentational only — no anchor and no permission logic. Wrap it in
- * `app-entity-link` (or reach it through a data-table `reference` column)
- * to make it a link; `app-entity-link` renders this component itself when
- * given its `name` input, so the two-tone styling is defined exactly here.
+/** Readable names suppress internal ID metadata; missing names use a quiet #id fallback.
+ * Reference text can opt into the shared single-line mono treatment.
  */
 @Component({
   selector: 'app-entity-label',
@@ -18,12 +10,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   template: `
     @if (displayName(); as label) {
       <span class="app-entity-label">
-        <bdi dir="auto">{{ label }}</bdi>
-        @if (hasId()) {
-          <span class="app-entity-label__id">
-            ·&nbsp;<bdi dir="ltr">#{{ id() }}</bdi></span
-          >
-        }
+        <bdi dir="auto" [attr.title]="label" [class.app-entity-label__reference]="reference()">{{
+          label
+        }}</bdi>
       </span>
     } @else if (hasId()) {
       <bdi dir="ltr" class="app-entity-label__id">#{{ id() }}</bdi>
@@ -31,12 +20,12 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   `,
   styles: `
     :host {
-      display: inline;
+      display: inline-block;
       font-family: var(--fontFamily);
       font-variant-numeric: tabular-nums;
     }
 
-    /* The muted reference tone every name+ID pair shares — themed for light
+    /* The muted fallback reference tone — themed for light
        and dark in styles/_tokens.scss, never hardcoded per screen. */
     .app-entity-label__id {
       font-family: var(--appFontMono);
@@ -44,12 +33,26 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       font-size: max(12px, 0.86em);
     }
 
+    .app-entity-label__reference {
+      display: block;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--appFontMono);
+    }
+    :host,
+    .app-entity-label {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
     bdi {
       unicode-bidi: isolate;
     }
   `,
 })
 export class EntityLabelComponent {
+  readonly reference = input(false);
   readonly name = input<string | null | undefined>(null);
   readonly id = input<number | null | undefined>(null);
 

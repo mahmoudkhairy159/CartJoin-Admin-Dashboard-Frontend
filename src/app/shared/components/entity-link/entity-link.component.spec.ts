@@ -79,15 +79,15 @@ describe('EntityLinkComponent', () => {
     expect(fixture.nativeElement.querySelector('a')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Projected');
   });
-  it('renders the shared name+ID label inside the anchor when a name is bound', () => {
+  it('renders the shared readable name label inside the anchor when a name is bound', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.componentRef.instance.name = 'Acme Corp';
     fixture.detectChanges();
     const anchor = fixture.nativeElement.querySelector('a');
     expect(anchor.getAttribute('href')).toBe('/tenants/42');
     expect(anchor.textContent).toContain('Acme Corp');
-    expect(anchor.textContent).toContain('#42');
-    expect(anchor.querySelector('.app-entity-label__id')).toBeTruthy();
+    expect(anchor.textContent).not.toContain('#42');
+    expect(anchor.querySelector('.app-entity-label__id')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Projected');
   });
   it('falls back to the muted #id when a bound name is null', () => {

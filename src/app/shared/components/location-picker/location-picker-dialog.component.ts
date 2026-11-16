@@ -216,7 +216,7 @@ const PICKED_ZOOM = 15;
         <button
           mat-flat-button
           type="button"
-          class="gray"
+          class="gray action-button action-button--secondary"
           (click)="cancel()"
           [disabled]="confirming()"
         >
@@ -225,7 +225,7 @@ const PICKED_ZOOM = 15;
         <button
           mat-flat-button
           type="button"
-          class="tagus"
+          class="tagus action-button action-button--primary"
           data-testid="confirm-location"
           [disabled]="!marker() || confirming()"
           (click)="confirm()"

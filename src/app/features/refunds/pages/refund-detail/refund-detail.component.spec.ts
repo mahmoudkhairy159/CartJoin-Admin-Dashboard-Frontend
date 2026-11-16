@@ -15,7 +15,7 @@ describe('RefundDetailComponent', () => {
   let fixture: ComponentFixture<RefundDetailComponent>;
   let api: { show: ReturnType<typeof vi.fn> };
 
-  function configure(id: string, response: Observable<Refund | never>) {
+  function configure(id: string, response: Observable<Refund | never>, tab?: string) {
     api = { show: vi.fn(() => response) };
 
     TestBed.configureTestingModule({
@@ -28,8 +28,11 @@ describe('RefundDetailComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(convertToParamMap({ id })),
-            queryParamMap: of(convertToParamMap({})),
-            snapshot: { paramMap: convertToParamMap({ id }), queryParamMap: convertToParamMap({}) },
+            queryParamMap: of(convertToParamMap(tab ? { tab } : {})),
+            snapshot: {
+              paramMap: convertToParamMap({ id }),
+              queryParamMap: convertToParamMap(tab ? { tab } : {}),
+            },
           },
         },
       ],
@@ -46,8 +49,19 @@ describe('RefundDetailComponent', () => {
     expect(fixture.componentInstance.status()).toBe('ready');
     expect(host.textContent).toContain('SEED-REF-1');
     expect(host.textContent).toContain('220.10');
-    // items tab content is rendered both in the overview accordion and the tab
+    // Overview keeps the item tab available without duplicating its table.
     expect(host.textContent).toContain('refunds.detail.tabs.items');
+  });
+
+  it('keeps the amount once and the refunded items only in their tab', () => {
+    configure('9001', of(refundRow()));
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('app-summary-strip')?.textContent).toContain('220.10');
+    expect(host.querySelector('app-summary-strip app-relative-date')).toBeNull();
+    expect(host.querySelector('mat-accordion')).toBeNull();
+    expect(host.querySelectorAll('app-info-card').length).toBeGreaterThan(0);
+    expect(host.querySelector('app-info-card')?.textContent).not.toContain('220.10');
+    expect(host.textContent).not.toContain('Hand-woven rug');
   });
 
   it('sorts the status history newest-first', () => {
@@ -106,13 +120,13 @@ describe('RefundDetailComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     // The kind is the primary label; the id is the muted secondary reference
-    // of the shared name+ID treatment.
+    // of the shared readable name treatment.
     expect(host.textContent).toContain('refunds.actors.admin');
-    expect(host.textContent).toContain('#7');
+    expect(host.textContent).not.toContain('#7');
     expect(host.textContent).toContain('refunds.actors.tenant_admin');
-    expect(host.textContent).toContain('#8');
+    expect(host.textContent).not.toContain('#8');
     expect(host.textContent).toContain('refunds.actors.vendor_admin');
-    expect(host.textContent).toContain('#9');
+    expect(host.textContent).not.toContain('#9');
   });
 
   /**
@@ -208,8 +222,8 @@ describe('RefundDetailComponent', () => {
       host.querySelector('app-entity-link[type="payment"] .app-entity-label > bdi')?.textContent,
     ).toBe('txn-9f3a');
     // The order id survives only as the muted secondary reference of the
-    // shared name+ID treatment — readable number first.
-    expect(host.textContent).toContain('#367');
+    // shared readable name treatment — readable number first.
+    expect(host.textContent).not.toContain('#367');
   });
 
   it('links the invoice by its own id and degrades to the dash when there is none', () => {
@@ -260,8 +274,8 @@ describe('RefundDetailComponent', () => {
     expect(component.actorReference(null)).toBeNull();
   });
 
-  it('labels refund lines by product name, demoting the order-item id to meta', () => {
-    configure('9001', of(refundRow()));
+  it('keeps refund lines in their tab, using product names without internal ids', () => {
+    configure('9001', of(refundRow()), 'items');
     const host = fixture.nativeElement as HTMLElement;
     const component = fixture.componentInstance;
 
@@ -272,7 +286,7 @@ describe('RefundDetailComponent', () => {
     expect(
       component.itemLabel({ order_item_id: 19, quantity: 1, amount: '1.00', tax_amount: '0.00' }),
     ).toBeNull();
-    expect(host.textContent).toContain('#19');
+    expect(host.textContent).not.toContain('#19');
   });
 });
 

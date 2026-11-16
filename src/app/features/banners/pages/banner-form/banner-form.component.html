@@ -34,10 +34,7 @@
           live in CSS grids so conditional cells reflow inside their section.
         -->
         <section class="banner-form__section" aria-labelledby="banner-placement-title">
-          <header class="banner-form__section-header">
-            <span class="banner-form__section-icon" aria-hidden="true">
-              <i class="ri-advertisement-line"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="banner-placement-title" class="mb-0">
                 {{ 'banners.form.sections.placement' | translate }}
@@ -156,10 +153,7 @@
         </section>
 
         <section class="banner-form__section" aria-labelledby="banner-images-title">
-          <header class="banner-form__section-header">
-            <span class="banner-form__section-icon" aria-hidden="true">
-              <i class="ri-image-line"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="banner-images-title" class="mb-0">
                 {{ 'banners.form.sections.images' | translate }}
@@ -205,10 +199,7 @@
         </section>
 
         <section class="banner-form__section" aria-labelledby="banner-schedule-title">
-          <header class="banner-form__section-header">
-            <span class="banner-form__section-icon" aria-hidden="true">
-              <i class="ri-time-line"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="banner-schedule-title" class="mb-0">
                 {{ 'banners.form.sections.schedule' | translate }}
@@ -263,10 +254,7 @@
           class="banner-form__translation-section"
           aria-labelledby="banner-translations-title"
         >
-          <header class="banner-form__section-header">
-            <span class="banner-form__section-icon" aria-hidden="true">
-              <i class="ri-translate-2"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="banner-translations-title" class="mb-0">
                 {{ 'banners.form.translations.title' | translate }}
@@ -286,7 +274,13 @@
         </mat-slide-toggle>
 
         <div class="banner-form__actions d-flex flex-wrap">
-          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="busy()"
+            class="action-button action-button--primary"
+          >
             {{
               (busy()
                 ? 'banners.form.submitting'

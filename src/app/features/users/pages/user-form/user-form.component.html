@@ -178,12 +178,17 @@
         </fieldset>
 
         <div class="user-form__actions">
-          <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
+          <button
+            mat-flat-button
+            class="tagus action-button action-button--primary"
+            type="submit"
+            [disabled]="busy()"
+          >
             {{ (busy() ? 'users.form.submitting' : submitLabelKey()) | translate }}
           </button>
           <button
             mat-flat-button
-            class="gray"
+            class="gray action-button action-button--secondary"
             type="button"
             [disabled]="busy()"
             (click)="backToList()"

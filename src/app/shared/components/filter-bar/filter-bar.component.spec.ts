@@ -1,5 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { MatTooltip } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -128,13 +130,30 @@ describe('FilterBarComponent', () => {
     const helpText = fixture.nativeElement.querySelector('.filter-bar__search-hint') as HTMLElement;
 
     expect(search.classList.contains('has-hint')).toBe(true);
-    expect(helpIcon.getAttribute('title')).toBe('tenants.filters.searchHint');
-    // The icon is a hover affordance only — describedby is the accessible
-    // path, so the icon must not add a second announcement or a tab stop.
-    expect(helpIcon.getAttribute('aria-hidden')).toBe('true');
-    expect(helpIcon.hasAttribute('tabindex')).toBe(false);
+    const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+    expect(tooltip.message).toBe('tenants.filters.searchHint');
+    expect(helpIcon.tagName).toBe('BUTTON');
+    expect(helpIcon.getAttribute('type')).toBe('button');
+    expect(helpIcon.getAttribute('aria-label')).toBe('filters.searchHelp');
     expect(input.getAttribute('aria-describedby')).toBe(helpText.id);
     expect(helpText.textContent?.trim()).toBe('tenants.filters.searchHint');
+  });
+
+  it('keeps the full search scope available when the visible hint is shortened', () => {
+    fixture.componentRef.setInput('searchHint', 'Matches names and slugs');
+    fixture.componentRef.setInput(
+      'searchTooltip',
+      'Searches names and generated slugs in both languages',
+    );
+    fixture.detectChanges();
+    const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+    expect(tooltip.message).toBe('Searches names and generated slugs in both languages');
+    expect(fixture.nativeElement.querySelector('.filter-bar__search-hint').textContent.trim()).toBe(
+      'Matches names and slugs',
+    );
+    fixture.nativeElement.querySelector('.filter-bar__search-hint-icon').click();
+    vi.advanceTimersByTime(300);
+    expect(emitted).toEqual([]);
   });
 
   /**

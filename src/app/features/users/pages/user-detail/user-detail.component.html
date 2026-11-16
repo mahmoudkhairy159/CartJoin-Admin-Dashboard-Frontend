@@ -15,22 +15,33 @@
     <app-detail-header
       detailPageHeader
       [title]="currentUser.name"
-      [subtitle]="headerSubtitle()"
       [imageUrl]="currentUser.image_url"
       [initials]="initials()"
     >
+      <div detailHeaderSubtitle class="app-detail-header__subline">
+        @if (currentUser.email; as email) {
+          <span
+            ><a [href]="'mailto:' + email"
+              ><bdi dir="ltr">{{ email }}</bdi></a
+            ></span
+          >
+        }
+        <app-entity-link
+          type="tenant"
+          [id]="currentUser.tenant_id"
+          [name]="currentUser.tenant?.name"
+        />
+      </div>
       <ng-container detailHeaderChips>
         <app-status-chip [value]="currentUser.is_active" [labelMap]="activeLabels()" />
-        <app-status-chip
-          [value]="currentUser.blocked"
-          [labelMap]="blockedLabels()"
-          [variant]="currentUser.blocked === 1 ? 'danger' : 'success'"
-        />
-        <app-status-chip
-          [value]="currentUser.verified_at ? 1 : 0"
-          [labelMap]="verifiedLabels()"
-          [variant]="currentUser.verified_at ? 'success' : 'neutral'"
-        />
+        @if (currentUser.blocked === 1) {
+          <app-status-chip
+            [value]="currentUser.blocked"
+            [labelMap]="blockedLabels()"
+            [variant]="currentUser.blocked === 1 ? 'danger' : 'success'"
+          />
+        }
+
         @if (currentUser.deleted_by_user_at) {
           <app-status-chip value="self-deleted" [labelMap]="selfDeletedLabels()" variant="danger" />
         }
@@ -83,195 +94,138 @@
 
   @if (user(); as currentUser) {
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
-      <ng-template appDetailTabContent="overview">
-        <app-summary-strip
+      <ng-template appDetailTabContent="overview"
+        ><app-summary-strip
           [recordId]="currentUser.id"
           [label]="'detailPresentation.summary' | translate"
-        >
-          <div class="app-summary-strip__fact">
-            <dt>{{ 'users.detail.fields.verifiedAt' | translate }}</dt>
+          ><div class="app-summary-strip__fact">
+            <dt>{{ 'users.detail.fields.lastLoginAt' | translate }}</dt>
             <dd>
               <app-relative-date
-                [value]="currentUser.verified_at"
-                [empty]="'users.status.unverified' | translate"
+                [value]="currentUser.last_login_at"
+                [empty]="'detailPresentation.neverSignedIn' | translate"
               />
             </dd>
           </div>
           <div class="app-summary-strip__fact">
             <dt>{{ 'users.detail.fields.createdAt' | translate }}</dt>
-            <dd><app-relative-date [value]="currentUser.created_at" /></dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt>{{ 'users.detail.fields.updatedAt' | translate }}</dt>
-            <dd><app-relative-date [value]="currentUser.updated_at" /></dd>
-          </div>
-        </app-summary-strip>
-        <div class="app-detail-layout">
-          <div class="app-detail-layout__main">
-            <div class="app-detail-tabs__panel">
-              <div class="row">
-                <div class="col-xxl-6 col-md-12">
-                  <app-info-card [title]="'users.detail.account' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt>{{ 'users.detail.fields.name' | translate }}</dt>
-                        <dd>{{ currentUser.name }}</dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.username' | translate }}</dt>
-                        <dd>
-                          <bdi dir="ltr">{{ value(currentUser.username) }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.email' | translate }}</dt>
-                        <dd>
-                          @if (currentUser.email) {
-                            <bdi dir="ltr">{{ currentUser.email }}</bdi>
-                          } @else {
-                            {{ 'users.detail.emptyValue' | translate }}
-                          }
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.phone' | translate }}</dt>
-                        <dd>
-                          <bdi dir="ltr">{{ currentUser.phone }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.preferableLanguage' | translate }}</dt>
-                        <dd>{{ languageLabel(currentUser.preferable_language) }}</dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.registeredFrom' | translate }}</dt>
-                        <dd>
-                          <bdi dir="auto">{{ value(currentUser.registered_from) }}</bdi>
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
+            <dd><app-relative-date [value]="currentUser.created_at" /></dd></div
+        ></app-summary-strip>
+        <div class="app-detail-columns">
+          <main>
+            <app-info-card [title]="'detailPresentation.contact' | translate">
+              @if (currentUser.phone) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.phone' | translate }}</dt>
+                  <dd>
+                    <a [href]="'tel:' + currentUser.phone"
+                      ><bdi dir="ltr">{{ currentUser.phone }}</bdi></a
+                    >
+                  </dd>
                 </div>
-
-                <div class="col-xxl-6 col-md-12">
-                  <app-info-card [title]="'users.detail.tenant' | translate">
-                    @if (currentUser.tenant; as tenant) {
-                      <ng-container infoCardRow>
-                        <div>
-                          <dt>{{ 'users.detail.fields.tenant' | translate }}</dt>
-                          <dd>
-                            <!-- The shared name+ID treatment: readable name with
-                             the id reference kept as muted secondary. -->
-                            <app-entity-link type="tenant" [id]="tenant.id" [name]="tenant.name" />
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>{{ 'users.detail.fields.tenantEmail' | translate }}</dt>
-                          <dd>
-                            @if (tenant.email) {
-                              <bdi dir="ltr">{{ tenant.email }}</bdi>
-                            } @else {
-                              {{ 'users.detail.emptyValue' | translate }}
-                            }
-                          </dd>
-                        </div>
-                      </ng-container>
-                    } @else {
-                      <p class="muted-color">{{ 'users.detail.emptyValue' | translate }}</p>
-                    }
-                  </app-info-card>
+              }
+              @if (currentUser.username) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.username' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{ currentUser.username }}</bdi>
+                  </dd>
                 </div>
-
-                <div class="col-xxl-6 col-md-12">
-                  <app-info-card [title]="'users.detail.signIn' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt>{{ 'users.detail.fields.lastLoginAt' | translate }}</dt>
-                        <dd>
-                          <app-relative-date
-                            [value]="currentUser.last_login_at"
-                            [empty]="'users.detail.emptyValue' | translate"
-                          />
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.lastFailedLoginAt' | translate }}</dt>
-                        <dd>
-                          <app-relative-date
-                            [value]="currentUser.last_failed_login_at"
-                            [empty]="'users.detail.emptyValue' | translate"
-                          />
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.loginAttempts' | translate }}</dt>
-                        <dd>{{ currentUser.login_attempts }}</dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.verifiedAt' | translate }}</dt>
-                        <dd>
-                          <app-relative-date
-                            [value]="currentUser.verified_at"
-                            [empty]="'users.status.unverified' | translate"
-                          />
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.deletedByUser' | translate }}</dt>
-                        <dd>
-                          <app-relative-date
-                            [value]="currentUser.deleted_by_user_at"
-                            [empty]="'users.detail.emptyValue' | translate"
-                          />
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
+              }
+              @if (currentUser.preferable_language) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.preferableLanguage' | translate }}</dt>
+                  <dd>{{ languageLabel(currentUser.preferable_language) }}</dd>
                 </div>
-
-                <div class="col-xxl-6 col-md-12">
-                  <app-info-card [title]="'users.detail.timeline' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt>{{ 'users.detail.fields.createdAt' | translate }}</dt>
-                        <dd><app-relative-date [value]="currentUser.created_at" /></dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.updatedAt' | translate }}</dt>
-                        <dd><app-relative-date [value]="currentUser.updated_at" /></dd>
-                      </div>
-                      <!--
-                    The shared polymorphic actor treatment: the name+ID pair,
-                    linked to the actor's own detail route when its morph type
-                    resolves to one. The raw `type` string is never rendered —
-                    a module that skipped `enforceMorphMap` puts the PHP FQCN
-                    on the wire.
-                  -->
-                      <div>
-                        <dt>{{ 'users.detail.fields.createdBy' | translate }}</dt>
-                        <dd>
-                          <app-actor-reference
-                            [actor]="currentUser.created_by ?? null"
-                            [emptyLabel]="'users.detail.emptyValue' | translate"
-                          />
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'users.detail.fields.updatedBy' | translate }}</dt>
-                        <dd>
-                          <app-actor-reference
-                            [actor]="currentUser.updated_by ?? null"
-                            [emptyLabel]="'users.detail.emptyValue' | translate"
-                          />
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
+              }
+              @if (currentUser.registered_from) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.registeredFrom' | translate }}</dt>
+                  <dd>{{ currentUser.registered_from }}</dd>
                 </div>
+              }
+              <div infoCardRow>
+                <dt>{{ 'users.detail.fields.verifiedAt' | translate }}</dt>
+                <dd>
+                  <span class="app-detail-verified" [class.is-unverified]="!currentUser.verified_at"
+                    ><i
+                      [class]="currentUser.verified_at ? 'ri-check-line' : 'ri-error-warning-line'"
+                      aria-hidden="true"
+                    ></i
+                    >{{
+                      (currentUser.verified_at
+                        ? 'detailPresentation.verified'
+                        : 'detailPresentation.notVerified'
+                      ) | translate
+                    }}</span
+                  >
+                  @if (currentUser.verified_at) {
+                    <app-relative-date [value]="currentUser.verified_at" />
+                  }
+                </dd>
               </div>
-            </div>
-          </div></div
-      ></ng-template>
+              @if (currentUser.tenant?.email) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.tenantEmail' | translate }}</dt>
+                  <dd>
+                    <a [href]="'mailto:' + currentUser.tenant.email">{{
+                      currentUser.tenant.email
+                    }}</a>
+                  </dd>
+                </div>
+              }
+            </app-info-card>
+          </main>
+          <aside>
+            <app-info-card [title]="'detailPresentation.security' | translate"
+              ><div infoCardRow>
+                <dt>{{ 'users.detail.fields.loginAttempts' | translate }}</dt>
+                <dd>
+                  <span
+                    class="app-money"
+                    [style.color]="currentUser.login_attempts > 0 ? 'var(--appWarningColor)' : null"
+                    >{{ currentUser.login_attempts }}</span
+                  >
+                </dd>
+              </div>
+              @if (currentUser.last_failed_login_at) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.lastFailedLoginAt' | translate }}</dt>
+                  <dd><app-relative-date [value]="currentUser.last_failed_login_at" /></dd>
+                </div>
+              }
+              @if (currentUser.deleted_by_user_at) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.deletedByUser' | translate }}</dt>
+                  <dd><app-relative-date [value]="currentUser.deleted_by_user_at" /></dd>
+                </div>
+              }</app-info-card
+            ><app-info-card [title]="'detailPresentation.record' | translate">
+              @if (currentUser.updated_at) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.updatedAt' | translate }}</dt>
+                  <dd><app-relative-date [value]="currentUser.updated_at" /></dd>
+                </div>
+              }
+              @if (currentUser.created_by) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.createdBy' | translate }}</dt>
+                  <dd><app-actor-reference [actor]="currentUser.created_by" /></dd>
+                </div>
+              }
+              @if (currentUser.updated_by) {
+                <div infoCardRow>
+                  <dt>{{ 'users.detail.fields.updatedBy' | translate }}</dt>
+                  <dd><app-actor-reference [actor]="currentUser.updated_by" /></dd>
+                </div>
+              }
+              @if (!currentUser.created_by && !currentUser.updated_by) {
+                <p class="app-detail-record-note">{{ 'detailPresentation.noAudit' | translate }}</p>
+              }
+            </app-info-card>
+          </aside>
+        </div></ng-template
+      >
     </app-detail-tabs>
   }
 </app-detail-page>

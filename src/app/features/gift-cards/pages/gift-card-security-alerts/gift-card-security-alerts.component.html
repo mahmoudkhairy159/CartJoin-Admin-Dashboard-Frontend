@@ -33,16 +33,11 @@
   </div>
 }
 
-<app-entity-card [title]="'giftCards.securityAlerts.heading' | translate">
+<app-entity-card
+  [subtitle]="'giftCards.securityAlerts.description' | translate"
+  [title]="'giftCards.securityAlerts.heading' | translate"
+>
   <div entityCardActions class="d-flex align-items-center gift-cards__toolbar">
-    <span
-      class="gift-cards__all-tenants badge text-bg-light"
-      data-testid="gift-card-security-all-tenants"
-    >
-      <i class="ri-global-line" aria-hidden="true"></i>
-      {{ 'giftCards.allTenants' | translate }}
-    </span>
-
     <app-action-button
       *appHasPermission="permissions.securityMonitor"
       icon="ri-refresh-line"
@@ -68,15 +63,12 @@
       Deliberately prose, not a table: the endpoint returns two scalars and no
       per-alert record, so there is nothing to list, sort or drill into.
     -->
-    <p class="gift-cards__description">
-      {{ 'giftCards.securityAlerts.description' | translate }}
-    </p>
 
     @if (isClear()) {
-      <p class="gift-cards__note gift-cards__note--clear" data-testid="gift-card-security-clear">
-        <i class="ri-shield-check-line" aria-hidden="true"></i>
-        <span>{{ 'giftCards.securityAlerts.clear' | translate }}</span>
-      </p>
+      <app-empty-state
+        data-testid="gift-card-security-clear"
+        [title]="'giftCards.securityAlerts.clear' | translate"
+      />
     } @else {
       <h6 class="gift-cards__next-title">
         {{ 'giftCards.securityAlerts.nextSteps.title' | translate }}

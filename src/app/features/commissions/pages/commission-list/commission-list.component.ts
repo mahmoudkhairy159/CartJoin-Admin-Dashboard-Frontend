@@ -1,3 +1,4 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,6 +77,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     RouterLink,
     TranslatePipe,
     DataTableCellDirective,

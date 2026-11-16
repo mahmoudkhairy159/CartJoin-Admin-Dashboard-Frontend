@@ -22,25 +22,11 @@
 }
 
 <app-entity-card
+  [subtitle]="'giftCards.overview.description' | translate"
   [title]="'giftCards.overview.heading' | translate"
   [count]="status() === 'ready' ? rows().length : null"
 >
   <div entityCardActions class="d-flex align-items-center gift-cards__toolbar">
-    <span
-      class="gift-cards__all-tenants badge text-bg-light"
-      data-testid="gift-card-overview-all-tenants"
-    >
-      <i class="ri-global-line" aria-hidden="true"></i>
-      @if (tenantScope.tenant(); as tenant) {
-        <app-bidi-translate
-          key="header.tenantScope.scopedChip"
-          [params]="{ tenant: tenant.name }"
-        />
-      } @else {
-        {{ 'giftCards.allTenants' | translate }}
-      }
-    </span>
-
     <app-action-button
       *appHasPermission="permissions.show"
       icon="ri-refresh-line"
@@ -51,10 +37,6 @@
       {{ 'giftCards.actions.refresh' | translate }}
     </app-action-button>
   </div>
-
-  <p class="gift-cards__description">
-    {{ 'giftCards.overview.description' | translate }}
-  </p>
 
   @if (status() === 'loading') {
     <app-loading-block [label]="'giftCards.overview.loading' | translate" />
@@ -81,7 +63,9 @@
       </ng-template>
       <!-- Money string, rendered verbatim. Never parsed, never summed. -->
       <ng-template appDataTableCell="liability" let-row>
-        <bdi dir="ltr" class="app-money gift-cards__cell--money">{{ row.liability }}</bdi>
+        <bdi dir="ltr" class="app-money gift-cards__cell--money"
+          >{{ row.liability }} <span class="app-money__currency">{{ currencyCode(row) }}</span></bdi
+        >
       </ng-template>
     </app-data-table>
   } @else {

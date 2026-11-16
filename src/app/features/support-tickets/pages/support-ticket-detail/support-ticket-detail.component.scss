@@ -64,3 +64,57 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.support-ticket-detail__thread {
+  display: grid;
+  gap: 20px;
+}
+.support-ticket-detail__message {
+  padding: 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 12px;
+  background: var(--appSurfaceColor);
+  min-inline-size: 0;
+}
+.support-ticket-detail__message.is-response {
+  margin-inline-start: 24px;
+  background: var(--appRaisedSurfaceColor);
+}
+.support-ticket-detail__message header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block-end: 12px;
+}
+.support-ticket-detail__avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: var(--appMutedSoftColor);
+  font-size: 12px;
+}
+.support-ticket-detail__file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 6px;
+}
+.support-ticket-detail__attachment-image {
+  max-inline-size: 100%;
+  max-block-size: 200px;
+  object-fit: contain;
+  margin-block-start: 12px;
+}
+.support-ticket-detail__reload {
+  margin-inline-start: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--appTextColor);
+  text-decoration: underline;
+  cursor: pointer;
+}

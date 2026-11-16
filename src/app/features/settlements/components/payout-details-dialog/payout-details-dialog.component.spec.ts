@@ -1,3 +1,4 @@
+import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -65,13 +66,27 @@ describe('PayoutDetailsDialogComponent', () => {
     await create();
   });
 
+  it('links the settlement reference to its existing filtered list with permission', async () => {
+    await create(payoutRow(), [SETTLEMENT_PERMISSIONS.showAll]);
+    const anchor = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>(
+      '.payout-details__settlement',
+    );
+    expect(anchor?.getAttribute('href')).toBe('/settlements?settlementNumber=STL-2026-08-0012');
+    expect(anchor?.textContent).not.toContain('#501');
+    expect(anchor?.title).toBe('STL-2026-08-0012');
+    await create(payoutRow(), []);
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('.payout-details__settlement'),
+    ).toBeNull();
+  });
+
   it('renders from the loaded row without any request surface', () => {
     // The very row object handed to the dialog is what renders — the panel
     // performs no request (there is no show route to refetch from).
     expect(fixture.componentInstance.payout).toBe(currentRow);
   });
 
-  it('renders the shared name+ID treatment for tenant and vendor', async () => {
+  it('renders the shared readable name treatment for tenant and vendor', async () => {
     await create(payoutRow(), [
       'payouts.reconcile',
       'tenants.show',
@@ -81,25 +96,25 @@ describe('PayoutDetailsDialogComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('Acme Retail');
-    expect(host.textContent).toContain('#4');
+    expect(host.textContent).not.toContain('#4');
     // Payload `vendor_name` leads — a bare `#id` vendor is gone.
     expect(host.textContent).toContain('Nile Traders');
-    expect(host.textContent).toContain('#12');
+    expect(host.textContent).not.toContain('#12');
     expect(host.textContent).toContain('Egyptian Pound');
   });
 
-  it('falls back to the muted #id vendor when the payload carries no name', async () => {
+  it('uses the cached vendor name when the payload carries no name', async () => {
     await create({ ...payoutRow(), vendor_name: null }, []);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('#12');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('#12');
   });
 
   /** No `settlement` destination exists — number + muted id, never a link. */
-  it('renders the settlement reference as its number plus muted id, never a link', async () => {
+  it('renders the settlement reference as its number without internal id metadata, never a link', async () => {
     await create(payoutRow(), ['payouts.reconcile']);
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('STL-2026-08-0012');
-    expect(host.textContent).toContain('#501');
+    expect(host.textContent).not.toContain('#501');
     expect(host.querySelector('a[href^="/settlements/"]')).toBeNull();
   });
 
@@ -218,12 +233,16 @@ describe('PayoutDetailsDialogComponent', () => {
     },
   );
 
-  it('renders the timeline card with every lifecycle timestamp key', () => {
+  it('renders only dated timeline events in chronological order', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('payouts.details.timeline');
     expect(host.textContent).toContain('payouts.fields.processingAt');
-    expect(host.textContent).toContain('payouts.fields.heldAt');
+    expect(host.textContent).not.toContain('payouts.fields.heldAt');
+    expect(fixture.componentInstance.timelineRows().map((row) => row.key)).toEqual([
+      'payouts.fields.createdAt',
+      'payouts.fields.processingAt',
+    ]);
     expect(host.textContent).toContain('payouts.fields.createdAt');
   });
 

@@ -25,15 +25,29 @@ import { formatBackendUtcDateTime, normalizeBackendUtc } from '@shared/pipes/loc
   `,
   styles: `
     :host {
-      display: inline;
+      display: inline-flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      gap: 4px;
+      font-family: var(--fontFamily);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      vertical-align: top;
     }
     time {
-      overflow-wrap: anywhere;
+      max-inline-size: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow-wrap: normal;
     }
     .app-relative-date__relative {
-      margin-inline-start: 0.375rem;
-      color: var(--appMutedTextColor, var(--appTextColor));
-      font-size: 0.875em;
+      color: var(--appMutedTextColor);
+      font-size: 12px;
+      line-height: 16px;
+      white-space: nowrap;
     }
   `,
 })

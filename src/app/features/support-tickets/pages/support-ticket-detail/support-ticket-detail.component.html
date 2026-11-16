@@ -12,12 +12,20 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as current) {
-    <app-detail-header
-      detailPageHeader
-      [title]="title()"
-      [subtitle]="subtitle()"
-      icon="ri-customer-service-2-line"
-    >
+    <app-detail-header detailPageHeader [title]="title()">
+      <div detailHeaderSubtitle class="app-detail-header__subline">
+        <span data-testid="support-ticket-tenant"
+          ><app-entity-link type="tenant" [id]="tenantId()" [name]="tenantLabel()"
+        /></span>
+        <span data-testid="support-ticket-creator">
+          @if (creatorActor(); as actor) {
+            <app-actor-reference [actor]="actor" />
+          } @else {
+            {{ creatorLabel() }}
+          }
+        </span>
+        <app-relative-date [value]="current.created_at" />
+      </div>
       <ng-container detailHeaderChips>
         @if (current.status !== null && current.status !== undefined) {
           <app-status-chip
@@ -34,16 +42,6 @@
           />
         }
       </ng-container>
-
-      <ng-container detailHeaderActions>
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          (clicked)="backToList()"
-        >
-          {{ 'supportTickets.actions.backToList' | translate }}
-        </app-action-button>
-      </ng-container>
     </app-detail-header>
   }
 
@@ -59,203 +57,142 @@
           [label]="'detailPresentation.summary' | translate"
         >
           <div class="app-summary-strip__fact">
-            <dt>{{ 'supportTickets.columns.createdAt' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">
-                <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
-              </bdi>
+            <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
+            <dd data-testid="support-ticket-assignee">
+              <app-actor-reference
+                [actor]="assigneeActor()"
+                [emptyLabel]="'supportTickets.assignee.unassigned' | translate"
+              />
             </dd>
           </div>
           <div class="app-summary-strip__fact">
-            <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">
-                <app-relative-date [value]="current.updated_at" [empty]="emptyValue()" />
-              </bdi>
-            </dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt>{{ 'supportTickets.columns.subject' | translate }}</dt>
-            <dd>
-              <bdi dir="auto">{{ current.subject }}</bdi>
+            <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
+            <dd data-testid="support-ticket-reviewed-at">
+              <app-relative-date [value]="current.reviewed_at" [empty]="emptyValue()" />
+              @if (!current.response && reviewerActor(); as actor) {
+                <span data-testid="support-ticket-reviewed-by"
+                  ><app-actor-reference [actor]="actor"
+                /></span>
+              }
             </dd>
           </div>
         </app-summary-strip>
-        <div class="app-detail-layout">
-          <div class="app-detail-layout__main">
-            <div class="support-ticket-detail__content app-detail-main-stack">
-              <app-info-card [title]="'supportTickets.detail.report' | translate">
-                <ng-container infoCardRow>
-                  <!--
-            `tenant_id` is a NULLABLE FK and the model is not tenant-scoped, so
-            a ticket with no owner is a real state, not missing data. It gets an
-            explicit label — and no link, because there is nothing to link to.
-          -->
-                  <div>
-                    <dt>{{ 'supportTickets.columns.tenant' | translate }}</dt>
-                    <dd data-testid="support-ticket-tenant">
-                      @if (tenantId(); as owner) {
-                        <app-entity-link type="tenant" [id]="owner">
-                          <bdi dir="auto">{{ tenantLabel() }}</bdi>
-                        </app-entity-link>
+        <div class="app-detail-columns">
+          <main>
+            <app-info-card [title]="'supportTickets.detail.conversation' | translate">
+              <div class="support-ticket-detail__thread">
+                @for (message of conversation(); track message.kind) {
+                  <article
+                    class="support-ticket-detail__message"
+                    [class.is-response]="message.kind === 'response'"
+                  >
+                    <header>
+                      <span class="support-ticket-detail__avatar" aria-hidden="true">{{
+                        message.kind === 'customer' ? creatorInitials() : reviewerInitials()
+                      }}</span>
+                      @if (message.kind === 'customer') {
+                        @if (creatorActor(); as actor) {
+                          <app-actor-reference [actor]="actor" />
+                        } @else {
+                          {{ creatorLabel() }}
+                        }
                       } @else {
-                        <bdi dir="auto">{{ tenantLabel() }}</bdi>
+                        <span data-testid="support-ticket-reviewed-by"
+                          ><app-actor-reference [actor]="reviewerActor()"
+                        /></span>
                       }
-                    </dd>
-                  </div>
-
-                  <!--
-            Customer-authored content in an unknown language: rendered as text
-            with `dir="auto"`, never `innerHTML`. `subject` is intentionally
-            read-only here — the backend accepts it, but rewriting the
-            customer's own wording leaves no audit trail.
-          -->
-                  <div>
-                    <dt>{{ 'supportTickets.columns.subject' | translate }}</dt>
-                    <dd>
-                      <bdi dir="auto">{{ current.subject }}</bdi>
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt>{{ 'supportTickets.fields.description' | translate }}</dt>
-                    <dd>
-                      @if (current.description) {
-                        <p class="support-ticket-detail__description mb-0" dir="auto">
-                          {{ current.description }}
-                        </p>
-                      } @else {
-                        <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                      }
-                    </dd>
-                  </div>
-
-                  <!--
-            The `creator` union, through the shared actor treatment: a known
-            morph links to its own detail route, an unknown one degrades to a
-            neutral label — the raw class name never renders. Only the resolved
-            label is shown: the User branch is a full UserResource carrying
-            login-security fields that have no business on this screen.
-          -->
-                  <div>
-                    <dt>{{ 'supportTickets.columns.creator' | translate }}</dt>
-                    <dd data-testid="support-ticket-creator">
-                      @if (creatorActor(); as actor) {
-                        <app-actor-reference [actor]="actor" />
-                      } @else {
-                        <bdi dir="auto">{{ creatorLabel() }}</bdi>
-                      }
-                    </dd>
-                  </div>
-
-                  @if (creatorContact(); as contact) {
-                    <div>
+                      <app-relative-date [value]="message.at" />
+                    </header>
+                    <p class="app-detail-prose" dir="auto">{{ message.text }}</p>
+                    @if (message.kind === 'customer') {
+                      <section
+                        data-testid="support-ticket-attachment"
+                        class="support-ticket-detail__attachment"
+                      >
+                        @if (current.image_url && !previewFailed()) {
+                          <a
+                            class="support-ticket-detail__file-chip"
+                            [href]="current.image_url"
+                            target="_blank"
+                            rel="noopener"
+                            ><i class="ri-attachment-line" aria-hidden="true"></i
+                            >{{ 'supportTickets.detail.attachment' | translate }}</a
+                          >
+                          <a
+                            class="support-ticket-detail__attachment-link"
+                            [href]="current.image_url"
+                            target="_blank"
+                            rel="noopener"
+                            ><img
+                              class="support-ticket-detail__attachment-image"
+                              [src]="current.image_url"
+                              [alt]="'supportTickets.detail.attachmentAlt' | translate"
+                              (error)="onPreviewError()"
+                          /></a>
+                        } @else if (previewFailed()) {
+                          <span class="muted-color">{{
+                            'supportTickets.detail.linkExpired' | translate
+                          }}</span
+                          ><button
+                            type="button"
+                            class="support-ticket-detail__reload"
+                            (click)="reload()"
+                          >
+                            {{ 'actions.retry' | translate }}
+                          </button>
+                        } @else {
+                          <span class="muted-color">{{
+                            'supportTickets.detail.noAttachmentAvailable' | translate
+                          }}</span>
+                        }
+                      </section>
+                    }
+                  </article>
+                }
+              </div>
+              @if (
+                current.updated_at &&
+                current.updated_at !== current.reviewed_at &&
+                current.updated_at !== current.created_at
+              ) {
+                <div infoCardRow>
+                  <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
+                  <dd><app-relative-date [value]="current.updated_at" /></dd>
+                </div>
+              }
+            </app-info-card>
+          </main>
+          <aside>
+            @if (creatorContact()?.email || creatorContact()?.phone) {
+              <app-info-card [title]="'supportTickets.detail.customer' | translate">
+                @if (creatorContact(); as contact) {
+                  @if (contact.email; as email) {
+                    <div infoCardRow>
                       <dt>{{ 'supportTickets.fields.creatorEmail' | translate }}</dt>
-                      <!-- Addresses are LTR by nature even in an RTL layout. -->
                       <dd>
-                        <bdi dir="ltr">{{ contact.email ?? emptyValue() }}</bdi>
+                        <a [href]="'mailto:' + email"
+                          ><bdi dir="ltr">{{ email }}</bdi></a
+                        >
                       </dd>
                     </div>
-                    <div>
+                  }
+                  @if (contact.phone; as phone) {
+                    <div infoCardRow>
                       <dt>{{ 'supportTickets.fields.creatorPhone' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr">{{ contact.phone ?? emptyValue() }}</bdi>
+                        <a [href]="'tel:' + phone"
+                          ><bdi dir="ltr">{{ formatPhone(phone) }}</bdi></a
+                        >
                       </dd>
                     </div>
                   }
-
-                  <div>
-                    <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
-                    <dd data-testid="support-ticket-assignee">
-                      <app-actor-reference
-                        [actor]="assigneeActor()"
-                        [emptyLabel]="'supportTickets.assignee.unassigned' | translate"
-                      />
-                    </dd>
-                  </div>
-
-                  <!-- Stamped server-side on any response/status save, so only ever
-               visible after a refetch. -->
-                  <div>
-                    <dt>{{ 'supportTickets.fields.reviewedBy' | translate }}</dt>
-                    <dd data-testid="support-ticket-reviewed-by">
-                      @if (reviewerActor(); as actor) {
-                        <app-actor-reference [actor]="actor" />
-                      } @else {
-                        <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                      }
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
-                    <dd data-testid="support-ticket-reviewed-at">
-                      <bdi dir="ltr">
-                        <app-relative-date [value]="current.reviewed_at" [empty]="emptyValue()" />
-                      </bdi>
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt>{{ 'supportTickets.columns.createdAt' | translate }}</dt>
-                    <dd>
-                      <bdi dir="ltr">
-                        <app-relative-date [value]="current.created_at" [empty]="emptyValue()" />
-                      </bdi>
-                    </dd>
-                  </div>
-
-                  <div>
-                    <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
-                    <dd>
-                      <bdi dir="ltr">
-                        <app-relative-date [value]="current.updated_at" [empty]="emptyValue()" />
-                      </bdi>
-                    </dd>
-                  </div>
-                </ng-container>
-
-                <!--
-          The customer's single attachment, read-only. `image_url` is a
-          TEMPORARY signed S3 link that resolves to null when nothing was
-          attached or generation failed — both render an informational
-          "preview unavailable", never an error state. There is no attachment
-          LIST here: `SupportTicketAttachment` is not serialized at all.
-        -->
-                <section
-                  class="support-ticket-detail__attachment"
-                  data-testid="support-ticket-attachment"
-                >
-                  <h3 class="support-ticket-detail__attachment-title">
-                    {{ 'supportTickets.detail.attachment' | translate }}
-                  </h3>
-                  @if (current.image_url && !previewFailed()) {
-                    <a
-                      class="support-ticket-detail__attachment-link"
-                      [href]="current.image_url"
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      <img
-                        class="support-ticket-detail__attachment-image"
-                        [src]="current.image_url"
-                        [alt]="'supportTickets.detail.attachmentAlt' | translate"
-                        (error)="onPreviewError()"
-                      />
-                    </a>
-                  } @else {
-                    <p class="support-ticket-detail__attachment-empty gray-color mb-0">
-                      {{ 'supportTickets.detail.previewUnavailable' | translate }}
-                    </p>
-                  }
-                </section>
+                }
               </app-info-card>
-
-              <app-detail-section [title]="'supportTickets.detail.moderation' | translate">
-                <app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()" />
-              </app-detail-section>
-            </div>
-          </div></div></ng-template
+            }
+            <app-detail-section [title]="'supportTickets.detail.moderation' | translate"
+              ><app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()"
+            /></app-detail-section>
+          </aside></div></ng-template
     ></app-detail-tabs>
   }
 </app-detail-page>

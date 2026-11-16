@@ -14,6 +14,7 @@ export interface InfoCardRow {
  */
 @Component({
   selector: 'app-info-card',
+  host: { '[class.app-info-card--untitled]': '!title()' },
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [EntityCardComponent, DefinitionListComponent],

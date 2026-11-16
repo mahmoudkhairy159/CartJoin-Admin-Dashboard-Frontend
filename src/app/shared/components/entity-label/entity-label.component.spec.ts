@@ -18,12 +18,12 @@ describe('EntityLabelComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('renders the name as primary text with the id as muted secondary reference', () => {
+  it('renders the name as primary text without redundant id metadata', () => {
     const element = render();
     expect(element.textContent).toContain('Acme Corp');
-    expect(element.textContent).toContain('·');
-    expect(element.textContent).toContain('#42');
-    expect(element.querySelector('.app-entity-label__id')).toBeTruthy();
+    expect(element.textContent).not.toContain('·');
+    expect(element.textContent).not.toContain('#42');
+    expect(element.querySelector('.app-entity-label__id')).toBeNull();
   });
 
   it('renders an id-shaped placeholder once, as a muted reference', () => {

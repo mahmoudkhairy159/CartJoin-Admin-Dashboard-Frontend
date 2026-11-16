@@ -76,10 +76,13 @@ export interface MorphActorSelectOption {
   template: `
     <div class="morph-actor-select">
       <div class="tagus-form-group without-icon morph-actor-select__type">
-        <span class="d-block mb-12 fw-semibold gray-color">{{ typeLabel() }}</span>
-        <mat-form-field appearance="fill">
-          <mat-label>{{ typeLabel() }}</mat-label>
+        <label class="app-field-label" [attr.for]="testId() + '-type-control'">{{
+          typeLabel()
+        }}</label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
           <mat-select
+            [id]="testId() + '-type-control'"
+            [aria-label]="typeLabel()"
             [formControl]="typeControl()"
             [attr.data-testid]="testId() + '-type'"
             (selectionChange)="onTypeChanged()"
@@ -111,13 +114,13 @@ export interface MorphActorSelectOption {
     .morph-actor-select {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0 20px;
+      gap: 20px;
       align-items: start;
     }
 
     .morph-actor-select__hint {
       /* Aligns with the sibling field's control box rather than its label. */
-      margin-block-start: 44px;
+      margin-block-start: 28px;
       font-size: 13px;
     }
 

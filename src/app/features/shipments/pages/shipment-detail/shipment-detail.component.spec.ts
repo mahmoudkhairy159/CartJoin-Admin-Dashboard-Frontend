@@ -78,16 +78,16 @@ describe('ShipmentDetailComponent', () => {
   });
 
   /** The summary renders the shared name+ID treatment for every reference. */
-  it('renders order, invoice and customer as name plus muted id pairs', () => {
+  it('renders order, invoice and customer as readable references without internal id metadata', () => {
     configure('301', of(shipmentDetail()));
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('ORD-1001');
-    expect(host.textContent).toContain('#9001');
+    expect(host.textContent).not.toContain('#9001');
     expect(host.textContent).toContain('INV-2001');
-    expect(host.textContent).toContain('#8');
+    expect(host.textContent).not.toContain('#8');
     expect(host.textContent).toContain('Dana Scully');
-    expect(host.textContent).toContain('#21');
+    expect(host.textContent).not.toContain('#21');
   });
 
   /** The events map onto the shared timeline in TypeScript, newest first. */

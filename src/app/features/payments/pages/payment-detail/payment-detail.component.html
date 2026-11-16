@@ -13,6 +13,7 @@
 >
   @if (record(); as current) {
     <app-detail-header
+      [referenceTitle]="true"
       detailPageHeader
       [title]="title()"
       [titleReference]="{ type: 'payment', id: current.id }"

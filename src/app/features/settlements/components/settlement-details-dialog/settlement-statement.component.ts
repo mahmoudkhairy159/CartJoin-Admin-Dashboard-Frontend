@@ -95,15 +95,25 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
       }
     </app-info-card>
     <app-info-card [title]="'settlements.statement.lines' | translate">
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'settlements.statement.type' | translate }}</mat-label>
-        <mat-select [value]="lineType()" (selectionChange)="filterType($event.value)">
-          <mat-option [value]="null">{{ 'settlements.statement.allTypes' | translate }}</mat-option>
-          @for (type of types; track type) {
-            <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+      <div class="tagus-form-group statement-filter">
+        <label class="app-field-label" for="statement-type">{{
+          'settlements.statement.type' | translate
+        }}</label
+        ><mat-form-field appearance="fill" subscriptSizing="dynamic">
+          <mat-select
+            id="statement-type"
+            [value]="lineType()"
+            (selectionChange)="filterType($event.value)"
+          >
+            <mat-option [value]="null">{{
+              'settlements.statement.allTypes' | translate
+            }}</mat-option>
+            @for (type of types; track type) {
+              <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
       @if (linesLoading()) {
         <app-skeleton [repeat]="5" />
       } @else if (linesError()) {
@@ -116,41 +126,56 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
       } @else if (!lines()?.items?.length) {
         <app-empty-state [title]="'settlements.statement.empty' | translate" />
       } @else {
-        <app-data-table
-          [columns]="columns()"
-          [data]="lines()"
-          [compact]="true"
-          [tableLabel]="'settlements.statement.lines' | translate"
-          [pageSizeOptions]="[15, 25, 50, 100]"
-          (pageChange)="changePage($event)"
-        >
-          <ng-template appDataTableCell="effective_at" let-line>
-            <app-relative-date [value]="line.effective_at" />
-          </ng-template>
-          <ng-template appDataTableCell="line_type" let-line>
-            <app-status-chip [value]="line.line_type" [labelMap]="typeLabels()" variant="neutral" />
-          </ng-template>
-          <ng-template appDataTableCell="source" let-line>
-            @if (sourceDestination(line); as destination) {
-              <app-entity-link [type]="destination" [id]="line.source_id"
-                ><bdi dir="auto">{{ sourceLabel(line) }}</bdi></app-entity-link
-              >
-            } @else {
-              <bdi dir="auto">{{ sourceLabel(line) }}</bdi>
-            }
-          </ng-template>
-          <ng-template appDataTableCell="amount" let-line>
-            <bdi
-              dir="ltr"
-              class="app-money"
-              [class.statement-negative]="line.amount.startsWith('-')"
-              >{{ line.amount }}
-              <span class="app-money__currency">{{
-                line.currency?.code || detail()?.currency_code || currencyCode()
-              }}</span></bdi
+        <div class="app-dialog-table-scroll">
+          <app-data-table
+            [columns]="columns()"
+            [data]="lines()"
+            [compact]="true"
+            [tableLabel]="'settlements.statement.lines' | translate"
+            [pageSizeOptions]="[15, 25, 50, 100]"
+            (pageChange)="changePage($event)"
+          >
+            <ng-template appDataTableCell="effective_at" let-line>
+              <app-relative-date [value]="line.effective_at" />
+            </ng-template>
+            <ng-template appDataTableCell="line_type" let-line>
+              <app-status-chip
+                [value]="line.line_type"
+                [labelMap]="typeLabels()"
+                variant="neutral"
+              />
+            </ng-template>
+            <ng-template appDataTableCell="source" let-line>
+              @if (sourceDestination(line); as destination) {
+                <app-entity-link [type]="destination" [id]="line.source_id"
+                  ><bdi dir="auto" class="app-reference-ellipsis" [title]="sourceLabel(line)">{{
+                    sourceLabel(line)
+                  }}</bdi></app-entity-link
+                >
+              } @else {
+                <bdi dir="auto" class="app-reference-ellipsis" [title]="sourceLabel(line)">{{
+                  sourceLabel(line)
+                }}</bdi>
+              }
+            </ng-template>
+            <ng-template appDataTableCell="description" let-line
+              ><span class="statement-description" [title]="line.description || ''">{{
+                line.description
+              }}</span></ng-template
             >
-          </ng-template>
-        </app-data-table>
+            <ng-template appDataTableCell="amount" let-line>
+              <bdi
+                dir="ltr"
+                class="app-money"
+                [class.statement-negative]="line.amount.startsWith('-')"
+                >{{ line.amount }}
+                <span class="app-money__currency">{{
+                  line.currency?.code || detail()?.currency_code || currencyCode()
+                }}</span></bdi
+              >
+            </ng-template>
+          </app-data-table>
+        </div>
       }
     </app-info-card>
   `,
@@ -171,7 +196,7 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
       padding-block: 8px;
     }
     dt {
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
     dd {
       margin: 0;
@@ -179,6 +204,23 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
     }
     .statement-negative {
       color: var(--dangerColor);
+    }
+    .statement-filter {
+      max-inline-size: 240px;
+      margin-block-end: 16px;
+    }
+    .statement-description {
+      display: block;
+      max-inline-size: 240px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+    .app-money {
+      white-space: nowrap;
+    }
+    .statement-summary {
+      padding-inline-end: 12px;
     }
     mat-form-field {
       max-width: 100%;

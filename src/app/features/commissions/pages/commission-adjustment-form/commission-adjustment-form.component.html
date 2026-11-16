@@ -31,10 +31,7 @@
         beneath, then the optional links and the metadata key-value editor.
       -->
       <section class="adjustment-form__section" aria-labelledby="adjustment-details-title">
-        <header class="adjustment-form__section-header">
-          <span class="adjustment-form__section-icon" aria-hidden="true">
-            <i class="ri-scales-3-line"></i>
-          </span>
+        <header class="app-form-section-header">
           <div>
             <h6 id="adjustment-details-title" class="mb-0">
               {{ 'commissions.adjustments.form.sections.details' | translate }}
@@ -73,6 +70,7 @@
                 [label]="'commissions.adjustments.form.fields.vendor' | translate"
                 [placeholder]="'commissions.adjustments.form.placeholders.vendor' | translate"
                 [source]="vendorSource"
+                [reloadToken]="vendorReloadToken()"
                 [required]="true"
                 (selectedOptionChange)="onVendorSelected($event)"
               />
@@ -96,10 +94,10 @@
 
             <div class="adjustment-form__cell">
               <div class="tagus-form-group without-icon">
-                <mat-form-field appearance="fill" subscriptSizing="fixed">
-                  <mat-label>
-                    {{ 'commissions.adjustments.form.fields.type' | translate }}
-                  </mat-label>
+                <label class="app-field-label" for="adjustment-type">{{
+                  'commissions.adjustments.form.fields.type' | translate
+                }}</label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <!--
                     Constraint 7: `Rule::in(array_diff(getValues(),
                     systemOnly()))` leaves 3 correction / 4 goodwill / 5
@@ -139,28 +137,14 @@
                 [error]="controlError('amount')"
                 [required]="true"
                 [signed]="true"
+                [formatHint]="
+                  amountSign() === 'debit'
+                    ? 'commissions.adjustments.form.sign.debit'
+                    : amountSign() === 'credit'
+                      ? 'commissions.adjustments.form.sign.credit'
+                      : 'commissions.adjustments.form.sign.hint'
+                "
               />
-              <!-- The sign carries the semantics; say which one out loud. -->
-              <p
-                class="adjustment-form__sign"
-                data-testid="commission-adjustment-sign"
-                [class.is-debit]="amountSign() === 'debit'"
-                [class.is-credit]="amountSign() === 'credit'"
-              >
-                @switch (amountSign()) {
-                  @case ('debit') {
-                    <i class="ri-arrow-left-down-line" aria-hidden="true"></i>
-                    {{ 'commissions.adjustments.form.sign.debit' | translate }}
-                  }
-                  @case ('credit') {
-                    <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
-                    {{ 'commissions.adjustments.form.sign.credit' | translate }}
-                  }
-                  @default {
-                    {{ 'commissions.adjustments.form.sign.hint' | translate }}
-                  }
-                }
-              </p>
             </div>
 
             <div class="adjustment-form__cell adjustment-form__cell--full">
@@ -198,10 +182,7 @@
       </section>
 
       <section class="adjustment-form__section" aria-labelledby="adjustment-links-title">
-        <header class="adjustment-form__section-header">
-          <span class="adjustment-form__section-icon" aria-hidden="true">
-            <i class="ri-link"></i>
-          </span>
+        <header class="app-form-section-header">
           <div>
             <h6 id="adjustment-links-title" class="mb-0">
               {{ 'commissions.adjustments.form.sections.links' | translate }}
@@ -297,10 +278,7 @@
       </section>
 
       <section class="adjustment-form__section" aria-labelledby="adjustment-metadata-title">
-        <header class="adjustment-form__section-header">
-          <span class="adjustment-form__section-icon" aria-hidden="true">
-            <i class="ri-braces-line"></i>
-          </span>
+        <header class="app-form-section-header">
           <div>
             <h6 id="adjustment-metadata-title" class="mb-0">
               {{ 'commissions.adjustments.form.sections.metadata' | translate }}
@@ -418,6 +396,7 @@
               data-testid="commission-adjustment-check-outcome"
               [disabled]="checkingOutcome()"
               (click)="checkOutcome()"
+              class="action-button action-button--primary"
             >
               {{
                 (checkingOutcome()
@@ -459,6 +438,7 @@
           type="submit"
           data-testid="commission-adjustment-submit"
           [disabled]="submitDisabled()"
+          class="action-button action-button--primary"
         >
           {{
             (busy()

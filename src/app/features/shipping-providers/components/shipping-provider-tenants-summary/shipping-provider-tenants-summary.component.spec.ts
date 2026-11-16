@@ -64,14 +64,14 @@ describe('ShippingProviderTenantsSummaryComponent', () => {
   });
 
   /** The payload embeds the tenant, so the meta row shows name + muted id. */
-  it('renders the tenant meta reference as the shared name+ID label', () => {
+  it('renders the tenant meta reference as the shared readable name label', () => {
     fixture.componentRef.setInput('bindings', [active()]);
     fixture.detectChanges();
 
     const meta = fixture.nativeElement.querySelector('.app-card-list__meta');
     expect(meta?.textContent).toContain('Acme Retail');
-    expect(meta?.textContent).toContain('#4');
-    expect(meta?.querySelector('.app-entity-label__id')).not.toBeNull();
+    expect(meta?.textContent).not.toContain('#4');
+    expect(meta?.querySelector('.app-entity-label__id')).toBeNull();
   });
 
   function text(): string {

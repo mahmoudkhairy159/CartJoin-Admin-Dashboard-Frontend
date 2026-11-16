@@ -105,7 +105,7 @@ describe('AdminDetailComponent', () => {
     fixture.detectChanges();
 
     expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('app-status-chip').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('app-status-chip').length).toBe(1);
   });
 
   it('renders the not-found state on a 404 without navigating, erroring, or ending the session', () => {

@@ -1,124 +1,90 @@
-/*
- * Ported from Tagus course-details accordion tokens (var(--appTintSurfaceColor) panels, 8px
- * radius, heraBlue badge) — custom markup so bilingual `dir` owns the Q&A.
- */
-
 :host {
   display: block;
+  min-inline-size: 0;
 }
-
 .faq-preview {
   display: grid;
-  gap: 15px;
+  gap: 16px;
 }
-
 .faq-preview--split {
-  @media (min-width: 992px) {
+  @media (min-width: 1200px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 25px;
-    align-items: stretch;
+    align-items: start;
   }
 }
-
 .faq-preview__card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  background: var(--appRaisedSurfaceColor);
+  min-inline-size: 0;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: 12px;
+  background: var(--appSurfaceColor);
   overflow: hidden;
-  transition: border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease);
 }
-
-.faq-preview__card--open {
-  border-color: color-mix(in srgb, var(--appAccentFillColor) 28%, transparent);
-  box-shadow: var(--appCardShadow);
+.faq-preview__heading {
+  margin: 0;
 }
-
 .faq-preview__toggle {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin: 0;
-  padding: 16px 20px;
+  gap: 16px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 16px;
   border: 0;
   background: transparent;
   color: var(--appHeadingColor);
   cursor: pointer;
   text-align: start;
   font: inherit;
-
+  transition: background-color var(--app-motion-duration) var(--app-motion-ease);
   &:hover {
-    background-color: var(--appNeutralTintColor);
+    background: var(--appHoverSurfaceColor);
   }
-
   &:focus-visible {
-    outline: 2px solid var(--heraBlueColor);
+    outline: 2px solid var(--appFocusRingColor);
     outline-offset: -2px;
   }
 }
-
+.faq-preview__card--open .faq-preview__toggle {
+  background: var(--appRaisedSurfaceColor);
+}
+.faq-preview__label {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: 4px;
+}
 .faq-preview__locale {
-  flex: 0 0 auto;
-  padding: 5px 16px 6px;
-  border-radius: 4px;
-  background: var(--appNeutralSoftColor);
-  color: var(--heraBlueColor);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0;
-  white-space: nowrap;
+  color: var(--appMutedTextColor);
+  font: 400 13px/1.5 var(--fontFamily);
 }
-
-.faq-preview__toggle-spacer {
-  flex: 1 1 auto;
-  min-width: 0;
+.faq-preview__question {
+  font: 500 16px/1.5 var(--fontFamily);
+  overflow-wrap: break-word;
 }
-
 .faq-preview__chevron {
-  flex: 0 0 auto;
-  color: var(--heraBlueColor);
-  font-size: 20px;
+  flex: 0 0 16px;
+  color: var(--appMutedTextColor);
+  font-size: 16px;
   line-height: 1;
   transition: transform var(--app-motion-duration) var(--app-motion-ease);
 }
-
 .faq-preview__card--open .faq-preview__chevron {
   transform: rotate(180deg);
 }
-
 .faq-preview__body {
-  flex: 1 1 auto;
-  padding: 0 22px 22px;
+  padding: 16px;
+  border-block-start: 1px solid var(--appBorderColor);
   text-align: start;
 }
-
-.faq-preview__question {
-  margin: 0 0 14px;
-  color: var(--appHeadingColor);
-  font-family: var(--headingFontFamily, var(--fontFamily));
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-
 .faq-preview__answer {
-  color: var(--paragraphColor);
-  font-size: 16px;
-  line-height: 1.75;
-  overflow-wrap: anywhere;
-
-  :where(p, ul, ol, blockquote) {
-    margin-block: 0 1rem;
-    font-size: inherit;
-  }
-
-  :where(p:last-child, ul:last-child, ol:last-child, blockquote:last-child) {
-    margin-block-end: 0;
+  max-inline-size: 72ch;
+  color: var(--appTextColor);
+  font: 400 16px/1.6 var(--fontFamily);
+  overflow-wrap: break-word;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-preview__toggle,
+  .faq-preview__chevron {
+    transition: none;
   }
 }

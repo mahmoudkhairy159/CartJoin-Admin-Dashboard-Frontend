@@ -16,7 +16,7 @@
     >
       <button
         type="button"
-        class="payout-list__preset"
+        class="app-list-quick-filter"
         data-testid="payout-preset-stale"
         [class.is-active]="staleProcessingActive()"
         [attr.aria-pressed]="staleProcessingActive()"
@@ -34,7 +34,7 @@
 
       <button
         type="button"
-        class="payout-list__preset"
+        class="app-list-quick-filter"
         data-testid="payout-preset-missing-evidence"
         [class.is-active]="paidMissingEvidenceActive()"
         [attr.aria-pressed]="paidMissingEvidenceActive()"
@@ -50,6 +50,7 @@
       class="payout-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
       [searchHint]="'payouts.filters.searchHint' | translate"
+      [searchTooltip]="'payouts.filters.searchTooltip' | translate"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
       [initialQuery]="filterQuery()"

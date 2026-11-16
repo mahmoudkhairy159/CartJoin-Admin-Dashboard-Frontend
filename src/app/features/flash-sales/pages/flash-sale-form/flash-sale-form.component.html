@@ -75,10 +75,7 @@
           class="flash-sale-form__translation-section"
           aria-labelledby="flash-sale-translations-title"
         >
-          <header class="flash-sale-form__section-header">
-            <span class="flash-sale-form__section-icon" aria-hidden="true">
-              <i class="ri-translate-2"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="flash-sale-translations-title" class="mb-0">
                 {{ 'flashSales.form.translations.title' | translate }}
@@ -112,7 +109,13 @@
         </div>
 
         <div class="flash-sale-form__actions d-flex flex-wrap">
-          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="busy()"
+            class="action-button action-button--primary"
+          >
             {{ (busy() ? 'flashSales.form.submitting' : 'flashSales.actions.update') | translate }}
           </button>
           <button mat-stroked-button type="button" (click)="backToList()">

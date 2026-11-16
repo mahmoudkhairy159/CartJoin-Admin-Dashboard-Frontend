@@ -15,27 +15,28 @@
     <app-detail-header
       detailPageHeader
       [title]="currentAdmin.name"
-      [subtitle]="currentAdmin.email"
       [imageUrl]="currentAdmin.image_url"
       [initials]="initials()"
     >
-      <ng-container detailHeaderChips>
-        @if (!canToggleStatus()) {
-          <app-status-chip [value]="currentAdmin.is_active" [labelMap]="activeLabels()" />
+      <div detailHeaderSubtitle class="app-detail-header__subline">
+        @if (currentAdmin.email; as email) {
+          <span
+            ><a [href]="'mailto:' + email"
+              ><bdi dir="ltr">{{ email }}</bdi></a
+            ></span
+          >
         }
-        <app-status-chip
-          [value]="currentAdmin.blocked"
-          [labelMap]="blockedLabels()"
-          [variant]="currentAdmin.blocked === 1 ? 'danger' : 'neutral'"
-        />
-        <span class="app-detail-header__meta-chip">
-          <i class="ri-shield-user-line" aria-hidden="true"></i>
-          <app-entity-link
-            type="role"
-            [id]="currentAdmin.role.id"
-            [name]="currentAdmin.role.name"
+        <app-entity-link type="role" [id]="currentAdmin.role.id" [name]="currentAdmin.role.name" />
+      </div>
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="currentAdmin.is_active" [labelMap]="activeLabels()" />
+        @if (currentAdmin.blocked === 1) {
+          <app-status-chip
+            [value]="currentAdmin.blocked"
+            [labelMap]="blockedLabels()"
+            [variant]="currentAdmin.blocked === 1 ? 'danger' : 'neutral'"
           />
-        </span>
+        }
       </ng-container>
 
       <ng-container detailHeaderActions>
@@ -77,112 +78,110 @@
 
   @if (admin(); as currentAdmin) {
     <app-detail-tabs [tabs]="overviewTabs">
-      <ng-template appDetailTabContent="overview">
-        <app-summary-strip
+      <ng-template appDetailTabContent="overview"
+        ><app-summary-strip
           [recordId]="currentAdmin.id"
           [label]="'detailPresentation.summary' | translate"
-        >
-          <div class="app-summary-strip__fact">
-            <dt class="fw-semibold">{{ 'admins.detail.fields.status' | translate }}</dt>
-            <dd class="gray-color">{{ activeStateLabel(currentAdmin) }}</dd>
+          ><div class="app-summary-strip__fact">
+            <dt>{{ 'admins.detail.signIn.lastLogin' | translate }}</dt>
+            <dd>
+              <app-relative-date
+                [value]="currentAdmin.last_login_at"
+                [empty]="'detailPresentation.neverSignedIn' | translate"
+              />
+            </dd>
           </div>
           <div class="app-summary-strip__fact">
-            <dt class="fw-semibold">{{ 'admins.detail.fields.createdAt' | translate }}</dt>
-            <dd class="gray-color"><app-relative-date [value]="currentAdmin.created_at" /></dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt class="fw-semibold">{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
-            <dd class="gray-color"><app-relative-date [value]="currentAdmin.updated_at" /></dd>
-          </div>
-        </app-summary-strip>
-        <div class="app-detail-layout">
-          <div class="app-detail-layout__main">
-            <div class="app-detail-tabs__panel">
-              <app-info-card [title]="'admins.detail.signIn.title' | translate">
+            <dt>{{ 'admins.detail.fields.createdAt' | translate }}</dt>
+            <dd><app-relative-date [value]="currentAdmin.created_at" /></dd></div
+        ></app-summary-strip>
+        <div class="app-detail-columns">
+          <main>
+            <app-info-card [title]="'detailPresentation.contact' | translate">
+              @if (currentAdmin.phone) {
                 <div infoCardRow>
-                  <dt>{{ 'admins.detail.signIn.lastLogin' | translate }}</dt>
-                  <dd><app-relative-date [value]="currentAdmin.last_login_at" /></dd>
+                  <dt>{{ 'admins.detail.fields.phone' | translate }}</dt>
+                  <dd>
+                    <a [href]="'tel:' + currentAdmin.phone"
+                      ><bdi dir="ltr">{{ currentAdmin.phone }}</bdi></a
+                    >
+                  </dd>
                 </div>
+              }
+              @if (currentAdmin.username) {
                 <div infoCardRow>
-                  <dt>{{ 'admins.detail.signIn.loginAttempts' | translate }}</dt>
-                  <dd>{{ currentAdmin.login_attempts }}</dd>
+                  <dt>{{ 'admins.detail.fields.username' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{ currentAdmin.username }}</bdi>
+                  </dd>
                 </div>
+              }
+              @if (currentAdmin.birth_date) {
+                <div infoCardRow>
+                  <dt>{{ 'admins.detail.fields.birthDate' | translate }}</dt>
+                  <dd>{{ currentAdmin.birth_date | date: 'mediumDate' : 'UTC' }}</dd>
+                </div>
+              }
+            </app-info-card>
+          </main>
+          <aside>
+            <app-info-card [title]="'detailPresentation.security' | translate"
+              ><div infoCardRow>
+                <dt>{{ 'admins.detail.signIn.loginAttempts' | translate }}</dt>
+                <dd>
+                  <span
+                    class="app-money"
+                    [style.color]="
+                      currentAdmin.login_attempts > 0 ? 'var(--appWarningColor)' : null
+                    "
+                    >{{ currentAdmin.login_attempts }}</span
+                  >
+                </dd>
+              </div>
+              @if (currentAdmin.last_failed_login_at) {
                 <div infoCardRow>
                   <dt>{{ 'admins.detail.signIn.lastFailedLogin' | translate }}</dt>
                   <dd><app-relative-date [value]="currentAdmin.last_failed_login_at" /></dd>
                 </div>
-              </app-info-card>
-
-              <div class="row app-detail-main-stack">
-                <div class="col-xxl-6 col-md-12">
-                  <app-info-card [title]="'admins.detail.personalInfo' | translate">
-                    <div infoCardRow>
-                      <dt class="fw-semibold">{{ 'admins.detail.fields.email' | translate }}</dt>
-                      <dd class="gray-color">
-                        <a [href]="'mailto:' + currentAdmin.email">{{ currentAdmin.email }}</a>
-                      </dd>
-                    </div>
-                    <div infoCardRow>
-                      <dt class="fw-semibold">{{ 'admins.detail.fields.phone' | translate }}</dt>
-                      <dd class="gray-color">
-                        <a [href]="'tel:' + currentAdmin.phone">
-                          <bdi dir="ltr">{{ currentAdmin.phone }}</bdi>
-                        </a>
-                      </dd>
-                    </div>
-                    <div infoCardRow>
-                      <dt class="fw-semibold">{{ 'admins.detail.fields.username' | translate }}</dt>
-                      <dd class="gray-color">
-                        <bdi dir="ltr">{{ currentAdmin.username }}</bdi>
-                      </dd>
-                    </div>
-                    <div infoCardRow>
-                      <dt class="fw-semibold">
-                        {{ 'admins.detail.fields.birthDate' | translate }}
-                      </dt>
-                      <dd class="gray-color">
-                        @if (currentAdmin.birth_date; as birthDate) {
-                          {{ birthDate | date: 'mediumDate' : 'UTC' }}
-                        } @else {
-                          {{ 'admins.detail.emptyValue' | translate }}
-                        }
-                      </dd>
-                    </div>
-                  </app-info-card>
+              }</app-info-card
+            ><app-info-card [title]="'detailPresentation.record' | translate">
+              @if (currentAdmin.updated_at) {
+                <div infoCardRow>
+                  <dt>{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
+                  <dd><app-relative-date [value]="currentAdmin.updated_at" /></dd>
                 </div>
-              </div>
-            </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-info-card [title]="'admins.detail.access.title' | translate">
-              <div infoCardRow>
-                <dt class="fw-semibold">{{ 'admins.detail.fields.role' | translate }}</dt>
-                <dd class="gray-color">
-                  <app-entity-link type="role" [id]="currentAdmin.role.id">{{
-                    currentAdmin.role.name
-                  }}</app-entity-link>
-                </dd>
-              </div>
-              <div infoCardRow>
-                <dt class="fw-semibold">{{ 'admins.detail.fields.status' | translate }}</dt>
-                <dd class="gray-color">{{ activeStateLabel(currentAdmin) }}</dd>
-              </div>
-              <div infoCardRow>
-                <dt class="fw-semibold">{{ 'admins.detail.fields.blocked' | translate }}</dt>
-                <dd class="gray-color">{{ blockedStateLabel(currentAdmin) }}</dd>
-              </div>
-              <div infoCardRow>
-                <dt class="fw-semibold">{{ 'admins.detail.fields.createdAt' | translate }}</dt>
-                <dd class="gray-color"><app-relative-date [value]="currentAdmin.created_at" /></dd>
-              </div>
-              <div infoCardRow>
-                <dt class="fw-semibold">{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
-                <dd class="gray-color"><app-relative-date [value]="currentAdmin.updated_at" /></dd>
-              </div>
+              }
+              @if (currentAdmin.created_by) {
+                <div infoCardRow>
+                  <dt>{{ 'admins.detail.fields.createdBy' | translate }}</dt>
+                  <dd>
+                    <app-entity-link
+                      type="admin"
+                      [id]="currentAdmin.created_by.id"
+                      [name]="currentAdmin.created_by.name"
+                    />
+                  </dd>
+                </div>
+              }
+              @if (currentAdmin.updated_by) {
+                <div infoCardRow>
+                  <dt>{{ 'admins.detail.fields.updatedBy' | translate }}</dt>
+                  <dd>
+                    <app-entity-link
+                      type="admin"
+                      [id]="currentAdmin.updated_by.id"
+                      [name]="currentAdmin.updated_by.name"
+                    />
+                  </dd>
+                </div>
+              }
+              @if (!currentAdmin.created_by && !currentAdmin.updated_by) {
+                <p class="app-detail-record-note">{{ 'detailPresentation.noAudit' | translate }}</p>
+              }
             </app-info-card>
           </aside>
-        </div>
-      </ng-template>
+        </div></ng-template
+      >
     </app-detail-tabs>
   }
 </app-detail-page>

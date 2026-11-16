@@ -107,7 +107,7 @@ describe('CouponRedemptionsComponent', () => {
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Amira Hassan');
-    expect(text).toContain('#21');
+    expect(text).not.toContain('#21');
     expect(text).not.toContain('coupons.redemptions.noUser');
   });
 

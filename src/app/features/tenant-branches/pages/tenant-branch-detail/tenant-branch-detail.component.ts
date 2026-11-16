@@ -1,5 +1,9 @@
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
-import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
+import { I18nService } from '@core/i18n/i18n.service';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { auditEntityType } from '@shared/utils/entity-destinations';
 import {
   DetailTabsComponent,
@@ -13,7 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
-import { BranchAddressTypeLabels } from '@domain/enums/branch-address-type';
+import { BranchAddressType, BranchAddressTypeLabels } from '@domain/enums/branch-address-type';
 import { TenantBranch } from '@domain/models/tenant-branch.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
@@ -38,8 +42,9 @@ interface LocalizedAddress {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TechnicalDetailsComponent,
-    SummaryStripComponent,
+    StatusChipComponent,
+    RelativeDateComponent,
+    ActorReferenceComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     EntityLinkComponent,
@@ -58,6 +63,28 @@ interface LocalizedAddress {
   styleUrl: './tenant-branch-detail.component.scss',
 })
 export class TenantBranchDetailComponent {
+  private readonly i18n = inject(I18nService);
+  readonly addressTypeLabels = translatedComputed(() =>
+    withEnumColors(BranchAddressType, {
+      [BranchAddressType.STORE]: this.i18n.instant('tenantBranches.form.addressTypes.store'),
+      [BranchAddressType.WAREHOUSE]: this.i18n.instant(
+        'tenantBranches.form.addressTypes.warehouse',
+      ),
+      [BranchAddressType.OFFICE]: this.i18n.instant('tenantBranches.form.addressTypes.office'),
+      [BranchAddressType.OTHER]: this.i18n.instant('tenantBranches.form.addressTypes.other'),
+    }),
+  );
+  readonly coordinates = computed(() => {
+    const address = this.branch()?.address;
+    if (address?.latitude == null || address.longitude == null) return null;
+    const lat = Number(address.latitude),
+      lng = Number(address.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    return {
+      label: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+      url: `https://www.google.com/maps?q=${lat},${lng}`,
+    };
+  });
   readonly auditEntityType = auditEntityType;
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
@@ -116,11 +143,11 @@ export class TenantBranchDetailComponent {
       return null;
     }
 
-    const parts = [address.country?.name, address.state?.name, address.city?.name].filter(
+    const parts = [address.city?.name, address.state?.name, address.country?.name].filter(
       (part): part is string => typeof part === 'string' && part.trim() !== '',
     );
 
-    return parts.length > 0 ? parts.join(' / ') : null;
+    return parts.length > 0 ? parts.join(', ') : null;
   });
 
   readonly addressTypeLabel = computed(() => {
@@ -142,6 +169,7 @@ export class TenantBranchDetailComponent {
    * Arabic address was actually filled in.
    */
   readonly localizedAddresses = computed<readonly LocalizedAddress[]>(() => {
+    const locale = this.i18n.language();
     const translations = this.branch()?.address?.translations;
     if (!translations) {
       return [];
@@ -152,7 +180,8 @@ export class TenantBranchDetailComponent {
       .map(([locale, fields]) => ({
         locale,
         address: fields?.address ?? '',
-      }));
+      }))
+      .sort((a, b) => Number(b.locale === locale) - Number(a.locale === locale));
   });
 
   confirmDelete(branch: TenantBranch): void {

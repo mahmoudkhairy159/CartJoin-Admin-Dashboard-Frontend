@@ -62,7 +62,9 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
     }
     .image-dropzone {
       position: relative;
-      padding: 16px;
+      padding: 20px;
+      min-block-size: 160px;
+      box-sizing: border-box;
       border: 1px dashed var(--appControlBorderColor);
       border-radius: 12px;
       background: var(--appMutedSurfaceColor);
@@ -71,6 +73,9 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
     .image-dropzone:focus-within {
       outline: 2px solid var(--appFocusRingColor);
       outline-offset: 2px;
+    }
+    .image-dropzone:is(.is-dragging, :focus-within) .image-dropzone__target i {
+      color: var(--heraBlueColor);
     }
     .image-dropzone.is-disabled {
       opacity: 0.6;
@@ -97,7 +102,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       background: var(--appHoverSurfaceColor);
     }
     .image-dropzone__target i {
-      font-size: 20px;
+      font-size: 24px;
       color: var(--appMutedTextColor);
     }
     p {

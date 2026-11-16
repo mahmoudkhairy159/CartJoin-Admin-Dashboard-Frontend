@@ -148,6 +148,20 @@ describe('EntitySelectComponent', () => {
     expect(host.control.valid).toBe(true);
   });
 
+  it('keeps a required picker pristine after dialog autofocus blurs it', () => {
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
+    expect(host.control.touched).toBe(false);
+    expect(textContent()).not.toContain('validation.required');
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+    input.dispatchEvent(new FocusEvent('blur'));
+    fixture.detectChanges();
+    expect(host.control.touched).toBe(true);
+    expect(textContent()).toContain('validation.required');
+  });
+
   it('maps a selected option object to its name for the autocomplete trigger', () => {
     const option = { id: 3, name: 'Operations' };
     expect(entitySelect().displayOption(option)).toBe('Operations');

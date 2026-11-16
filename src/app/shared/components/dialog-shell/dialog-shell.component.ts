@@ -27,7 +27,9 @@ import { TranslatePipe } from '@ngx-translate/core';
   },
   template: `
     <header class="app-dialog-shell__header">
-      <i [class]="icon()" aria-hidden="true"></i>
+      @if (icon()) {
+        <i [class]="icon()" aria-hidden="true"></i>
+      }
       <div class="app-dialog-shell__heading">
         <h2 mat-dialog-title>{{ title() }}</h2>
         @if (subtitle()) {
@@ -56,7 +58,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 export class DialogShellComponent {
   readonly title = input.required<string>();
   readonly subtitle = input('');
-  readonly icon = input('ri-information-line');
+  readonly icon = input('');
   readonly closeLabel = input('dialog.close');
   readonly size = input<'sm' | 'md' | 'lg' | 'fullscreen-on-mobile'>('md');
   readonly tone = input<'default' | 'danger' | 'warning'>('default');

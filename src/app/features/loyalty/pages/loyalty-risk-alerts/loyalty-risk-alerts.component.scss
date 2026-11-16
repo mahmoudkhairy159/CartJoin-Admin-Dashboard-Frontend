@@ -27,7 +27,7 @@
 }
 
 .loyalty-alerts__reference {
-  font-family: var(--fontFamily2, inherit);
+  font-family: var(--appFontMono);
   font-size: 12px;
 }
 
@@ -38,7 +38,7 @@
 // Expand-in-place panel — the only "detail" this API can support.
 .loyalty-alerts__details {
   margin-block-start: 20px;
-  padding: 16px 18px;
+  padding: 16px;
   border-radius: 12px;
   border: 1px solid var(--appBorderColor);
   background: var(--appNeutralTintColor);
@@ -49,7 +49,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-block-end: 14px;
+  margin-block-end: 16px;
 
   h5 {
     display: inline-flex;
@@ -103,5 +103,39 @@
 @media (prefers-reduced-motion: reduce) {
   .loyalty-alerts__caret {
     transition: none;
+  }
+}
+
+.loyalty-alerts__negative {
+  color: var(--appNegativeColor);
+}
+.loyalty-alerts__reference {
+  display: block;
+  max-inline-size: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.loyalty-alerts__empty-action {
+  display: flex;
+  justify-content: center;
+  margin-block-end: 24px;
+}
+.loyalty-alerts__facts > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 12px;
+}
+.loyalty-alerts__facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+}
+.loyalty-alerts__facts dt {
+  font-weight: 400 !important;
+  color: var(--appMutedTextColor);
+}
+@media (max-width: 575px) {
+  .loyalty-alerts__facts > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }

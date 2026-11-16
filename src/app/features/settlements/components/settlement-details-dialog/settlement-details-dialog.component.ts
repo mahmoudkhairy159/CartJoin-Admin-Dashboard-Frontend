@@ -61,7 +61,7 @@ export interface SettlementDetailsDialogData {
       closeLabel="actions.dismiss"
       (closeRequested)="close()"
       size="lg"
-      icon="ri-bank-card-line"
+      icon=""
     >
       <div mat-dialog-content>
         <div class="settlement-details__cards">
@@ -191,7 +191,12 @@ export interface SettlementDetailsDialogData {
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close()">
+        <button
+          mat-flat-button
+          class="gray action-button action-button--secondary"
+          type="button"
+          (click)="close()"
+        >
           {{ 'actions.close' | translate }}
         </button>
       </mat-dialog-actions>

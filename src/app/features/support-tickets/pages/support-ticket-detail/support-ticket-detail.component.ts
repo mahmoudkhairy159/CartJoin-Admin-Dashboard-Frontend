@@ -1,6 +1,7 @@
+import { personInitials } from '@shared/utils/person-initials';
+import { normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   DetailTabsComponent,
@@ -21,7 +22,6 @@ import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { SupportTicket, isSupportTicketUserCreator } from '@domain/models/support-ticket.model';
-import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -56,9 +56,8 @@ interface SupportTicketActorLike {
  *
  * `GET /support-tickets/{id}` returns the **same** Resource as a list row —
  * `showWith()` adds `messages` and `attachments`, but the Resource serializes
- * neither (Constraints 4 and 6). So this page is a list row plus a form, and
- * there is deliberately **no message thread, no reply composer, no attachment
- * gallery and no "N messages" badge**: none of it is on the contract.
+ * neither. The conversation presents only the existing description and response,
+ * not a fabricated messages collection or attachment gallery.
  *
  * There is no tab strip for the same reason — a single lazy "Overview" tab
  * would be chrome around one panel. The page is a flat two-card layout.
@@ -74,12 +73,10 @@ interface SupportTicketActorLike {
   imports: [
     RelativeDateComponent,
     DetailSectionComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     TranslatePipe,
-    ActionButtonComponent,
     ActorReferenceComponent,
     DetailHeaderComponent,
     DetailPageComponent,
@@ -128,6 +125,27 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   readonly statusVariant = supportTicketStatusVariant;
   readonly priorityVariant = supportTicketPriorityVariant;
 
+  readonly creatorInitials = computed(() => personInitials(this.creatorLabel()));
+  readonly reviewerInitials = computed(() => personInitials(this.reviewerActor()?.name ?? ''));
+  readonly conversation = computed(() => {
+    const ticket = this.record();
+    if (!ticket) return [];
+    return [
+      { kind: 'customer', text: ticket.description ?? '', at: ticket.created_at },
+      ...(ticket.response
+        ? [{ kind: 'response', text: ticket.response, at: ticket.reviewed_at }]
+        : []),
+    ].sort(
+      (a, b) =>
+        (a.at ? new Date(normalizeBackendUtc(a.at)).getTime() : 0) -
+        (b.at ? new Date(normalizeBackendUtc(b.at)).getTime() : 0),
+    );
+  });
+  formatPhone(phone: string): string {
+    const digits = phone.replace(/[^0-9]/g, '');
+    const egypt = /^20(\d{3})(\d{3})(\d{4})$/.exec(digits);
+    return egypt ? `+20 ${egypt[1]} ${egypt[2]} ${egypt[3]}` : phone;
+  }
   readonly title = computed(() => this.record()?.subject ?? '');
   readonly subtitle = computed(() => {
     const current = this.record();

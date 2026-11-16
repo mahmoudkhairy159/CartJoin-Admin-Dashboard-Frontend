@@ -28,15 +28,15 @@
     }
 
     <!-- Reports are a separate permission; hide the entry point without it. -->
-    <a
+    <app-action-button
       *appHasPermission="permissions.report"
-      class="commission-list__reports-link"
+      variant="secondary"
+      icon="ri-pie-chart-line"
       routerLink="/commissions/reports"
-      data-testid="commissions-reports-link"
+      testId="commissions-reports-link"
     >
-      <i class="ri-pie-chart-line" aria-hidden="true"></i>
       {{ 'commissions.reports.title' | translate }}
-    </a>
+    </app-action-button>
   </div>
 
   @if (status() === 'loading' && !page()) {

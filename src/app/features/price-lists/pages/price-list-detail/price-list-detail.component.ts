@@ -1,6 +1,5 @@
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -51,11 +50,8 @@ import {
  * forbidden by the relationship-navigation rules; there is no
  * `/price-list-items` route on this guard.
  *
- * `app-related-ids-table` is deliberately *not* used for the items: it links
- * every row through an `EntityType`, and a product variant has no entry in
- * `ENTITY_DESTINATIONS` — the variant renders as the shared name+ID label
- * (`variant_name`/`variant_sku` from the admin show enrichment, muted
- * `#variant_id` meta), never as a link.
+ * Item variant references use the resource's owning `product_id`. Missing
+ * product ids remain readable labels through the shared entity link.
  *
  * The user group is a registered `user-group` destination, so its link goes
  * through `app-entity-link` — the component gates the anchor on the
@@ -72,7 +68,6 @@ import {
   imports: [
     RelativeDateComponent,
     DetailSectionComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     TranslatePipe,
     ActionButtonComponent,
@@ -147,12 +142,9 @@ export class PriceListDetailComponent {
   readonly itemColumns = translatedComputed<readonly DataTableColumn<PriceListItem>[]>(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
-      // No `variant` entry exists in `ENTITY_DESTINATIONS`, so the projected
-      // cell template renders the shared name+ID label — never a guessed
-      // route. `variant_name`/`variant_sku` ride the admin show enrichment.
       key: 'variant_id',
       header: this.i18n.instant('priceLists.items.variant'),
-      align: 'end',
+      align: 'start',
     },
     {
       key: 'price',

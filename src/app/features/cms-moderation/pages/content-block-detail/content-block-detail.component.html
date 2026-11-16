@@ -84,13 +84,14 @@
             <div class="app-detail-tabs__panel">
               <div class="cms-detail__layout app-detail-main-stack">
                 <section>
-                  <app-info-card [title]="'cms.blocks.detail.content' | translate">
+                  <app-info-card [title]="''">
                     <!--
                   `type` picks the renderer and nothing else: it is a tenant-set
                   column, so a "text" block's body may still contain markup and
-                  escaping stays unconditional. Source is the default view.
+                  escaping stays unconditional. Preview is the default view.
                 -->
                     <app-content-viewer
+                      [title]="'cms.blocks.detail.content'"
                       testId="cms-block-content"
                       [content]="current.content"
                       [type]="current.type"
@@ -175,6 +176,7 @@
     <app-info-card [title]="'cms.locales.' + locale | translate">
       <!-- `dir` inside the viewer follows this translation's locale. -->
       <app-content-viewer
+        [title]="'cms.blocks.detail.content'"
         [testId]="'cms-block-content-' + locale"
         [content]="field(locale)"
         [type]="current.type"

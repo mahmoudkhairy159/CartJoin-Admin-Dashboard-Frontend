@@ -2,9 +2,11 @@
 // from `app-stat-card`, which reads the existing semantic colour tokens.
 
 .gift-cards__tiles {
+  align-items: start;
+  margin-block-end: 24px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 0 20px;
+  gap: 24px;
 }
 
 .gift-cards__toolbar {

@@ -1,6 +1,5 @@
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import {
@@ -46,7 +45,6 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,

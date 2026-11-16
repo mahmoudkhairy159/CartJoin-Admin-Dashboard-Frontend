@@ -123,10 +123,10 @@ describe('PayoutListComponent', () => {
    * resolver: the shared name+ID treatment renders both the readable name
    * and the muted `#id`, and the session lookup covers a stale payload.
    */
-  it('renders the vendor name from the payload with the muted id', () => {
+  it('renders the vendor name from the payload without the internal id', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Nile Traders');
-    expect(host.textContent).toContain('#12');
+    expect(host.textContent).not.toContain('#12');
 
     const vendorColumn = fixture.componentInstance.columns().find((c) => c.key === 'vendor')!;
     expect(vendorColumn.referenceName!(payoutRow())).toBe('Nile Traders');

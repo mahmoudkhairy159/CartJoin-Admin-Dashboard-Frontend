@@ -1,3 +1,8 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { RouterLink } from '@angular/router';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -58,6 +63,8 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DialogShellComponent,
+    RelativeDateComponent,
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatDialogActions,
@@ -74,7 +81,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
       closeLabel="actions.dismiss"
       (closeRequested)="close()"
       size="lg"
-      icon="ri-bank-card-line"
+      icon=""
     >
       <div mat-dialog-content>
         <div class="payout-details__cards">
@@ -148,10 +155,22 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
                 <dt>{{ 'payouts.columns.settlement' | translate }}</dt>
                 <dd>
                   @if (payout.settlement_id) {
-                    <app-entity-label
-                      [name]="payout.settlement_number ?? null"
-                      [id]="payout.settlement_id"
-                    />
+                    @if (payout.settlement_number && canViewSettlement()) {
+                      <a
+                        class="app-reference-ellipsis payout-details__settlement"
+                        routerLink="/settlements"
+                        [queryParams]="{ settlementNumber: payout.settlement_number }"
+                        [title]="payout.settlement_number"
+                        (click)="close()"
+                        ><bdi>{{ payout.settlement_number }}</bdi></a
+                      >
+                    } @else {
+                      <app-entity-label
+                        [name]="payout.settlement_number ?? null"
+                        [id]="payout.settlement_id"
+                        [reference]="true"
+                      />
+                    }
                   } @else {
                     <bdi dir="auto">{{ empty }}</bdi>
                   }
@@ -204,15 +223,29 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
           <app-info-card
             class="payout-details__span"
             [title]="'payouts.details.timeline' | translate"
-            [rows]="timelineRows()"
-          />
+            ><ol class="payout-timeline">
+              @for (event of timelineRows(); track event.key) {
+                <li>
+                  <span>{{ event.label }}</span
+                  ><app-relative-date [value]="event.date" />
+                  @if (event.reason) {
+                    <p>{{ event.reason }}</p>
+                  }
+                </li>
+              }
+            </ol></app-info-card
+          >
 
-          @if (noteRows().length > 0) {
+          @if (payout.note || noteRows().length > 0) {
             <app-info-card
               class="payout-details__span"
               [title]="'payouts.details.notes' | translate"
               [rows]="noteRows()"
-            />
+            >
+              @if (payout.note) {
+                <p class="payout-details__note">{{ payout.note }}</p>
+              }
+            </app-info-card>
           }
         </div>
 
@@ -257,7 +290,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
         @if (payout.settlement_id) {
           <button
             mat-flat-button
-            class="gray"
+            class="tagus action-button action-button--primary"
             type="button"
             data-testid="payout-filter-settlement"
             (click)="filterBySettlement()"
@@ -265,17 +298,62 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
             {{ 'payouts.details.filterBySettlement' | translate }}
           </button>
         }
-        <button mat-flat-button class="tagus" type="button" (click)="close()">
+        <button
+          mat-flat-button
+          class="gray action-button action-button--secondary"
+          type="button"
+          (click)="close()"
+        >
           {{ 'actions.close' | translate }}
         </button>
       </mat-dialog-actions>
     </app-dialog-shell>
   `,
   styles: `
+    .payout-timeline {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 16px;
+    }
+    .payout-timeline li {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 4px 16px;
+    }
+    .payout-timeline li > span {
+      color: var(--appMutedTextColor);
+    }
+    .payout-timeline p {
+      grid-column: 2;
+      margin: 0;
+      overflow-wrap: break-word;
+    }
+    .payout-details__note {
+      margin: 0;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+    .payout-details__settlement {
+      color: var(--appHeadingColor);
+      text-decoration: none;
+    }
+    .payout-details__settlement:hover {
+      text-decoration: underline;
+    }
+    @media (max-width: 575px) {
+      .payout-timeline li {
+        grid-template-columns: 1fr;
+      }
+      .payout-timeline p {
+        grid-column: 1;
+      }
+    }
     .payout-details__cards {
       display: grid;
       gap: 16px;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
     }
 
     /* Timeline, notes and the destination snapshot read better as
@@ -315,6 +393,11 @@ export class PayoutDetailsDialogComponent {
   private readonly currencyLookup = inject(CurrencyLookup);
   private readonly vendorLookup = inject(VendorLookup);
 
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  readonly canViewSettlement = computed(() =>
+    this.permissions.has(this.session.admin()?.role, SETTLEMENT_PERMISSIONS.showAll),
+  );
   readonly payout = this.data.payout;
   readonly empty = this.i18n.instant('payouts.emptyValue');
 
@@ -376,19 +459,29 @@ export class PayoutDetailsDialogComponent {
         ['payouts.fields.cancelledAt', this.payout.cancelled_at],
         ['payouts.fields.createdAt', this.payout.created_at],
       ] as const
-    ).map(([key, value]) => ({
-      label: this.i18n.instant(key),
-      value: formatBackendUtcDateTime(value, this.locale, 'medium', this.empty),
-    })),
+    )
+      .filter(([, value]) => !!value)
+      .map(([key, value]) => ({
+        key,
+        label: this.i18n.instant(key),
+        date: value!,
+        value: formatBackendUtcDateTime(value, this.locale, 'medium', this.empty),
+        reason:
+          key === 'payouts.fields.heldAt'
+            ? this.payout.hold_reason
+            : key === 'payouts.fields.failedAt'
+              ? [this.payout.failure_code, this.payout.failure_reason].filter(Boolean).join(' / ')
+              : null,
+      }))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
   );
 
   readonly noteRows = computed(() =>
     (
       [
-        ['payouts.fields.holdReason', this.payout.hold_reason],
-        ['payouts.fields.failureCode', this.payout.failure_code],
-        ['payouts.fields.failureReason', this.payout.failure_reason],
-        ['payouts.fields.note', this.payout.note],
+        ['payouts.fields.holdReason', this.payout.held_at ? null : this.payout.hold_reason],
+        ['payouts.fields.failureCode', this.payout.failed_at ? null : this.payout.failure_code],
+        ['payouts.fields.failureReason', this.payout.failed_at ? null : this.payout.failure_reason],
       ] as const
     )
       .filter(([, value]) => Boolean(value?.trim()))

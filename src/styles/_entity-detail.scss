@@ -186,8 +186,8 @@
   gap: 20px;
 
   > .entity-detail__media {
-    flex: 1 1 220px;
-    max-inline-size: 300px;
+    flex: 0 0 144px;
+    max-inline-size: 144px;
   }
 
   > .entity-detail__facts {
@@ -197,55 +197,44 @@
 }
 
 .entity-detail__media {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 220px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  inline-size: 144px;
+  block-size: 144px;
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  background-color: var(--appTintSurfaceColor);
+  border-radius: 12px;
+  background: var(--appMutedSurfaceColor);
 
   img {
     display: block;
-    width: 100%;
-    height: 100%;
-    max-height: 320px;
-    padding: 22px;
-    object-fit: contain;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    border-radius: inherit;
   }
 
   figcaption {
-    position: absolute;
-    inset-inline: 12px auto;
-    inset-block-end: 12px;
-    padding: 4px 10px;
-    border-radius: var(--appRadiusPill);
-    background: var(--appElevatedSurfaceColor);
-    color: var(--appTextColor);
+    color: var(--appMutedTextColor);
     font-size: 12px;
-    font-weight: 500;
-    box-shadow: var(--appCardShadow);
+    line-height: 16px;
+    text-align: center;
   }
-}
-
-.entity-detail__media--empty {
-  border-style: solid;
-  border-color: var(--appBorderColor);
 }
 
 .entity-detail__media-placeholder {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: transparent;
+  inline-size: 20px;
+  block-size: 20px;
   color: var(--appMutedTextColor);
 
   i {
-    font-size: 24px;
+    font-size: 20px;
     line-height: 1;
   }
 }
@@ -385,11 +374,6 @@
   .entity-detail__locales {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .entity-detail__overview > .entity-detail__media {
-    max-inline-size: none;
-    min-height: 180px;
-  }
 }
 
 @media (max-width: 480px) {
@@ -490,4 +474,136 @@ app-permission-matrix {
   white-space: nowrap;
   font-family: var(--appFontMono);
   unicode-bidi: isolate;
+}
+
+.app-detail-header__title--reference {
+  font-family: var(--appFontMono) !important;
+  font-weight: 500;
+}
+.app-detail-header__title-prefix {
+  font-family: var(--fontFamily);
+}
+.app-summary-strip__fact:has(app-relative-date) dd {
+  font-family: var(--fontFamily);
+  font-size: 14px;
+}
+.app-definition-list dd {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+// Record pages already have their entity H1; retain the route breadcrumb only.
+.main-content:has(app-detail-header) app-page-header .app-page-heading > h5 {
+  display: none;
+}
+.app-detail-header__avatar {
+  background: var(--appMutedSoftColor);
+  color: var(--appTextColor);
+}
+.app-detail-header__subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-block-start: 8px;
+  color: var(--appMutedTextColor);
+}
+.app-detail-header__reference {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 13px var(--appFontMono);
+  color: var(--appMutedTextColor);
+}
+.app-detail-columns {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+}
+.app-detail-columns > :is(main, aside, section),
+.app-detail-stack {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  min-inline-size: 0;
+}
+.app-detail-columns .app-info-card,
+.app-detail-columns .tagus-card {
+  margin-block-end: 0 !important;
+}
+.app-detail-prose {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  line-height: 1.6;
+}
+.app-detail-reference {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: bottom;
+  font-family: var(--appFontMono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-detail-geography {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.app-detail-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--appMutedTextColor);
+  font-size: 12px;
+  margin-inline-start: 8px;
+}
+.app-detail-verified.is-unverified {
+  color: var(--appWarningColor);
+}
+.app-detail-record-note {
+  margin: 0;
+  color: var(--appMutedTextColor);
+  font-size: 14px;
+}
+@media (min-width: 1200px) {
+  .app-detail-columns {
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  }
+}
+
+.app-detail-columns:has(> main:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.app-detail-columns > main:empty {
+  display: none;
+}
+
+// FAQ answers are sanitized HTML, so their descendants use shared global reading rules.
+.faq-preview__answer {
+  :where(p, ul, ol, blockquote) {
+    margin-block: 0 16px;
+    font: inherit;
+    color: inherit;
+  }
+  :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--fontFamily);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  > :last-child {
+    margin-block-end: 0;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  img {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
 }

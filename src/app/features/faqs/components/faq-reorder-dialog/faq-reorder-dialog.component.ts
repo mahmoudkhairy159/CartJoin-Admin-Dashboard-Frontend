@@ -168,7 +168,13 @@ const REORDER_PAGE_SIZE = 1000;
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" (click)="close()" [disabled]="saving()">
+        <button
+          mat-flat-button
+          class="gray action-button action-button--secondary"
+          type="button"
+          (click)="close()"
+          [disabled]="saving()"
+        >
           {{ 'actions.cancel' | translate }}
         </button>
         <button
@@ -178,6 +184,7 @@ const REORDER_PAGE_SIZE = 1000;
           data-testid="faq-reorder-save"
           [disabled]="saving() || pendingOrder() === null"
           (click)="save()"
+          class="action-button action-button--primary"
         >
           {{ (saving() ? 'faqs.reorder.saving' : 'faqs.reorder.save') | translate }}
         </button>

@@ -214,7 +214,7 @@ describe('WalletCaseDetailComponent', () => {
       type: 'Modules\\Wallet\\App\\Models\\Robot',
       name: 'wallet.actors.unknown',
     });
-    expect(host.textContent).toContain('#5');
+    expect(host.textContent).not.toContain('#5');
     expect(host.textContent).not.toContain('Modules\\Wallet');
     expect(host.textContent).not.toContain('Robot');
   });

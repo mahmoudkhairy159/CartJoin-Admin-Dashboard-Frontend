@@ -113,7 +113,9 @@
                           <i class="ri-image-line"></i>
                         </span>
                       }
-                      <figcaption>{{ 'products.detail.image' | translate }}</figcaption>
+                      @if (!current.image_url) {
+                        <figcaption>{{ 'detailPresentation.noImage' | translate }}</figcaption>
+                      }
                     </figure>
 
                     <dl class="entity-detail__facts">

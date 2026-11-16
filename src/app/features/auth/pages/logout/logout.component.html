@@ -3,7 +3,11 @@
   [subtitle]="(done() ? 'auth.signedOutCopy' : 'auth.signingOutCopy') | translate"
 >
   <div class="text-center" role="status" [attr.aria-busy]="!done()">
-    <a mat-flat-button class="tagus d-block fw-semibold" routerLink="/auth/login">
+    <a
+      mat-flat-button
+      class="tagus d-block w-100 fw-semibold action-button action-button--primary"
+      routerLink="/auth/login"
+    >
       {{ 'auth.login.submit' | translate }}
     </a>
   </div>

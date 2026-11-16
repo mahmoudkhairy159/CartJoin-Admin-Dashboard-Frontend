@@ -56,7 +56,7 @@ describe('VendorTenantsSummaryComponent', () => {
     render([relationship(1, { tenant_id: 11, tenant: { id: 11, name: 'Acme Storefront' } })]);
 
     expect(text()).toContain('Acme Storefront');
-    expect(text()).toContain('#11');
+    expect(text()).not.toContain('#11');
   });
 
   it('links to tenant detail and the approval workflow instead of editing inline', () => {
@@ -67,7 +67,6 @@ describe('VendorTenantsSummaryComponent', () => {
     ) as HTMLAnchorElement[];
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/tenants/11',
-      '/tenant-vendors/1',
       '/tenant-vendors/1',
     ]);
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
@@ -105,9 +104,10 @@ describe('VendorTenantsSummaryComponent', () => {
     expect(chip?.classList.contains('app-status-chip--success')).toBe(true);
   });
 
-  it('states that approvals are managed elsewhere', () => {
+  it('offers a quiet link to the approval workflow', () => {
     render([relationship(1)]);
-    expect(text()).toContain('vendors.tenantVendors.readOnlyHint');
+    expect(text()).toContain('vendors.tenantVendors.openWorkflow');
+    expect(text()).not.toContain('vendors.tenantVendors.associationId');
   });
 
   function render(relationships: readonly VendorTenantRelationship[]): void {

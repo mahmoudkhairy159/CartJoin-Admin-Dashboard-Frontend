@@ -98,7 +98,7 @@
             <div class="app-detail-tabs__panel">
               <div class="cms-detail__layout app-detail-main-stack">
                 <section>
-                  <app-info-card [title]="'cms.pages.detail.content' | translate">
+                  <app-info-card [title]="''">
                     <!--
                   The body is tenant-authored rich text on a moderation screen:
                   raw source first, sandboxed preview opt-in, never innerHTML.
@@ -106,6 +106,7 @@
                   tabs beside it show each stored translation explicitly.
                 -->
                     <app-content-viewer
+                      [title]="'cms.pages.detail.content'"
                       testId="cms-page-content"
                       [content]="current.content"
                       [locale]="uiLocale"
@@ -272,9 +273,9 @@
       </ng-container>
 
       <div class="cms-detail__section">
-        <h3 class="cms-detail__section-title">{{ 'cms.pages.detail.content' | translate }}</h3>
         <!-- `dir` follows the translation's own locale, not the UI language. -->
         <app-content-viewer
+          [title]="'cms.pages.detail.content'"
           [testId]="'cms-page-content-' + locale"
           [content]="field(locale, 'content')"
           [locale]="locale"

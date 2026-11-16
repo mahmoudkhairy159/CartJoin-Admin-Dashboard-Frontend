@@ -143,13 +143,14 @@ describe('GiftCardReconciliationComponent', () => {
     expect(instance.isAllTenants()).toBe(true);
   });
 
-  it('shows the all-tenants badge only while unscoped', () => {
+  it('uses one tenant picker without a duplicate scope badge', () => {
     configure(of(rows()));
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(
-      host.querySelector('[data-testid="gift-card-reconciliation-all-tenants"]'),
-    ).not.toBeNull();
+    expect(host.querySelector('[data-testid="gift-card-reconciliation-all-tenants"]')).toBeNull();
+    expect(host.querySelectorAll('[data-testid="gift-card-reconciliation-tenant"]')).toHaveLength(
+      1,
+    );
 
     fixture.componentInstance.tenantControl.setValue(4);
     fixture.detectChanges();

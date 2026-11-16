@@ -12,15 +12,27 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as current) {
-    <app-detail-header
-      detailPageHeader
-      [title]="current.question"
-      [subtitleReference]="{ type: 'faq-category', id: current.faq_category_id }"
-      [subtitle]="current.faq_category?.name ?? ('faqs.detail.uncategorized' | translate)"
-      icon="ri-question-answer-line"
-    >
+    <app-detail-header detailPageHeader [title]="localizedQuestion()">
+      <div detailHeaderSubtitle class="app-detail-header__subline">
+        <app-entity-link
+          type="faq-category"
+          [id]="current.faq_category_id"
+          [name]="current.faq_category?.name ?? ('faqs.detail.uncategorized' | translate)"
+        />
+        <app-entity-link
+          type="tenant"
+          [id]="current.tenant_id"
+          [name]="(current.tenant_name || tenantLookup.nameFor(current.tenant_id)) ?? null"
+        />
+        @if (current.sort_order !== null) {
+          <span>{{ 'faqs.detail.position' | translate: { position: current.sort_order } }}</span>
+        }
+      </div>
       <ng-container detailHeaderChips>
         <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+        @if (current.is_active === 0) {
+          <span class="faq-detail__visibility-hint">{{ 'faqs.detail.hidden' | translate }}</span>
+        }
       </ng-container>
 
       <ng-container detailHeaderActions>
@@ -61,105 +73,33 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip
-          [recordId]="current.id"
-          [label]="'detailPresentation.summary' | translate"
-        >
-          <div class="app-summary-strip__fact">
-            <dt class="fw-semibold">{{ 'faqs.columns.createdAt' | translate }}</dt>
-            <dd class="gray-color">
-              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
-            </dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt class="fw-semibold">{{ 'faqs.columns.updatedAt' | translate }}</dt>
-            <dd class="gray-color">
-              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
-            </dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt class="fw-semibold">{{ 'faqs.columns.tenant' | translate }}</dt>
-            <dd class="gray-color">
-              <app-entity-link type="tenant" [id]="current.tenant_id">
-                <bdi dir="auto">{{
-                  current.tenant_name ||
-                    tenantLookup.nameFor(current.tenant_id) ||
-                    '#' + current.tenant_id
-                }}</bdi>
-              </app-entity-link>
-            </dd>
-          </div>
-        </app-summary-strip>
-        <div class="app-detail-layout">
-          <div class="app-detail-layout__main">
-            <div class="app-detail-tabs__panel">
-              <div class="faq-detail__layout app-detail-main-stack">
-                <section class="faq-detail__preview">
-                  <app-info-card [title]="'faqs.detail.preview' | translate">
-                    <app-faq-accordion
-                      [items]="accordionItems()"
-                      layout="split"
-                      [multi]="true"
-                      [expandAll]="true"
-                    />
-                  </app-info-card>
-                </section>
-
-                <aside class="faq-detail__aside">
-                  <app-info-card [title]="'faqs.detail.timestamps' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt class="fw-semibold">{{ 'faqs.columns.createdAt' | translate }}</dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">{{ 'faqs.columns.updatedAt' | translate }}</dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
-                </aside>
+        <div class="app-detail-columns">
+          <main>
+            <app-info-card [title]="'faqs.detail.preview' | translate">
+              <app-faq-accordion
+                [items]="accordionItems()"
+                [expandedId]="currentLocale()"
+                [multi]="true"
+              />
+            </app-info-card>
+          </main>
+          <aside>
+            <app-info-card [title]="'detailPresentation.record' | translate">
+              <div infoCardRow>
+                <dt>{{ 'table.columns.id' | translate }}</dt>
+                <dd>
+                  <bdi class="app-detail-reference" dir="ltr">#{{ current.id }}</bdi
+                  ><app-copy-button [value]="current.id" />
+                </dd>
               </div>
-            </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-info-card [title]="'faqs.detail.identity' | translate">
-              <ng-container infoCardRow>
-                <div>
-                  <dt class="fw-semibold">{{ 'faqs.columns.tenant' | translate }}</dt>
-                  <dd class="gray-color">
-                    <app-entity-link type="tenant" [id]="current.tenant_id">
-                      <bdi dir="auto">{{
-                        current.tenant_name ||
-                          tenantLookup.nameFor(current.tenant_id) ||
-                          '#' + current.tenant_id
-                      }}</bdi>
-                    </app-entity-link>
-                  </dd>
-                </div>
-                <div>
-                  <dt class="fw-semibold">{{ 'faqs.columns.category' | translate }}</dt>
-                  <dd class="gray-color">
-                    <app-entity-link type="faq-category" [id]="current.faq_category_id">
-                      <bdi dir="auto">
-                        {{
-                          current.faq_category?.name ?? ('faqs.detail.uncategorized' | translate)
-                        }}
-                      </bdi>
-                    </app-entity-link>
-                  </dd>
-                </div>
-                <div>
-                  <dt class="fw-semibold">{{ 'faqs.columns.order' | translate }}</dt>
-                  <dd class="gray-color">
-                    <bdi dir="ltr">{{ current.sort_order ?? ('faqs.emptyValue' | translate) }}</bdi>
-                  </dd>
-                </div>
-              </ng-container>
+              <div infoCardRow>
+                <dt>{{ 'faqs.columns.createdAt' | translate }}</dt>
+                <dd><app-relative-date [value]="current.created_at" /></dd>
+              </div>
+              <div infoCardRow>
+                <dt>{{ 'faqs.columns.updatedAt' | translate }}</dt>
+                <dd><app-relative-date [value]="current.updated_at" /></dd>
+              </div>
             </app-info-card>
           </aside>
         </div>

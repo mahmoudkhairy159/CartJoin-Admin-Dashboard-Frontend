@@ -23,8 +23,10 @@
   }
 
   <div class="tagus-form-group without-icon">
-    <mat-form-field appearance="fill">
-      <mat-label>{{ 'supportTickets.fields.response' | translate }}</mat-label>
+    <label class="app-field-label" for="support-ticket-response">{{
+      'supportTickets.fields.response' | translate
+    }}</label
+    ><mat-form-field appearance="fill" subscriptSizing="dynamic">
       <!--
         The admin's own copy, so it follows the admin's active locale direction
         rather than `auto` — unlike the customer's subject/description.
@@ -50,9 +52,15 @@
 
   <div class="support-ticket-form__row">
     <div class="tagus-form-group without-icon">
-      <mat-form-field appearance="fill">
-        <mat-label>{{ 'supportTickets.fields.status' | translate }}</mat-label>
-        <mat-select formControlName="status" data-testid="support-ticket-status">
+      <label class="app-field-label" for="support-ticket-status">{{
+        'supportTickets.fields.status' | translate
+      }}</label
+      ><mat-form-field appearance="fill" subscriptSizing="dynamic">
+        <mat-select
+          id="support-ticket-status"
+          formControlName="status"
+          data-testid="support-ticket-status"
+        >
           @for (option of statusOptions(); track option.value) {
             <mat-option [value]="option.value">{{ option.label }}</mat-option>
           }
@@ -64,9 +72,15 @@
     </div>
 
     <div class="tagus-form-group without-icon">
-      <mat-form-field appearance="fill">
-        <mat-label>{{ 'supportTickets.fields.priority' | translate }}</mat-label>
-        <mat-select formControlName="priority" data-testid="support-ticket-priority">
+      <label class="app-field-label" for="support-ticket-priority">{{
+        'supportTickets.fields.priority' | translate
+      }}</label
+      ><mat-form-field appearance="fill" subscriptSizing="dynamic">
+        <mat-select
+          id="support-ticket-priority"
+          formControlName="priority"
+          data-testid="support-ticket-priority"
+        >
           @for (option of priorityOptions(); track option.value) {
             <mat-option [value]="option.value">{{ option.label }}</mat-option>
           }
@@ -106,7 +120,7 @@
   <div class="support-ticket-form__actions">
     <button
       mat-flat-button
-      class="gray"
+      class="gray action-button action-button--secondary"
       type="button"
       [disabled]="busy()"
       data-testid="support-ticket-reset"
@@ -116,7 +130,7 @@
     </button>
     <button
       mat-flat-button
-      class="tagus"
+      class="tagus action-button action-button--primary"
       type="submit"
       [disabled]="busy()"
       data-testid="support-ticket-submit"

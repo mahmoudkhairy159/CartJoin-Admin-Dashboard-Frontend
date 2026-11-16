@@ -61,7 +61,13 @@ export type CouponDeleteDialogResult = { kind: 'deleted' } | { kind: 'not-found'
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="cancel()">
+        <button
+          mat-flat-button
+          class="gray action-button action-button--secondary"
+          type="button"
+          [disabled]="busy()"
+          (click)="cancel()"
+        >
           {{ 'dialog.cancel' | translate }}
         </button>
         <button

@@ -73,7 +73,7 @@ describe('TenantAdminDetailComponent', () => {
     expect(value).toContain('+201001001001');
     expect(value).toContain('support.agent');
     expect(value).toContain('12 Market Street');
-    expect(value).toContain('tenantAdmins.status.verified');
+    expect(value).toContain('detailPresentation.verified');
     expect(value).toContain('2');
     expect(value).toContain('Acme');
     expect(value).toContain('Platform Creator');
@@ -185,14 +185,13 @@ describe('TenantAdminDetailComponent', () => {
     fixture.detectChanges();
 
     const blocks = [...fixture.nativeElement.querySelectorAll('app-actor-reference')];
-    expect(blocks.length).toBe(2);
+    expect(blocks.length).toBe(1);
     const creator = blocks[0]!;
     expect(creator.querySelector('a')?.getAttribute('href')).toBe('/admins/1');
     expect(creator.textContent).toContain('Platform Creator');
-    expect(creator.textContent).toContain('#1');
+    expect(creator.textContent).not.toContain('#1');
     // The second actor is absent: the empty placeholder renders, unlinked.
-    expect(blocks[1]!.textContent).toContain('tenantAdmins.detail.emptyValue');
-    expect(blocks[1]!.querySelector('a')).toBeNull();
+    expect(text()).not.toContain('tenantAdmins.detail.fields.updatedBy');
     // The old hand-rolled block printed "(admin · #1)" — the type is gone.
     expect(text()).not.toContain('(admin');
   });
@@ -210,7 +209,7 @@ describe('TenantAdminDetailComponent', () => {
 
     expect(text()).not.toContain('Modules\\');
     expect(text()).toContain('Sara');
-    expect(text()).toContain('#5');
+    expect(text()).not.toContain('#5');
   });
 
   it('renders the address geography by name, not by identifier', () => {
@@ -240,7 +239,7 @@ describe('TenantAdminDetailComponent', () => {
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('[data-testid="tenant-admin-geography"]')
         ?.textContent,
-    ).toContain('Egypt / Cairo Governorate / Cairo');
+    ).toContain('Cairo,Cairo Governorate,Egypt');
     expect(text()).not.toContain('12 / 34 / 77');
   });
 

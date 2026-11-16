@@ -114,6 +114,25 @@ export class VendorPayoutAccountDialogComponent {
         external_account_reference: account.external_account_reference,
         is_verified: account.is_verified ? 1 : 0,
       });
+    } else {
+      this.tenantsApi
+        .listApprovedForVendorDropdown(this.data.vendorId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (page) => {
+            if (
+              page?.pagination.total === 1 &&
+              page.items.length === 1 &&
+              this.form.controls.tenant_id.pristine &&
+              this.form.controls.tenant_id.value === null
+            ) {
+              this.form.controls.tenant_id.setValue(page.items[0]!.id);
+            }
+          },
+          error: () => {
+            /* The picker remains available for an explicit selection. */
+          },
+        });
     }
   }
 

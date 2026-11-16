@@ -1,3 +1,4 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,10 +35,7 @@ import { DataTableComponent } from '@shared/components/data-table/data-table.com
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import {
-  FilterBarComponent,
-  FilterBarQuery,
-} from '@shared/components/filter-bar/filter-bar.component';
+import { FilterBarQuery } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -90,6 +88,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -100,7 +99,6 @@ import {
     EmptyStateComponent,
     EntityCardComponent,
     ErrorStateComponent,
-    FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
   ],

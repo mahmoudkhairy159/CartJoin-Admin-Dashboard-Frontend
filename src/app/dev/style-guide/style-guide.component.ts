@@ -67,10 +67,24 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
           <mat-card-header><h5 class="mb-0">Buttons</h5></mat-card-header>
           <mat-card-content>
             <div class="d-flex align-items-center flex-wrap gap-2">
-              <button mat-flat-button class="tagus fw-semibold">Primary</button>
-              <button mat-flat-button class="gray fw-semibold">Secondary</button>
+              <button
+                mat-flat-button
+                class="tagus fw-semibold action-button action-button--primary"
+              >
+                Primary
+              </button>
+              <button
+                mat-flat-button
+                class="gray fw-semibold action-button action-button--secondary"
+              >
+                Secondary
+              </button>
               <button class="default-btn">Default button</button>
-              <button mat-flat-button class="tagus" (click)="openDialog()">
+              <button
+                mat-flat-button
+                class="tagus action-button action-button--primary"
+                (click)="openDialog()"
+              >
                 Open confirm dialog
               </button>
             </div>
@@ -149,7 +163,13 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
           (sortChange)="onSortChange($event)"
         >
           <h2 appDataTableTitle>Demo table (sortable, server-side-shaped paging)</h2>
-          <button mat-flat-button class="tagus" appDataTableActions>Action</button>
+          <button
+            mat-flat-button
+            class="tagus action-button action-button--primary"
+            appDataTableActions
+          >
+            Action
+          </button>
 
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip [value]="row.status" [labelMap]="statusLabels" />

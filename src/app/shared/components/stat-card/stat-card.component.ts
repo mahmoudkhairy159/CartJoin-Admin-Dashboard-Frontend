@@ -35,11 +35,7 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCardModule],
   template: `
-    <mat-card
-      class="tagus-card app-stat-card"
-      [class.mb-25]="!flat()"
-      [class.app-stat-card--flat]="flat()"
-    >
+    <mat-card class="tagus-card app-stat-card" [class.app-stat-card--flat]="flat()">
       <span class="app-stat-card__label">{{ label() }}</span>
       <div class="app-stat-card__value" [class.app-stat-card__value--money]="money()">
         <bdi [attr.dir]="valueDir()"
@@ -59,15 +55,16 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
     :host {
       display: block;
       min-inline-size: 0;
-      block-size: 100%;
+      block-size: auto;
     }
     .app-stat-card {
       display: flex !important;
       flex-direction: column;
       gap: var(--appSpace2);
-      block-size: 100%;
-      min-block-size: var(--appStatMinHeight);
+      block-size: auto;
+      min-block-size: 0;
       padding: var(--appSpace5) !important;
+      margin: 0;
     }
     .app-stat-card__label,
     .app-stat-card__hint {
@@ -89,10 +86,13 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       font-size: var(--appSalesSize);
     }
     .app-stat-card__action {
-      margin-block-start: auto;
+      margin-block-start: 0;
+      &:empty {
+        display: none;
+      }
     }
     .app-stat-card--flat {
-      min-block-size: calc(var(--appStatMinHeight) - var(--appHairlineWidth) * 2);
+      min-block-size: 0;
       box-shadow: none;
       border: 0 !important;
       margin: 0;

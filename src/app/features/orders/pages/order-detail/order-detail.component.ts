@@ -183,7 +183,11 @@ export class OrderDetailComponent {
       key: 'product',
       header: this.i18n.instant('orders.items.columns.product'),
     },
-    { key: 'sku', header: this.i18n.instant('orders.items.columns.sku') },
+    {
+      key: 'sku',
+      header: this.i18n.instant('orders.items.columns.sku'),
+      reference: (item) => ({ type: 'product', id: item.product_id }),
+    },
     {
       key: 'unit_price',
       header: this.i18n.instant('orders.items.columns.unitPrice'),

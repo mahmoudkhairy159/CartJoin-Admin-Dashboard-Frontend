@@ -1,4 +1,5 @@
 <app-entity-card
+  [subtitle]="'wallet.cases.description' | translate"
   [title]="'wallet.cases.heading' | translate"
   [count]="page()?.pagination.total ?? null"
 >
@@ -27,8 +28,6 @@
       </span>
     }
   </div>
-
-  <p class="wallet-cases__description">{{ 'wallet.cases.description' | translate }}</p>
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'wallet.cases.loading' | translate" />

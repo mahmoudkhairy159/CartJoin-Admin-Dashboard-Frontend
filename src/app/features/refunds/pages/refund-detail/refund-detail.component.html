@@ -16,7 +16,7 @@
       detailPageHeader
       [title]="title()"
       [subtitle]="subtitle()"
-      icon="ri-arrow-go-back-line"
+      [referenceTitle]="true"
     >
       <ng-container detailHeaderChips>
         @if (current.status !== null && current.status !== undefined) {
@@ -106,15 +106,13 @@
             </dd>
           </div>
           <div class="app-summary-strip__fact">
-            <dt>{{ 'refunds.columns.createdAt' | translate }}</dt>
+            <dt>{{ 'refunds.columns.status' | translate }}</dt>
             <dd>
-              <bdi dir="ltr"><app-relative-date [value]="current.created_at" /></bdi>
-            </dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt>{{ 'refunds.columns.updatedAt' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr"><app-relative-date [value]="current.updated_at" /></bdi>
+              <app-status-chip
+                [value]="current.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(current.status)"
+              />
             </dd>
           </div>
         </app-summary-strip>
@@ -125,17 +123,6 @@
                 <!-- 1. Money and intent — the refund's own facts. -->
                 <app-info-card [title]="'refunds.detail.summary' | translate">
                   <ng-container infoCardRow>
-                    <div>
-                      <dt>{{ 'refunds.columns.amount' | translate }}</dt>
-                      <dd>
-                        <bdi dir="ltr" class="app-money"
-                          >{{ current.amount }}
-                          @if (currencyCode(current); as code) {
-                            <span class="app-money__currency">{{ code }}</span>
-                          }
-                        </bdi>
-                      </dd>
-                    </div>
                     <div>
                       <dt>{{ 'refunds.columns.currency' | translate }}</dt>
                       <dd>
@@ -155,7 +142,12 @@
                     <div>
                       <dt>{{ 'refunds.columns.providerRef' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr">{{ current.provider_refund_id ?? emptyValue() }}</bdi>
+                        <bdi
+                          dir="ltr"
+                          class="app-reference-ellipsis"
+                          [title]="current.provider_refund_id ?? ''"
+                          >{{ current.provider_refund_id ?? emptyValue() }}</bdi
+                        >
                       </dd>
                     </div>
                     @if (current.reason) {
@@ -266,18 +258,6 @@
                 </app-info-card>
 
                 <!-- 3. Lifecycle: who did what, and when. -->
-
-                <mat-accordion class="refund-detail__overview-sections" multi>
-                  <mat-expansion-panel expanded data-testid="refund-overview-items">
-                    <mat-expansion-panel-header>
-                      <mat-panel-title>
-                        <i class="ri-shopping-bag-line" aria-hidden="true"></i>
-                        {{ 'refunds.detail.tabs.items' | translate }}
-                      </mat-panel-title>
-                    </mat-expansion-panel-header>
-                    <ng-container [ngTemplateOutlet]="itemsContent" />
-                  </mat-expansion-panel>
-                </mat-accordion>
               </div>
             </div>
           </div>

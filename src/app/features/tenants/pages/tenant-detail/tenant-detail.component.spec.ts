@@ -116,7 +116,7 @@ describe('TenantDetailComponent', () => {
 
     const rendered = text();
     expect(rendered).toContain('tenants.detail.fields.slug');
-    expect(rendered).toContain('tenants.detail.names');
+    expect(rendered).toContain('detailPresentation.identity');
     expect(rendered).toContain('أكمي');
 
     // The Arabic name is isolated so it renders LTR-safely inside an English
@@ -152,8 +152,8 @@ describe('TenantDetailComponent', () => {
     fixture.detectChanges();
 
     expect(query('[data-testid="tenant-detail-tabs"]')).not.toBeNull();
-    expect(text()).toContain('tenants.tabs.overview');
-    expect(text()).toContain('tenants.tabs.branches');
+    expect(text()).toContain('relationships.groups.overview');
+    expect(text()).toContain('relationships.groups.people');
     expect(text()).toContain('tenants.detail.contact');
     expect(text()).toContain('ops@acme7.com');
   });
@@ -165,7 +165,7 @@ describe('TenantDetailComponent', () => {
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 
-    expect(text()).toContain('tenants.tabs.roles');
+    expect(text()).toContain('relationships.groups.people');
     expect(
       detailTabs()
         .visibleTabs()
@@ -180,7 +180,7 @@ describe('TenantDetailComponent', () => {
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 
-    expect(text()).toContain('tenants.tabs.taxes');
+    expect(text()).toContain('relationships.groups.catalog');
     expect(
       detailTabs()
         .visibleTabs()
@@ -195,7 +195,7 @@ describe('TenantDetailComponent', () => {
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 
-    expect(text()).toContain('tenantVendors.tab.title');
+    expect(text()).toContain('relationships.groups.vendors');
     expect(
       detailTabs()
         .visibleTabs()

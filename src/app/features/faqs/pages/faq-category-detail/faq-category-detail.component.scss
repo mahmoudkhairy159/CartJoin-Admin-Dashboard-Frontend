@@ -1,9 +1,5 @@
-.faq-category-detail__grid {
-  display: grid;
-  gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-}
-
-.faq-category-detail__grid-item {
-  min-width: 0;
+.faq-category-detail__slug {
+  margin-block-start: 4px;
+  color: var(--appMutedTextColor);
+  font-size: 13px;
 }

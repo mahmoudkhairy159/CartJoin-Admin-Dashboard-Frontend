@@ -31,7 +31,8 @@ export interface DefinitionListRow {
       margin: 0;
     }
     dd {
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+      word-break: normal;
       min-width: 0;
     }
   `,

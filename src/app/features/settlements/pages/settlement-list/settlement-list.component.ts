@@ -204,7 +204,7 @@ export class SettlementListComponent implements OnInit {
   openDetails(row: Settlement): void {
     this.dialog.open<SettlementDetailsDialogComponent, SettlementDetailsDialogData>(
       SettlementDetailsDialogComponent,
-      { data: { settlement: row }, width: '760px', maxWidth: '95vw', autoFocus: 'dialog' },
+      { data: { settlement: row }, width: '960px', maxWidth: '95vw', autoFocus: 'dialog' },
     );
   }
 

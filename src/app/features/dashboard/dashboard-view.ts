@@ -91,14 +91,14 @@ export function trendSeriesFor(
 ): ChartAxisSeries {
   return [
     {
+      name: revenueLabel,
+      type: 'line',
+      data: points.map((point) => Number(point.revenue)),
+    },
+    {
       name: ordersLabel,
       type: 'column',
       data: points.map((point) => point.orders),
-    },
-    {
-      name: revenueLabel,
-      type: 'area',
-      data: points.map((point) => Number(point.revenue)),
     },
   ];
 }

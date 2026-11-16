@@ -101,7 +101,9 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [attr.aria-describedby]="compact() && errorMessage() ? errorId : null"
           [attr.aria-invalid]="errorMessage() ? 'true' : null"
           (input)="onSearchInput($event)"
-          (blur)="markTouched()"
+          (pointerdown)="interacted = true"
+          (keydown)="interacted = true"
+          (blur)="onBlur()"
         />
         @if (loading()) {
           <mat-spinner matSuffix diameter="18" [attr.aria-label]="'loading.skeleton' | translate" />
@@ -344,6 +346,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   }
 
   onSearchInput(event: Event): void {
+    this.interacted = true;
     const inputElement = event.target as HTMLInputElement;
     this.searchText.set(inputElement.value);
     this.selectedId.set(null);
@@ -420,6 +423,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
   /** Chevron mirrors mat-select: dismiss without picking, or open when closed. */
   togglePanel(event: Event): void {
+    this.interacted = true;
     event.preventDefault();
     event.stopPropagation();
     if (this.disabled()) {
@@ -437,6 +441,12 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     ) as HTMLInputElement | null;
     input?.focus();
     trigger.openPanel();
+  }
+
+  /** Dialog autofocus alone is not a user interaction. */
+  interacted = false;
+  onBlur(): void {
+    if (this.interacted) this.markTouched();
   }
 
   markTouched(): void {

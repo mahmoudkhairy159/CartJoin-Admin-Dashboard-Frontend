@@ -44,12 +44,20 @@ import { TranslatePipe } from '@ngx-translate/core';
             }
 
             <div class="app-detail-header__headline">
-              <h1 class="fw-semibold mb-0 app-detail-header__title">
-                @if (titleReference(); as reference) {
-                  <app-entity-link [type]="reference.type" [id]="reference.id" [name]="title()" />
-                } @else {
-                  <bdi dir="auto">{{ title() }}</bdi>
-                }
+              <h1
+                class="fw-semibold mb-0 app-detail-header__title"
+                [class.app-detail-header__title--reference]="referenceTitle()"
+              >
+                <ng-content select="[detailHeaderTitle]">
+                  @if (titlePrefix()) {
+                    <span class="app-detail-header__title-prefix">{{ titlePrefix() }} </span>
+                  }
+                  @if (titleReference(); as reference) {
+                    <app-entity-link [type]="reference.type" [id]="reference.id" [name]="title()" />
+                  } @else {
+                    <bdi dir="auto">{{ title() }}</bdi>
+                  }
+                </ng-content>
               </h1>
               @if (subtitle(); as supportingText) {
                 <p class="muted-color app-detail-header__subtitle mb-0">
@@ -66,6 +74,7 @@ import { TranslatePipe } from '@ngx-translate/core';
                   }
                 </p>
               }
+              <ng-content select="[detailHeaderSubtitle]" />
               <div class="app-detail-header__chips">
                 <ng-content select="[detailHeaderChips]" />
               </div>
@@ -76,7 +85,8 @@ import { TranslatePipe } from '@ngx-translate/core';
             <ng-content select="[detailHeaderActions]" />
             <div class="app-detail-header__overflow" [hidden]="!hasSecondary()">
               <button
-                mat-stroked-button
+                mat-flat-button
+                class="action-button action-button--secondary"
                 type="button"
                 [matMenuTriggerFor]="moreMenu"
                 #moreTrigger="matMenuTrigger"
@@ -108,8 +118,9 @@ import { TranslatePipe } from '@ngx-translate/core';
       min-inline-size: 0;
     }
     .app-detail-header__overflow > button {
-      min-block-size: 44px;
-      border-radius: 8px;
+      inline-size: auto;
+      min-inline-size: 0;
+      white-space: nowrap;
     }
     .app-detail-header__overflow[hidden] {
       display: none;
@@ -126,6 +137,8 @@ export class DetailHeaderComponent {
     );
   }
   readonly title = input.required<string>();
+  readonly referenceTitle = input(false);
+  readonly titlePrefix = input<string | null>(null);
   readonly titleReference = input<EntityReference | null>(null);
   isIdReference(value: string): boolean {
     return /^#\d+$/.test(value.trim());

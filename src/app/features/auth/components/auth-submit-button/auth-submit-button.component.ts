@@ -19,12 +19,14 @@ import { MatButtonModule } from '@angular/material/button';
     <button
       mat-flat-button
       [attr.type]="type()"
-      class="d-block fw-semibold"
+      class="d-block fw-semibold action-button"
       [class.tagus]="variant() === 'primary'"
       [class.gray]="variant() === 'secondary'"
       [disabled]="disabled()"
       [attr.aria-busy]="busy()"
       (click)="onPress()"
+      [class.action-button--primary]="variant() === 'primary'"
+      [class.action-button--secondary]="variant() === 'secondary'"
     >
       @if (cooldownLabel(); as label) {
         {{ label }}

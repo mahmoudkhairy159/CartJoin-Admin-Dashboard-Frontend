@@ -15,12 +15,17 @@ import { MatCardModule } from '@angular/material/card';
   template: `
     <mat-card class="mb-25 tagus-card">
       <mat-card-header>
-        <h2 class="mb-0 app-detail-section-heading">
-          {{ title() }}
-          @if (count() !== null) {
-            <span class="gray-color fw-medium">({{ count() }})</span>
+        <div class="app-card-heading">
+          <h2 class="mb-0 app-detail-section-heading">
+            {{ title() }}
+            @if (count() !== null) {
+              <span class="gray-color fw-medium">({{ count() }})</span>
+            }
+          </h2>
+          @if (subtitle()) {
+            <p class="app-card-subtitle">{{ subtitle() }}</p>
           }
-        </h2>
+        </div>
         <div class="d-flex align-items-center tagus-card-header-actions">
           <ng-content select="[entityCardActions]" />
         </div>
@@ -33,5 +38,6 @@ import { MatCardModule } from '@angular/material/card';
 })
 export class EntityCardComponent {
   readonly title = input.required<string>();
+  readonly subtitle = input<string | null>(null);
   readonly count = input<number | null>(null);
 }

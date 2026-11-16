@@ -3,34 +3,13 @@
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-center webhook-list__toolbar">
-    <app-filter-bar
-      class="webhook-list__filters"
-      [searchLabel]="'webhooks.list.searchPlaceholder' | translate"
-      [searchHint]="'webhooks.list.searchHint'"
-      [clearLabel]="'filters.clearAll' | translate"
-      [filters]="filterDefinitions()"
-      [initialQuery]="filterQuery()"
-      (queryChange)="applyFilters($event)"
-    />
-
-    @if (isAllTenants()) {
-      <span
-        class="webhook-list__all-tenants badge text-bg-light"
-        data-testid="webhooks-all-tenants"
-      >
-        <i class="ri-global-line" aria-hidden="true"></i>
-        {{ 'webhooks.list.allTenants' | translate }}
-      </span>
-    }
-
-    <a
-      class="webhook-list__deliveries-link"
-      data-testid="webhooks-deliveries-link"
+    <app-action-button
+      variant="secondary"
+      icon="ri-send-plane-line"
       [routerLink]="deliveriesLink()"
+      testId="webhooks-deliveries-link"
+      >{{ 'webhooks.list.viewDeliveries' | translate }}</app-action-button
     >
-      <i class="ri-send-plane-line" aria-hidden="true"></i>
-      {{ 'webhooks.list.viewDeliveries' | translate }}
-    </a>
   </div>
 
   @if (status() === 'loading' && !page()) {

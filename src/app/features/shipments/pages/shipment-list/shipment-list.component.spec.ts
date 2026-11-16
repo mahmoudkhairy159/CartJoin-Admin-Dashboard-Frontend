@@ -130,15 +130,15 @@ describe('ShipmentListComponent', () => {
       fixture.detectChanges();
     });
 
-    it('links the order cell once, to the order, with the order number and muted id', () => {
+    it('links the order cell once, to the order, with the order number alone', () => {
       const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-order_id')!;
       const anchors = cell.querySelectorAll('a');
 
       expect(anchors.length).toBe(1);
       expect(anchors[0]!.getAttribute('href')).toBe('/orders/9001');
-      // The shared name+ID treatment: readable number, muted `#id`.
+      // The shared readable name treatment: readable number, muted `#id`.
       expect(anchors[0]!.textContent).toContain('ORD-9001');
-      expect(anchors[0]!.textContent).toContain('#9001');
+      expect(anchors[0]!.textContent).not.toContain('#9001');
     });
 
     it('links the tenant cell once, to the tenant, with the embedded name', () => {
@@ -152,14 +152,14 @@ describe('ShipmentListComponent', () => {
       expect(anchors[0]!.textContent).toContain('Acme');
     });
 
-    it('links the vendor cell once, to the vendor, with the embedded name and muted id', () => {
+    it('links the vendor cell once, to the vendor, with the embedded name alone', () => {
       const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-vendor_id')!;
       const anchors = cell.querySelectorAll('a');
 
       expect(anchors.length).toBe(1);
       expect(anchors[0]!.getAttribute('href')).toBe('/vendors/7');
       expect(anchors[0]!.textContent).toContain('Acme Vendor');
-      expect(anchors[0]!.textContent).toContain('#7');
+      expect(anchors[0]!.textContent).not.toContain('#7');
     });
 
     it('keeps the actions eye pointing at the shipment detail', () => {

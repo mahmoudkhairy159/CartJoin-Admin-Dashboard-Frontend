@@ -1,3 +1,4 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
@@ -31,7 +32,6 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
-import { AlertComponent } from '@shared/components/alert/alert.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableColumn,
@@ -43,7 +43,6 @@ import {
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { formatPoints } from '../../loyalty-display.util';
@@ -78,13 +77,13 @@ export type ReconciliationRunStatus = 'idle' | 'running' | 'done' | 'error';
     MatButtonModule,
     MatCheckboxModule,
     HasPermissionDirective,
-    AlertComponent,
+
     DataTableCellDirective,
     DataTableComponent,
     EntityCardComponent,
     EntitySelectComponent,
     ErrorStateComponent,
-    StatCardComponent,
+    RelativeDateComponent,
   ],
   templateUrl: './loyalty-reconciliation.component.html',
   styleUrl: './loyalty-reconciliation.component.scss',
@@ -102,6 +101,8 @@ export class LoyaltyReconciliationComponent {
 
   readonly permissions = LOYALTY_PERMISSIONS;
 
+  readonly scopeMode = signal<'tenant' | 'all'>('tenant');
+  readonly queuedAt = signal<string | null>(null);
   readonly runStatus = signal<ReconciliationRunStatus>('idle');
   readonly errorMessage = signal('errors.generic');
   readonly result = signal<LoyaltyReconciliationQueued | null>(null);
@@ -179,6 +180,13 @@ export class LoyaltyReconciliationComponent {
     });
   }
 
+  chooseScope(mode: 'tenant' | 'all'): void {
+    if (this.running() || this.tenantScopeLocked()) return;
+    this.scopeMode.set(mode);
+    this.allTenantsAcknowledged.set(false);
+    if (mode === 'all') this.tenantControl.setValue(null);
+  }
+
   toggleAllTenants(checked: boolean): void {
     this.allTenantsAcknowledged.set(checked);
   }
@@ -225,6 +233,7 @@ export class LoyaltyReconciliationComponent {
       .subscribe({
         next: (queued) => {
           this.result.set(queued ?? emptyQueued());
+          this.queuedAt.set(new Date().toISOString());
           this.runStatus.set('done');
         },
         error: (error: ApiError) => {

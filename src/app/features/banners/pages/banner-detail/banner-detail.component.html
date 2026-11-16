@@ -128,7 +128,9 @@
                           <i class="ri-image-line"></i>
                         </span>
                       }
-                      <figcaption>{{ 'banners.detail.desktopImage' | translate }}</figcaption>
+                      @if (!current.image_url) {
+                        <figcaption>{{ 'detailPresentation.noImage' | translate }}</figcaption>
+                      }
                     </figure>
 
                     <dl class="entity-detail__facts">
@@ -246,15 +248,19 @@
 
                 <app-detail-section [title]="'banners.detail.media' | translate">
                   <figure
-                    class="banner-detail__media--mobile"
+                    class="entity-detail__media banner-detail__media--mobile"
                     [class.entity-detail__media--empty]="!current.mobile_image_url"
                   >
                     @if (current.mobile_image_url; as url) {
                       <img [src]="url" [alt]="translation(current, 'en', 'title')" loading="lazy" />
                     } @else {
-                      <i class="ri-smartphone-line" aria-hidden="true"></i>
+                      <span class="entity-detail__media-placeholder" aria-hidden="true">
+                        <i class="ri-smartphone-line"></i>
+                      </span>
                     }
-                    <figcaption>{{ 'banners.detail.mobileImage' | translate }}</figcaption>
+                    @if (!current.mobile_image_url) {
+                      <figcaption>{{ 'detailPresentation.noImage' | translate }}</figcaption>
+                    }
                   </figure>
                 </app-detail-section>
 

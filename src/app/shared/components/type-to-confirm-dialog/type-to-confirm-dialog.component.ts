@@ -69,7 +69,12 @@ export interface TypeToConfirmDialogData {
       </div>
 
       <mat-dialog-actions align="end">
-        <button mat-flat-button class="gray app-pressable" type="button" (click)="close(false)">
+        <button
+          mat-flat-button
+          class="gray app-pressable action-button action-button--secondary"
+          type="button"
+          (click)="close(false)"
+        >
           {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
         </button>
         <button

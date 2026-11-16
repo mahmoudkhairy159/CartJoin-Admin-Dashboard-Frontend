@@ -124,7 +124,9 @@
                           <i class="ri-price-tag-3-line"></i>
                         </span>
                       }
-                      <figcaption>{{ 'brands.detail.logo' | translate }}</figcaption>
+                      @if (!current.image_url) {
+                        <figcaption>{{ 'detailPresentation.noImage' | translate }}</figcaption>
+                      }
                     </figure>
 
                     <dl class="entity-detail__facts">

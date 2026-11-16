@@ -83,7 +83,7 @@ export type PayoutHoldDialogResult =
       closeLabel="actions.dismiss"
       (closeRequested)="close()"
       tone="warning"
-      icon="ri-shield-line"
+      icon=""
       [busy]="busy()"
       [dirty]="form.dirty"
     >
@@ -160,7 +160,13 @@ export type PayoutHoldDialogResult =
         </div>
 
         <mat-dialog-actions align="end">
-          <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="close()">
+          <button
+            mat-flat-button
+            class="gray action-button action-button--secondary"
+            type="button"
+            [disabled]="busy()"
+            (click)="close()"
+          >
             {{ 'actions.cancel' | translate }}
           </button>
           <button

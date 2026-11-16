@@ -39,7 +39,6 @@ export function loyaltyRiskAlertColumns(
   const severityLabels = loyaltyRiskAlertSeverityLabels(i18n);
 
   return [
-    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
@@ -60,7 +59,7 @@ export function loyaltyRiskAlertColumns(
     {
       key: 'loyalty_account_id',
       header: i18n.instant('loyalty.riskAlerts.columns.account'),
-      align: 'end',
+      align: 'start',
       // Loyalty accounts have no admin detail route, so this stays plain text.
       cell: (row) => (row.loyalty_account_id ? `#${row.loyalty_account_id}` : dash),
     },
@@ -69,6 +68,8 @@ export function loyaltyRiskAlertColumns(
       header: i18n.instant('loyalty.riskAlerts.columns.type'),
       cell: (row) => loyaltyRiskAlertTypeLabel(row.type, typeLabels, dash),
     },
+    { key: 'points', header: i18n.instant('loyalty.riskAlerts.columns.points'), align: 'end' },
+    { key: 'drift', header: i18n.instant('loyalty.riskAlerts.columns.drift'), align: 'end' },
     {
       key: 'severity',
       header: i18n.instant('loyalty.riskAlerts.columns.severity'),

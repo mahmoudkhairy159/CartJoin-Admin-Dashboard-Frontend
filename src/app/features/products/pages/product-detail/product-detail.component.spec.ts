@@ -116,7 +116,7 @@ describe('ProductDetailComponent', () => {
 
     const textContent = text();
     expect(textContent).toContain('SON-DUALSENSE-BLACK');
-    expect(textContent).toContain('#71');
+    expect(textContent).not.toContain('#71');
     expect(textContent).toContain('#72');
   });
 

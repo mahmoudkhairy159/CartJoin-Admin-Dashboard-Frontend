@@ -99,7 +99,7 @@ describe('SupportTicketDetailComponent', () => {
     const attachment = (fixture.nativeElement as HTMLElement).querySelector(
       '[data-testid="support-ticket-attachment"]',
     );
-    expect(attachment?.textContent).toContain('supportTickets.detail.previewUnavailable');
+    expect(attachment?.textContent).toContain('supportTickets.detail.noAttachmentAvailable');
     expect(attachment?.querySelector('img')).toBeNull();
     expect(fixture.componentInstance.status()).toBe('ready');
   });

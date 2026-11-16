@@ -74,7 +74,8 @@ describe('InvoiceSequenceIntegrityComponent', () => {
     expect(api.sequenceIntegrity).toHaveBeenCalledWith(undefined);
     expect(fixture.componentInstance.rows().length).toBe(3);
     expect(host.querySelectorAll('tbody tr').length).toBe(3);
-    expect(host.textContent).toContain('202609');
+    expect(host.textContent).toContain('Sep 2026');
+    expect(host.querySelector('[title="202609"]')).not.toBeNull();
   });
 
   /**
@@ -97,7 +98,7 @@ describe('InvoiceSequenceIntegrityComponent', () => {
     expect(fixture.componentInstance.rows()).toEqual([]);
   });
 
-  it('flags a gap row as danger and a consistent row as success', () => {
+  it('flags gaps with attention and keeps consistent rows neutral', () => {
     configure(of(rows()));
     const instance = fixture.componentInstance;
     const host = fixture.nativeElement as HTMLElement;
@@ -109,18 +110,19 @@ describe('InvoiceSequenceIntegrityComponent', () => {
     // Scoped to the table: the stacked mobile cards repeat every chip.
     const chips = Array.from(host.querySelectorAll('table app-status-chip .badge'));
     expect(chips.length).toBe(3);
-    expect(chips[0]!.classList).toContain('delivered');
+    expect(chips[0]!.closest('app-status-chip')!.classList).toContain('app-status-chip--muted');
     expect(chips[0]!.textContent).toContain('invoices.sequences.state.ok');
-    expect(chips[2]!.classList).toContain('outOfStock');
+    expect(chips[2]!.closest('app-status-chip')!.classList).toContain('app-status-chip--warning');
     expect(chips[2]!.textContent).toContain('invoices.sequences.state.gap');
   });
 
-  it('summarises the report and shows the all-tenants badge while unscoped', () => {
+  it('summarises the report with a single tenant picker', () => {
     configure(of(rows()));
     const host = fixture.nativeElement as HTMLElement;
 
     expect(fixture.componentInstance.isAllTenants()).toBe(true);
-    expect(host.querySelector('[data-testid="invoice-sequences-all-tenants"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="invoice-sequences-all-tenants"]')).toBeNull();
+    expect(host.querySelectorAll('app-entity-select')).toHaveLength(1);
     expect(host.querySelector('[data-testid="invoice-sequences-summary"]')?.textContent).toContain(
       'invoices.sequences.summary.total',
     );

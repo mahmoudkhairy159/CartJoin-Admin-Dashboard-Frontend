@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ThemeService } from '@core/preferences/theme.service';
 import { ContentBlockType } from '@domain/enums/content-block-type';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { ContentViewerComponent } from './content-viewer.component';
@@ -89,6 +90,29 @@ describe('ContentViewerComponent', () => {
       expect(srcdoc).not.toContain('<script');
       expect(srcdoc).not.toContain('onerror');
     });
+  });
+
+  it('keeps the preview opaque while applying the current theme and content locale', () => {
+    TestBed.inject(ThemeService).update('appearance', 'dark');
+    const preview = create({ content: '<h1>Reading</h1>', locale: 'ar-EG' });
+    const frame = preview.nativeElement.querySelector('iframe') as HTMLIFrameElement;
+    expect(frame.getAttribute('sandbox')).toBe('');
+    expect(frame.srcdoc).toContain('lang="ar-EG" dir="rtl"');
+    expect(frame.srcdoc).toContain('color-scheme: dark');
+    expect(frame.srcdoc).toContain('<style>');
+    expect(frame.srcdoc).toContain('<h1>Reading</h1>');
+
+    TestBed.inject(ThemeService).update('appearance', 'light');
+    preview.detectChanges();
+    expect(frame.srcdoc).toContain('color-scheme: light');
+    expect(frame.srcdoc).not.toContain('allow-same-origin');
+  });
+
+  it('does not let a content locale escape the trusted document shell', () => {
+    const preview = create({ content: '<p>Reading</p>', locale: 'en"><script>alert(1)</script>' });
+    const frame = preview.nativeElement.querySelector('iframe') as HTMLIFrameElement;
+    expect(frame.srcdoc).toContain('lang="en"');
+    expect(frame.srcdoc).not.toContain('<script>');
   });
 
   it('offers no preview toggle for text or markdown, and stays on source', () => {

@@ -37,10 +37,7 @@
           shifts every later field.
         -->
         <section class="coupon-form__section" aria-labelledby="coupon-basics-title">
-          <header class="coupon-form__section-header">
-            <span class="coupon-form__section-icon" aria-hidden="true">
-              <i class="ri-ticket-2-line"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="coupon-basics-title" class="mb-0">
                 {{ 'coupons.form.sections.basics' | translate }}
@@ -162,10 +159,7 @@
         </section>
 
         <section class="coupon-form__section" aria-labelledby="coupon-limits-title">
-          <header class="coupon-form__section-header">
-            <span class="coupon-form__section-icon" aria-hidden="true">
-              <i class="ri-shield-keyhole-line"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="coupon-limits-title" class="mb-0">
                 {{ 'coupons.form.sections.limits' | translate }}
@@ -262,10 +256,7 @@
         </section>
 
         <section class="coupon-form__section" aria-labelledby="coupon-schedule-title">
-          <header class="coupon-form__section-header">
-            <span class="coupon-form__section-icon" aria-hidden="true">
-              <i class="ri-time-line"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="coupon-schedule-title" class="mb-0">
                 {{ 'coupons.form.sections.schedule' | translate }}
@@ -316,10 +307,7 @@
         </section>
 
         <section class="coupon-form__section" aria-labelledby="coupon-translations-title">
-          <header class="coupon-form__section-header">
-            <span class="coupon-form__section-icon" aria-hidden="true">
-              <i class="ri-translate-2"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="coupon-translations-title" class="mb-0">
                 {{ 'coupons.form.translations.title' | translate }}
@@ -335,10 +323,7 @@
         </section>
 
         <section class="coupon-form__section" aria-labelledby="coupon-restrictions-title">
-          <header class="coupon-form__section-header">
-            <span class="coupon-form__section-icon" aria-hidden="true">
-              <i class="ri-filter-3-line"></i>
-            </span>
+          <header class="app-form-section-header">
             <div>
               <h6 id="coupon-restrictions-title" class="mb-0">
                 {{ 'coupons.form.restrictions.title' | translate }}
@@ -391,7 +376,13 @@
         </div>
 
         <div class="coupon-form__actions d-flex flex-wrap">
-          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="busy()"
+            class="action-button action-button--primary"
+          >
             {{
               (busy()
                 ? 'coupons.form.submitting'

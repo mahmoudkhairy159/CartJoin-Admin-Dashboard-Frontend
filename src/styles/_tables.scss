@@ -52,7 +52,7 @@
       .tagus-table-card-value {
         display: block;
         min-width: 0;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
         white-space: normal;
         color: var(--blackColor);
         margin-bottom: 10px;
@@ -99,14 +99,14 @@ body.dark-theme {
   .user-info__initials {
     display: grid;
     place-items: center;
-    color: var(--whiteColor);
-    background: var(--appAccentFillColor);
+    color: var(--appTextColor);
+    background: var(--appMutedSoftColor);
     font-weight: 500;
   }
 
   .title {
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     white-space: normal;
   }
 
@@ -158,14 +158,24 @@ body.dark-theme {
  */
 
 .action-button.mat-mdc-unelevated-button {
+  --mat-button-filled-container-height: 44px;
+  box-sizing: border-box;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  block-size: 44px !important;
+  padding-block: 0 !important;
+  font-size: 14px !important;
+  line-height: 20px;
+  white-space: nowrap;
   &.action-button--secondary,
   &.gray.small {
-    --mdc-filled-button-container-color: var(--appMutedFillColor);
+    --mdc-filled-button-container-color: var(--appControlSurfaceColor);
     --mdc-filled-button-label-text-color: var(--appHeadingColor);
-    --mat-button-filled-container-color: var(--appMutedFillColor);
+    --mat-button-filled-container-color: var(--appControlSurfaceColor);
     --mat-button-filled-label-text-color: var(--appHeadingColor);
-    min-height: 38px !important;
-    padding-inline: 14px !important;
+    min-block-size: 44px !important;
+    padding-inline: 12px !important;
     border-radius: var(--appRadiusButton) !important;
     font-weight: 500 !important;
     border: 1px solid var(--appControlBorderColor);
@@ -173,14 +183,14 @@ body.dark-theme {
     i {
       font-size: 16px;
       line-height: 1;
-      margin-inline-end: 6px;
+      margin-inline-end: 8px;
       vertical-align: -2px;
     }
 
     &:hover:not(:disabled) {
-      --mdc-filled-button-label-text-color: var(--heraBlueColor);
-      --mat-button-filled-label-text-color: var(--heraBlueColor);
-      border-color: var(--heraBlueColor);
+      --mdc-filled-button-container-color: var(--appHoverSurfaceColor);
+      --mat-button-filled-container-color: var(--appHoverSurfaceColor);
+      border-color: var(--appMutedTextColor);
     }
   }
 
@@ -192,8 +202,8 @@ body.dark-theme {
     --mat-button-filled-label-text-color: var(--whiteColor);
     display: inline-flex !important;
     align-items: center;
-    min-height: 38px !important;
-    padding-inline: 14px !important;
+    min-block-size: 44px !important;
+    padding-inline: 12px !important;
     border-radius: var(--appRadiusButton) !important;
     font-weight: 500 !important;
 
@@ -201,7 +211,7 @@ body.dark-theme {
       position: static;
       transform: none;
       margin-top: 0;
-      margin-inline-end: 6px;
+      margin-inline-end: 8px;
       font-size: 16px;
       line-height: 1;
       vertical-align: -2px;
@@ -220,8 +230,8 @@ body.dark-theme {
     --mat-button-filled-label-text-color: var(--appNegativeColor);
     display: inline-flex !important;
     align-items: center;
-    min-height: 38px !important;
-    padding-inline: 14px !important;
+    min-block-size: 44px !important;
+    padding-inline: 12px !important;
     border-radius: var(--appRadiusButton) !important;
     font-weight: 500 !important;
     border: 1px solid var(--appNegativeColor);
@@ -231,7 +241,7 @@ body.dark-theme {
       position: static;
       transform: none;
       margin-top: 0;
-      margin-inline-end: 6px;
+      margin-inline-end: 8px;
       font-size: 16px;
       line-height: 1;
       vertical-align: -2px;
@@ -324,8 +334,8 @@ body.dark-theme {
     height: 64px;
     overflow: hidden;
     border-radius: 50%;
-    background-color: var(--appAccentFillColor);
-    color: var(--whiteColor);
+    background-color: var(--appMutedSoftColor);
+    color: var(--appTextColor);
     font-size: 22px;
     font-weight: 500;
     line-height: 1;
@@ -356,14 +366,14 @@ body.dark-theme {
     h4 {
       color: var(--appHeadingColor);
       font-size: 18px;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
   }
 
   .app-detail-header__subtitle {
     margin-block: 5px 10px;
     font-size: 13.5px;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .app-detail-header__chips,
@@ -451,7 +461,7 @@ body.dark-theme {
       margin-block: 6px 0;
       font-size: 20px;
       font-family: var(--fontFamily) !important;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
   }
 
@@ -507,10 +517,10 @@ body.dark-theme {
 
   > div {
     display: grid;
-    grid-template-columns: 115px minmax(0, 1fr);
+    grid-template-columns: 140px minmax(0, 1fr);
     align-items: baseline;
-    column-gap: 15px;
-    padding-block: 11px;
+    column-gap: 16px;
+    padding-block: 12px;
     border-block-end: 1px solid var(--appHairlineColor);
     font-size: 14px;
 
@@ -530,7 +540,7 @@ body.dark-theme {
 
   dd {
     margin: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-align: start;
   }
 
@@ -564,7 +574,7 @@ body.dark-theme {
      ("Provider reference") never squeeze values on narrow cards. Declared
      after .tagus-dl so it wins the cascade tie. */
   > div {
-    grid-template-columns: 132px minmax(0, 1fr);
+    grid-template-columns: 140px minmax(0, 1fr);
   }
 }
 
@@ -590,13 +600,13 @@ app-info-card > mat-card.tagus-card {
 
 @media only screen and (min-width: 1600px) {
   .tagus-dl > div {
-    grid-template-columns: 150px minmax(0, 1fr);
+    grid-template-columns: 140px minmax(0, 1fr);
     padding-block: 15px;
     font-size: var(--fontSize);
   }
 
   .app-info-card__rows > div {
-    grid-template-columns: 170px minmax(0, 1fr);
+    grid-template-columns: 140px minmax(0, 1fr);
   }
 } /* Dark theme: surfaces, borders and text roles come from the tokens; only
    the white-on-dark glyph colour of the overflow trigger needs restating. */
@@ -821,7 +831,7 @@ app-detail-tabs {
       max-inline-size: 100%;
     }
     :is(dt, dd, p) {
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
   }
   .tagus-mat-table {
@@ -837,4 +847,140 @@ app-detail-tabs {
     min-inline-size: 0;
     max-inline-size: 100%;
   }
+}
+
+// Definition rows respond to the card width, including narrow asides and dialogs.
+app-definition-list {
+  container-type: inline-size;
+  .tagus-dl > div > dt {
+    color: var(--appMutedTextColor);
+    font-weight: 400 !important;
+  }
+  .tagus-dl > div > dd {
+    min-inline-size: 0;
+    color: var(--appHeadingColor);
+    font-weight: 400;
+  }
+}
+@container (max-width: 360px) {
+  .tagus-dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+.app-detail-tabs {
+  .mat-mdc-tab-labels {
+    gap: 8px;
+  }
+  .mat-mdc-tab {
+    flex: 0 0 auto;
+    min-inline-size: 0;
+    padding-inline: 12px;
+    block-size: 44px;
+  }
+  .mdc-tab__text-label {
+    gap: 8px;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .app-detail-tabs--single > .mat-mdc-tab-header {
+    display: none;
+  }
+}
+app-empty-state .app-inline-state {
+  padding: 48px 24px;
+  gap: 12px;
+  > i {
+    inline-size: 24px;
+    block-size: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--appMutedTextColor);
+    font-size: 24px;
+  }
+  > h5 {
+    font-family: var(--fontFamily);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+  }
+  > p {
+    max-inline-size: 48ch;
+    color: var(--appMutedTextColor);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+.app-dialog-shell .tagus-mat-table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.app-dialog-table-scroll {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.app-dialog-table-scroll .mat-mdc-table {
+  min-inline-size: 840px;
+  table-layout: auto;
+}
+.app-dialog-table-scroll .mat-column-amount {
+  white-space: nowrap;
+}
+.app-dialog-table-scroll .mat-column-effective_at {
+  min-inline-size: 180px;
+}
+.app-dialog-table-scroll .mat-column-description {
+  min-inline-size: 160px;
+}
+.payout-details mat-dialog-actions {
+  gap: 8px;
+}
+.payout-details mat-dialog-actions .action-button {
+  height: 40px !important;
+  min-height: 40px !important;
+  margin: 0;
+}
+
+.app-detail-tabs .app-detail-tabs__icon,
+.app-detail-tabs .app-detail-tabs__count {
+  margin-inline: 0;
+}
+
+// Grouped relationship navigation retains Material keyboard/RTL handling.
+.app-detail-tabs__subnav {
+  margin-block: 12px;
+}
+.app-detail-tabs__subnav .mdc-tab {
+  min-inline-size: 0;
+  padding-inline: 12px;
+  font-weight: 400;
+}
+.app-detail-tabs__mobile-select {
+  display: none;
+}
+@media (max-width: 767px) {
+  .app-detail-tabs__subnav {
+    display: none;
+  }
+  .app-detail-tabs__mobile-select {
+    display: block;
+    inline-size: 100%;
+    block-size: 44px;
+    margin-block: 16px;
+    padding-inline: 12px;
+    border: 1px solid var(--appControlBorderColor);
+    border-radius: 8px;
+    background: var(--appControlSurfaceColor);
+    color: var(--appTextColor);
+    font: inherit;
+  }
+}
+
+.app-info-card--untitled > app-entity-card > .tagus-card > .mat-mdc-card-header {
+  display: none;
 }

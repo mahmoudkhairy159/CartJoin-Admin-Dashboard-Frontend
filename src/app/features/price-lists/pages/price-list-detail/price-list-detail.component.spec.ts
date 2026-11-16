@@ -1,3 +1,4 @@
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
@@ -19,6 +20,7 @@ describe('PriceListDetailComponent', () => {
     id: string,
     response: Observable<PriceList | never>,
     permissions: readonly PermissionKey[] = ['price_lists.show', 'user_groups.show'],
+    tab = 'overview',
   ) {
     api = { show: vi.fn(() => response) };
 
@@ -33,7 +35,7 @@ describe('PriceListDetailComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(convertToParamMap({ id })),
-            queryParamMap: of(convertToParamMap({})),
+            queryParamMap: of(convertToParamMap({ tab })),
             snapshot: { paramMap: convertToParamMap({ id }), queryParamMap: convertToParamMap({}) },
           },
         },
@@ -156,7 +158,7 @@ describe('PriceListDetailComponent', () => {
   });
 
   /** No `variant` entry in ENTITY_DESTINATIONS — a label, never an anchor. */
-  it('renders variants as the shared name+ID label, never a link', () => {
+  it('keeps readable variant labels and start alignment', () => {
     configure('31', of(priceListRow()));
     const host = fixture.nativeElement as HTMLElement;
     const component = fixture.componentInstance;
@@ -164,7 +166,7 @@ describe('PriceListDetailComponent', () => {
       .itemColumns()
       .find((candidate) => candidate.key === 'variant_id')!;
 
-    expect(column.reference).toBeUndefined();
+    expect(column.align).toBe('start');
     expect(host.querySelector('a[href="/variants/900"]')).toBeNull();
     // The items tab is lazily rendered (only the overview mounts on load), so
     // assert the label mapping: enriched name first, SKU second, muted id last.
@@ -179,6 +181,28 @@ describe('PriceListDetailComponent', () => {
         min_quantity: 1,
       }),
     ).toBeNull();
+  });
+
+  it('links variants to their product and leaves missing product ids as plain text', async () => {
+    configure('31', of(priceListRow()), ['price_lists.show', PRODUCT_PERMISSIONS.show], 'items');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('a[href="/products/42"]')?.textContent).toContain(
+      'Cotton T-Shirt / Navy',
+    );
+    expect(host.textContent).toContain('RUG-L-IND');
+    expect([...host.querySelectorAll('a')].some((a) => a.textContent?.includes('RUG-L-IND'))).toBe(
+      false,
+    );
+  });
+
+  it('preserves the variant label when product show permission is denied', async () => {
+    configure('31', of(priceListRow()), ['price_lists.show'], 'items');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/products/42"]')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Cotton T-Shirt / Navy');
   });
 
   /** Read-only surface: no write CTA anywhere on the screen. */
@@ -210,6 +234,7 @@ function priceListRow(): PriceList {
         id: 501,
         price_list_id: 31,
         variant_id: 900,
+        product_id: 42,
         variant_name: 'Cotton T-Shirt / Navy',
         variant_sku: 'CTT-NAV-M',
         price: '129.99',

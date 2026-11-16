@@ -10,13 +10,6 @@
  * regardless of the operator's UI language.
  */
 
-.cms-list__all-tenants {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-
 .cms-list__body {
   position: relative;
 }
@@ -40,7 +33,7 @@
   }
 
   .cms-list__filters {
-    width: 100%;
+    inline-size: 100%;
   }
 
   /* Stacked cards have the full row width; truncation only helps in a table. */

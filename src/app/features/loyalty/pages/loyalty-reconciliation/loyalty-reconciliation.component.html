@@ -1,63 +1,67 @@
-<app-entity-card [title]="'loyalty.reconciliation.heading' | translate">
-  <div entityCardActions class="d-flex align-items-center loyalty-reconciliation__toolbar">
-    @if (isAllTenantsRun()) {
-      <span
-        class="loyalty-reconciliation__all-tenants badge text-bg-light"
-        data-testid="loyalty-reconciliation-all-tenants"
+<app-entity-card
+  [title]="'loyalty.reconciliation.heading' | translate"
+  [subtitle]="'loyalty.reconciliation.subtitle' | translate"
+>
+  <div class="reconciliation-run">
+    <div class="reconciliation-run__scope">
+      <span class="app-field-label" id="reconciliation-scope-label">{{
+        'loyalty.reconciliation.scope.label' | translate
+      }}</span>
+      <div
+        class="reconciliation-run__segments"
+        role="group"
+        aria-labelledby="reconciliation-scope-label"
       >
-        <i class="ri-global-line" aria-hidden="true"></i>
-        {{ 'loyalty.allTenants' | translate }}
-      </span>
+        <button
+          type="button"
+          [attr.aria-pressed]="scopeMode() === 'tenant'"
+          [disabled]="running() || tenantScopeLocked()"
+          (click)="chooseScope('tenant')"
+        >
+          {{ 'loyalty.reconciliation.scope.one' | translate }}
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="scopeMode() === 'all'"
+          [disabled]="running() || tenantScopeLocked()"
+          (click)="chooseScope('all')"
+        >
+          {{ 'loyalty.reconciliation.scope.every' | translate }}
+        </button>
+      </div>
+    </div>
+    @if (scopeMode() === 'tenant') {
+      <app-entity-select
+        class="reconciliation-run__tenant"
+        [formControl]="tenantControl"
+        [label]="'loyalty.reconciliation.scope.tenant' | translate"
+        [placeholder]="'loyalty.reconciliation.scope.tenantPlaceholder' | translate"
+        [source]="tenantSource"
+      />
+    } @else {
+      <div class="reconciliation-run__caution">
+        <p>
+          <i class="ri-alert-line" aria-hidden="true"></i
+          >{{ 'loyalty.reconciliation.scope.caution' | translate }}
+        </p>
+        <mat-checkbox
+          data-testid="loyalty-reconciliation-acknowledge"
+          [checked]="allTenantsAcknowledged()"
+          [disabled]="running()"
+          (change)="toggleAllTenants($event.checked)"
+          >{{ 'loyalty.reconciliation.scope.acknowledgeAll' | translate }}</mat-checkbox
+        >
+      </div>
     }
-  </div>
-
-  <app-alert
-    tone="info"
-    [title]="'loyalty.reconciliation.notice.title' | translate"
-    [autofocus]="false"
-  >
-    {{ 'loyalty.reconciliation.notice.body' | translate }}
-  </app-alert>
-
-  <div class="app-report-filters loyalty-reconciliation__scope">
-    <app-entity-select
-      class="loyalty-reconciliation__tenant"
-      [formControl]="tenantControl"
-      [label]="'loyalty.reconciliation.scope.tenant' | translate"
-      [placeholder]="'loyalty.reconciliation.scope.tenantPlaceholder' | translate"
-      [source]="tenantSource"
-    />
-
-    @if (isAllTenantsRun()) {
-      <!--
-        The extra gate in front of a platform-wide run: without a tenant, the
-        trigger stays disabled until this is deliberately checked.
-      -->
-      <mat-checkbox
-        class="loyalty-reconciliation__acknowledge"
-        data-testid="loyalty-reconciliation-acknowledge"
-        [checked]="allTenantsAcknowledged()"
-        [disabled]="running()"
-        (change)="toggleAllTenants($event.checked)"
-      >
-        {{ 'loyalty.reconciliation.scope.acknowledgeAll' | translate }}
-      </mat-checkbox>
-    }
-
-    <ng-container *appHasPermission="permissions.reconcile">
+    <div class="reconciliation-run__action" *appHasPermission="permissions.reconcile">
       <button
         mat-flat-button
-        class="tagus loyalty-reconciliation__run"
+        class="tagus action-button action-button--primary"
         type="button"
         data-testid="loyalty-reconciliation-run"
         [disabled]="!canRun()"
         (click)="run()"
       >
-        @if (running()) {
-          <span class="loyalty-reconciliation__spinner" aria-hidden="true"></span>
-        } @else {
-          <i class="ri-refresh-line" aria-hidden="true"></i>
-        }
         {{
           (runStatus() === 'idle'
             ? 'loyalty.reconciliation.actions.run'
@@ -65,119 +69,75 @@
           ) | translate
         }}
       </button>
-    </ng-container>
+      @if (!canRun() && !running()) {
+        <p class="reconciliation-run__hint">
+          {{
+            (scopeMode() === 'tenant'
+              ? 'loyalty.reconciliation.scope.chooseHint'
+              : 'loyalty.reconciliation.scope.confirmHint'
+            ) | translate
+          }}
+        </p>
+      }
+    </div>
   </div>
-
   @switch (runStatus()) {
     @case ('idle') {
-      <!--
-        The default landing state. Nothing has been requested and nothing will
-        be until the operator asks — this endpoint must never fire on route
-        activation.
-      -->
-      <div class="loyalty-reconciliation__idle" data-testid="loyalty-reconciliation-idle">
-        <i class="ri-scales-3-line" aria-hidden="true"></i>
-        <h5 class="mb-0">{{ 'loyalty.reconciliation.idle.title' | translate }}</h5>
-        <p class="muted-color mb-0">{{ 'loyalty.reconciliation.idle.description' | translate }}</p>
-      </div>
+      <p class="reconciliation-run__hint" data-testid="loyalty-reconciliation-idle">
+        {{ 'loyalty.reconciliation.idle.title' | translate }}
+      </p>
     }
-
     @case ('running') {
-      <div
-        class="loyalty-reconciliation__running"
-        role="status"
-        aria-live="polite"
-        data-testid="loyalty-reconciliation-running"
-      >
-        <div class="loyalty-reconciliation__bar" aria-hidden="true"><span></span></div>
-        <h5 class="mb-0">{{ 'loyalty.reconciliation.running.title' | translate }}</h5>
-        <p class="muted-color mb-0">
-          <app-bidi-translate
-            key="loyalty.reconciliation.running.description"
-            [params]="{ scope: tenantName(tenantId()) }"
-          />
-        </p>
-      </div>
+      <p role="status" aria-live="polite" data-testid="loyalty-reconciliation-running">
+        <app-bidi-translate
+          key="loyalty.reconciliation.running.description"
+          [params]="{ scope: tenantName(tenantId()) }"
+        />
+      </p>
     }
-
     @case ('error') {
       <app-error-state
         [title]="'loyalty.reconciliation.error.title' | translate"
         [message]="errorMessage() | translate"
       />
-      <p class="loyalty-reconciliation__error-note">
-        {{ 'loyalty.reconciliation.error.note' | translate }}
-      </p>
-      <!--
-        Recovery is the same guarded trigger above, never an automatic retry:
-        the failed run may already have written alerts, and re-issuing it
-        silently would re-execute the whole job.
-      -->
+      <p>{{ 'loyalty.reconciliation.error.note' | translate }}</p>
     }
-
     @case ('done') {
       @if (result(); as run) {
-        <div class="row loyalty-reconciliation__kpis" data-testid="loyalty-reconciliation-summary">
-          <div class="col-sm-6">
-            <app-stat-card
-              [label]="'loyalty.reconciliation.kpis.tenantsQueued' | translate"
-              [value]="count(run.tenants_queued)"
-              [hint]="'loyalty.reconciliation.kpis.tenantsQueuedHint' | translate"
-              [tone]="hasQueued() ? 'success' : 'neutral'"
-              icon="ri-building-line"
-            />
-          </div>
-          <div class="col-sm-6">
-            <app-alert
-              tone="success"
-              [autofocus]="false"
-              [title]="'loyalty.reconciliation.queued.title' | translate"
-            >
-              {{ 'loyalty.reconciliation.queued.description' | translate }}
-            </app-alert>
-          </div>
+        <div
+          class="reconciliation-run__result"
+          data-testid="loyalty-reconciliation-summary"
+          role="status"
+        >
+          <app-relative-date [value]="queuedAt()" />
+          <span>{{ tenantName(ranForTenantId()) }}</span>
+          <app-bidi-translate
+            key="loyalty.reconciliation.queued.jobs"
+            [params]="{ count: count(run.jobs.length) }"
+          />
+          <a
+            *appHasPermission="permissions.riskMonitor"
+            data-testid="loyalty-reconciliation-view-alerts"
+            routerLink="/loyalty/risk-alerts"
+            [queryParams]="alertsQueryParams()"
+            >{{ 'loyalty.reconciliation.actions.viewAlertsQueued' | translate }}</a
+          >
         </div>
-
         @if (hasQueued()) {
-          <!--
-            The findings never come back on this response: the queue writes
-            them to the risk-alert table. The link is gated on the alerts
-            permission, a different key from the one that allowed the run.
-          -->
-          <div class="loyalty-reconciliation__followup" *appHasPermission="permissions.riskMonitor">
-            <a
-              mat-flat-button
-              class="tagus"
-              data-testid="loyalty-reconciliation-view-alerts"
-              routerLink="/loyalty/risk-alerts"
-              [queryParams]="alertsQueryParams()"
+          <details class="reconciliation-run__jobs">
+            <summary>{{ 'loyalty.reconciliation.resultsHeading' | translate }}</summary>
+            <app-data-table
+              [rows]="run.jobs"
+              [columns]="jobColumns()"
+              [compact]="true"
+              [tableLabel]="'loyalty.reconciliation.resultsHeading' | translate"
+              ><ng-template appDataTableCell="job_id" let-row
+                ><code dir="ltr">{{ row.job_id }}</code></ng-template
+              ></app-data-table
             >
-              <i class="ri-shield-check-line" aria-hidden="true"></i>
-              {{ 'loyalty.reconciliation.actions.viewAlertsQueued' | translate }}
-            </a>
-            <span class="muted-color">{{ 'loyalty.reconciliation.followupHint' | translate }}</span>
-          </div>
-
-          <app-data-table
-            [rows]="run.jobs"
-            [columns]="jobColumns()"
-            [compact]="true"
-            [tableLabel]="'loyalty.reconciliation.resultsHeading' | translate"
-          >
-            <!--
-              The tenant column carries `reference` + `referenceName`, so the
-              table renders the shared name+ID link itself. `job_id` is the
-              queue's canonical UUID — displayed whole, never linked.
-            -->
-            <ng-template appDataTableCell="job_id" let-row>
-              <code dir="ltr">{{ row.job_id }}</code>
-            </ng-template>
-          </app-data-table>
+          </details>
         } @else {
-          <p
-            class="loyalty-reconciliation__empty muted-color"
-            data-testid="loyalty-reconciliation-clean"
-          >
+          <p class="reconciliation-run__hint" data-testid="loyalty-reconciliation-clean">
             {{ 'loyalty.reconciliation.noTenants' | translate }}
           </p>
         }

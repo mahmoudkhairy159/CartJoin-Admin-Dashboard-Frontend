@@ -5,7 +5,9 @@
 .gift-cards__tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0 20px;
+  gap: 24px;
+  align-items: start;
+  margin-block-end: 24px;
 }
 
 .gift-cards__toolbar {

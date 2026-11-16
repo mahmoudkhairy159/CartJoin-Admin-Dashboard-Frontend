@@ -28,14 +28,14 @@
       (queryChange)="applyFilters($event)"
     />
 
-    <a
-      class="notification-list__inbox-link"
-      routerLink="/notifications/inbox"
-      data-testid="notification-inbox-link"
+    <app-action-button
+      variant="secondary"
+      icon="ri-inbox-line"
+      [routerLink]="['/notifications/inbox']"
+      testId="notification-inbox-link"
     >
-      <i class="ri-inbox-line" aria-hidden="true"></i>
       {{ 'notifications.inbox.title' | translate }}
-    </a>
+    </app-action-button>
 
     <ng-container *appHasPermission="permissions.send">
       <app-action-button
@@ -53,10 +53,9 @@
     Stated, not implied: the controller pins the list to `channel = 'database'`,
     so no filter can ever surface an email/SMS/FCM delivery row here.
   -->
-  <p class="notification-list__channel-note" data-testid="notification-channel-note">
-    <i class="ri-information-line" aria-hidden="true"></i>
+  <app-alert tone="info" data-testid="notification-channel-note">
     {{ 'notifications.list.channelNote' | translate }}
-  </p>
+  </app-alert>
 
   @if (resendError(); as message) {
     <!--

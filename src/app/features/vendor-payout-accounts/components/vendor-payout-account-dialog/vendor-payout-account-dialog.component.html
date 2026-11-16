@@ -22,24 +22,25 @@
       }
 
       <div class="tagus-form-group without-icon">
-        <span class="d-block mb-12 fw-semibold gray-color">
-          {{ 'vendorPayoutAccounts.fields.tenant' | translate }}
-        </span>
         <app-entity-select
           formControlName="tenant_id"
           data-testid="vendor-payout-tenant"
           [label]="'vendorPayoutAccounts.fields.tenant' | translate"
           [source]="tenantSource"
         />
-        @if (controlError('tenant_id'); as error) {
-          <p class="mb-0 mt-8 app-dialog__error-text">{{ error | translate }}</p>
-        }
       </div>
 
       <div class="tagus-form-group without-icon">
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'vendorPayoutAccounts.fields.provider' | translate }}</mat-label>
-          <input matInput formControlName="provider" data-testid="vendor-payout-provider" />
+        <label class="app-field-label" for="payout-provider">{{
+          'vendorPayoutAccounts.fields.provider' | translate
+        }}</label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+          <input
+            id="payout-provider"
+            matInput
+            formControlName="provider"
+            data-testid="vendor-payout-provider"
+          />
           @if (controlError('provider'); as error) {
             <mat-error>{{ error | translate }}</mat-error>
           }
@@ -47,9 +48,12 @@
       </div>
 
       <div class="tagus-form-group without-icon">
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'vendorPayoutAccounts.fields.reference' | translate }}</mat-label>
+        <label class="app-field-label" for="payout-reference">{{
+          'vendorPayoutAccounts.fields.reference' | translate
+        }}</label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
           <input
+            id="payout-reference"
             matInput
             formControlName="external_account_reference"
             dir="ltr"
@@ -60,13 +64,16 @@
             <mat-error>{{ error | translate }}</mat-error>
           }
         </mat-form-field>
-        <p class="mb-0 mt-8 gray-color">
+        <p class="app-field-hint">
           {{ 'vendorPayoutAccounts.dialog.referenceHint' | translate }}
         </p>
       </div>
 
       <!-- Marking an account verified is the same grant as the verify action. -->
-      <div class="tagus-form-group without-icon" *appHasPermission="verifyPermission">
+      <div
+        class="tagus-form-group without-icon app-dialog-toggle"
+        *appHasPermission="verifyPermission"
+      >
         <mat-slide-toggle
           data-testid="vendor-payout-verified"
           [checked]="form.controls.is_verified.value === 1"
@@ -78,12 +85,18 @@
     </div>
 
     <mat-dialog-actions align="end">
-      <button mat-flat-button class="gray" type="button" (click)="close()" [disabled]="busy()">
+      <button
+        mat-flat-button
+        class="gray action-button action-button--secondary"
+        type="button"
+        (click)="close()"
+        [disabled]="busy()"
+      >
         {{ 'actions.cancel' | translate }}
       </button>
       <button
         mat-flat-button
-        class="tagus"
+        class="tagus action-button action-button--primary"
         type="submit"
         data-testid="vendor-payout-submit"
         [disabled]="busy()"

@@ -35,7 +35,7 @@ describe('ActorReferenceComponent', () => {
     });
   });
 
-  it('links a known actor kind to its detail route with the name+ID treatment', () => {
+  it('links a known actor kind to its detail route with the readable name treatment', () => {
     const fixture = TestBed.createComponent(Host);
     fixture.detectChanges();
 
@@ -43,7 +43,7 @@ describe('ActorReferenceComponent', () => {
     expect(anchor).not.toBeNull();
     expect(anchor.getAttribute('href')).toBe('/admins/3');
     expect(anchor.textContent).toContain('Platform Admin');
-    expect(anchor.textContent).toContain('#3');
+    expect(anchor.textContent).not.toContain('#3');
   });
 
   it('renders a readable name without an anchor for an unknown morph type', () => {
@@ -60,7 +60,7 @@ describe('ActorReferenceComponent', () => {
     const text = fixture.nativeElement.textContent;
     expect(text).not.toContain('Modules');
     expect(text).toContain('Sara');
-    expect(text).toContain('#5');
+    expect(text).not.toContain('#5');
     expect(fixture.nativeElement.querySelector('a')).not.toBeNull();
   });
 
@@ -71,7 +71,7 @@ describe('ActorReferenceComponent', () => {
 
     expect(fixture.nativeElement.querySelector('a')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('System');
-    expect(fixture.nativeElement.textContent).toContain('#9');
+    expect(fixture.nativeElement.textContent).not.toContain('#9');
   });
 
   it('falls back to the muted #id when the actor carries no name', () => {

@@ -361,7 +361,7 @@ describe('DataTableComponent', () => {
       expect(cell!.textContent).toContain('Platform Admin');
     });
 
-    it('renders the shared name+ID label for columns declaring referenceName', () => {
+    it('renders the shared readable name label for columns declaring referenceName', () => {
       const hostFixture = TestBed.createComponent(ReferencedNameHostComponent);
       hostFixture.componentInstance.name = 'Acme Corp';
       hostFixture.detectChanges();
@@ -371,8 +371,8 @@ describe('DataTableComponent', () => {
       expect(anchor, 'anchor').not.toBeNull();
       expect(anchor!.getAttribute('href')).toBe('/tenants/7');
       expect(anchor!.textContent).toContain('Acme Corp');
-      expect(anchor!.textContent).toContain('#7');
-      expect(anchor!.querySelector('.app-entity-label__id')).not.toBeNull();
+      expect(anchor!.textContent).not.toContain('#7');
+      expect(anchor!.querySelector('.app-entity-label__id')).toBeNull();
     });
 
     it('falls back to the muted #id alone when referenceName returns null', () => {

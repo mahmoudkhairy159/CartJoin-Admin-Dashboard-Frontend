@@ -98,6 +98,7 @@ export class InvoiceSequenceIntegrityComponent {
         key: 'tenant_id',
         header: this.i18n.instant('invoices.sequences.columns.tenant'),
         reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+        referenceName: (row) => this.tenantLookup.nameFor(row.tenant_id) ?? null,
       },
       { key: 'series', header: this.i18n.instant('invoices.sequences.columns.series') },
       { key: 'period', header: this.i18n.instant('invoices.sequences.columns.period') },
@@ -186,6 +187,17 @@ export class InvoiceSequenceIntegrityComponent {
 
   tenantName(row: InvoiceSequenceIntegrityRow): string {
     return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+  }
+
+  periodLabel(period: string): string {
+    if (!/^\d{6}$/.test(period)) return period;
+    const month = Number(period.slice(4));
+    if (month < 1 || month > 12) return period;
+    return new Intl.DateTimeFormat(this.i18n.language(), {
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(Date.UTC(Number(period.slice(0, 4)), month - 1, 1)));
   }
 
   seriesLabel(row: InvoiceSequenceIntegrityRow): string {

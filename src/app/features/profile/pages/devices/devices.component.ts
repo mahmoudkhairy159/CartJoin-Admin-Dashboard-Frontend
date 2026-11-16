@@ -53,7 +53,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
           @if (status() === 'ready' && devices().length > 0) {
             <button
               mat-flat-button
-              class="tagus"
+              class="tagus action-button action-button--primary"
               type="button"
               [disabled]="busy() || isCurrentBrowserRegistered()"
               [attr.aria-busy]="busy()"
@@ -117,7 +117,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
           @if (!isCurrentBrowserRegistered()) {
             <button
               mat-flat-button
-              class="tagus"
+              class="tagus action-button action-button--primary"
               type="button"
               [disabled]="busy()"
               [attr.aria-busy]="busy()"

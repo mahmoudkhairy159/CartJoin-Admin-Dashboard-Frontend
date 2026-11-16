@@ -2,11 +2,12 @@
   [title]="'faqCategories.list.title' | translate"
   [count]="page()?.pagination.total ?? null"
 >
-  <div entityCardActions class="d-flex align-items-center faq-category-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start faq-category-list__toolbar">
     <app-filter-bar
       class="faq-category-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
       [searchHint]="'faqCategories.filters.searchHint' | translate"
+      [searchTooltip]="'faqCategories.filters.searchTooltip' | translate"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
       [initialQuery]="filterQuery()"

@@ -93,9 +93,27 @@ describe('LoyaltyReconciliationComponent', () => {
 
   /** Opts into the platform-wide run through the acknowledgement checkbox. */
   function acknowledgeAllTenants() {
+    fixture.componentInstance.chooseScope('all');
     fixture.componentInstance.toggleAllTenants(true);
     fixture.detectChanges();
   }
+
+  it('requires fresh acknowledgement after switching the run scope', () => {
+    configure({ query: { tenantId: '4' } });
+    fixture.componentInstance.chooseScope('all');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.tenantControl.value).toBeNull();
+    expect(fixture.componentInstance.canRun()).toBe(false);
+    expect(host().querySelector('app-entity-select')).toBeNull();
+    expect(host().textContent).toContain('loyalty.reconciliation.scope.caution');
+    acknowledgeAllTenants();
+    expect(fixture.componentInstance.canRun()).toBe(true);
+    fixture.componentInstance.chooseScope('tenant');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.canRun()).toBe(false);
+    expect(host().querySelector('app-entity-select')).not.toBeNull();
+    expect(api.queueReconciliation).not.toHaveBeenCalled();
+  });
 
   describe('route activation (Constraint 4)', () => {
     it('never fires the request on activation and lands in the idle state', () => {
@@ -135,8 +153,8 @@ describe('LoyaltyReconciliationComponent', () => {
     it('states up front that the run changes data', () => {
       configure();
 
-      expect(host().querySelector('app-alert')).not.toBeNull();
-      expect(host().textContent).toContain('loyalty.reconciliation.notice.title');
+      expect(host().querySelector('.app-card-subtitle')).not.toBeNull();
+      expect(host().textContent).toContain('loyalty.reconciliation.subtitle');
     });
   });
 
@@ -273,7 +291,7 @@ describe('LoyaltyReconciliationComponent', () => {
       const running = host().querySelector('[data-testid="loyalty-reconciliation-running"]')!;
       expect(running).not.toBeNull();
       expect(running.getAttribute('aria-live')).toBe('polite');
-      expect(running.querySelector('.loyalty-reconciliation__bar')).not.toBeNull();
+      expect(running.textContent).toContain('loyalty.reconciliation.running.description');
       expect(
         host().querySelector<HTMLButtonElement>('[data-testid="loyalty-reconciliation-run"]')!
           .disabled,
@@ -318,7 +336,7 @@ describe('LoyaltyReconciliationComponent', () => {
 
       const cell = host().querySelector('td.mat-column-tenant_id')!;
       expect(cell.textContent).toContain('Payload Tenant');
-      expect(cell.textContent).toContain('#4');
+      expect(cell.textContent).not.toContain('#4');
       expect(fixture.componentInstance.tenantName(4)).toBe('Acme');
     });
 
@@ -371,7 +389,7 @@ describe('LoyaltyReconciliationComponent', () => {
       expect(host().querySelector('[data-testid="loyalty-reconciliation-run"]')).not.toBeNull();
     });
 
-    it('reports nothing queued instead of an alerts link when no tenant is in scope', () => {
+    it('reports zero queued jobs and keeps the risk queue available', () => {
       configure({ response: of({ tenants_queued: 0, jobs: [] }) });
       acknowledgeAllTenants();
       fixture.componentInstance.run();
@@ -379,7 +397,9 @@ describe('LoyaltyReconciliationComponent', () => {
 
       expect(fixture.componentInstance.hasQueued()).toBe(false);
       expect(host().querySelector('[data-testid="loyalty-reconciliation-clean"]')).not.toBeNull();
-      expect(host().querySelector('[data-testid="loyalty-reconciliation-view-alerts"]')).toBeNull();
+      expect(
+        host().querySelector('[data-testid="loyalty-reconciliation-view-alerts"]'),
+      ).not.toBeNull();
       expect(host().textContent).toContain('loyalty.reconciliation.noTenants');
     });
 
@@ -461,11 +481,10 @@ describe('LoyaltyReconciliationComponent', () => {
     });
 
     /** The all-tenants badge is the cross-tenant marker on this screen. */
-    it('shows the all-tenants badge only while unscoped', () => {
+    it('keeps scope in the form without a duplicate header badge', () => {
       configure();
-      expect(
-        host().querySelector('[data-testid="loyalty-reconciliation-all-tenants"]'),
-      ).not.toBeNull();
+      expect(host().querySelector('[data-testid="loyalty-reconciliation-all-tenants"]')).toBeNull();
+      expect(host().querySelectorAll('app-entity-select')).toHaveLength(1);
 
       selectTenant(4);
       expect(host().querySelector('[data-testid="loyalty-reconciliation-all-tenants"]')).toBeNull();

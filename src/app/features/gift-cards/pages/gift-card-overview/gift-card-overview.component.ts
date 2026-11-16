@@ -1,4 +1,5 @@
-import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -48,7 +49,6 @@ import { I18nService } from '@core/i18n/i18n.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    BidiTranslateComponent,
     TranslatePipe,
     ActionButtonComponent,
     EmptyStateComponent,
@@ -69,6 +69,12 @@ export class GiftCardOverviewComponent {
   private readonly api = inject(GiftCardsApiService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
+  private readonly currencyCodes = toSignal(
+    inject(CurrencyLookupService)
+      .codes()
+      .pipe(catchError(() => of(new Map<number, string>()))),
+    { initialValue: new Map<number, string>() },
+  );
 
   private readonly loadRequest = new Subject<void>();
 
@@ -83,11 +89,13 @@ export class GiftCardOverviewComponent {
       key: 'tenant_id',
       header: this.i18n.instant('giftCards.columns.tenant'),
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      referenceName: (row) => this.tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
       key: 'currency_id',
       header: this.i18n.instant('giftCards.columns.currency'),
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
+      referenceName: (row) => this.currencyName(row),
     },
     { key: 'cards', header: this.i18n.instant('giftCards.columns.cards'), align: 'end' },
     { key: 'liability', header: this.i18n.instant('giftCards.columns.liability'), align: 'end' },
@@ -128,7 +136,15 @@ export class GiftCardOverviewComponent {
   }
 
   currencyName(row: GiftCardLiabilityRow): string {
-    return this.currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`;
+    return (
+      this.currencyCodes().get(row.currency_id) ??
+      this.currencyLookup.nameFor(row.currency_id) ??
+      `#${row.currency_id}`
+    );
+  }
+
+  currencyCode(row: GiftCardLiabilityRow): string | null {
+    return this.currencyCodes().get(row.currency_id) ?? null;
   }
 
   /** Stable key: the response is grouped by exactly this pair. */

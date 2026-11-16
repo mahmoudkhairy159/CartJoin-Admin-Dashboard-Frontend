@@ -79,9 +79,10 @@ export function moneyStringValidator(
   ],
   template: `
     <div class="tagus-form-group without-icon app-money-input">
+      <label class="app-field-label" [attr.for]="inputId">{{ label() }}</label>
       <mat-form-field
         appearance="fill"
-        subscriptSizing="fixed"
+        subscriptSizing="dynamic"
         [class.mat-form-field-invalid]="!!error()"
       >
         @if (currencyLabel(); as currency) {
@@ -108,7 +109,10 @@ export function moneyStringValidator(
         }
 
         <mat-hint class="gray-color app-money-input__format" [id]="hintId">
-          {{ (signed() ? 'validation.moneySignedFormat' : 'validation.moneyFormat') | translate }}
+          {{
+            formatHint() || (signed() ? 'validation.moneySignedFormat' : 'validation.moneyFormat')
+              | translate
+          }}
         </mat-hint>
       </mat-form-field>
     </div>
@@ -128,6 +132,7 @@ export function moneyStringValidator(
 export class MoneyInputComponent implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly hint = input<string>('');
+  readonly formatHint = input<string | null>(null);
   readonly error = input<string | null>(null);
   readonly required = input(false);
   readonly signed = input(false);

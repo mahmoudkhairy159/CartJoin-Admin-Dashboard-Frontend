@@ -75,7 +75,18 @@ describe('TenantBranchDetailComponent', () => {
     expect(rendered).toContain('tenantBranches.detail.fields.updatedBy');
   });
 
-  it('renders no phone, email or timestamp field (B-001)', () => {
+  it('rounds displayed coordinates without changing the maps destination', () => {
+    fixture = TestBed.createComponent(TenantBranchDetailComponent);
+    fixture.detectChanges();
+    const coordinates = query('[data-testid="branch-coordinates"]');
+    expect(coordinates?.textContent).toContain('30.04440, 31.23570');
+    const mapLink = coordinates?.querySelector('a');
+    expect(mapLink?.getAttribute('href')).toBe('https://www.google.com/maps?q=30.0444,31.2357');
+    expect(mapLink?.getAttribute('rel')).toBe('noopener');
+    expect(mapLink?.getAttribute('target')).toBe('_blank');
+  });
+
+  it('does not invent missing contact or record dates', () => {
     fixture = TestBed.createComponent(TenantBranchDetailComponent);
     fixture.detectChanges();
 
@@ -212,7 +223,7 @@ describe('TenantBranchDetailComponent', () => {
     expect(fixture.componentInstance.status()).toBe('ready');
     expect(fixture.componentInstance.refreshing()).toBe(true);
     expect(query('.app-detail-header')).not.toBeNull();
-    expect(query('.branch-detail__grid')).not.toBeNull();
+    expect(query('.app-detail-columns')).not.toBeNull();
     expect(query('.app-detail-page')?.getAttribute('aria-busy')).toBe('true');
 
     refresh.next(branchDetail(4));
@@ -229,7 +240,7 @@ describe('TenantBranchDetailComponent', () => {
     fixture.detectChanges();
 
     expect(query('[data-testid="branch-geography"]')?.textContent).toContain(
-      'Egypt / Cairo Governorate / Cairo',
+      'Cairo,Cairo Governorate,Egypt',
     );
     expect(text()).not.toContain('12 / 34 / 77');
   });

@@ -110,7 +110,11 @@ export class FlashSaleDetailComponent {
       cell: (row) => row.product_name ?? (row.product_id ? '#' + row.product_id : '—'),
       reference: (row) => ({ type: 'product', id: row.product_id }),
     },
-    { key: 'variant_id', header: this.i18n.instant('relationships.variant') },
+    {
+      key: 'variant_id',
+      header: this.i18n.instant('relationships.variant'),
+      reference: (row) => ({ type: 'product', id: row.product_id }),
+    },
     { key: 'sale_price', header: this.i18n.instant('relationships.salePrice') },
     { key: 'stock_limit', header: this.i18n.instant('relationships.stockLimit') },
     { key: 'sold_count', header: this.i18n.instant('relationships.soldCount') },

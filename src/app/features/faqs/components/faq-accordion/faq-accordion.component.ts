@@ -6,6 +6,7 @@ export interface FaqAccordionItem {
   answer: string;
   eyebrow?: string | null;
   dir?: 'ltr' | 'rtl' | 'auto';
+  lang?: string;
 }
 
 /**
@@ -21,10 +22,11 @@ export interface FaqAccordionItem {
   styleUrl: './faq-accordion.component.scss',
 })
 export class FaqAccordionComponent {
+  readonly idPrefix = `faq-preview-${nextAccordionId++}`;
   readonly items = input.required<readonly FaqAccordionItem[]>();
   /** When set, that panel starts expanded. Ignored when `expandAll` is true. */
   readonly expandedId = input<string | number | null>(null);
-  /** Open every panel by default (FAQ detail preview). */
+  /** Optionally open every panel by default. */
   readonly expandAll = input(false);
   /** Allow more than one panel open at once. */
   readonly multi = input(true);
@@ -77,3 +79,5 @@ export class FaqAccordionComponent {
     this.openOverride.set(next);
   }
 }
+
+let nextAccordionId = 0;

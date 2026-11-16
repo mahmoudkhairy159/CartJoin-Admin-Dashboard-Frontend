@@ -6,7 +6,8 @@
     "retry": "Try again",
     "skipToContent": "Skip to main content",
     "save": "Save",
-    "close": "Close"
+    "close": "Close",
+    "viewDetails": "View details"
   },
   "app": {
     "title": "CartJoin admin"
@@ -581,7 +582,9 @@
         "updatedAt": "Updated at",
         "blocked": "Blocked",
         "status": "Status",
-        "username": "Username"
+        "username": "Username",
+        "createdBy": "Created by",
+        "updatedBy": "Updated by"
       },
       "loading": "Loading administrator",
       "notFound": {
@@ -731,8 +734,9 @@
     },
     "filters": {
       "active": "Active state",
-      "searchHint": "Search also matches email and phone",
-      "type": "Type"
+      "searchHint": "Also matches email and phone",
+      "type": "Type",
+      "searchTooltip": "Search also matches email and phone"
     },
     "form": {
       "created": "Tenant created",
@@ -1249,8 +1253,9 @@
       "noAddress": "No address recorded for this branch"
     },
     "filters": {
-      "searchHint": "Search also matches phone, email and address even though phone and email are not shown as columns",
-      "tenant": "Owning tenant"
+      "searchHint": "Also matches phone, email and address",
+      "tenant": "Owning tenant",
+      "searchTooltip": "Search also matches phone, email and address even though phone and email are not shown as columns"
     },
     "form": {
       "created": "Branch created",
@@ -1350,7 +1355,8 @@
     "empty": "No data",
     "columns": {
       "id": "ID",
-      "actions": "Actions"
+      "actions": "Actions",
+      "createdAt": "Created"
     }
   },
   "filters": {
@@ -1372,7 +1378,8 @@
       "descending": "Descending"
     },
     "tenant": "Tenant",
-    "status": "Status"
+    "status": "Status",
+    "searchHelp": "Search help"
   },
   "status": {
     "active": "Active",
@@ -1571,8 +1578,9 @@
     "filters": {
       "code": "Code",
       "codePlaceholder": "USD",
-      "searchHint": "Search matches name, code, and symbol",
-      "status": "Status"
+      "searchHint": "Names, codes and symbols",
+      "status": "Status",
+      "searchTooltip": "Search matches name, code, and symbol"
     },
     "form": {
       "created": "Currency created",
@@ -1698,9 +1706,10 @@
     "emptyValue": "—",
     "filters": {
       "country": "Country",
-      "searchHint": "Search matches the translated name and tax code",
+      "searchHint": "Names and tax codes",
       "status": "Status",
-      "tenant": "Tenant"
+      "tenant": "Tenant",
+      "searchTooltip": "Search matches the translated name and tax code"
     },
     "form": {
       "created": "Tax created",
@@ -1828,7 +1837,8 @@
         "title": "City"
       },
       "filters": {
-        "searchHint": "Searches the name in either language"
+        "searchHint": "Names in either language",
+        "searchTooltip": "Searches the name in either language"
       },
       "form": {
         "createTitle": "Add city",
@@ -1892,7 +1902,8 @@
         "title": "Country"
       },
       "filters": {
-        "searchHint": "Searches the name in either language, and the country code"
+        "searchHint": "Names and country codes",
+        "searchTooltip": "Searches the name in either language, and the country code"
       },
       "form": {
         "createTitle": "Add country",
@@ -2020,7 +2031,8 @@
         "title": "State"
       },
       "filters": {
-        "searchHint": "Searches the name in either language, and the state code"
+        "searchHint": "Names and state codes",
+        "searchTooltip": "Searches the name in either language, and the state code"
       },
       "form": {
         "createTitle": "Add state",
@@ -2094,10 +2106,11 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches questions, answers, and category names",
+      "searchHint": "Questions, answers and categories",
       "tenant": "Tenant",
       "category": "Category",
-      "status": "Status"
+      "status": "Status",
+      "searchTooltip": "Searches questions, answers, and category names"
     },
     "list": {
       "title": "FAQs",
@@ -2165,7 +2178,9 @@
       },
       "error": {
         "title": "Could not load this FAQ"
-      }
+      },
+      "position": "Position {{position}}",
+      "hidden": "Hidden from the storefront"
     },
     "delete": {
       "title": "Delete FAQ?",
@@ -2230,9 +2245,10 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches names and generated slugs in both languages",
+      "searchHint": "Matches names and slugs",
       "tenant": "Tenant",
-      "status": "Status"
+      "status": "Status",
+      "searchTooltip": "Searches names and generated slugs in both languages"
     },
     "list": {
       "title": "FAQ categories",
@@ -2505,7 +2521,8 @@
     },
     "filters": {
       "active": "Active state",
-      "searchHint": "Search also matches email, phone and website"
+      "searchHint": "Also matches contact details",
+      "searchTooltip": "Search also matches email, phone and website"
     },
     "form": {
       "created": "Vendor created",
@@ -3084,7 +3101,9 @@
       "notFound": {
         "title": "Tenant vendor not found",
         "description": "This association no longer exists or the address is incorrect"
-      }
+      },
+      "on": "on",
+      "approvedSince": "Approved since"
     },
     "transitions": {
       "title": "Approval workflow",
@@ -3403,8 +3422,9 @@
       "title": "Tag details"
     },
     "filters": {
-      "searchHint": "Search matches the tag name",
-      "status": "Status"
+      "searchHint": "Matches tag names",
+      "status": "Status",
+      "searchTooltip": "Search matches the tag name"
     },
     "form": {
       "created": "Tag created",
@@ -3499,10 +3519,11 @@
     "filters": {
       "code": "Code",
       "codePlaceholder": "#FF5733",
-      "searchHint": "The main search is sent to the title filter; code has its own filter",
+      "searchHint": "Matches color names",
       "title": "Title",
       "titlePlaceholder": "Sunset orange",
-      "titleSearch": "Search title"
+      "titleSearch": "Search title",
+      "searchTooltip": "The main search is sent to the title filter; code has its own filter"
     },
     "form": {
       "created": "Color created",
@@ -3732,10 +3753,11 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches names, slugs, and parent names",
+      "searchHint": "Names, slugs and parent names",
       "tenant": "Tenant",
       "parent": "Parent",
-      "status": "Status"
+      "status": "Status",
+      "searchTooltip": "Searches names, slugs, and parent names"
     },
     "list": {
       "title": "Categories",
@@ -3884,11 +3906,12 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches names, slugs, websites, and tenant names",
+      "searchHint": "Names, slugs and websites",
       "tenant": "Tenant",
       "status": "Status",
       "website": "Website",
-      "websitePlaceholder": "Domain or URL fragment"
+      "websitePlaceholder": "Domain or URL fragment",
+      "searchTooltip": "Searches names, slugs, websites, and tenant names"
     },
     "list": {
       "title": "Brands",
@@ -4021,13 +4044,14 @@
       "categories": "Categories"
     },
     "filters": {
-      "searchHint": "Searches names, SKUs, slugs, and tenant names",
+      "searchHint": "Names, SKUs and slugs",
       "tenant": "Tenant",
       "brand": "Brand",
       "category": "Category",
       "status": "Status",
       "type": "Type",
-      "featured": "Featured"
+      "featured": "Featured",
+      "searchTooltip": "Searches names, SKUs, slugs, and tenant names"
     },
     "list": {
       "title": "Products",
@@ -4187,10 +4211,11 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches banner titles and links",
+      "searchHint": "Titles and links",
       "tenant": "Tenant",
       "placement": "Placement",
-      "status": "Status"
+      "status": "Status",
+      "searchTooltip": "Searches banner titles and links"
     },
     "list": {
       "title": "Banners",
@@ -4328,9 +4353,10 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches flash-sale names",
+      "searchHint": "Matches flash-sale names",
       "tenant": "Tenant",
-      "status": "Status"
+      "status": "Status",
+      "searchTooltip": "Searches flash-sale names"
     },
     "list": {
       "title": "Flash sales",
@@ -4454,7 +4480,7 @@
       "backToCoupon": "Back to coupon"
     },
     "filters": {
-      "searchHint": "Searches coupon codes and translated names",
+      "searchHint": "Coupon codes and names",
       "tenant": "Tenant",
       "type": "Type",
       "isActive": "Enabled",
@@ -4466,7 +4492,8 @@
       "dateRangePlaceholder": "Yyyy-mm-dd, yyyy-mm-dd",
       "expired": "Expired",
       "expiredOnly": "Expired only",
-      "notExpired": "Not expired"
+      "notExpired": "Not expired",
+      "searchTooltip": "Searches coupon codes and translated names"
     },
     "sort": {
       "field": "Sort by",
@@ -4634,12 +4661,13 @@
         "confirmedAt": "Confirmed / released"
       },
       "filters": {
-        "searchHint": "Searches coupon code and name",
+        "searchHint": "Coupon codes and names",
         "status": "Status",
         "userId": "Customer ID",
         "orderId": "Order ID",
         "amountRange": "Discount amount range",
-        "dateRange": "Created date range"
+        "dateRange": "Created date range",
+        "searchTooltip": "Searches coupon code and name"
       },
       "error": {
         "title": "Could not load redemptions"
@@ -4719,7 +4747,7 @@
       "backToList": "Back to orders"
     },
     "filters": {
-      "searchHint": "Searches order numbers, coupon codes, customer name/email/phone and tenant name",
+      "searchHint": "Orders and customer details",
       "tenant": "Tenant",
       "customer": "Customer",
       "vendor": "Vendor",
@@ -4730,7 +4758,8 @@
       "amountRange": "Total range",
       "dateRange": "Created date range",
       "rangePlaceholder": "From, to",
-      "dateRangePlaceholder": "Yyyy-mm-dd, yyyy-mm-dd"
+      "dateRangePlaceholder": "Yyyy-mm-dd, yyyy-mm-dd",
+      "searchTooltip": "Searches order numbers, coupon codes, customer name/email/phone and tenant name"
     },
     "list": {
       "title": "Orders",
@@ -4826,7 +4855,22 @@
     "variant": "Variant ID",
     "salePrice": "Sale price",
     "stockLimit": "Stock limit",
-    "soldCount": "Sold"
+    "soldCount": "Sold",
+    "groups": {
+      "overview": "Overview",
+      "people": "People",
+      "catalog": "Catalog",
+      "marketing": "Marketing",
+      "vendors": "Vendors",
+      "orders": "Orders",
+      "finance": "Finance",
+      "content": "Content",
+      "support": "Support and integrations",
+      "team": "Team",
+      "compliance": "Compliance",
+      "marketplaces": "Marketplaces",
+      "other": "Other"
+    }
   },
   "payments": {
     "title": "Payments",
@@ -4864,7 +4908,7 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "searchHint": "Searches provider names and provider transaction references",
+      "searchHint": "Providers and payment references",
       "tenant": "Tenant",
       "currency": "Currency",
       "status": "Status",
@@ -4872,7 +4916,8 @@
       "amountRange": "Amount range",
       "dateRange": "Date range",
       "rangePlaceholder": "from, to",
-      "dateRangePlaceholder": "e.g. Yyyy-mm-dd, yyyy-mm-dd"
+      "dateRangePlaceholder": "e.g. Yyyy-mm-dd, yyyy-mm-dd",
+      "searchTooltip": "Searches provider names and provider transaction references"
     },
     "list": {
       "title": "Payments",
@@ -5385,7 +5430,8 @@
       "supportsTracking": "Supports tracking",
       "dateRange": "Date range",
       "dateRangePlaceholder": "Yyyy-mm-dd,yyyy-mm-dd",
-      "searchHint": "Search matches code and name"
+      "searchHint": "Codes and names",
+      "searchTooltip": "Search matches code and name"
     },
     "sort": {
       "field": "Sort by",
@@ -5883,7 +5929,8 @@
       },
       "error": {
         "title": "Could not load this commission"
-      }
+      },
+      "titlePrefix": "Commission on"
     },
     "reports": {
       "title": "Commission reports",
@@ -5945,7 +5992,8 @@
         "record": "Record adjustment"
       },
       "filters": {
-        "searchHint": "Searches the reason text and the owning tenant's name or code"
+        "searchHint": "Reasons and tenant details",
+        "searchTooltip": "Searches the reason text and the owning tenant's name or code"
       },
       "list": {
         "title": "Adjustment ledger",
@@ -5988,7 +6036,7 @@
           "type": "Adjustment type",
           "amount": "Amount",
           "reason": "Reason",
-          "commission": "Commission ID",
+          "commission": "Order item commission",
           "order": "Order ID",
           "orderItem": "Order item ID",
           "metadata": "Metadata (JSON)"
@@ -6013,7 +6061,7 @@
           "orderFromCommission": "Taken from the linked commission"
         },
         "sign": {
-          "hint": "Enter a negative amount to claw money back from the vendor, or a positive one to credit it",
+          "hint": "Up to two decimals. Negative debits the vendor; positive credits it.",
           "debit": "Negative — clawed back from the vendor",
           "credit": "Positive — credited to the vendor"
         },
@@ -6071,7 +6119,7 @@
     "overview": {
       "title": "Gift card liability",
       "heading": "Outstanding liability by tenant and currency",
-      "description": "Outstanding gift card balances across every tenant, grouped by tenant and currency. Quarantined cards and cards that are no longer outstanding are excluded. This report has no filters and no export: the endpoint returns the whole platform in one response.",
+      "description": "Unspent balances by tenant and currency. Quarantined and closed cards are excluded",
       "loading": "Loading gift card liability",
       "tiles": {
         "cards": "Outstanding cards",
@@ -6092,7 +6140,7 @@
     "reconciliation": {
       "title": "Gift card reconciliation",
       "heading": "Card-level reconciliation",
-      "description": "Compares each card's cached balance against its transaction ledger, its live reservations, and the amounts allocated against orders. Cards are listed across every tenant in one response.",
+      "description": "Gift card balances compared with their ledger by tenant and currency",
       "clientFilterNote": "The endpoint accepts no parameters, so the pickers below narrow the rows already loaded rather than asking the server for a smaller report",
       "loading": "Loading gift card reconciliation",
       "noDifferences": "None",
@@ -6132,7 +6180,7 @@
     "securityAlerts": {
       "title": "Gift card security",
       "heading": "Platform security signals",
-      "description": "Two platform-wide signals from the gift card store. There is no individual alert record behind them: the numbers themselves are the alert, and neither can be cleared from this dashboard.",
+      "description": "Quarantined cards and remaining unprotected codes across the platform",
       "loading": "Loading gift card security signals",
       "quarantined": {
         "label": "Quarantined cards",
@@ -6205,17 +6253,23 @@
       },
       "scope": {
         "tenant": "Tenant",
-        "tenantPlaceholder": "Select a tenant to reconcile",
-        "acknowledgeAll": "Run for every tenant with a loyalty program. This touches every loyalty account on the platform and can take several minutes."
+        "tenantPlaceholder": "Choose a tenant",
+        "acknowledgeAll": "I understand, run for every tenant",
+        "label": "Scope",
+        "one": "One tenant",
+        "every": "Every tenant",
+        "caution": "Touches every loyalty account on the platform and can take several minutes",
+        "chooseHint": "Choose a tenant to continue",
+        "confirmHint": "Confirm the platform-wide scope to continue"
       },
       "actions": {
         "run": "Run reconciliation",
         "rerun": "Run again",
         "viewAlerts": "View the {{count}} alert(s) this run created",
-        "viewAlertsQueued": "Open the risk-alert queue"
+        "viewAlertsQueued": "View risk alerts"
       },
       "idle": {
-        "title": "No run yet",
+        "title": "No run in this session",
         "description": "Choose a tenant, or confirm a platform-wide run, then start reconciliation. Nothing is requested until you do."
       },
       "running": {
@@ -6258,13 +6312,15 @@
       },
       "queued": {
         "title": "Reconciliation queued",
-        "description": "The jobs run on the maintenance queue. Open the risk-alert queue in a few minutes to review what drifted."
-      }
+        "description": "The jobs run on the maintenance queue. Open the risk-alert queue in a few minutes to review what drifted.",
+        "jobs": "{{count}} jobs queued"
+      },
+      "subtitle": "Recomputes loyalty balances and raises a risk alert for every account that drifted"
     },
     "riskAlerts": {
       "title": "Loyalty risk alerts",
       "heading": "Risk alert queue",
-      "description": "Alerts raised when a loyalty account's cached balance disagrees with its ledger, its lots or its reservations. Alerts are created and closed by reconciliation runs; this queue is read-only.",
+      "description": "Accounts whose ledger and balance disagree after reconciliation",
       "loading": "Loading risk alerts",
       "columns": {
         "tenant": "Tenant",
@@ -6273,7 +6329,9 @@
         "type": "Type",
         "severity": "Severity",
         "status": "Status",
-        "createdAt": "Raised"
+        "createdAt": "Raised",
+        "points": "Expected / actual points",
+        "drift": "Drift"
       },
       "filters": {
         "tenant": "Tenant",
@@ -6330,8 +6388,8 @@
         "reconciliationHint": "All evidence values are point counts. A non-zero difference in either direction is a finding."
       },
       "empty": {
-        "title": "No risk alerts",
-        "description": "No loyalty account has drifted. Run a reconciliation to check for new drift."
+        "title": "No open risk alerts",
+        "description": "Every loyalty balance matched its ledger on the last run"
       },
       "filteredEmpty": {
         "title": "No alerts match these filters",
@@ -6368,7 +6426,8 @@
       "status": "Status",
       "dateRange": "Created between",
       "dateRangePlaceholder": "2026-01-01,2026-06-30",
-      "searchHint": "Searches the price list name and the owning tenant's name or code"
+      "searchHint": "List names and tenant details",
+      "searchTooltip": "Searches the price list name and the owning tenant's name or code"
     },
     "items": {
       "variant": "Variant",
@@ -6440,7 +6499,8 @@
       "isDefault": "Default",
       "dateRange": "Created between",
       "dateRangePlaceholder": "2026-01-01,2026-06-30",
-      "searchHint": "Searches the group name and description, and the owning tenant's name or code"
+      "searchHint": "Groups and tenant details",
+      "searchTooltip": "Searches the group name and description, and the owning tenant's name or code"
     },
     "list": {
       "title": "User groups",
@@ -6532,7 +6592,8 @@
       "datePlaceholder": "e.g. Yyyy-mm-dd",
       "dateRange": "Created between",
       "dateRangePlaceholder": "e.g. Yyyy-mm-dd, yyyy-mm-dd",
-      "searchHint": "Searches the owning tenant's name and code"
+      "searchHint": "Tenant names and codes",
+      "searchTooltip": "Searches the owning tenant's name and code"
     },
     "fields": {
       "calculationHash": "Calculation hash",
@@ -6650,7 +6711,8 @@
       "rangePlaceholder": "0.00, 5000.00",
       "dateRange": "Created between",
       "dateRangePlaceholder": "e.g. Yyyy-mm-dd, yyyy-mm-dd",
-      "searchHint": "Searches the payout number, provider, transfer reference, notes, hold and failure reasons, the settlement number and the owning tenant"
+      "searchHint": "Payout and settlement references",
+      "searchTooltip": "Searches the payout number, provider, transfer reference, notes, hold and failure reasons, the settlement number and the owning tenant"
     },
     "fields": {
       "processingAt": "Processing since",
@@ -6836,7 +6898,7 @@
     "cases": {
       "title": "Reconciliation cases",
       "heading": "Wallet reconciliation queue",
-      "description": "Discrepancies the reconciliation runs found between wallet balances and the ledger, across every tenant. This queue is read-only: cases are opened and closed by the runs themselves, and the only actions here are the compliance freeze and unfreeze.",
+      "description": "Wallet balances that differ from their ledger after reconciliation",
       "loading": "Loading the reconciliation queue",
       "columns": {
         "reference": "Case",
@@ -6998,7 +7060,7 @@
       "old": "Previous values"
     },
     "filters": {
-      "searchHint": "Matches the description, log channel, event and subject type",
+      "searchHint": "Descriptions, events and types",
       "event": "Event",
       "eventPlaceholder": "created, updated, deleted",
       "subjectType": "Subject type",
@@ -7008,7 +7070,8 @@
       "causerId": "Actor ID",
       "idPlaceholder": "Numeric ID",
       "dateRange": "Recorded between",
-      "dateRangePlaceholder": "2026-08-01,2026-08-31"
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
+      "searchTooltip": "Matches the description, log channel, event and subject type"
     },
     "list": {
       "title": "Audit logs",
@@ -7119,7 +7182,7 @@
     "list": {
       "title": "Platform notifications",
       "loading": "Loading notifications",
-      "channelNote": "This list covers in-app notifications only. Email, SMS and push deliveries of the same message are not browsable here.",
+      "channelNote": "In-app notifications only. Email, SMS and push deliveries are not included.",
       "viewNotification": "View notification #{{id}}",
       "rowActions": "More actions for notification #{{id}}",
       "error": {
@@ -7595,7 +7658,11 @@
       },
       "error": {
         "title": "The support ticket could not be loaded"
-      }
+      },
+      "conversation": "Conversation",
+      "customer": "Customer",
+      "linkExpired": "Link expired",
+      "noAttachmentAvailable": "No attachment available"
     },
     "actions": {
       "backToList": "Back to support tickets"
@@ -7622,7 +7689,7 @@
     "fields": {
       "description": "Description",
       "response": "Response",
-      "responseHint": "A published response can be rewritten, but it cannot be withdrawn. Saving a response also records you as the reviewer.",
+      "responseHint": "A saved response can be edited, but cannot be withdrawn.",
       "status": "Status",
       "priority": "Priority",
       "assignedType": "Assignee type",
@@ -7715,7 +7782,7 @@
       "loading": "Loading webhook registrations",
       "allTenants": "All tenants",
       "searchPlaceholder": "Search",
-      "searchHint": "Matches the endpoint URL, and the tenant name or code",
+      "searchHint": "Endpoint URLs and tenants",
       "viewDeliveries": "Delivery queue",
       "viewWebhookDeliveries": "Deliveries for this webhook",
       "empty": {
@@ -7729,7 +7796,8 @@
       },
       "error": {
         "title": "Webhook registrations could not be loaded"
-      }
+      },
+      "searchTooltip": "Matches the endpoint URL, and the tenant name or code"
     },
     "block": {
       "action": "Block",
@@ -7797,7 +7865,7 @@
         "title": "Delivery queue",
         "loading": "Loading deliveries",
         "searchPlaceholder": "Search",
-        "searchHint": "Matches the event type, the endpoint URL, and the tenant name or code",
+        "searchHint": "Events, endpoints and tenants",
         "viewRegistrations": "Webhook registrations",
         "viewDelivery": "View delivery",
         "viewDeliveryFor": "View delivery {{id}}",
@@ -7814,7 +7882,8 @@
         },
         "error": {
           "title": "Deliveries could not be loaded"
-        }
+        },
+        "searchTooltip": "Matches the event type, the endpoint URL, and the tenant name or code"
       },
       "detail": {
         "title": "Delivery",
@@ -7861,13 +7930,17 @@
     "notes": {
       "html": "Tenant-authored markup. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
       "text": "Plain text, shown exactly as stored",
-      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
+      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content.",
+      "sandbox": "Rendered in a sandbox with scripts disabled"
     },
     "modes": {
       "label": "Content view",
       "source": "Source",
       "rendered": "Preview"
-    }
+    },
+    "title": "Page body",
+    "copy": "Copy source",
+    "copied": "Copied"
   },
   "cms": {
     "title": "CMS moderation",
@@ -7890,7 +7963,8 @@
       "status": "Status",
       "dateRange": "Created between",
       "dateRangePlaceholder": "2026-01-01,2026-12-31",
-      "searchHint": "Matches the record's own fields and the owning tenant's name or code"
+      "searchHint": "Matches its fields and the tenant",
+      "searchTooltip": "Matches the record's own fields and the owning tenant's name or code"
     },
     "locales": {
       "en": "English",
@@ -8440,10 +8514,21 @@
     }
   },
   "detailPresentation": {
+    "noImage": "No image",
     "summary": "Summary",
     "technicalDetails": "Technical details",
     "copy": "Copy value",
     "copied": "Copied",
-    "copyFailed": "Unable to copy"
+    "copyFailed": "Unable to copy",
+    "identity": "Identity",
+    "record": "Record",
+    "noAudit": "No audit trail recorded",
+    "contact": "Contact",
+    "security": "Security",
+    "neverSignedIn": "Never signed in",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "openMaps": "Open in maps",
+    "updatedAt": "Updated"
   }
 }

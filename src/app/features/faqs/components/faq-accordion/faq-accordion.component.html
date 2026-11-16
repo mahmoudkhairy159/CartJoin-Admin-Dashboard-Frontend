@@ -3,30 +3,35 @@
     <article
       class="faq-preview__card"
       [class.faq-preview__card--open]="isOpen(item.id)"
+      [attr.dir]="item.dir ?? 'auto'"
+      [attr.lang]="item.lang ?? null"
       role="listitem"
     >
-      <!-- Chrome stays page-direction; only the content block flips for RTL. -->
-      <button
-        type="button"
-        class="faq-preview__toggle"
-        [attr.aria-expanded]="isOpen(item.id)"
-        [attr.aria-controls]="'faq-preview-body-' + item.id"
-        (click)="toggle(item.id)"
-      >
-        @if (item.eyebrow; as eyebrow) {
-          <span class="faq-preview__locale">{{ eyebrow }}</span>
-        }
-        <span class="faq-preview__toggle-spacer"></span>
-        <i class="ri-arrow-down-s-line faq-preview__chevron" aria-hidden="true"></i>
-      </button>
-
+      <h3 class="faq-preview__heading">
+        <button
+          type="button"
+          class="faq-preview__toggle"
+          [id]="idPrefix + '-toggle-' + item.id"
+          [attr.aria-expanded]="isOpen(item.id)"
+          [attr.aria-controls]="idPrefix + '-body-' + item.id"
+          (click)="toggle(item.id)"
+        >
+          <span class="faq-preview__label">
+            @if (item.eyebrow; as eyebrow) {
+              <span class="faq-preview__locale">{{ eyebrow }}</span>
+            }
+            <span class="faq-preview__question">{{ item.question }}</span>
+          </span>
+          <i class="ri-arrow-down-s-line faq-preview__chevron" aria-hidden="true"></i>
+        </button>
+      </h3>
       <div
         class="faq-preview__body"
-        [id]="'faq-preview-body-' + item.id"
-        [attr.dir]="item.dir ?? 'auto'"
+        [id]="idPrefix + '-body-' + item.id"
+        role="region"
+        [attr.aria-labelledby]="idPrefix + '-toggle-' + item.id"
         [hidden]="!isOpen(item.id)"
       >
-        <h3 class="faq-preview__question">{{ item.question }}</h3>
         <div class="faq-preview__answer" [innerHTML]="item.answer"></div>
       </div>
     </article>

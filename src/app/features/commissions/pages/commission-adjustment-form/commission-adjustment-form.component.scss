@@ -11,37 +11,6 @@
   background: var(--appElevatedSurfaceColor);
 }
 
-.adjustment-form__section-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--appBorderColor);
-
-  h6 {
-    color: var(--appHeadingColor);
-    font-size: 15px;
-  }
-
-  p {
-    margin: 4px 0 0;
-    color: var(--paragraphColor);
-    font-size: 13px;
-  }
-}
-
-.adjustment-form__section-icon {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  flex: 0 0 auto;
-  place-items: center;
-  color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
-  border-radius: 12px;
-  font-size: 20px;
-}
-
 .adjustment-form__section-body {
   padding: 20px;
 }
@@ -51,7 +20,7 @@
 .adjustment-form__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 20px;
+  gap: 16px 20px;
 
   @media (max-width: 1100px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -109,7 +78,7 @@
 }
 
 .adjustment-form__pair-add {
-  margin-block-start: 14px;
+  margin-block-start: 16px;
   border-radius: 12px;
 }
 
@@ -122,29 +91,9 @@
   line-height: 1.6;
 }
 
-.adjustment-form__sign {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0 0;
-  color: var(--paragraphColor);
-  font-size: 0.75rem;
-  font-weight: 500;
-  /* Colour only after the sign is known; the neutral hint stays neutral. */
-  transition: color var(--app-motion-duration) var(--app-motion-ease);
-}
-
-.adjustment-form__sign.is-debit {
-  color: var(--dangerColor);
-}
-
-.adjustment-form__sign.is-credit {
-  color: var(--successColor);
-}
-
 .adjustment-form__links {
   margin: 0;
-  padding: 15px;
+  padding: 16px;
   border: 1px solid
     var(--borderColor, color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent));
   border-radius: 8px;

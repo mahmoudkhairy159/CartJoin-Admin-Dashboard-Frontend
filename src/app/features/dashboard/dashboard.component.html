@@ -223,10 +223,10 @@
                 [series]="trendSeries()"
                 [categories]="trendCategories()"
                 [tickAmount]="5"
-                strokeCurve="stepline"
                 [colors]="trendColors"
-                [yFormatter]="wholeNumber"
-                [secondaryYAxis]="revenueAxis"
+                [yFormatter]="compactRevenue"
+                [secondaryYAxis]="ordersAxis"
+                [tooltipFormatter]="trendTooltip"
                 legend="top"
               />
             </div>

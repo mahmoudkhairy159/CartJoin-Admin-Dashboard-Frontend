@@ -212,10 +212,35 @@ export class DashboardComponent {
   protected readonly trendCategories = computed(() =>
     this.trendPoints().map((point) => dashboardBucketLabel(point.bucket, this.locale)),
   );
-  protected readonly trendColors: readonly ChartColorRole[] = ['muted', 'primary'];
+  protected readonly trendColors: readonly ChartColorRole[] = ['primary', 'muted'];
   protected readonly wholeNumber = (value: number): string => String(Math.round(value));
-  /** Revenue is plotted against its own axis on the opposite edge. */
-  protected readonly revenueAxis: ChartAxisSpec = {};
+  /** Scale ticks are approximate; tooltips retain the exact backend money string. */
+  protected readonly compactRevenue = (value: number): string =>
+    new Intl.NumberFormat(this.i18n.language(), {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(value);
+  protected readonly ordersAxis: ChartAxisSpec = {
+    formatter: this.wholeNumber,
+    decimalsInFloat: 0,
+  };
+  protected readonly trendTooltip = (
+    value: number,
+    context: { readonly seriesIndex: number; readonly dataPointIndex: number },
+  ): string => {
+    if (context.seriesIndex === 1) {
+      return new Intl.NumberFormat(this.i18n.language(), { maximumFractionDigits: 0 }).format(
+        value,
+      );
+    }
+    const revenue = this.trendPoints()[context.dataPointIndex]?.revenue;
+    if (!revenue || !/^-?\d+\.\d+$/.test(revenue)) return revenue ?? '\u2014';
+    const [whole, fraction] = revenue.split('.');
+    const format = new Intl.NumberFormat(this.i18n.language());
+    const decimal = format.formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.';
+    // Group the integer without converting the money string to a floating-point number.
+    return `${format.format(BigInt(whole!))}${decimal}${[...fraction!].map((digit) => format.format(Number(digit))).join('')}`;
+  };
 
   protected readonly orderStatusBuckets = computed<readonly DashboardStatusBucket[]>(() =>
     [...(this.data('orders_by_status')?.items ?? [])].sort((a, b) => b.count - a.count),

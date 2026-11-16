@@ -1,7 +1,7 @@
 .payout-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   justify-content: flex-end;
   min-width: 0;
 }
@@ -19,49 +19,11 @@
   flex-wrap: wrap;
 }
 
-/* Same recipe as the filter bar's pills — surface background, 1px border,
-   8px radius, 41px height — so the toolbar still reads as one family. */
-.payout-list__preset {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 41px;
-  padding-inline: 14px;
-  border: 1px solid var(--borderColor, var(--appControlBorderColor));
-  border-radius: 8px;
-  background-color: transparent;
-  color: var(--headingColor);
-  font-size: 14px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    color var(--app-motion-duration) var(--app-motion-ease);
-}
-
-.payout-list__preset:hover {
-  border-color: var(--heraBlueColor);
-  color: var(--heraBlueColor);
-}
-
-.payout-list__preset:focus-visible {
-  outline: 2px solid var(--heraBlueColor);
-  outline-offset: 2px;
-}
-
-/* An active preset is a live audit query, so it is unmistakably on. */
-.payout-list__preset.is-active {
-  border-color: var(--heraBlueColor);
-  background-color: color-mix(in srgb, var(--heraBlueColor) 12%, transparent);
-  color: var(--heraBlueColor);
-  font-weight: 500;
-}
-
 .payout-list__scope,
 .payout-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
   white-space: nowrap;
 }
 
@@ -92,7 +54,7 @@
 }
 
 .payout-list__actions {
-  gap: 10px;
+  gap: 8px;
   white-space: nowrap;
 }
 

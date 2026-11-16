@@ -4,7 +4,6 @@
   [emptyIcon]="'ri-store-2-line'"
   [emptyTitle]="'vendors.tenantVendors.empty.title' | translate"
   [emptyDescription]="'vendors.tenantVendors.empty.description' | translate"
-  [hint]="'vendors.tenantVendors.readOnlyHint' | translate"
 >
   <ng-template cardListItem let-relationship>
     <div
@@ -21,13 +20,6 @@
           [id]="relationship.tenant_id"
           [name]="relationship.tenant?.name ?? null"
         />
-        <span class="vendor-tenants-summary__id">
-          <app-entity-link type="tenant-vendor" [id]="relationship.id"
-            ><app-bidi-translate
-              key="vendors.tenantVendors.associationId"
-              [params]="{ id: relationship.id }"
-          /></app-entity-link>
-        </span>
       </div>
       <app-status-chip
         [value]="relationship.status"
@@ -42,30 +34,30 @@
         <div>
           <dt>{{ 'vendors.tenantVendors.commission' | translate }}</dt>
           <dd>
-            <bdi dir="ltr">{{ percentage }}%</bdi>
+            <bdi dir="ltr" class="app-money">{{ percentage }}%</bdi>
           </dd>
         </div>
       }
       @if (relationship.approved_at; as approvedAt) {
         <div>
           <dt>{{ 'vendors.tenantVendors.approvedAt' | translate }}</dt>
-          <dd>{{ approvedAt | localDateTime: 'mediumDate' }}</dd>
+          <dd><app-relative-date [value]="approvedAt" /></dd>
         </div>
       }
       @if (relationship.first_approved_at; as firstApprovedAt) {
         <div>
           <dt>{{ 'vendors.tenantVendors.firstApprovedAt' | translate }}</dt>
-          <dd>{{ firstApprovedAt | localDateTime: 'mediumDate' }}</dd>
+          <dd><app-relative-date [value]="firstApprovedAt" /></dd>
         </div>
       }
       <div>
         <dt>{{ 'vendors.tenantVendors.updatedAt' | translate }}</dt>
-        <dd>{{ relationship.updated_at | localDateTime: 'mediumDate' }}</dd>
+        <dd><app-relative-date [value]="relationship.updated_at" /></dd>
       </div>
     </dl>
 
     @if (relationship.notes; as notes) {
-      <p class="app-card-list__notes">{{ notes }}</p>
+      <p class="app-card-list__notes" [title]="notes">{{ notes }}</p>
     }
 
     <div class="app-card-list__actions">

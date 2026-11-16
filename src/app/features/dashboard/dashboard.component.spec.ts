@@ -302,10 +302,33 @@ describe('DashboardComponent', () => {
     );
 
     const series = fixture.componentInstance['trendSeries']();
-    expect(series[0]?.data).toEqual([3, 5]);
-    expect(series[1]?.data).toEqual([120, 0]);
+    expect(series[0]).toMatchObject({ type: 'line', data: [120, 0] });
+    expect(series[1]).toMatchObject({ type: 'column', data: [3, 5] });
+    expect(
+      fixture.componentInstance['trendTooltip'](120, { seriesIndex: 0, dataPointIndex: 0 }),
+    ).toBe('120.00');
+    expect(
+      fixture.componentInstance['trendTooltip'](3, { seriesIndex: 1, dataPointIndex: 0 }),
+    ).toBe('3');
+    expect(fixture.componentInstance['compactRevenue'](800000)).toBe('800K');
+    expect(fixture.componentInstance['compactRevenue'](1200000)).toBe('1.2M');
     expect(fixture.componentInstance['trendCategories']()).toHaveLength(2);
     expect(testId('dashboard-chart-trend')).not.toBeNull();
+  });
+
+  it('keeps exact decimal money in the grouped trend tooltip even above number precision', () => {
+    configure((key) =>
+      of(
+        widget(key, {
+          orders_trend: {
+            points: [{ bucket: '2026-09-09', orders: 1, revenue: '123456789012345678.90' }],
+          },
+        }),
+      ),
+    );
+    expect(
+      fixture.componentInstance['trendTooltip'](0, { seriesIndex: 0, dataPointIndex: 0 }),
+    ).toBe('123,456,789,012,345,678.90');
   });
 
   it('maps order status buckets to generated labels and a ranked list', () => {
@@ -367,9 +390,9 @@ describe('DashboardComponent', () => {
     expect(fixture.componentInstance['share'](rows[0]!, rows)).toBe(100);
     expect(fixture.componentInstance['share'](rows[1]!, rows)).toBe(25);
     expect(testId('dashboard-top-tenants')?.querySelector('a[href="/tenants/4"]')).not.toBeNull();
-    // The shared name+ID reference: the name leads, the id is a muted suffix.
+    // The shared readable name reference: the name leads, the id is a muted suffix.
     expect(host().textContent).toContain('Acme');
-    expect(host().textContent).toContain('#4');
+    expect(host().textContent).not.toContain('#4');
     expect(host().textContent).toContain('200.00');
   });
 

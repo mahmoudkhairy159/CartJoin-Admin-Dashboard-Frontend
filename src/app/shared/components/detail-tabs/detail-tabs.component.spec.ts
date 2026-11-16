@@ -14,6 +14,7 @@ import { provideTranslateStub } from '../../../../testing/translate.stub';
 import {
   DetailTabContentDirective,
   DetailTabDescriptor,
+  DetailTabGroup,
   DetailTabsComponent,
 } from './detail-tabs.component';
 
@@ -35,6 +36,7 @@ const TABS: readonly DetailTabDescriptor[] = [
     <app-detail-tabs
       [relatedTabs]="relatedTabs()"
       [tabs]="tabs"
+      [groups]="groups()"
       [filterSpecs]="filterSpecs"
       testId="detail-tabs-test"
     >
@@ -49,6 +51,7 @@ const TABS: readonly DetailTabDescriptor[] = [
 })
 class DetailTabsHostComponent {
   readonly tabs = TABS;
+  readonly groups = signal<readonly DetailTabGroup[]>([]);
   readonly relatedTabs = signal<readonly RelatedListTab[]>([]);
   readonly filterSpecs: readonly FilterSpec<object>[] = [{ tenantId: positiveIntegerQueryValue }];
 }
@@ -169,6 +172,50 @@ describe('DetailTabsComponent', () => {
 
     queryParamMap$.next(convertToParamMap({ tab: 'unknown' }));
     expect(tabs().selectedTabId()).toBe('overview');
+  });
+
+  it('resolves grouped deep links after permission restoration and hides empty groups', async () => {
+    fixture.componentInstance.groups.set([
+      { id: 'overview', labelKey: 'Overview', tabIds: ['overview'] },
+      { id: 'people', labelKey: 'People', tabIds: ['admins'] },
+      { id: 'empty', labelKey: 'Empty', tabIds: ['denied'] },
+    ]);
+    fixture.detectChanges();
+    expect(
+      tabs()
+        .visibleGroups()
+        .map((g) => g.id),
+    ).toEqual(['overview']);
+    actorRole.set({ permissions: [ADMIN_PERMISSIONS.show] });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(tabs().selectedGroupIndex()).toBe(1);
+    expect(query('[data-testid="admins-body"]')).not.toBeNull();
+    expect(
+      tabs()
+        .visibleGroups()
+        .map((g) => g.id),
+    ).toEqual(['overview', 'people']);
+  });
+
+  it('group selection writes the original tab id and preserves the query reset', () => {
+    actorRole.set({ permissions: [ADMIN_PERMISSIONS.show] });
+    fixture.componentInstance.groups.set([
+      { id: 'overview', labelKey: 'Overview', tabIds: ['overview'] },
+      { id: 'people', labelKey: 'People', tabIds: ['admins'] },
+    ]);
+    queryParamMap$.next(convertToParamMap({}));
+    fixture.detectChanges();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    tabs().selectGroup(1);
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ tab: 'admins', page: null, tenantId: null }),
+        queryParamsHandling: 'merge',
+      }),
+    );
   });
 
   function tabs(): DetailTabsComponent {

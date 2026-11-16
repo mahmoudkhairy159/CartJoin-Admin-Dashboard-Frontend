@@ -1,5 +1,8 @@
 .sidebar-area {
-  transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
   border-radius: 0 12px 12px 0;
   overflow: hidden;
   position: fixed;
@@ -40,7 +43,10 @@
     cursor: pointer;
     position: absolute;
     visibility: hidden;
-    transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+    transition:
+      color var(--app-motion-duration) var(--app-motion-ease),
+      background-color var(--app-motion-duration) var(--app-motion-ease),
+      border-color var(--app-motion-duration) var(--app-motion-ease);
 
     span {
       height: 1px;
@@ -48,7 +54,10 @@
       margin: 6px 0;
       display: block;
       background: var(--blackColor);
-      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+      transition:
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
     }
 
     &.active {
@@ -116,7 +125,10 @@
       background-color: transparent;
 
       .mat-expansion-panel-header {
-        transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+        transition:
+          color var(--app-motion-duration) var(--app-motion-ease),
+          background-color var(--app-motion-duration) var(--app-motion-ease),
+          border-color var(--app-motion-duration) var(--app-motion-ease);
         background-color: transparent;
         color: var(--blackColor);
         border-radius: 8px;
@@ -173,14 +185,20 @@
         .mat-expansion-indicator {
           transform: translateY(-50%) !important;
           position: absolute;
-          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+          transition:
+            color var(--app-motion-duration) var(--app-motion-ease),
+            background-color var(--app-motion-duration) var(--app-motion-ease),
+            border-color var(--app-motion-duration) var(--app-motion-ease);
           inset-inline-end: 15px;
           top: 50%;
 
           svg {
             width: 23px;
             height: 23px;
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
             transform: rotate(-90deg);
           }
         }
@@ -250,7 +268,10 @@
           .sidemenu-item {
             .sidemenu-link {
               display: block;
-              transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+              transition:
+                color var(--app-motion-duration) var(--app-motion-ease),
+                background-color var(--app-motion-duration) var(--app-motion-ease),
+                border-color var(--app-motion-duration) var(--app-motion-ease);
               position: relative;
               border-radius: 8px;
               color: var(--blackColor);
@@ -271,7 +292,10 @@
                 width: 6px;
                 height: 6px;
                 content: '';
-                transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+                transition:
+                  color var(--app-motion-duration) var(--app-motion-ease),
+                  background-color var(--app-motion-duration) var(--app-motion-ease),
+                  border-color var(--app-motion-duration) var(--app-motion-ease);
                 border-radius: 50%;
                 position: absolute;
                 transform: translateY(-50%);
@@ -298,7 +322,10 @@
                 margin-inline-start: 2px;
                 border-radius: 4px;
                 color: var(--heraBlueColor);
-                transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+                transition:
+                  color var(--app-motion-duration) var(--app-motion-ease),
+                  background-color var(--app-motion-duration) var(--app-motion-ease),
+                  border-color var(--app-motion-duration) var(--app-motion-ease);
                 background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
               }
             }
@@ -324,7 +351,10 @@
             width: 6px;
             height: 6px;
             content: '';
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
             border-radius: 50%;
             position: absolute;
             transform: translateY(-50%);
@@ -335,7 +365,10 @@
             .mat-expansion-panel-header-title,
             .mat-expansion-panel-header-description {
               color: var(--blackColor);
-              transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+              transition:
+                color var(--app-motion-duration) var(--app-motion-ease),
+                background-color var(--app-motion-duration) var(--app-motion-ease),
+                border-color var(--app-motion-duration) var(--app-motion-ease);
             }
           }
 
@@ -439,7 +472,10 @@
     }
 
     .sidebar-menu-link {
-      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+      transition:
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
       color: var(--blackColor);
       border-radius: 8px;
       position: relative;
@@ -2858,5 +2894,80 @@
   .sidebar-area .mat-accordion .sidemenu-link {
     min-block-size: var(--appTouchTarget);
     block-size: var(--appTouchTarget) !important;
+  }
+}
+
+// Nested navigation is a tree of text rows, not nested cards.
+.sidebar-area .sidebar-menu {
+  .mat-accordion .mat-expansion-panel.mat-expansion-panel {
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible;
+  }
+  .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
+  .mat-accordion .sidebar-menu-link,
+  .mat-accordion .sidemenu-link {
+    box-sizing: border-box;
+    min-block-size: 36px !important;
+    block-size: 36px !important;
+    line-height: 34px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: var(--appTextColor) !important;
+  }
+  .mat-accordion .mat-expansion-panel .mat-expansion-panel-header.mat-expanded {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+  .mat-expansion-panel-header-title,
+  .mat-content,
+  .title {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mat-accordion .mat-expansion-panel-body {
+    padding: 0 !important;
+  }
+  .mat-accordion .sidebar-sub-menu {
+    margin-block: 4px;
+    margin-inline: 0;
+    padding: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--appHairlineColor);
+  }
+  .sidebar-sub-menu .sidemenu-item {
+    margin: 0;
+  }
+  .sidebar-sub-menu .sidemenu-link {
+    display: block !important;
+    padding-inline: 16px 8px !important;
+  }
+  .sidebar-sub-menu .mat-expansion-panel .mat-expansion-panel-header {
+    padding-inline: 0 24px !important;
+  }
+  .mat-accordion .sidemenu-link::after {
+    inline-size: 4px !important;
+    block-size: 4px !important;
+    inset-inline-start: 4px !important;
+    border: 0 !important;
+    background: var(--appMutedTextColor) !important;
+  }
+  .mat-accordion .sidemenu-link.active,
+  .mat-accordion .sidebar-menu-link.active {
+    background: var(--appRaisedSurfaceColor) !important;
+    border: 1px solid var(--appHairlineColor) !important;
+    color: var(--appTextColor) !important;
+    font-weight: 500 !important;
+    &::after {
+      background: var(--heraBlueColor) !important;
+    }
   }
 }

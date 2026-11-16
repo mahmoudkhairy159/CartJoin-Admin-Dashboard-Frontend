@@ -126,7 +126,7 @@
           <div class="d-flex flex-wrap tenant-settings__actions">
             <button
               mat-flat-button
-              class="tagus"
+              class="tagus action-button action-button--primary"
               type="submit"
               *appHasPermission="permissionsMap.manage"
               [disabled]="busy() || form.pristine"
@@ -159,7 +159,7 @@
 
             <button
               mat-flat-button
-              class="tagus"
+              class="tagus action-button action-button--primary"
               type="button"
               *appHasPermission="permissionsMap.export"
               [disabled]="exporting()"
@@ -184,10 +184,20 @@
                 ></textarea>
               </mat-form-field>
               <div class="d-flex flex-wrap tenant-settings__actions">
-                <button mat-button type="button" (click)="copyExport()">
+                <button
+                  mat-flat-button
+                  type="button"
+                  (click)="copyExport()"
+                  class="action-button action-button--secondary"
+                >
                   {{ 'tenantSettings.export.actions.copy' | translate }}
                 </button>
-                <button mat-button type="button" (click)="downloadExport()">
+                <button
+                  mat-flat-button
+                  type="button"
+                  (click)="downloadExport()"
+                  class="action-button action-button--secondary"
+                >
                   {{ 'tenantSettings.export.actions.download' | translate }}
                 </button>
               </div>
@@ -244,7 +254,7 @@
 
               <button
                 mat-flat-button
-                class="tagus"
+                class="tagus action-button action-button--primary"
                 type="button"
                 *appHasPermission="permissionsMap.import"
                 [disabled]="importBusy()"

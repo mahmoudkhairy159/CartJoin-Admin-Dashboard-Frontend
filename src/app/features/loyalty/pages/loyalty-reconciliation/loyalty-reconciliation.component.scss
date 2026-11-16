@@ -1,188 +1,111 @@
-// Composed from Tagus primitives already ported into this app: the card
-// chrome, `.tagus-mat-table`, the export-button spinner, and the danger/success
-// tokens. No new palette and no second visual system.
-
-.loyalty-reconciliation__toolbar {
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.loyalty-reconciliation__all-tenants {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
-// A GET that writes: the warning is a first-class band, not a footnote.
-
-.loyalty-reconciliation__scope {
+.reconciliation-run {
   display: flex;
-  align-items: flex-end;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 16px;
   margin-block-end: 24px;
 }
-
-.loyalty-reconciliation__tenant {
-  min-inline-size: min(260px, 100%);
-  flex: 0 1 320px;
+.reconciliation-run__scope {
+  flex: 0 1 264px;
 }
-
-.loyalty-reconciliation__acknowledge {
-  max-width: 420px;
+.reconciliation-run__tenant {
+  flex: 1 1 240px;
+  max-inline-size: 360px;
 }
-
-.loyalty-reconciliation__run {
-  block-size: var(--appTouchTarget);
-  padding-block: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-// Ported verbatim from `export-button`'s spinner so every in-flight control in
-// the app reads the same.
-.loyalty-reconciliation__spinner {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 auto;
-  border: 2px solid var(--appBorderColor);
-  border-top-color: var(--heraBlueColor);
-  border-radius: 50%;
-  animation: loyalty-reconciliation-spin 0.8s linear infinite;
-}
-
-@keyframes loyalty-reconciliation-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.loyalty-reconciliation__idle,
-.loyalty-reconciliation__running {
+.reconciliation-run__segments {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding-block: 40px;
-  text-align: center;
-
-  > i {
-    font-size: 34px;
-    color: var(--heraBlueColor);
-  }
-}
-
-// Indeterminate bar for a call with no progress signal and no polling variant.
-.loyalty-reconciliation__bar {
-  width: min(320px, 80%);
-  height: 4px;
+  block-size: 44px;
+  border: 1px solid var(--appControlBorderColor);
   border-radius: 8px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--appAccentFillColor) 14%, transparent);
-
-  span {
-    display: block;
-    width: 40%;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--heraBlueColor);
-    animation: loyalty-reconciliation-slide 1.4s ease-in-out infinite;
-  }
 }
-
-@keyframes loyalty-reconciliation-slide {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(250%);
-  }
+.reconciliation-run__segments button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--appMutedTextColor);
+  font: 400 14px var(--fontFamily);
+  padding: 8px 12px;
+  white-space: nowrap;
+  cursor: pointer;
 }
-
-.loyalty-reconciliation__error-note {
-  margin: 12px 0 0;
-  text-align: center;
-  color: var(--paragraphColor);
-  font-size: 13px;
+.reconciliation-run__segments button[aria-pressed='true'] {
+  background: var(--appRaisedSurfaceColor);
+  color: var(--appHeadingColor);
+  box-shadow: inset 0 0 0 1px var(--appBorderColor);
 }
-
-.loyalty-reconciliation__followup {
+.reconciliation-run__segments button:focus-visible {
+  outline: 2px solid var(--appFocusRingColor);
+  outline-offset: -3px;
+}
+.reconciliation-run__action {
+  margin-inline-start: auto;
+  padding-block-start: 28px;
+  max-inline-size: 280px;
+}
+.reconciliation-run__action button {
+  min-block-size: 44px;
+}
+.reconciliation-run__hint {
+  font-size: 12px;
+  color: var(--appMutedTextColor);
+  line-height: 1.5;
+  margin: 4px 0 0;
+}
+.reconciliation-run__caution {
+  flex: 1 1 280px;
+  padding-block-start: 28px;
+  max-inline-size: 60ch;
+}
+.reconciliation-run__caution p {
   display: flex;
-  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--appMutedTextColor);
+  line-height: 1.5;
+}
+.reconciliation-run__caution i {
+  color: var(--appWarningColor);
+  font-size: 16px;
+}
+.reconciliation-run__result {
+  display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-block-end: 20px;
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  span {
-    font-size: 13px;
-  }
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 12px;
 }
-
-.loyalty-reconciliation__empty {
-  margin: 0;
-  font-size: 13px;
+.reconciliation-run__result a {
+  margin-inline-start: auto;
 }
-
-// A mismatch is the finding this run exists to surface; the row carries the
-// same pink wash the other integrity reports use.
-.loyalty-reconciliation__row--mismatch {
-  background: var(--appNegativeTintColor);
+.reconciliation-run__jobs {
+  margin-block-start: 16px;
 }
-
+.reconciliation-run__jobs summary {
+  cursor: pointer;
+  color: var(--appMutedTextColor);
+  margin-block-end: 12px;
+}
 @media (max-width: 767px) {
-  .loyalty-reconciliation__scope {
-    align-items: stretch;
-  }
-
-  .loyalty-reconciliation__tenant,
-  .loyalty-reconciliation__run {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-
-  .loyalty-reconciliation__table {
-    th,
-    td {
-      padding-inline: 8px;
-    }
+  .reconciliation-run__action {
+    margin-inline-start: 0;
   }
 }
-
-// Motion here is purely a "still working" signal, so reduced-motion keeps the
-// affordance visible while dropping the animation.
-@media (prefers-reduced-motion: reduce) {
-  .loyalty-reconciliation__spinner {
-    animation: none;
-    border-top-color: var(--heraBlueColor);
-    opacity: 0.7;
-  }
-
-  .loyalty-reconciliation__bar span {
-    animation: none;
-    width: 100%;
-    opacity: 0.7;
-  }
-}
-
 @media (max-width: 575px) {
-  .loyalty-reconciliation__scope {
+  .reconciliation-run {
     flex-direction: column;
-    align-items: stretch;
+    gap: 16px;
   }
-  .loyalty-reconciliation__tenant,
-  .loyalty-reconciliation__run {
-    flex: none;
+  .reconciliation-run > * {
+    flex: auto;
+    inline-size: 100%;
+    max-inline-size: none;
+    padding-block-start: 0;
   }
-  .loyalty-reconciliation__run {
-    align-self: flex-start;
+  .reconciliation-run__action button {
+    inline-size: 100%;
   }
 }

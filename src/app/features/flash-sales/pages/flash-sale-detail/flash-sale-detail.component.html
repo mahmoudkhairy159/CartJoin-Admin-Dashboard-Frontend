@@ -100,7 +100,9 @@
                           <i class="ri-flashlight-line"></i>
                         </span>
                       }
-                      <figcaption>{{ 'flashSales.detail.image' | translate }}</figcaption>
+                      @if (!current.image_url) {
+                        <figcaption>{{ 'detailPresentation.noImage' | translate }}</figcaption>
+                      }
                     </figure>
 
                     <dl class="entity-detail__facts">

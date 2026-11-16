@@ -205,7 +205,13 @@
                   <!-- No `variant` entity destination exists — the shared
                        name+ID label, never a guessed link. -->
                   <ng-template appDataTableCell="variant_id" let-row>
-                    <app-entity-label [name]="variantLabel(row)" [id]="row.variant_id" />
+                    <app-entity-link type="product" [id]="row.product_id">
+                      <app-entity-label
+                        [name]="variantLabel(row)"
+                        [id]="row.variant_id"
+                        [reference]="true"
+                      />
+                    </app-entity-link>
                   </ng-template>
 
                   <!-- Raw model attribute: rendered verbatim, never parsed and

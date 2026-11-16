@@ -1,3 +1,4 @@
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
@@ -24,6 +25,19 @@ describe('GiftCardOverviewComponent', () => {
     TestBed.configureTestingModule({
       imports: [GiftCardOverviewComponent],
       providers: [
+        {
+          provide: CurrencyLookupService,
+          useValue: {
+            codes: () =>
+              of(
+                new Map([
+                  [41, 'EGP'],
+                  [1, 'USD'],
+                  [2, 'EUR'],
+                ]),
+              ),
+          },
+        },
         provideRouter([]),
         provideTranslateStub(),
         { provide: GiftCardsApiService, useValue: api },
@@ -80,11 +94,11 @@ describe('GiftCardOverviewComponent', () => {
     ).toBe(3);
   });
 
-  it('carries the all-tenants badge — this endpoint has no tenant filter', () => {
+  it('omits the tenant scope control — this endpoint has no tenant filter', () => {
     configure(of(rows()));
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelector('[data-testid="gift-card-overview-all-tenants"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="gift-card-overview-all-tenants"]')).toBeNull();
     expect(host.querySelector('mat-select')).toBeNull();
   });
 

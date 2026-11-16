@@ -1,3 +1,4 @@
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -37,6 +38,7 @@ import { GiftCardsApiService } from '../../services/gift-cards-api.service';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyStateComponent,
     TranslatePipe,
     ActionButtonComponent,
     EntityCardComponent,

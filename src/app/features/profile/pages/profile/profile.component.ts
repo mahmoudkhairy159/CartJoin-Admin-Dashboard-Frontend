@@ -24,6 +24,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { SettingsTabsComponent } from '@features/profile/components/settings-tabs.component';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { dateBeforeTodayMax } from '@shared/utils/picker-value';
 import {
@@ -55,6 +56,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
     MatInputModule,
     SettingsTabsComponent,
     AvatarFieldComponent,
+    ActionButtonComponent,
     DateFieldComponent,
   ],
   template: `
@@ -171,9 +173,9 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
           />
 
           <div class="app-form-actions">
-            <button mat-raised-button class="tagus fw-semibold" type="submit" [disabled]="busy()">
+            <app-action-button variant="primary" type="submit" [disabled]="busy()">
               {{ 'profile.actions.save' | translate }}
-            </button>
+            </app-action-button>
             <button mat-stroked-button color="warn" type="button" (click)="closeAccount()">
               {{ 'profile.actions.closeAccount' | translate }}
             </button>

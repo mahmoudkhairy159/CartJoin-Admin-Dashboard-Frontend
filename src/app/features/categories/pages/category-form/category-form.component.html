@@ -130,7 +130,13 @@
         </div>
 
         <div class="category-form__actions d-flex flex-wrap">
-          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="busy()"
+            class="action-button action-button--primary"
+          >
             {{
               (busy()
                 ? 'categories.form.submitting'

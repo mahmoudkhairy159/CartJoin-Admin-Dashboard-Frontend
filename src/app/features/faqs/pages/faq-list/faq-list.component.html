@@ -1,9 +1,10 @@
 <app-entity-card [title]="'faqs.list.title' | translate" [count]="page()?.pagination.total ?? null">
-  <div entityCardActions class="d-flex align-items-center faq-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start faq-list__toolbar">
     <app-filter-bar
       class="faq-list__filters"
       [searchLabel]="'nav.searchPlaceholder' | translate"
       [searchHint]="'faqs.filters.searchHint' | translate"
+      [searchTooltip]="'faqs.filters.searchTooltip' | translate"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
       [initialQuery]="filterQuery()"

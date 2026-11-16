@@ -30,18 +30,22 @@
   gap: 16px;
   flex-wrap: wrap;
   margin: 0 0 12px;
-  font-weight: 500;
+  font-weight: 400;
+  color: var(--appMutedTextColor);
 }
 
 .invoice-sequences__summary-gaps {
-  color: var(--paragraphColor);
-  font-weight: 400;
+  color: var(--appHeadingColor);
+  font-weight: 500;
+  &.has-gaps {
+    color: var(--appWarningColor);
+  }
 }
 
 // A gap is the finding this report exists to surface; the row is tinted with
 // the same pink the danger chip uses rather than a new accent.
 .invoice-sequences__row--gap {
-  background: var(--appNegativeTintColor);
+  background: var(--appWarningTintColor);
 }
 
 @media (max-width: 767px) {

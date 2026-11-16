@@ -1,6 +1,5 @@
+import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
-import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -37,9 +36,8 @@ import { faqStatusLabels } from '../faq-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CopyButtonComponent,
     RelativeDateComponent,
-    TechnicalDetailsComponent,
-    SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     EntityLinkComponent,
@@ -67,6 +65,13 @@ export class FaqDetailComponent {
   readonly tenantLookup = inject(TenantLookup);
 
   readonly permissions = FAQ_PERMISSIONS;
+  readonly currentLocale = this.i18n.language;
+  readonly localizedQuestion = computed(() => {
+    const current = this.record();
+    return current
+      ? translationField(current.translations, this.currentLocale(), 'question') || current.question
+      : '';
+  });
 
   private readonly detail = createDetailPage<FaqDetail>({
     route: this.route,
@@ -96,7 +101,7 @@ export class FaqDetailComponent {
   readonly togglingId = this.actions.togglingId;
   readonly statusLabels = translatedComputed(() => faqStatusLabels(this.i18n));
   /** Both locales, question and answer — the accordion is the page's content. */
-  readonly accordionItems = computed<readonly FaqAccordionItem[]>(() => {
+  readonly accordionItems = translatedComputed<readonly FaqAccordionItem[]>(() => {
     const current = this.record();
     if (!current) {
       return [];
@@ -109,6 +114,7 @@ export class FaqDetailComponent {
         answer: translationField(current.translations, 'en', 'answer') || current.answer,
         eyebrow: this.i18n.instant('faqs.form.locales.en'),
         dir: 'ltr',
+        lang: 'en',
       },
       {
         id: 'ar',
@@ -116,6 +122,7 @@ export class FaqDetailComponent {
         answer: translationField(current.translations, 'ar', 'answer') || current.answer,
         eyebrow: this.i18n.instant('faqs.form.locales.ar'),
         dir: 'rtl',
+        lang: 'ar',
       },
     ];
   });

@@ -1,5 +1,5 @@
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
-import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -15,7 +15,6 @@ import {
   StatusChipComponent,
   StatusChipVariant,
 } from '@shared/components/status-chip/status-chip.component';
-import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
 /**
  * Read-only roster of the tenants a vendor is approved onto, from the
@@ -38,14 +37,13 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    BidiTranslateComponent,
+    RelativeDateComponent,
     CardListComponent,
     CardListItemDirective,
     EntityLinkComponent,
     RouterLink,
     StatusChipComponent,
     TranslatePipe,
-    LocalDateTimePipe,
   ],
   templateUrl: './vendor-tenants-summary.component.html',
   styleUrl: './vendor-tenants-summary.component.scss',

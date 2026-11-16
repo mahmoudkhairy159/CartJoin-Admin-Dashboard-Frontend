@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { DomSanitizer } from '@angular/platform-browser';
+import { ThemeService } from '@core/preferences/theme.service';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  SecurityContext,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ContentBlockType } from '@domain/enums/content-block-type';
@@ -34,7 +45,7 @@ export type ContentViewerMode = 'source' | 'rendered';
  *    origin — one future `allow-scripts` away from reading the session. An
  *    empty sandbox gives the frame an opaque origin with scripts, forms,
  *    top-level navigation, popups and plugins all denied. Angular additionally
- *    sanitizes the bound `srcdoc` as `SecurityContext.HTML`, so a `<script>` or
+ *    sanitizes the tenant body as `SecurityContext.HTML`, so a `<script>` or
  *    an `onerror=` never reaches the frame in the first place: two independent
  *    barriers, neither relied on alone.
  * 4. **`type` chooses a renderer; it never gates escaping.** The column is
@@ -54,44 +65,16 @@ export type ContentViewerMode = 'source' | 'rendered';
   template: `
     <section class="content-viewer" [attr.data-testid]="testId() || null">
       <header class="content-viewer__toolbar">
-        <p class="content-viewer__note mb-0">
-          @switch (type()) {
-            @case (blockType.TEXT) {
-              {{ 'contentViewer.notes.text' | translate }}
-            }
-            @case (blockType.MARKDOWN) {
-              <!--
-                No markdown dependency exists in package.json and this feature
-                does not add one: pulling a parser in to render untrusted
-                third-party markdown would add an HTML pass-through surface for
-                one read-only screen. The source is shown verbatim instead, and
-                the note says so rather than pretending it rendered.
-              -->
-              {{ 'contentViewer.notes.markdown' | translate }}
-            }
-            @default {
-              {{ 'contentViewer.notes.html' | translate }}
-            }
-          }
-        </p>
-
+        <h3 class="content-viewer__title">
+          {{ title() | translate }}
+          <bdi class="content-viewer__locale">{{ locale().toUpperCase() }}</bdi>
+        </h3>
         @if (canPreview()) {
           <div
             class="content-viewer__modes"
             role="group"
             [attr.aria-label]="'contentViewer.modes.label' | translate"
           >
-            <button
-              type="button"
-              class="content-viewer__mode"
-              data-testid="content-viewer-source"
-              [class.is-active]="mode() === 'source'"
-              [attr.aria-pressed]="mode() === 'source'"
-              (click)="setMode('source')"
-            >
-              <i class="ri-code-s-slash-line" aria-hidden="true"></i>
-              <span>{{ 'contentViewer.modes.source' | translate }}</span>
-            </button>
             <button
               type="button"
               class="content-viewer__mode"
@@ -102,6 +85,17 @@ export type ContentViewerMode = 'source' | 'rendered';
             >
               <i class="ri-eye-line" aria-hidden="true"></i>
               <span>{{ 'contentViewer.modes.rendered' | translate }}</span>
+            </button>
+            <button
+              type="button"
+              class="content-viewer__mode"
+              data-testid="content-viewer-source"
+              [class.is-active]="mode() === 'source'"
+              [attr.aria-pressed]="mode() === 'source'"
+              (click)="setMode('source')"
+            >
+              <i class="ri-code-s-slash-line" aria-hidden="true"></i>
+              <span>{{ 'contentViewer.modes.source' | translate }}</span>
             </button>
           </div>
         }
@@ -116,7 +110,7 @@ export type ContentViewerMode = 'source' | 'rendered';
           The sandbox attribute is deliberately EMPTY (opaque origin; no scripts, forms,
           top-level navigation, popups or plugins) and static, because Angular
           forbids binding it. srcdoc is a property binding, so Angular
-          sanitizes it as HTML before the frame ever sees it.
+          sanitizes the tenant body before the fixed reading stylesheet is added.
         -->
         <iframe
           class="content-viewer__frame"
@@ -128,6 +122,9 @@ export type ContentViewerMode = 'source' | 'rendered';
           [srcdoc]="frameDocument()"
         ></iframe>
       } @else {
+        <button type="button" class="content-viewer__copy" (click)="copySource()">
+          {{ (copied() ? 'contentViewer.copied' : 'contentViewer.copy') | translate }}
+        </button>
         <!--
           Plain interpolation inside <pre>. Angular escapes it; markup in the
           body becomes visible text, never DOM. The dir attribute follows the
@@ -140,124 +137,140 @@ export type ContentViewerMode = 'source' | 'rendered';
           [attr.lang]="locale() || null"
           >{{ content() }}</pre>
       }
+      <p class="content-viewer__note">
+        {{
+          (canPreview()
+            ? 'contentViewer.notes.sandbox'
+            : type() === blockType.MARKDOWN
+              ? 'contentViewer.notes.markdown'
+              : 'contentViewer.notes.text'
+          ) | translate
+        }}
+      </p>
     </section>
   `,
   styles: `
     :host {
       display: block;
+      min-inline-size: 0;
     }
-
     .content-viewer {
-      /* Isolate first: an RTL body must never reorder the LTR chrome around it. */
       unicode-bidi: isolate;
       border: 1px solid var(--appBorderColor);
-      border-radius: 8px;
-      background-color: var(--appMutedSurfaceColor);
+      border-radius: 12px;
+      background: var(--appSurfaceColor);
       overflow: hidden;
     }
-
     .content-viewer__toolbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px;
       border-block-end: 1px solid var(--appBorderColor);
-      background-color: var(--appSurfaceColor);
     }
-
-    .content-viewer__note {
-      font-size: 13px;
-      color: var(--paragraphColor);
-      min-width: 0;
+    .content-viewer__title {
+      margin: 0;
+      font: 500 16px/1.5 var(--fontFamily);
     }
-
+    .content-viewer__locale {
+      margin-inline-start: 8px;
+      color: var(--appMutedTextColor);
+      font: 400 12px var(--appFontMono);
+    }
     .content-viewer__modes {
       display: inline-flex;
-      gap: 6px;
+      padding: 2px;
+      border: 1px solid var(--appControlBorderColor);
+      border-radius: 8px;
+      block-size: 36px;
+      box-sizing: border-box;
     }
-
-    /* Same bordered-pill recipe the filter toolbar uses, so the toggle reads as
-       part of the existing control family rather than a competing CTA. */
     .content-viewer__mode {
       display: inline-flex;
       align-items: center;
-      column-gap: 6px;
-      padding-block: 6px;
-      padding-inline: 12px;
-      background-color: var(--appSurfaceColor);
-      border: 1px solid var(--appSubtleBorderColor);
-      border-radius: 8px;
-      color: var(--paragraphColor);
-      font-size: 13px;
-      font-weight: 500;
-      line-height: 1;
+      gap: 8px;
+      padding: 0 12px;
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      color: var(--appMutedTextColor);
+      font: 400 13px var(--fontFamily);
       cursor: pointer;
-      transition:
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease);
     }
-
-    .content-viewer__mode:hover,
-    .content-viewer__mode:focus-visible {
-      color: var(--heraBlueColor);
-      border-color: var(--heraBlueColor);
+    .content-viewer__mode.is-active {
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appHeadingColor);
     }
-
-    .content-viewer__mode:focus-visible {
-      outline: 2px solid var(--heraBlueColor);
+    button:focus-visible {
+      outline: 2px solid var(--appFocusRingColor);
       outline-offset: 2px;
     }
-
-    .content-viewer__mode.is-active {
-      color: var(--whiteColor);
-      background-color: var(--appAccentFillColor);
-      border-color: var(--heraBlueColor);
-    }
-
     .content-viewer__source {
       margin: 0;
-      padding: 14px;
-      max-block-size: 460px;
+      padding: 24px;
+      max-block-size: 70vh;
       overflow: auto;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      font-size: 13px;
-      line-height: 1.7;
-      /* Theme-aware: --blackColor is a literal, so in dark mode the source
-         rendered as dark-on-dark and was unreadable (CMS page body). */
-      color: var(--headingColor);
-      background: transparent;
+      font: 400 13px/1.6 var(--appFontMono);
+      color: var(--appTextColor);
+      background: var(--appMutedSurfaceColor);
+      border-radius: 12px;
     }
-
     .content-viewer__frame {
       display: block;
       inline-size: 100%;
-      /* The sandbox is opaque-origin (no allow-same-origin — spec-asserted
-         security invariant), so the parent can never measure the framed
-         document to auto-fit; the frame scrolls internally instead. The
-         height is a moderate viewport, not a stretched page-sized box. */
-      block-size: 300px;
+      block-size: 480px;
+      max-block-size: 70vh;
+      min-block-size: 160px;
       border: 0;
-      background-color: var(--whiteColor);
+      background: var(--appSurfaceColor);
     }
-
+    .content-viewer__note,
     .content-viewer__empty {
-      padding: 18px 14px;
+      margin: 0;
+      padding: 12px 16px;
       font-size: 13px;
-      color: var(--paragraphColor);
+      line-height: 1.5;
+      color: var(--appMutedTextColor);
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      .content-viewer__mode {
-        transition: none;
-      }
+    .content-viewer__copy {
+      display: block;
+      margin-block: 8px;
+      margin-inline: auto 16px;
+      padding: 8px 12px;
+      border: 1px solid var(--appControlBorderColor);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--appTextColor);
+      font: inherit;
+      cursor: pointer;
+    }
+    :host-context([dir='rtl']) .content-viewer__copy {
+      margin-inline-start: auto;
+      margin-inline-end: 16px;
     }
   `,
 })
 export class ContentViewerComponent {
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly theme = inject(ThemeService);
+  private readonly document = inject(DOCUMENT);
+  readonly title = input('contentViewer.title');
+  readonly copied = signal(false);
+  async copySource(): Promise<void> {
+    try {
+      const clipboard = this.document.defaultView?.navigator.clipboard;
+      if (!clipboard) return;
+      await clipboard.writeText(this.content() ?? '');
+      this.copied.set(true);
+    } catch {
+      this.copied.set(false);
+    }
+  }
+
   /** Exposed for the template's `@switch`; the enum is generated, never inlined. */
   readonly blockType = ContentBlockType;
 
@@ -298,21 +311,31 @@ export class ContentViewerComponent {
     return RTL_LANGUAGES.has(base) ? 'rtl' : 'ltr';
   });
 
-  /**
-   * The document handed to the sandboxed frame. `dir`/`lang` are set on a
-   * wrapper element so RTL content lays out correctly inside the frame; the
-   * body itself is inserted as-is and sanitized by Angular's `srcdoc` binding.
-   *
-   * The wrapper is built from fixed literals plus the content — the content is
-   * never used to build an attribute value or a selector, so there is no
-   * injection point in this concatenation beyond the body Angular sanitizes.
-   */
-  readonly frameDocument = computed(
-    () =>
-      `<div dir="${this.dir()}" style="font: 14px/1.7 sans-serif; margin: 12px">${
-        this.content() ?? ''
-      }</div>`,
-  );
+  /** Only sanitized tenant markup enters the themed, opaque-origin document. */
+  readonly frameDocument = computed(() => {
+    const dark = this.theme.state().appearance === 'dark';
+    const styles = this.document.defaultView?.getComputedStyle(this.document.body);
+    const color = (token: string, fallback: string): string => {
+      const value = styles?.getPropertyValue(token).trim() ?? '';
+      return /^(#[0-9a-f]{3,8}|rgba?\([0-9.,% /]+\))$/i.test(value) ? value : fallback;
+    };
+    const surface = color('--appSurfaceColor', dark ? '#151517' : '#faf8f6');
+    const text = color('--appTextColor', dark ? '#b9b4aa' : '#5a5652');
+    const heading = color('--appHeadingColor', dark ? '#f2efe9' : '#181615');
+    const locale = /^[a-z0-9_-]+$/i.test(this.locale()) ? this.locale() : 'en';
+    // Sanitize tenant markup FIRST. Only the fixed reading stylesheet and validated
+    // theme/locale values are trusted; the iframe retains its opaque-origin sandbox.
+    const body = this.sanitizer.sanitize(SecurityContext.HTML, this.content() ?? '') ?? '';
+    return this.sanitizer
+      .bypassSecurityTrustHtml(`<!doctype html><html lang="${locale}" dir="${this.dir()}"><head><meta charset="utf-8"><style>
+      :root { color-scheme: ${dark ? 'dark' : 'light'}; --surface: ${surface}; --text: ${text}; --heading: ${heading}; }
+      html { background: var(--surface); color: var(--text); }
+      body { box-sizing: border-box; margin: 0 auto; padding: 24px; max-width: 72ch; font: 400 16px/1.6 'Public Sans', system-ui, sans-serif; overflow-wrap: break-word; }
+      h1,h2,h3,h4,h5,h6 { color: var(--heading); font-weight: 500; line-height: 1.35; }
+      a { color: inherit; text-decoration: underline; } img,video { max-width: 100%; height: auto; }
+      pre { white-space: pre-wrap; } table { max-width: 100%; } * { box-sizing: border-box; }
+    </style></head><body>${body}</body></html>`);
+  });
 
   setMode(mode: ContentViewerMode): void {
     this.requestedMode.set(mode);

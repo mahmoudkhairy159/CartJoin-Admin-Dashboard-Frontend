@@ -1,3 +1,4 @@
+import { I18nService } from '@core/i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
   ActivatedRoute,
@@ -49,15 +50,42 @@ interface Crumb {
       </div>
     }
   `,
+  styles: `
+    .app-page-heading .breadcrumb {
+      padding-inline: 0 !important;
+      margin-inline: 0 !important;
+    }
+    .app-page-heading .breadcrumb-item:first-child {
+      padding-inline-start: 0;
+      margin-inline-start: 0;
+    }
+    .app-page-heading .breadcrumb-item:first-child a {
+      padding-inline-start: 0 !important;
+    }
+  `,
 })
 export class PageHeaderComponent {
+  private readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   private readonly crumbsSignal = signal<readonly Crumb[]>([]);
   private readonly titleSignal = signal<string>('page.dashboard.title');
 
-  readonly crumbs = this.crumbsSignal.asReadonly();
+  readonly crumbs = computed(() => {
+    this.i18n.language();
+    this.i18n.catalogueVersion();
+    const result: Crumb[] = [];
+    for (const crumb of this.crumbsSignal()) {
+      if (
+        result.length &&
+        this.i18n.instant(result[result.length - 1]!.label) === this.i18n.instant(crumb.label)
+      )
+        result.pop();
+      result.push(crumb);
+    }
+    return result;
+  });
   readonly title = this.titleSignal.asReadonly();
 
   readonly hasCrumbs = computed(() => this.crumbsSignal().length > 0);

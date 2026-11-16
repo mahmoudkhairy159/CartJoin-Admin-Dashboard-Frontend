@@ -69,15 +69,15 @@ describe('UserDetailComponent', () => {
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
     const value = text();
-    expect(value).toContain('users.detail.account');
-    expect(value).toContain('users.detail.tenant');
-    expect(value).toContain('users.detail.signIn');
-    expect(value).toContain('users.detail.timeline');
+    expect(value).toContain('detailPresentation.contact');
+    expect(value).toContain('Acme');
+    expect(value).toContain('detailPresentation.security');
+    expect(value).toContain('detailPresentation.record');
     expect(value).toContain('Jane Shopper');
     expect(value).toContain('jane_doe');
     expect(value).toContain('Acme');
     expect(value).toContain('+201234567890');
-    expect(value).toContain('users.status.unverified');
+    expect(value).toContain('detailPresentation.notVerified');
     expect(fixture.nativeElement.querySelector('bdi[dir="ltr"]')).not.toBeNull();
   });
 
@@ -167,29 +167,28 @@ describe('UserDetailComponent', () => {
     const creator = blocks[0]!;
     expect(creator.querySelector('a')?.getAttribute('href')).toBe('/admins/1');
     expect(creator.textContent).toContain('Platform Creator');
-    expect(creator.textContent).toContain('#1');
+    expect(creator.textContent).not.toContain('#1');
     expect(creator.textContent).not.toContain('admin');
 
     // The tenant reference in the tenant card carries the same treatment.
     const tenantLinks = [
-      ...fixture.nativeElement.querySelectorAll('.col-xxl-6 dd app-entity-link'),
+      ...fixture.nativeElement.querySelectorAll('app-detail-header app-entity-link'),
     ];
     expect(
       tenantLinks.some(
-        (link) => link.textContent?.includes('Acme') && link.textContent?.includes('#7'),
+        (link) => link.textContent?.includes('Acme') && !link.textContent?.includes('#7'),
       ),
     ).toBe(true);
   });
 
-  it('shows the empty placeholder when the audit actors are absent', () => {
+  it('shows one quiet line when both audit actors are absent', () => {
     usersApi.show.mockReturnValueOnce(of(user({ created_by: null, updated_by: null })));
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
 
     const blocks = [...fixture.nativeElement.querySelectorAll('app-actor-reference')];
-    expect(blocks.length).toBe(2);
-    expect(blocks[0]!.textContent).toContain('users.detail.emptyValue');
-    expect(blocks[0]!.querySelector('a')).toBeNull();
+    expect(blocks.length).toBe(0);
+    expect(text()).toContain('detailPresentation.noAudit');
   });
 
   function text(): string {

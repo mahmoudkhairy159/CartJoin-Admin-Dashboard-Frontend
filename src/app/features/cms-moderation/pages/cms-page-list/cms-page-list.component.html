@@ -11,11 +11,12 @@
     write key. The platform never authors tenant content — authoring lives on
     the `tenant-api` guard, which is a different application.
   -->
-  <div entityCardActions class="d-flex align-items-center cms-list__toolbar">
+  <div entityCardActions class="d-flex align-items-start cms-list__toolbar">
     <app-filter-bar
       class="cms-list__filters"
       [searchLabel]="'cms.pages.filters.searchPlaceholder' | translate"
       [searchHint]="'cms.filters.searchHint' | translate"
+      [searchTooltip]="'cms.filters.searchTooltip' | translate"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
       [initialQuery]="filterQuery()"

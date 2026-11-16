@@ -1,3 +1,8 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
+import { MatMenuModule } from '@angular/material/menu';
+import { LoyaltyRiskAlertStatus } from '@domain/enums/loyalty-risk-alert-status';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -83,6 +88,10 @@ import { loyaltyRiskAlertColumns, loyaltyRiskAlertFilters } from '../loyalty-ris
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ActionButtonComponent,
+    HasPermissionDirective,
+    RelativeDateComponent,
+    MatMenuModule,
     TranslatePipe,
     DataTableCellDirective,
     DataTableComponent,
@@ -110,6 +119,28 @@ export class LoyaltyRiskAlertsComponent implements OnInit {
   readonly tenantLookup = inject(TenantLookup);
 
   readonly permissions = LOYALTY_PERMISSIONS;
+  readonly quickStatuses = [LoyaltyRiskAlertStatus.OPEN, LoyaltyRiskAlertStatus.RESOLVED];
+  toggleStatus(status: LoyaltyRiskAlertStatus): void {
+    this.applyFilters({
+      ...this.filterQuery(),
+      status: this.query().status === status ? undefined : status,
+    });
+  }
+  evidencePoint(
+    row: LoyaltyRiskAlert,
+    key: 'cached_balance' | 'ledger_sum' | 'difference',
+  ): number | null {
+    const value = row.evidence?.[key];
+    return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  }
+  pointLabel(value: number | null, signed = false): string {
+    return value === null
+      ? this.emptyValue()
+      : new Intl.NumberFormat(this.i18n.language(), {
+          signDisplay: signed ? 'exceptZero' : 'auto',
+        }).format(value);
+  }
+
   readonly pageSizeOptions = LOYALTY_RISK_ALERT_PAGE_SIZE_OPTIONS;
   readonly defaultPageSize = LOYALTY_RISK_ALERT_PAGE_SIZE;
 

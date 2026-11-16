@@ -1,7 +1,7 @@
 .commission-detail__content {
   display: grid;
-  gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .commission-detail__rate-kind {
@@ -11,12 +11,62 @@
 }
 
 .commission-detail__hint {
-  margin-block-end: 15px;
+  margin-block-end: 16px;
   color: var(--paragraphColor);
   font-size: 13px;
 }
 
 .commission-detail__trace {
   display: block;
-  margin-block-start: 15px;
+  margin-block-start: 16px;
+}
+
+.commission-detail__subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  color: var(--appMutedTextColor);
+}
+.commission-calculation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-block: 8px;
+}
+.commission-calculation > div {
+  display: flex;
+  flex: 1 1 140px;
+  flex-direction: column;
+  min-inline-size: 0;
+  gap: 8px;
+}
+.commission-calculation > div > span,
+.commission-calculation__operator {
+  color: var(--appMutedTextColor);
+  font-size: 12px;
+  font-weight: 400;
+}
+.commission-calculation .app-money {
+  font-size: 18px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.commission-calculation__result .app-money {
+  color: var(--heraBlueColor);
+}
+:host-context([dir='rtl']) .commission-calculation__operator {
+  transform: scaleX(-1);
+}
+@media (max-width: 767px) {
+  .commission-calculation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .commission-calculation__operator {
+    display: none;
+  }
 }

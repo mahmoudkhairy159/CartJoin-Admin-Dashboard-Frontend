@@ -12,29 +12,18 @@
   (notFoundAction)="backToList()"
 >
   @if (tenantVendor(); as row) {
-    <app-detail-header
-      detailPageHeader
-      [title]="title()"
-      [subtitle]="'tenantVendors.detail.subtitle' | translate: { id: row.id }"
-      [imageUrl]="row.vendor?.logo_url ?? null"
-      icon="ri-store-3-line"
-    >
+    <app-detail-header detailPageHeader [title]="title()" [imageUrl]="row.vendor?.logo_url ?? null">
+      <span detailHeaderTitle class="tenant-vendor-detail__title"
+        ><app-entity-link type="vendor" [id]="row.vendor_id" [name]="vendorName(row)" />
+        {{ 'tenantVendors.detail.on' | translate }}
+        <app-entity-link type="tenant" [id]="row.tenant_id" [name]="tenantName(row)"
+      /></span>
       <ng-container detailHeaderChips>
         <app-status-chip
           [value]="row.status"
           [labelMap]="statusLabels()"
           [variant]="statusVariant(row.status)"
         />
-      </ng-container>
-      <ng-container detailHeaderActions>
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-left-line"
-          testId="back-to-tenant-vendors"
-          (clicked)="backToList()"
-        >
-          {{ 'tenantVendors.actions.backToList' | translate }}
-        </app-action-button>
       </ng-container>
     </app-detail-header>
   }
@@ -44,259 +33,171 @@
       <ng-template appDetailTabContent="overview">
         <app-summary-strip [recordId]="row.id" [label]="'detailPresentation.summary' | translate">
           <div class="app-summary-strip__fact">
-            <dt>{{ 'tenantVendors.detail.fields.status' | translate }}</dt>
-            <dd>
-              <app-status-chip
-                [value]="row.status"
-                [labelMap]="statusLabels()"
-                [variant]="statusVariant(row.status)"
-              />
+            <dt>{{ 'tenantVendors.detail.fields.commission' | translate }}</dt>
+            <dd class="tenant-vendor-detail__figure">
+              <bdi dir="ltr">{{ row.commission_percentage ?? '0.00' }}%</bdi>
             </dd>
           </div>
-          <div class="app-summary-strip__fact">
-            <dt>{{ 'tenantVendors.detail.fields.createdAt' | translate }}</dt>
-            <dd><app-relative-date [value]="row.created_at" /></dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt>{{ 'tenantVendors.detail.fields.updatedAt' | translate }}</dt>
-            <dd><app-relative-date [value]="row.updated_at" /></dd>
-          </div>
-        </app-summary-strip>
-        <div class="app-detail-layout">
-          <div class="app-detail-layout__main">
-            <div class="app-detail-tabs__panel">
-              <div class="row">
-                <div class="col-xxl-4 col-md-6">
-                  <app-info-card [title]="'tenantVendors.detail.cards.association' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt>{{ 'tenantVendors.detail.fields.tenant' | translate }}</dt>
-                        <dd>
-                          <app-entity-link type="tenant" [id]="row.tenant_id">{{
-                            tenantName(row)
-                          }}</app-entity-link>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'tenantVendors.detail.fields.vendor' | translate }}</dt>
-                        <dd>
-                          <app-entity-link type="vendor" [id]="row.vendor_id">{{
-                            vendorName(row)
-                          }}</app-entity-link>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'tenantVendors.detail.fields.status' | translate }}</dt>
-                        <dd>
-                          <app-status-chip
-                            [value]="row.status"
-                            [labelMap]="statusLabels()"
-                            [variant]="statusVariant(row.status)"
-                          />
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'tenantVendors.detail.fields.commission' | translate }}</dt>
-                        <dd>
-                          @if (row.commission_percentage) {
-                            <bdi dir="ltr">{{ row.commission_percentage }}%</bdi>
-                          } @else {
-                            {{ 'tenantVendors.detail.emptyValue' | translate }}
-                          }
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
-                </div>
-
-                <div class="col-xxl-4 col-md-6">
-                  <app-info-card [title]="'tenantVendors.detail.cards.timeline' | translate">
-                    <ng-container infoCardRow>
-                      <div>
-                        <dt>{{ 'tenantVendors.detail.fields.createdAt' | translate }}</dt>
-                        <dd><app-relative-date [value]="row.created_at" /></dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'tenantVendors.detail.fields.updatedAt' | translate }}</dt>
-                        <dd><app-relative-date [value]="row.updated_at" /></dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'tenantVendors.detail.fields.approvedAt' | translate }}</dt>
-                        <dd>
-                          <app-relative-date
-                            [value]="row.approved_at"
-                            [empty]="'tenantVendors.detail.emptyValue' | translate"
-                          />
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'tenantVendors.detail.fields.firstApprovedAt' | translate }}</dt>
-                        <dd>
-                          <app-relative-date
-                            [value]="row.first_approved_at"
-                            [empty]="'tenantVendors.detail.emptyValue' | translate"
-                          />
-                        </dd>
-                      </div>
-                    </ng-container>
-                  </app-info-card>
-                </div>
-
-                <div class="col-xxl-4 col-md-12">
-                  <app-info-card [title]="'tenantVendors.detail.cards.notes' | translate">
-                    @if (row.notes) {
-                      <p class="tenant-vendor-detail__notes">{{ row.notes }}</p>
-                    } @else {
-                      <p class="muted-color mb-0">
-                        {{ 'tenantVendors.detail.emptyValue' | translate }}
-                      </p>
-                    }
-                  </app-info-card>
-                </div>
-              </div>
-
-              <div class="row">
-                <div class="col-xxl-6 col-md-12">
-                  <mat-card class="mb-25 tagus-card">
-                    <mat-card-header>
-                      <h2 class="mb-0">{{ 'tenantVendors.transitions.title' | translate }}</h2>
-                    </mat-card-header>
-                    <mat-card-content>
-                      <form class="tenant-vendor-detail__form" [formGroup]="transitionForm">
-                        @if (transitionError(); as error) {
-                          <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
-                            {{ error | translate }}
-                          </app-alert>
-                        }
-                        <div class="tagus-form-group without-icon">
-                          <mat-form-field appearance="fill">
-                            <mat-label>{{
-                              'tenantVendors.detail.fields.notes' | translate
-                            }}</mat-label>
-                            <textarea
-                              matInput
-                              id="tenant-vendor-transition-notes"
-                              formControlName="notes"
-                              rows="5"
-                            ></textarea>
-                          </mat-form-field>
-                          @if (transitionNotesError(); as error) {
-                            <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
-                              {{ error | translate }}
-                            </app-alert>
-                          }
-                        </div>
-
-                        <div class="tenant-vendor-detail__actions">
-                          @if (canApprove(row)) {
-                            <button
-                              *appHasPermission="approvePermission"
-                              mat-flat-button
-                              class="tagus"
-                              type="button"
-                              [disabled]="transitionBusy()"
-                              (click)="transition('approve', row)"
-                            >
-                              {{ 'tenantVendors.actions.approve' | translate }}
-                            </button>
-                          }
-                          @if (canSuspend(row)) {
-                            <button
-                              *appHasPermission="suspendPermission"
-                              mat-flat-button
-                              color="warn"
-                              type="button"
-                              [disabled]="transitionBusy()"
-                              (click)="transition('suspend', row)"
-                            >
-                              {{ 'tenantVendors.actions.suspend' | translate }}
-                            </button>
-                          }
-                          @if (canReject(row)) {
-                            <button
-                              *appHasPermission="rejectPermission"
-                              mat-flat-button
-                              color="warn"
-                              type="button"
-                              [disabled]="transitionBusy()"
-                              (click)="transition('reject', row)"
-                            >
-                              {{ 'tenantVendors.actions.reject' | translate }}
-                            </button>
-                          }
-                          @if (canResetPending(row)) {
-                            <button
-                              *appHasPermission="pendingPermission"
-                              mat-flat-button
-                              class="gray"
-                              type="button"
-                              [disabled]="transitionBusy()"
-                              (click)="transition('pending', row)"
-                            >
-                              {{ 'tenantVendors.actions.pending' | translate }}
-                            </button>
-                          }
-                        </div>
-                      </form>
-                    </mat-card-content>
-                  </mat-card>
-                </div>
-
-                <div class="col-xxl-6 col-md-12">
-                  <mat-card class="mb-25 tagus-card" *appHasPermission="commissionPermission">
-                    <mat-card-header>
-                      <h2 class="mb-0">{{ 'tenantVendors.commission.title' | translate }}</h2>
-                    </mat-card-header>
-                    <mat-card-content>
-                      <form
-                        class="tenant-vendor-detail__form"
-                        [formGroup]="commissionForm"
-                        (ngSubmit)="updateCommission(row)"
-                      >
-                        @if (commissionError(); as error) {
-                          <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
-                            {{ error | translate }}
-                          </app-alert>
-                        }
-                        <div class="tagus-form-group without-icon">
-                          <mat-form-field appearance="fill">
-                            <mat-label>{{
-                              'tenantVendors.form.fields.commission' | translate
-                            }}</mat-label>
-                            <input
-                              matInput
-                              id="tenant-vendor-commission"
-                              formControlName="commission_percentage"
-                              inputmode="decimal"
-                              dir="ltr"
-                            />
-                          </mat-form-field>
-                          @if (commissionControlError(); as error) {
-                            <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
-                              {{ error | translate }}
-                            </app-alert>
-                          }
-                        </div>
-                        <button
-                          mat-flat-button
-                          class="tagus"
-                          type="submit"
-                          [disabled]="commissionBusy()"
-                        >
-                          {{
-                            (commissionBusy()
-                              ? 'tenantVendors.form.submitting'
-                              : 'tenantVendors.commission.save'
-                            ) | translate
-                          }}
-                        </button>
-                      </form>
-                    </mat-card-content>
-                  </mat-card>
-                </div>
-              </div>
+          @if (row.approved_at) {
+            <div class="app-summary-strip__fact">
+              <dt>{{ 'tenantVendors.detail.approvedSince' | translate }}</dt>
+              <dd><app-relative-date [value]="row.approved_at" /></dd>
             </div>
-          </div>
+          }
+        </app-summary-strip>
+        <div class="app-detail-columns">
+          <main>
+            <app-info-card [title]="'tenantVendors.detail.cards.timeline' | translate">
+              @for (event of timeline(); track event.key) {
+                <div infoCardRow>
+                  <dt>{{ event.key | translate }}</dt>
+                  <dd><app-relative-date [value]="event.at" /></dd>
+                </div>
+              }
+            </app-info-card>
+            @if (row.notes) {
+              <app-info-card [title]="'tenantVendors.detail.cards.notes' | translate"
+                ><p class="app-detail-prose mb-0">{{ row.notes }}</p></app-info-card
+              >
+            }
+          </main>
+          <aside>
+            <mat-card class="mb-25 tagus-card">
+              <mat-card-header>
+                <h2 class="mb-0">{{ 'tenantVendors.transitions.title' | translate }}</h2>
+              </mat-card-header>
+              <mat-card-content>
+                <form class="tenant-vendor-detail__form" [formGroup]="transitionForm">
+                  @if (transitionError(); as error) {
+                    <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
+                      {{ error | translate }}
+                    </app-alert>
+                  }
+                  <div class="tagus-form-group without-icon">
+                    <label class="app-field-label" for="tenant-vendor-transition-notes">{{
+                      'tenantVendors.detail.fields.notes' | translate
+                    }}</label
+                    ><mat-form-field appearance="fill" subscriptSizing="dynamic">
+                      <textarea
+                        matInput
+                        id="tenant-vendor-transition-notes"
+                        formControlName="notes"
+                        rows="5"
+                      ></textarea>
+                    </mat-form-field>
+                    @if (transitionNotesError(); as error) {
+                      <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
+                        {{ error | translate }}
+                      </app-alert>
+                    }
+                  </div>
+
+                  <div class="tenant-vendor-detail__actions">
+                    @if (canApprove(row)) {
+                      <button
+                        *appHasPermission="approvePermission"
+                        mat-flat-button
+                        class="tagus action-button action-button--primary"
+                        type="button"
+                        [disabled]="transitionBusy()"
+                        (click)="transition('approve', row)"
+                      >
+                        {{ 'tenantVendors.actions.approve' | translate }}
+                      </button>
+                    }
+                    @if (canSuspend(row)) {
+                      <button
+                        *appHasPermission="suspendPermission"
+                        mat-flat-button
+                        color="warn"
+                        type="button"
+                        [disabled]="transitionBusy()"
+                        (click)="transition('suspend', row)"
+                        class="action-button action-button--danger"
+                      >
+                        {{ 'tenantVendors.actions.suspend' | translate }}
+                      </button>
+                    }
+                    @if (canReject(row)) {
+                      <button
+                        *appHasPermission="rejectPermission"
+                        mat-flat-button
+                        color="warn"
+                        type="button"
+                        [disabled]="transitionBusy()"
+                        (click)="transition('reject', row)"
+                        class="action-button action-button--danger"
+                      >
+                        {{ 'tenantVendors.actions.reject' | translate }}
+                      </button>
+                    }
+                    @if (canResetPending(row)) {
+                      <button
+                        *appHasPermission="pendingPermission"
+                        mat-flat-button
+                        class="gray action-button action-button--secondary"
+                        type="button"
+                        [disabled]="transitionBusy()"
+                        (click)="transition('pending', row)"
+                      >
+                        {{ 'tenantVendors.actions.pending' | translate }}
+                      </button>
+                    }
+                  </div>
+                </form>
+              </mat-card-content> </mat-card
+            ><mat-card class="mb-25 tagus-card" *appHasPermission="commissionPermission">
+              <mat-card-header>
+                <h2 class="mb-0">{{ 'tenantVendors.commission.title' | translate }}</h2>
+              </mat-card-header>
+              <mat-card-content>
+                <form
+                  class="tenant-vendor-detail__form"
+                  [formGroup]="commissionForm"
+                  data-testid="commission-update-form"
+                  (ngSubmit)="updateCommission(row)"
+                >
+                  @if (commissionError(); as error) {
+                    <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
+                      {{ error | translate }}
+                    </app-alert>
+                  }
+                  <div class="tagus-form-group without-icon">
+                    <label class="app-field-label" for="tenant-vendor-commission">{{
+                      'tenantVendors.form.fields.commission' | translate
+                    }}</label
+                    ><mat-form-field appearance="fill" subscriptSizing="dynamic">
+                      <input
+                        matInput
+                        id="tenant-vendor-commission"
+                        formControlName="commission_percentage"
+                        inputmode="decimal"
+                        dir="ltr"
+                      /><span matTextSuffix>%</span>
+                    </mat-form-field>
+                    @if (commissionControlError(); as error) {
+                      <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
+                        {{ error | translate }}
+                      </app-alert>
+                    }
+                  </div>
+                  <button
+                    mat-flat-button
+                    class="action-button action-button--secondary"
+                    type="submit"
+                    [disabled]="commissionBusy()"
+                  >
+                    {{
+                      (commissionBusy()
+                        ? 'tenantVendors.form.submitting'
+                        : 'tenantVendors.commission.save'
+                      ) | translate
+                    }}
+                  </button>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </aside>
         </div></ng-template
       >
     </app-detail-tabs>

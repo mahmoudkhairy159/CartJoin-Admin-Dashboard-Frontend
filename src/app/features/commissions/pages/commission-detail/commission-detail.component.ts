@@ -25,7 +25,6 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { EmptyValuePipe } from '@shared/pipes/empty-value.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -78,7 +77,6 @@ import { CommissionsApiService } from '../../services/commissions-api.service';
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
-    EmptyValuePipe,
     EntityLabelComponent,
     EntityLinkComponent,
     HasPermissionDirective,

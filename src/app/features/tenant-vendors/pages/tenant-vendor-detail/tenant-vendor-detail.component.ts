@@ -1,3 +1,4 @@
+import { normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
@@ -81,6 +82,25 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
   styleUrl: './tenant-vendor-detail.component.scss',
 })
 export class TenantVendorDetailComponent {
+  readonly timeline = computed(() => {
+    const row = this.tenantVendor();
+    if (!row) return [];
+    const events = [
+      { key: 'tenantVendors.detail.fields.createdAt', at: row.created_at },
+      { key: 'tenantVendors.detail.fields.updatedAt', at: row.updated_at },
+      { key: 'tenantVendors.detail.fields.approvedAt', at: row.approved_at },
+      ...(row.first_approved_at !== row.approved_at
+        ? [{ key: 'tenantVendors.detail.fields.firstApprovedAt', at: row.first_approved_at }]
+        : []),
+    ];
+    return events
+      .filter((event): event is { key: string; at: string } => !!event.at)
+      .sort(
+        (a, b) =>
+          new Date(normalizeBackendUtc(a.at)).getTime() -
+          new Date(normalizeBackendUtc(b.at)).getTime(),
+      );
+  });
   readonly relatedTabs = computed(() => {
     const row = this.tenantVendor();
     return row

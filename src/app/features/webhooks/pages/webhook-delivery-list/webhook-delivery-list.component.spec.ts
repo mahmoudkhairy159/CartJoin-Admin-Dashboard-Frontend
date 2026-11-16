@@ -140,13 +140,13 @@ describe('WebhookDeliveryListComponent', () => {
   });
 
   /** The tenant reference renders the shared name+ID treatment, linked. */
-  it('links the tenant with the name+ID treatment', async () => {
+  it('links the tenant with the readable name treatment', async () => {
     const host = await render();
     const cell = host.querySelector('td.mat-column-tenant_name')!;
 
     expect(cell.querySelector('a')?.getAttribute('href')).toBe('/tenants/4');
     expect(cell.textContent).toContain('Acme');
-    expect(cell.textContent).toContain('#4');
+    expect(cell.textContent).not.toContain('#4');
   });
 });
 

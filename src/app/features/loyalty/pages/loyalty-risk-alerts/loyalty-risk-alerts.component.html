@@ -1,4 +1,5 @@
 <app-entity-card
+  [subtitle]="'loyalty.riskAlerts.description' | translate"
   [title]="'loyalty.riskAlerts.heading' | translate"
   [count]="page()?.pagination.total ?? null"
 >
@@ -26,9 +27,24 @@
         {{ 'loyalty.allTenants' | translate }}
       </span>
     }
+    @for (value of quickStatuses; track value) {
+      <button
+        type="button"
+        class="app-list-quick-filter"
+        [attr.aria-pressed]="query().status === value"
+        (click)="toggleStatus(value)"
+      >
+        {{ statusLabels()[value] }}
+      </button>
+    }
+    <app-action-button
+      *appHasPermission="permissions.reconcile"
+      variant="secondary"
+      icon="ri-refresh-line"
+      routerLink="/loyalty/reconciliation"
+      >{{ 'loyalty.reconciliation.actions.run' | translate }}</app-action-button
+    >
   </div>
-
-  <p class="loyalty-alerts__description">{{ 'loyalty.riskAlerts.description' | translate }}</p>
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'loyalty.riskAlerts.loading' | translate" />
@@ -102,8 +118,22 @@
             />
           </ng-template>
 
+          <ng-template appDataTableCell="points" let-row
+            ><bdi dir="ltr" class="app-money"
+              >{{ pointLabel(evidencePoint(row, 'ledger_sum')) }} /
+              {{ pointLabel(evidencePoint(row, 'cached_balance')) }}</bdi
+            ></ng-template
+          >
+          <ng-template appDataTableCell="drift" let-row
+            ><bdi
+              dir="ltr"
+              class="app-money"
+              [class.loyalty-alerts__negative]="(evidencePoint(row, 'difference') ?? 0) < 0"
+              >{{ pointLabel(evidencePoint(row, 'difference'), true) }}</bdi
+            ></ng-template
+          >
           <ng-template appDataTableCell="created_at" let-row>
-            <bdi dir="auto">{{ dateTime(row.created_at) }}</bdi>
+            <app-relative-date [value]="row.created_at" />
           </ng-template>
 
           <!--
@@ -114,20 +144,16 @@
             <button
               type="button"
               class="dot-btn bg-transparent border-none"
-              [attr.aria-expanded]="isSelected(row)"
-              [attr.aria-label]="
-                'loyalty.riskAlerts.actions.toggleDetails'
-                  | translate: { reference: reference(row) }
-              "
-              (click)="toggleDetails(row)"
+              [matMenuTriggerFor]="alertMenu"
+              [attr.aria-label]="'actions.more' | translate"
             >
-              <i
-                class="loyalty-alerts__caret"
-                [class.ri-arrow-up-s-line]="isSelected(row)"
-                [class.ri-arrow-down-s-line]="!isSelected(row)"
-                aria-hidden="true"
-              ></i>
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
             </button>
+            <mat-menu #alertMenu="matMenu"
+              ><button mat-menu-item (click)="toggleDetails(row)">
+                {{ 'actions.viewDetails' | translate }}
+              </button></mat-menu
+            >
           </ng-template>
         </app-data-table>
 
@@ -291,6 +317,14 @@
           [title]="'loyalty.riskAlerts.empty.title' | translate"
           [description]="'loyalty.riskAlerts.empty.description' | translate"
         />
+        <div class="loyalty-alerts__empty-action">
+          <app-action-button
+            *appHasPermission="permissions.reconcile"
+            variant="secondary"
+            routerLink="/loyalty/reconciliation"
+            >{{ 'loyalty.reconciliation.actions.run' | translate }}</app-action-button
+          >
+        </div>
       }
     </div>
   }

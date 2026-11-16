@@ -51,6 +51,26 @@ describe('VendorPayoutAccountDialogComponent', () => {
     fixture.detectChanges();
   }
 
+  it('preselects the sole approved tenant without marking the field touched', async () => {
+    tenantsApi.listApprovedForVendorDropdown.mockReturnValue(
+      of({
+        items: [{ id: 11, name: 'Northstar' }],
+        pagination: { total: 1, per_page: 100, current_page: 1, last_page: 1, from: 1, to: 1 },
+      }),
+    );
+    await create();
+    expect(fixture.componentInstance.form.controls.tenant_id.value).toBe(11);
+    expect(fixture.componentInstance.form.controls.tenant_id.touched).toBe(false);
+  });
+
+  it('does not show Required before touch or submit', async () => {
+    await create();
+    expect(fixture.nativeElement.textContent).not.toContain('validation.required');
+    fixture.componentInstance.submit();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('validation.required');
+  });
+
   it('requires a tenant, a provider and a reference', async () => {
     await create();
 

@@ -258,7 +258,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
                   </span>
                   <button
                     mat-flat-button
-                    class="gray"
+                    class="gray action-button action-button--secondary"
                     type="button"
                     data-testid="import-validation-recheck"
                     (click)="recheckValidation()"
@@ -305,7 +305,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       <mat-dialog-actions align="end">
         <button
           mat-flat-button
-          class="gray"
+          class="gray action-button action-button--secondary"
           type="button"
           (click)="close()"
           [disabled]="importing()"
@@ -314,7 +314,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
         </button>
         <button
           mat-flat-button
-          class="gray"
+          class="gray action-button action-button--secondary"
           type="button"
           data-testid="import-validate"
           [disabled]="!canSubmit() || validationBusy()"
@@ -325,7 +325,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
         </button>
         <button
           mat-flat-button
-          class="tagus"
+          class="tagus action-button action-button--primary"
           type="button"
           data-testid="import-submit"
           [disabled]="!canSubmit() || importing()"

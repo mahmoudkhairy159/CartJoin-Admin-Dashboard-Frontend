@@ -107,6 +107,7 @@ const MOBILE_BREAKPOINT = 767;
                   @if (item.route) {
                     <a
                       class="sidebar-menu-link"
+                      [attr.title]="item.label | translate"
                       [routerLink]="item.route"
                       routerLinkActive="active"
                       [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
@@ -122,7 +123,7 @@ const MOBILE_BREAKPOINT = 767;
                       (opened)="setOpen(item, true)"
                       (closed)="setOpen(item, false)"
                     >
-                      <mat-expansion-panel-header>
+                      <mat-expansion-panel-header [attr.title]="item.label | translate">
                         <mat-panel-title>
                           <i [class]="item.icon" aria-hidden="true"></i>
                           <span class="title">{{ item.label | translate }}</span>
@@ -154,6 +155,7 @@ const MOBILE_BREAKPOINT = 767;
           @if (child.route) {
             <a
               class="sidemenu-link"
+              [attr.title]="child.label | translate"
               [routerLink]="child.route"
               routerLinkActive="active"
               [routerLinkActiveOptions]="{ exact: child.exact ?? false }"
@@ -169,7 +171,7 @@ const MOBILE_BREAKPOINT = 767;
                 (opened)="setOpen(child, true)"
                 (closed)="setOpen(child, false)"
               >
-                <mat-expansion-panel-header>
+                <mat-expansion-panel-header [attr.title]="child.label | translate">
                   <mat-panel-title>
                     <span class="title">{{ child.label | translate }}</span>
                   </mat-panel-title>
