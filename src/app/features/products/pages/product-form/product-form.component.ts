@@ -1,3 +1,6 @@
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { ImageDropzoneComponent } from '@shared/components/image-dropzone/image-dropzone.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -9,7 +12,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -61,10 +63,11 @@ const IDENTIFIER_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ImageDropzoneComponent,
+    ActionButtonComponent,
     AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
-    MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
@@ -104,12 +107,24 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   );
 
   /** Edit-mode label for the immutable owning tenant. */
-  readonly existingTenantLabel = signal<string | null>(null);
+  private readonly tenantLookup = inject(TenantLookup);
+  readonly existingTenantId = signal<number | null>(null);
+  readonly existingTenantName = signal<string | null>(null);
+  readonly existingTenantLabel = computed(() => {
+    const id = this.existingTenantId();
+    return this.existingTenantName() ?? (id ? (this.tenantLookup.nameFor(id) ?? `#${id}`) : null);
+  });
 
   private initialFormSnapshot = '';
 
   /** Cover image preview (object URL) + raw file. */
   readonly selectedImagePreview = signal<string | null>(null);
+  readonly currentImageUrl = signal<string | null>(null);
+  readonly coverPreviews = computed(() => {
+    const url = this.selectedImagePreview() ?? this.currentImageUrl();
+    return url ? [url] : [];
+  });
+  readonly galleryUrls = computed(() => this.galleryPreviews().map((entry) => entry.url));
   private selectedImageFile: File | null = null;
 
   /** Gallery additions queued for this save: `file -> preview URL`. */
@@ -125,9 +140,12 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   onImageSelected(input: HTMLInputElement): void {
     const file = input.files?.[0] ?? null;
     input.value = '';
-    if (!file) {
-      return;
-    }
+    this.selectCoverFiles(file ? [file] : []);
+  }
+
+  selectCoverFiles(files: readonly File[]): void {
+    const file = files[0];
+    if (!file) return;
     if (!this.acceptedMimes.includes(file.type) || file.size > this.maxImageBytes) {
       this.toast.error('products.form.errors.imageInvalid');
       return;
@@ -145,6 +163,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   onGallerySelected(input: HTMLInputElement): void {
     const files = Array.from(input.files ?? []);
     input.value = '';
+    this.selectGalleryFiles(files);
+  }
+
+  selectGalleryFiles(files: readonly File[]): void {
     for (const file of files) {
       if (this.galleryPreviews().length >= this.maxImages) {
         this.toast.error('products.form.errors.tooManyImages');
@@ -274,7 +296,9 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         weight_unit: WeightUnit.KG,
         categories: [],
       });
-      this.existingTenantLabel.set(null);
+      this.existingTenantName.set(null);
+      this.existingTenantId.set(null);
+      this.currentImageUrl.set(null);
       this.rememberCleanForm();
       this.status.set('ready');
       return;
@@ -382,6 +406,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   /** Binds from `translations`, never the active-locale projections. */
   private patch(record: Product): void {
+    this.currentImageUrl.set(record.image_url);
     this.form.reset({
       tenant_id: record.tenant_id,
       en: {
@@ -408,9 +433,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
           .map((category) => [category.id, category.name!]),
       ),
     );
-    this.existingTenantLabel.set(
-      record.tenant ? `${record.tenant.name} (${record.tenant.code})` : `#${record.tenant_id}`,
-    );
+    this.existingTenantId.set(record.tenant_id);
+    this.existingTenantName.set(record.tenant?.name ?? null);
     this.form.markAsPristine();
   }
 }

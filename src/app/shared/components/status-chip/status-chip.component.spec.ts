@@ -45,7 +45,7 @@ describe('StatusChipComponent', () => {
     expect(badgeLabel()).toBe('3');
   });
 
-  it('derives the boolean-ish triad: 1 success, 0 danger, everything else neutral', () => {
+  it('derives the boolean-ish triad: 1 success, 0 muted, everything else neutral', () => {
     fixture.componentRef.setInput('value', 1);
     fixture.detectChanges();
 
@@ -56,8 +56,8 @@ describe('StatusChipComponent', () => {
     fixture.componentRef.setInput('value', 0);
     fixture.detectChanges();
 
-    expect(host().classList).toContain('app-status-chip--danger');
-    expect(badge()?.classList).toContain('outOfStock');
+    expect(host().classList).toContain('app-status-chip--muted');
+    expect(badge()?.classList).not.toContain('outOfStock');
     expect(badge()?.classList).not.toContain('delivered');
 
     fixture.componentRef.setInput('value', 2);
@@ -103,6 +103,7 @@ describe('StatusChipComponent', () => {
   it('re-renders label and variant from changed signal inputs despite OnPush', () => {
     fixture.componentRef.setInput('value', 0);
     fixture.componentRef.setInput('labelMap', { 0: 'Blocked' });
+    fixture.componentRef.setInput('variant', 'danger');
     fixture.detectChanges();
 
     expect(badgeLabel()).toBe('Blocked');

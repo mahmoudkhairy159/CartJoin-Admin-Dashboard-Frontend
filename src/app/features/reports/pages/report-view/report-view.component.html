@@ -6,7 +6,7 @@
     defect commission-reports had). As body content the bar gets the full
     card width and one aligned row at every breakpoint.
   -->
-  <div class="report-view__toolbar">
+  <div class="app-report-filters report-view__toolbar">
     <!--
       Period control. Three values and no more: `ReportController::period()`
       aborts 422 on anything outside `daily|weekly|monthly`, so this is a
@@ -14,8 +14,8 @@
       Wrapped in a labelled group so it carries the same visual grammar as
       the From/To fields beside it.
     -->
-    <div class="report-view__period-group">
-      <span class="report-view__group-label" id="report-period-label">
+    <div class="tagus-form-group report-view__period-group">
+      <span class="app-field-label" id="report-period-label">
         {{ 'reports.filters.period' | translate }}
       </span>
       <div
@@ -41,11 +41,13 @@
 
     <app-date-field
       class="report-view__date"
+      appearance="fill"
       [formControl]="fromControl"
       [label]="'reports.filters.from' | translate"
     />
     <app-date-field
       class="report-view__date"
+      appearance="fill"
       [formControl]="toControl"
       [label]="'reports.filters.to' | translate"
     />
@@ -78,7 +80,7 @@
             }
             @case ('ready') {
               <app-action-button
-                variant="primary"
+                variant="secondary"
                 icon="ri-download-2-line"
                 testId="report-export-download"
                 [disabled]="downloading()"
@@ -157,6 +159,8 @@
       </span>
     }
   </div>
+
+  <p class="report-view__hint">{{ 'reports.index.snapshotNote' | translate }}</p>
 
   @switch (status()) {
     @case ('unknownType') {

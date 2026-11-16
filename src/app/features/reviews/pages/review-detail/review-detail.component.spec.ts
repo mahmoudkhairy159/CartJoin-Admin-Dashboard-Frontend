@@ -180,7 +180,7 @@ describe('ReviewDetailComponent', () => {
       );
       expect(host.querySelector('[data-testid="review-hidden-notice"]')).not.toBeNull();
       // Already hidden and there is no un-hide route, so no action is offered.
-      expect(host.querySelector('[data-testid="hide-review"]')).toBeNull();
+      expect(actionQuery('[data-testid="hide-review"]', host)).toBeNull();
     });
 
     it('marks a rejected review as the tenant outcome and still offers the hide', async () => {
@@ -194,15 +194,16 @@ describe('ReviewDetailComponent', () => {
         'reviews.statusActor.tenant',
       );
       expect(host.querySelector('[data-testid="review-hidden-notice"]')).toBeNull();
-      expect(host.querySelector('[data-testid="hide-review"]')).not.toBeNull();
+      expect(actionQuery('[data-testid="hide-review"]', host)).not.toBeNull();
     });
   });
 
   describe('the hide action', () => {
     it('goes through the destructive confirm dialog and updates the record', () => {
       (
-        (fixture.nativeElement as HTMLElement).querySelector(
+        actionQuery(
           'button[data-testid="hide-review"]',
+          fixture.nativeElement as HTMLElement,
         ) as HTMLButtonElement
       ).click();
 
@@ -232,8 +233,9 @@ describe('ReviewDetailComponent', () => {
       );
 
       (
-        (fixture.nativeElement as HTMLElement).querySelector(
+        actionQuery(
           'button[data-testid="hide-review"]',
+          fixture.nativeElement as HTMLElement,
         ) as HTMLButtonElement
       ).click();
 
@@ -251,8 +253,9 @@ describe('ReviewDetailComponent', () => {
       );
 
       (
-        (fixture.nativeElement as HTMLElement).querySelector(
+        actionQuery(
           'button[data-testid="hide-review"]',
+          fixture.nativeElement as HTMLElement,
         ) as HTMLButtonElement
       ).click();
 
@@ -354,4 +357,19 @@ function reviewRecord(): Review {
     created_at: '2026-08-30T10:04:11+00:00',
     updated_at: '2026-08-30T10:04:11+00:00',
   };
+}
+
+function actionQuery(selector: string, root: HTMLElement): Element | null {
+  const inline = root.querySelector(selector);
+  if (inline) return inline;
+  const trigger = root.querySelector<HTMLButtonElement>('.app-detail-header__overflow > button');
+  if (trigger?.getAttribute('aria-expanded') === 'false') {
+    trigger.click();
+    TestBed.tick();
+  }
+  return (
+    document
+      .getElementById(trigger?.getAttribute('aria-controls') ?? '')
+      ?.querySelector(selector) ?? null
+  );
 }

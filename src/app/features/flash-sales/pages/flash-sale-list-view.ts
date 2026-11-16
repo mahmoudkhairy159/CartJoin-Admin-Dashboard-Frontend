@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { FlashSaleStatus, FlashSaleStatusValues } from '@domain/enums/flash-sale-status';
 import { FlashSale } from '@domain/models/flash-sale.model';
@@ -21,11 +22,14 @@ const FLASH_SALE_STATUS_TRANSLATION_KEYS: Readonly<Record<FlashSaleStatus, strin
 export function flashSaleStatusLabels(
   i18n: I18nService,
 ): Readonly<Record<FlashSaleStatus, string>> {
-  return Object.fromEntries(
-    FlashSaleStatusValues.map((status) => [
-      status,
-      i18n.instant(FLASH_SALE_STATUS_TRANSLATION_KEYS[status]),
-    ]),
+  return withEnumColors(
+    FlashSaleStatus,
+    Object.fromEntries(
+      FlashSaleStatusValues.map((status) => [
+        status,
+        i18n.instant(FLASH_SALE_STATUS_TRANSLATION_KEYS[status]),
+      ]),
+    ),
   ) as Readonly<Record<FlashSaleStatus, string>>;
 }
 

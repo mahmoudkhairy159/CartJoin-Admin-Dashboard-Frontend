@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { NotificationTarget } from '@domain/enums/notification-target';
 import { NotificationType } from '@domain/enums/notification-type';
@@ -22,7 +23,7 @@ import { AdminNotification, NotificationStatus } from './models/notification.mod
 export function notificationTypeLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(NotificationType, {
     [NotificationType.CUSTOM]: i18n.instant('notifications.type.custom'),
     [NotificationType.CUSTOMER_CREATED]: i18n.instant('notifications.type.customerCreated'),
     [NotificationType.CUSTOMER_UPDATED]: i18n.instant('notifications.type.customerUpdated'),
@@ -35,7 +36,7 @@ export function notificationTypeLabels(
     [NotificationType.NEW_POLICY_UPDATE]: i18n.instant('notifications.type.newPolicyUpdate'),
     [NotificationType.SYSTEM_ANNOUNCEMENT]: i18n.instant('notifications.type.systemAnnouncement'),
     [NotificationType.SYSTEM_UPDATE]: i18n.instant('notifications.type.systemUpdate'),
-  };
+  });
 }
 
 export function notificationChannelLabels(
@@ -62,7 +63,7 @@ export function notificationStatusLabels(
 export function notificationTargetLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(NotificationTarget, {
     [NotificationTarget.ALL_CUSTOMERS]: i18n.instant('notifications.target.allCustomers'),
     [NotificationTarget.ALL_TENANT_ADMINS]: i18n.instant('notifications.target.allTenantAdmins'),
     [NotificationTarget.SPECIFIC_CUSTOMERS]: i18n.instant('notifications.target.specificCustomers'),
@@ -75,18 +76,18 @@ export function notificationTargetLabels(
     [NotificationTarget.SPECIFIC_VENDOR_ADMINS]: i18n.instant(
       'notifications.target.specificVendorAdmins',
     ),
-  };
+  });
 }
 
 export function notificationUserTypeLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(NotificationUserType, {
     [NotificationUserType.CUSTOMER]: i18n.instant('notifications.userType.customer'),
     [NotificationUserType.TENANT_ADMIN]: i18n.instant('notifications.userType.tenantAdmin'),
     [NotificationUserType.ADMIN]: i18n.instant('notifications.userType.admin'),
     [NotificationUserType.VENDOR_ADMIN]: i18n.instant('notifications.userType.vendorAdmin'),
-  };
+  });
 }
 
 /** `status-chip` polarity: sent is green, failed is rose, pending (queued) is amber. */

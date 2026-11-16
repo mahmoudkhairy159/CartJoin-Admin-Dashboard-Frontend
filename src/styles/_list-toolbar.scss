@@ -19,9 +19,9 @@
 .tagus-card-header-actions > .d-flex {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-start !important;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   width: 100%;
 }
@@ -42,7 +42,7 @@
 
 // Keep the card title top-aligned when the toolbar grows a chip row.
 .mat-mdc-card.tagus-card > .mat-mdc-card-header {
-  align-items: flex-start;
+  align-items: flex-start !important;
 }
 
 .mat-mdc-card.tagus-card > .mat-mdc-card-header > h5 {
@@ -57,13 +57,13 @@
 .badge.text-bg-light {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
+  gap: 8px;
+  padding: 4px 8px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusBadge);
   background-color: var(--appMutedSoftColor) !important;
   color: var(--appTextColor) !important;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
@@ -102,4 +102,25 @@
     width: 100%;
     justify-content: flex-end;
   }
+}
+
+// Scope markers occupy the same control lane as Filters/Search, on every list.
+.tagus-card-header-actions > .d-flex > .badge {
+  order: 0;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: 8px;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor) !important;
+  color: var(--appTextColor) !important;
+  font-family: var(--fontFamily);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: normal;
 }

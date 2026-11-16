@@ -1,3 +1,4 @@
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -45,7 +46,7 @@ const REPORT_ICONS: Readonly<Record<ReportType, string>> = {
   selector: 'app-report-index',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslatePipe, EntityCardComponent],
+  imports: [AlertComponent, RouterLink, TranslatePipe, EntityCardComponent],
   templateUrl: './report-index.component.html',
   styleUrl: './report-index.component.scss',
 })

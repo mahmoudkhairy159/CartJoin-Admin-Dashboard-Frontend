@@ -55,7 +55,7 @@ describe('ProductDetailComponent', () => {
     const overview = query('.entity-detail__overview');
     expect(overview).not.toBeNull();
     expect(overview?.querySelector('.entity-detail__media')).not.toBeNull();
-    expect(overview?.querySelectorAll('.entity-detail__fact').length).toBeGreaterThanOrEqual(6);
+    expect(overview?.querySelectorAll('.entity-detail__fact').length).toBe(5);
     expect(text()).toContain('DualSense Wireless Controller');
     expect(text()).toContain('Zumra Food');
     expect(text()).toContain('Sony');

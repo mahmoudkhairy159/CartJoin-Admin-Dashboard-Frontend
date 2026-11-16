@@ -963,22 +963,36 @@ body.dark-theme {
   }
 }
 
-// Tenant switcher: Material wraps item content; space that wrapper explicitly.
+// Header menus share the quiet raised surface in both directions and themes.
 .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   max-inline-size: min(360px, calc(100vw - 24px));
+  .tenant-scope-menu__search {
+    padding: 12px;
+    input {
+      block-size: 44px;
+      border-radius: var(--appRadiusControl);
+      background: var(--appControlSurfaceColor);
+      color: var(--appHeadingColor);
+      &:focus-visible {
+        outline: 2px solid var(--appFocusRingColor);
+        outline-offset: 2px;
+      }
+    }
+  }
   .tenant-scope-menu__body {
     max-block-size: min(320px, 55dvh);
     overflow-y: auto;
   }
   .tenant-scope-menu__row.mat-mdc-menu-item {
-    min-block-size: 40px;
+    min-height: 40px;
+    block-size: 40px;
     padding-inline: 12px;
     color: var(--appHeadingColor);
     .mat-mdc-menu-item-text {
       display: grid;
-      grid-template-columns: 24px minmax(0, 1fr) 18px;
+      grid-template-columns: 24px minmax(0, 1fr) 16px;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       inline-size: 100%;
     }
     &:hover,
@@ -993,6 +1007,8 @@ body.dark-theme {
   .tenant-scope-menu__avatar {
     inline-size: 24px;
     block-size: 24px;
+    background: var(--appMutedFillColor);
+    color: var(--appTextColor);
   }
   .tenant-scope-menu__avatar--all {
     background: transparent;
@@ -1002,7 +1018,7 @@ body.dark-theme {
     position: static;
     transform: none;
     margin: 0;
-    color: var(--appMutedTextColor);
+    color: var(--appTextColor);
     text-align: end;
   }
 }
@@ -1012,8 +1028,68 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
     color: var(--appHeadingColor);
     .tenant-scope-menu__check,
     .tenant-scope-menu__avatar--all {
-      color: var(--appMutedTextColor);
+      color: var(--appTextColor);
     }
+  }
+}
+.apps-launcher.mat-mdc-menu-panel {
+  min-inline-size: min(360px, calc(100vw - 24px));
+  max-inline-size: min(400px, calc(100vw - 24px));
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appElevatedSurfaceColor);
+  .mat-mdc-menu-content {
+    padding: 0;
+  }
+  .apps-launcher__search {
+    padding: 12px;
+    border-block-end: 1px solid var(--appBorderColor);
+  }
+  input {
+    inline-size: 100%;
+    block-size: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--appControlBorderColor);
+    border-radius: var(--appRadiusControl);
+    background: var(--appControlSurfaceColor);
+    color: var(--appHeadingColor);
+    font: inherit;
+  }
+  .apps-launcher__body {
+    max-block-size: min(480px, 60dvh);
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .apps-launcher__group {
+    margin: 12px 12px 4px;
+    font-size: 12px;
+    color: var(--appMutedTextColor);
+  }
+  .mat-mdc-menu-item {
+    min-block-size: 44px;
+    border-radius: 8px;
+    color: var(--appHeadingColor);
+  }
+  .mat-mdc-menu-item-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: normal;
+    font-size: 13px;
+  }
+  i {
+    flex: 0 0 20px;
+    font-size: 20px;
+    color: var(--appMutedTextColor);
+  }
+  a:hover i,
+  a:focus-visible i {
+    color: var(--heraBlueColor);
+  }
+  input:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--appFocusRingColor);
+    outline-offset: -2px;
   }
 }
 
@@ -1113,5 +1189,49 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   }
   &:hover:not(.mdc-list-item--disabled) {
     background: var(--appHoverSurfaceColor);
+  }
+}
+
+.detail-actions-menu.mat-mdc-menu-panel {
+  min-inline-size: 240px;
+  max-inline-size: min(360px, calc(100vw - 24px));
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appElevatedSurfaceColor);
+  .mat-mdc-menu-content {
+    padding: 8px;
+  }
+  .app-detail-header__overflow-body {
+    display: grid;
+    gap: 4px;
+  }
+  app-action-button {
+    display: flex;
+  }
+  .action-button.mat-mdc-button-base {
+    justify-content: flex-start;
+    inline-size: 100%;
+    min-block-size: 44px;
+    height: auto;
+    padding: 8px 12px !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--appHeadingColor) !important;
+    text-align: start;
+    white-space: normal;
+    font-family: var(--fontFamily);
+    font-weight: 400;
+    &:hover,
+    &:focus-visible {
+      background: var(--appHoverSurfaceColor) !important;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--appFocusRingColor);
+      outline-offset: -2px;
+    }
+    &.action-button--danger {
+      color: var(--appNegativeColor) !important;
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
 import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
 import { PaymentIntentStatus } from '@domain/enums/payment-intent-status';
@@ -16,7 +17,7 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * its page-internal files.
  */
 export function paymentStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(PaymentPaymentStatus, {
     [PaymentPaymentStatus.PENDING]: i18n.instant('payments.status.pending'),
     [PaymentPaymentStatus.AWAITING_CONFIRMATION]: i18n.instant(
       'payments.status.awaitingConfirmation',
@@ -26,7 +27,7 @@ export function paymentStatusLabels(i18n: I18nService): Readonly<Record<string |
     [PaymentPaymentStatus.FAILED]: i18n.instant('payments.status.failed'),
     [PaymentPaymentStatus.REFUNDED]: i18n.instant('payments.status.refunded'),
     [PaymentPaymentStatus.PARTIAL_REFUND]: i18n.instant('payments.status.partialRefund'),
-  };
+  });
 }
 
 /**
@@ -37,14 +38,14 @@ export function paymentStatusLabels(i18n: I18nService): Readonly<Record<string |
 export function paymentIntentStatusLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(PaymentIntentStatus, {
     [PaymentIntentStatus.PENDING]: i18n.instant('payments.intentStatus.pending'),
     [PaymentIntentStatus.REQUIRES_ACTION]: i18n.instant('payments.intentStatus.requiresAction'),
     [PaymentIntentStatus.PROCESSING]: i18n.instant('payments.intentStatus.processing'),
     [PaymentIntentStatus.SUCCEEDED]: i18n.instant('payments.intentStatus.succeeded'),
     [PaymentIntentStatus.FAILED]: i18n.instant('payments.intentStatus.failed'),
     [PaymentIntentStatus.CANCELLED]: i18n.instant('payments.intentStatus.cancelled'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */
@@ -70,12 +71,12 @@ export function paymentIntentStatusVariant(status: string | null | undefined): S
 export function paymentProviderLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(PaymentGatewayProvider, {
     [PaymentGatewayProvider.COD]: i18n.instant('payments.provider.cod'),
     [PaymentGatewayProvider.BANK_TRANSFER]: i18n.instant('payments.provider.bankTransfer'),
     [PaymentGatewayProvider.PAYMOB]: i18n.instant('payments.provider.paymob'),
     [PaymentGatewayProvider.SYSTEM_CREDIT]: i18n.instant('payments.provider.systemCredit'),
-  };
+  });
 }
 
 /**

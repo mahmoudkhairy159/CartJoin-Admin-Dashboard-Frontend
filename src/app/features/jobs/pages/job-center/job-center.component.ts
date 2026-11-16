@@ -1,3 +1,4 @@
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,6 +57,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     TranslatePipe,
     ActionButtonComponent,
     EmptyStateComponent,

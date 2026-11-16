@@ -107,29 +107,27 @@ describe('TenantAdminDetailComponent', () => {
     fixture = TestBed.createComponent(TenantAdminDetailComponent);
     fixture.detectChanges();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="restore-tenant-admin-3"]'),
+      actionQuery('[data-testid="restore-tenant-admin-3"]', fixture.nativeElement),
     ).not.toBeNull();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="deactivate-tenant-admin-3"]'),
+      actionQuery('[data-testid="deactivate-tenant-admin-3"]', fixture.nativeElement),
     ).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="delete-tenant-admin-3"]')).toBeNull();
+    expect(actionQuery('[data-testid="delete-tenant-admin-3"]', fixture.nativeElement)).toBeNull();
 
     fixture.destroy();
     grants = new Set(['tenant-admins.show', 'tenant-admins.destroy']);
     adminsApi.show.mockReturnValueOnce(of(admin({ deleted_by_user_at: null, is_active: 1 })));
     fixture = TestBed.createComponent(TenantAdminDetailComponent);
     fixture.detectChanges();
+    expect(actionQuery('[data-testid="restore-tenant-admin-3"]', fixture.nativeElement)).toBeNull();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="restore-tenant-admin-3"]'),
-    ).toBeNull();
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="deactivate-tenant-admin-3"]'),
+      actionQuery('[data-testid="deactivate-tenant-admin-3"]', fixture.nativeElement),
     ).not.toBeNull();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="activate-tenant-admin-3"]'),
+      actionQuery('[data-testid="activate-tenant-admin-3"]', fixture.nativeElement),
     ).toBeNull();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="delete-tenant-admin-3"]'),
+      actionQuery('[data-testid="delete-tenant-admin-3"]', fixture.nativeElement),
     ).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="edit-tenant-admin-3"]')).toBeNull();
 
@@ -138,14 +136,12 @@ describe('TenantAdminDetailComponent', () => {
     fixture = TestBed.createComponent(TenantAdminDetailComponent);
     fixture.detectChanges();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="activate-tenant-admin-3"]'),
+      actionQuery('[data-testid="activate-tenant-admin-3"]', fixture.nativeElement),
     ).not.toBeNull();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="deactivate-tenant-admin-3"]'),
+      actionQuery('[data-testid="deactivate-tenant-admin-3"]', fixture.nativeElement),
     ).toBeNull();
-    expect(
-      fixture.nativeElement.querySelector('[data-testid="restore-tenant-admin-3"]'),
-    ).toBeNull();
+    expect(actionQuery('[data-testid="restore-tenant-admin-3"]', fixture.nativeElement)).toBeNull();
   });
 
   it('keeps the loaded administrator content mounted while a refresh is pending', () => {
@@ -318,4 +314,19 @@ export function admin(overrides: Partial<TenantAdmin> = {}): TenantAdmin {
     updated_by: { id: 2, name: 'Platform Editor', type: 'admin' },
     ...overrides,
   };
+}
+
+function actionQuery(selector: string, root: HTMLElement): Element | null {
+  const inline = root.querySelector(selector);
+  if (inline) return inline;
+  const trigger = root.querySelector<HTMLButtonElement>('.app-detail-header__overflow > button');
+  if (trigger?.getAttribute('aria-expanded') === 'false') {
+    trigger.click();
+    TestBed.tick();
+  }
+  return (
+    document
+      .getElementById(trigger?.getAttribute('aria-controls') ?? '')
+      ?.querySelector(selector) ?? null
+  );
 }

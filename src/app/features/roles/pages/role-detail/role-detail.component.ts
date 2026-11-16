@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
@@ -155,10 +156,10 @@ export class RoleDetailComponent {
 
   readonly permissionTypeLabels = computed<Readonly<Record<RolePermissionType, string>>>(() => {
     this.i18n.catalogueVersion();
-    return {
+    return withEnumColors(RolePermissionType, {
       [RolePermissionType.ALL]: this.i18n.instant('roles.permissionType.all'),
       [RolePermissionType.CUSTOM]: this.i18n.instant('roles.permissionType.custom'),
-    };
+    });
   });
   readonly permissionLabelMap = computed<Readonly<Record<string, string>>>(() => {
     const labels = toPermissionLabelMap(this.permissionGroups());

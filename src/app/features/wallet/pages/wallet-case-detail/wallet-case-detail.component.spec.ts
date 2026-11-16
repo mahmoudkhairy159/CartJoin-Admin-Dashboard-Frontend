@@ -171,8 +171,8 @@ describe('WalletCaseDetailComponent', () => {
     await configure(of(caseRow()));
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelector('[data-testid="wallet-case-raw"]')).not.toBeNull();
-    expect(host.querySelector('[data-testid="wallet-case-evidence"]')).not.toBeNull();
+    expect(actionQuery('[data-testid="wallet-case-raw"]', host)).not.toBeNull();
+    expect(actionQuery('[data-testid="wallet-case-evidence"]', host)).not.toBeNull();
   });
 
   /**
@@ -283,16 +283,16 @@ describe('WalletCaseDetailComponent', () => {
     ]);
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelector('[data-testid="wallet-case-freeze"]')).not.toBeNull();
-    expect(host.querySelector('[data-testid="wallet-case-unfreeze"]')).toBeNull();
+    expect(actionQuery('[data-testid="wallet-case-freeze"]', host)).not.toBeNull();
+    expect(actionQuery('[data-testid="wallet-case-unfreeze"]', host)).toBeNull();
   });
 
   it('hides both compliance actions from a read-only operator', async () => {
     await configure(of(caseRow()), CASE_UUID, ['wallet.reconciliation.show']);
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelector('[data-testid="wallet-case-freeze"]')).toBeNull();
-    expect(host.querySelector('[data-testid="wallet-case-unfreeze"]')).toBeNull();
+    expect(actionQuery('[data-testid="wallet-case-freeze"]', host)).toBeNull();
+    expect(actionQuery('[data-testid="wallet-case-unfreeze"]', host)).toBeNull();
   });
 
   it('navigates back to the queue, not to a wallet root', async () => {
@@ -334,4 +334,19 @@ function dropdown(): Paginated<DropdownOption> {
     items: [],
     pagination: { total: 0, per_page: 100, current_page: 1, last_page: 1, from: null, to: null },
   };
+}
+
+function actionQuery(selector: string, root: HTMLElement): Element | null {
+  const inline = root.querySelector(selector);
+  if (inline) return inline;
+  const trigger = root.querySelector<HTMLButtonElement>('.app-detail-header__overflow > button');
+  if (trigger?.getAttribute('aria-expanded') === 'false') {
+    trigger.click();
+    TestBed.tick();
+  }
+  return (
+    document
+      .getElementById(trigger?.getAttribute('aria-controls') ?? '')
+      ?.querySelector(selector) ?? null
+  );
 }

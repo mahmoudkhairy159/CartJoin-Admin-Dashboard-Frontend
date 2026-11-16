@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { ReturnItemCondition } from '@domain/enums/return-item-condition';
 import { ReturnRefundMethod } from '@domain/enums/return-refund-method';
 import { ReturnStatus } from '@domain/enums/return-status';
@@ -14,7 +15,7 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * `refund-display.util.ts` pattern.
  */
 export function returnStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ReturnStatus, {
     [ReturnStatus.PENDING]: i18n.instant('returns.status.pending'),
     [ReturnStatus.APPROVED]: i18n.instant('returns.status.approved'),
     [ReturnStatus.REJECTED]: i18n.instant('returns.status.rejected'),
@@ -22,37 +23,37 @@ export function returnStatusLabels(i18n: I18nService): Readonly<Record<string | 
     [ReturnStatus.RESTOCKED]: i18n.instant('returns.status.restocked'),
     [ReturnStatus.REFUNDED]: i18n.instant('returns.status.refunded'),
     [ReturnStatus.EXCHANGED]: i18n.instant('returns.status.exchanged'),
-  };
+  });
 }
 
 export function returnRefundMethodLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ReturnRefundMethod, {
     [ReturnRefundMethod.ORIGINAL_PAYMENT]: i18n.instant('returns.refundMethod.originalPayment'),
     [ReturnRefundMethod.STORE_CREDIT]: i18n.instant('returns.refundMethod.storeCredit'),
     [ReturnRefundMethod.EXCHANGE]: i18n.instant('returns.refundMethod.exchange'),
-  };
+  });
 }
 
 export function returnItemConditionLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ReturnItemCondition, {
     [ReturnItemCondition.NEW]: i18n.instant('returns.condition.new'),
     [ReturnItemCondition.GOOD]: i18n.instant('returns.condition.good'),
     [ReturnItemCondition.DAMAGED]: i18n.instant('returns.condition.damaged'),
     [ReturnItemCondition.UNUSABLE]: i18n.instant('returns.condition.unusable'),
-  };
+  });
 }
 
 export function vendorReturnRecommendationLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(VendorReturnRecommendation, {
     [VendorReturnRecommendation.APPROVE]: i18n.instant('returns.vendorRecommendation.approve'),
     [VendorReturnRecommendation.REJECT]: i18n.instant('returns.vendorRecommendation.reject'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

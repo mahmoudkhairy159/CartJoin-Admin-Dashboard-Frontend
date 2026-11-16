@@ -96,10 +96,14 @@
         the admin ACL has exactly `reviews.show` and `reviews.reject`, so there
         is no route that could put this review back.
       -->
-      <div class="review-detail__notice" role="status" data-testid="review-hidden-notice">
-        <i class="ri-eye-off-line" aria-hidden="true"></i>
+      <app-alert
+        tone="warning"
+        class="review-detail__notice"
+        role="status"
+        data-testid="review-hidden-notice"
+      >
         <span>{{ 'reviews.detail.hiddenNotice' | translate }}</span>
-      </div>
+      </app-alert>
     }
 
     <app-detail-tabs [tabs]="tabs()" testId="review-detail-tabs">

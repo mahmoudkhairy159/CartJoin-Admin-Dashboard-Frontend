@@ -295,10 +295,11 @@
                           <dt>{{ 'shipments.columns.shippingMethod' | translate }}</dt>
                           <dd>
                             <bdi dir="auto">{{ method.name }}</bdi>
-                            @if (methodTypeLabel(current); as typeLabel) {
-                              <span class="badge text-bg-light shipment-detail__method-type">
-                                {{ typeLabel }}
-                              </span>
+                            @if (methodTypeLabel(current)) {
+                              <app-status-chip
+                                [value]="method.type"
+                                [labelMap]="methodTypeLabels()"
+                              />
                             }
                           </dd>
                         </div>

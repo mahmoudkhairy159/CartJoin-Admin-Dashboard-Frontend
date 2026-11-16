@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
@@ -101,12 +102,12 @@ export class VendorRoleDetailComponent {
 
   readonly permissionTypeLabels = computed<Readonly<Record<number, string>>>(() => {
     this.i18n.catalogueVersion();
-    return {
+    return withEnumColors(VendorRolePermissionType, {
       [VendorRolePermissionType.ALL]: this.i18n.instant('vendorRoles.form.permissionType.all'),
       [VendorRolePermissionType.CUSTOM]: this.i18n.instant(
         'vendorRoles.form.permissionType.custom',
       ),
-    };
+    });
   });
 
   constructor() {

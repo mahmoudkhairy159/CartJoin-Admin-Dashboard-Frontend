@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { BannerPlacement, BannerPlacementValues } from '@domain/enums/banner-placement';
 import { Banner } from '@domain/models/banner.model';
@@ -29,11 +30,14 @@ export function bannerStatusLabels(i18n: I18nService): Record<0 | 1, string> {
 
 /** Localized chips from generated enum values; generated fallback labels stay untouched. */
 export function bannerPlacementLabels(i18n: I18nService): Record<BannerPlacement, string> {
-  return Object.fromEntries(
-    BannerPlacementValues.map((placement) => [
-      placement,
-      i18n.instant(BANNER_PLACEMENT_TRANSLATION_KEYS[placement]),
-    ]),
+  return withEnumColors(
+    BannerPlacement,
+    Object.fromEntries(
+      BannerPlacementValues.map((placement) => [
+        placement,
+        i18n.instant(BANNER_PLACEMENT_TRANSLATION_KEYS[placement]),
+      ]),
+    ),
   ) as Record<BannerPlacement, string>;
 }
 

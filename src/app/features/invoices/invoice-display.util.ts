@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { InvoiceSeries } from '@domain/enums/invoice-series';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
@@ -15,7 +16,7 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * files (mirrors `refunds/refund-display.util.ts`).
  */
 export function invoiceStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(InvoiceStatus, {
     [InvoiceStatus.DRAFT]: i18n.instant('invoices.status.draft'),
     [InvoiceStatus.ISSUED]: i18n.instant('invoices.status.issued'),
     [InvoiceStatus.PAID]: i18n.instant('invoices.status.paid'),
@@ -23,15 +24,15 @@ export function invoiceStatusLabels(i18n: I18nService): Readonly<Record<string |
     [InvoiceStatus.CANCELLED]: i18n.instant('invoices.status.cancelled'),
     [InvoiceStatus.CREDITED]: i18n.instant('invoices.status.credited'),
     [InvoiceStatus.PARTIALLY_CREDITED]: i18n.instant('invoices.status.partiallyCredited'),
-  };
+  });
 }
 
 export function invoiceSeriesLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(InvoiceSeries, {
     [InvoiceSeries.STANDARD]: i18n.instant('invoices.series.standard'),
     [InvoiceSeries.CREDIT_NOTE]: i18n.instant('invoices.series.creditNote'),
     [InvoiceSeries.PROFORMA]: i18n.instant('invoices.series.proforma'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

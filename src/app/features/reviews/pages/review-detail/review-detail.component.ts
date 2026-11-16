@@ -1,3 +1,4 @@
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
@@ -82,6 +83,7 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     RelativeDateComponent,
     DetailSectionComponent,
     TechnicalDetailsComponent,

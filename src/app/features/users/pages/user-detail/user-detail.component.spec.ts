@@ -105,9 +105,9 @@ describe('UserDetailComponent', () => {
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
     expect(
-      fixture.nativeElement.querySelector('[data-testid="toggle-user-active-4"]'),
+      actionQuery('[data-testid="toggle-user-active-4"]', fixture.nativeElement),
     ).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="delete-user-4"]')).not.toBeNull();
+    expect(actionQuery('[data-testid="delete-user-4"]', fixture.nativeElement)).not.toBeNull();
 
     fixture.componentInstance.confirmToggleActive(fixture.componentInstance.user()!);
     expect(usersApi.toggleActive).toHaveBeenCalledWith(4);
@@ -116,22 +116,22 @@ describe('UserDetailComponent', () => {
     grants = new Set(['users.show']);
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[data-testid="toggle-user-active-4"]')).toBeNull();
+    expect(actionQuery('[data-testid="toggle-user-active-4"]', fixture.nativeElement)).toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="edit-user-4"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="delete-user-4"]')).toBeNull();
+    expect(actionQuery('[data-testid="delete-user-4"]', fixture.nativeElement)).toBeNull();
   });
 
   it('offers restore only while the account carries a self-delete marker', () => {
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[data-testid="restore-user-4"]')).toBeNull();
+    expect(actionQuery('[data-testid="restore-user-4"]', fixture.nativeElement)).toBeNull();
 
     usersApi.show.mockReturnValueOnce(
       of({ ...user(), deleted_by_user_at: '2026-08-20T00:00:00Z' }),
     );
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[data-testid="restore-user-4"]')).not.toBeNull();
+    expect(actionQuery('[data-testid="restore-user-4"]', fixture.nativeElement)).not.toBeNull();
     expect(text()).toContain('users.status.selfDeleted');
   });
 
@@ -235,4 +235,19 @@ function user(overrides: Partial<User> = {}): User {
     },
     ...overrides,
   };
+}
+
+function actionQuery(selector: string, root: HTMLElement): Element | null {
+  const inline = root.querySelector(selector);
+  if (inline) return inline;
+  const trigger = root.querySelector<HTMLButtonElement>('.app-detail-header__overflow > button');
+  if (trigger?.getAttribute('aria-expanded') === 'false') {
+    trigger.click();
+    TestBed.tick();
+  }
+  return (
+    document
+      .getElementById(trigger?.getAttribute('aria-controls') ?? '')
+      ?.querySelector(selector) ?? null
+  );
 }

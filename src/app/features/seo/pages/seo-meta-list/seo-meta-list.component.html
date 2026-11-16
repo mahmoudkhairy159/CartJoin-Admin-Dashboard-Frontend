@@ -55,7 +55,13 @@
           </ng-template>
 
           <ng-template appDataTableCell="entity_type" let-row>
-            <app-status-chip [value]="entityTypeLabel(row)" variant="muted" [outline]="true" />
+            <app-status-chip
+              [value]="row.entity_type ?? ''"
+              [labelMap]="entityTypeLabels()"
+              [displayLabel]="entityTypeLabel(row)"
+              variant="muted"
+              [outline]="true"
+            />
           </ng-template>
 
           <!--

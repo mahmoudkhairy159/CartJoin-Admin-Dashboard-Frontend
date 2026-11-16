@@ -457,7 +457,7 @@ const TENANT_FILTER_KEY = 'tenantId';
       flex: 1 1 240px;
       max-width: 480px;
       min-width: 0;
-      column-gap: 10px;
+      column-gap: 8px;
       row-gap: 8px;
     }
 
@@ -472,9 +472,9 @@ const TENANT_FILTER_KEY = 'tenantId';
     .filter-bar__pill {
       display: inline-flex;
       align-items: center;
-      column-gap: 6px;
+      column-gap: 8px;
       height: var(--appTouchTarget);
-      padding-inline: 14px;
+      padding-inline: 12px;
       background-color: var(--appControlSurfaceColor);
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
@@ -877,10 +877,6 @@ const TENANT_FILTER_KEY = 'tenantId';
       .filter-bar__pill {
         flex: 1 1 auto;
         justify-content: center;
-      }
-
-      .filter-bar__pill-label {
-        display: none;
       }
 
       .filter-bar__search {

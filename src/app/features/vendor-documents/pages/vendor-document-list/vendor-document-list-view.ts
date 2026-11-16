@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { VendorDocumentStatus } from '@domain/enums/vendor-document-status';
 import { VendorDocumentType } from '@domain/enums/vendor-document-type';
@@ -6,21 +7,21 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 
 export function vendorDocumentTypeLabels(i18n: I18nService): Readonly<Record<number, string>> {
-  return {
+  return withEnumColors(VendorDocumentType, {
     [VendorDocumentType.TRADE_LICENSE]: i18n.instant('vendorDocuments.types.tradeLicense'),
     [VendorDocumentType.TAX_CERTIFICATE]: i18n.instant('vendorDocuments.types.taxCertificate'),
     [VendorDocumentType.BANK_STATEMENT]: i18n.instant('vendorDocuments.types.bankStatement'),
     [VendorDocumentType.IDENTITY_DOCUMENT]: i18n.instant('vendorDocuments.types.identityDocument'),
     [VendorDocumentType.OTHER]: i18n.instant('vendorDocuments.types.other'),
-  };
+  });
 }
 
 export function vendorDocumentStatusLabels(i18n: I18nService): Readonly<Record<number, string>> {
-  return {
+  return withEnumColors(VendorDocumentStatus, {
     [VendorDocumentStatus.PENDING]: i18n.instant('vendorDocuments.status.pending'),
     [VendorDocumentStatus.APPROVED]: i18n.instant('vendorDocuments.status.approved'),
     [VendorDocumentStatus.REJECTED]: i18n.instant('vendorDocuments.status.rejected'),
-  };
+  });
 }
 
 /**

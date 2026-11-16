@@ -20,9 +20,8 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
  * transient feedback; this component is for messages the operator needs to
  * keep reading.
  *
- * Rendered as Tagus's `.alert` with the leading-edge rule the auth screens
- * already use, so a message annotates the surface it sits on instead of
- * outweighing it. Tone picks the icon, the status tokens and the live-region
+ * A raised neutral surface with a hairline border. Tone picks only the icon
+ * color and the live-region
  * role: `alert` (assertive) for danger, `status` (polite) otherwise. A danger
  * alert takes focus when it appears, because it substitutes for the field the
  * operator just submitted from.
@@ -74,12 +73,14 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
     .app-alert {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 12px;
       margin-block-end: 20px;
-      padding: 12px 15px;
-      border-radius: var(--appRadiusControl);
-      border-inline-start: 3px solid transparent;
-      font-size: 13.5px;
+      padding: 12px 16px;
+      border-radius: var(--appRadiusCard);
+      border: 1px solid var(--appBorderColor);
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appTextColor);
+      font-size: 14px;
       line-height: 1.55;
     }
 
@@ -90,7 +91,7 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
 
     .app-alert__icon {
       flex-shrink: 0;
-      font-size: 17px;
+      font-size: 16px;
       line-height: 1.35;
     }
 
@@ -114,8 +115,8 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
       display: inline-grid;
       place-items: center;
       flex-shrink: 0;
-      width: 26px;
-      height: 26px;
+      width: 44px;
+      height: 44px;
       margin-block: -3px;
       padding: 0;
       border: 0;
@@ -132,33 +133,17 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
       background-color: color-mix(in srgb, var(--appShadowBaseColor) 6%, transparent);
     }
 
-    .app-alert--danger {
-      border-inline-start-color: var(--appNegativeColor);
-      background-color: var(--appNegativeSoftColor);
+    .app-alert--danger .app-alert__icon {
       color: var(--appNegativeColor);
     }
-
-    .app-alert--success {
-      border-inline-start-color: var(--appPositiveColor);
-      background-color: var(--appPositiveSoftColor);
+    .app-alert--success .app-alert__icon {
       color: var(--appPositiveColor);
     }
-
-    .app-alert--warning {
-      border-inline-start-color: var(--appWarningColor);
-      background-color: var(--appWarningSoftColor);
+    .app-alert--warning .app-alert__icon {
       color: var(--appWarningColor);
     }
-
-    .app-alert--info {
-      border-inline-start-color: var(--heraBlueColor);
-      background-color: var(--appNeutralSoftColor);
-      color: var(--appTextColor);
-    }
-
-    .app-alert--info .app-alert__icon,
-    .app-alert--info .app-alert__title {
-      color: var(--heraBlueColor);
+    .app-alert--info .app-alert__icon {
+      color: var(--appInfoColor);
     }
   `,
 })

@@ -56,25 +56,9 @@
 }
 
 .storefront-settings__validation,
-.storefront-settings__hint {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-block-end: 0;
-  font-size: 13px;
-}
-
 .storefront-settings__validation {
   margin-block-start: 8px;
   color: var(--dangerColor);
-}
-
-.storefront-settings__hint {
-  padding: 10px 14px;
-  border-inline-start: 3px solid var(--heraBlueColor);
-  border-radius: var(--appRadiusControl);
-  background: var(--appPrimarySoftColor);
-  color: var(--paragraphColor);
 }
 
 .storefront-settings__body {

@@ -113,7 +113,7 @@ export interface TranslatableInputField {
 
     .translatable-input__tabs ::ng-deep .mat-mdc-tab {
       min-width: auto;
-      padding: 0 18px;
+      padding: 0 16px;
     }
 
     .translatable-input__tabs ::ng-deep .mdc-tab__text-label {
@@ -133,12 +133,12 @@ export interface TranslatableInputField {
     .translatable-input__tab-label {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
     .translatable-input__tab-flag {
       color: var(--dangerColor);
-      font-size: 15px;
+      font-size: 16px;
       line-height: 1;
     }
 
@@ -146,13 +146,13 @@ export interface TranslatableInputField {
        float loose among the plain form rows beside it. */
     .translatable-input__panel {
       display: grid;
-      gap: 20px;
-      padding: 20px;
+      gap: 16px;
+      padding: 16px;
       border: 1px solid var(--appBorderColor);
       border-block-start: 0;
       border-end-start-radius: 8px;
       border-end-end-radius: 8px;
-      background-color: var(--appMutedSurfaceColor);
+      background-color: var(--appSurfaceColor);
     }
 
     .translatable-input__panel mat-form-field {
@@ -160,7 +160,7 @@ export interface TranslatableInputField {
     }
 
     :host-context(body.dark-theme) .translatable-input__panel {
-      background-color: var(--appElevatedSurfaceColor);
+      background-color: var(--appSurfaceColor);
       border-color: var(--appBorderColor);
     }
 

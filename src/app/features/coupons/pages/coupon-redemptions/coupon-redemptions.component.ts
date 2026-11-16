@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -171,11 +172,13 @@ export class CouponRedemptionsComponent implements OnInit {
     return this.list.isFiltered;
   }
 
-  readonly statusLabels = translatedComputed(() => ({
-    [CouponRedemptionStatus.PENDING]: this.i18n.instant('coupons.redemptions.status.pending'),
-    [CouponRedemptionStatus.CONFIRMED]: this.i18n.instant('coupons.redemptions.status.confirmed'),
-    [CouponRedemptionStatus.RELEASED]: this.i18n.instant('coupons.redemptions.status.released'),
-  }));
+  readonly statusLabels = translatedComputed(() =>
+    withEnumColors(CouponRedemptionStatus, {
+      [CouponRedemptionStatus.PENDING]: this.i18n.instant('coupons.redemptions.status.pending'),
+      [CouponRedemptionStatus.CONFIRMED]: this.i18n.instant('coupons.redemptions.status.confirmed'),
+      [CouponRedemptionStatus.RELEASED]: this.i18n.instant('coupons.redemptions.status.released'),
+    }),
+  );
 
   /** String-backed enum, so the chip cannot derive a tone: pending amber, confirmed green, released gray. */
   statusVariant(status: CouponRedemption['status'] | null | undefined): StatusChipVariant {

@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { PayoutStatus, isPayoutStatus } from '@domain/enums/payout-status';
 import { SettlementStatus, isSettlementStatus } from '@domain/enums/settlement-status';
@@ -23,7 +24,7 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
 export function settlementStatusLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(SettlementStatus, {
     [SettlementStatus.GENERATING]: i18n.instant('settlements.status.generating'),
     [SettlementStatus.CLOSED]: i18n.instant('settlements.status.closed'),
     [SettlementStatus.APPROVED]: i18n.instant('settlements.status.approved'),
@@ -31,18 +32,18 @@ export function settlementStatusLabels(
     [SettlementStatus.PAID]: i18n.instant('settlements.status.paid'),
     [SettlementStatus.DISPUTED]: i18n.instant('settlements.status.disputed'),
     [SettlementStatus.FAILED]: i18n.instant('settlements.status.failed'),
-  };
+  });
 }
 
 export function payoutStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(PayoutStatus, {
     [PayoutStatus.PENDING]: i18n.instant('payouts.status.pending'),
     [PayoutStatus.PROCESSING]: i18n.instant('payouts.status.processing'),
     [PayoutStatus.HELD]: i18n.instant('payouts.status.held'),
     [PayoutStatus.PAID]: i18n.instant('payouts.status.paid'),
     [PayoutStatus.FAILED]: i18n.instant('payouts.status.failed'),
     [PayoutStatus.CANCELLED]: i18n.instant('payouts.status.cancelled'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

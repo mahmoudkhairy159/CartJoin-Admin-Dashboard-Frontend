@@ -1,3 +1,4 @@
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -92,7 +93,13 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreateMode() ? 'faqs.form.createTitle' : 'faqs.form.editTitle',
   );
   readonly categoryEditable = computed(() => this.isCreateMode());
-  readonly existingTenantLabel = signal<string | null>(null);
+  private readonly tenantLookup = inject(TenantLookup);
+  readonly existingTenantId = signal<number | null>(null);
+  readonly existingTenantName = signal<string | null>(null);
+  readonly existingTenantLabel = computed(() => {
+    const id = this.existingTenantId();
+    return this.existingTenantName() ?? (id ? (this.tenantLookup.nameFor(id) ?? `#${id}`) : null);
+  });
   readonly existingCategoryLabel = signal<string | null>(null);
 
   readonly tenantSource = (query: { search?: string; per_page?: number }) =>
@@ -176,7 +183,8 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
         sort_order: null,
         is_active: true,
       });
-      this.existingTenantLabel.set(null);
+      this.existingTenantName.set(null);
+      this.existingTenantId.set(null);
       this.existingCategoryLabel.set(null);
       this.form.markAsPristine();
       this.status.set('ready');
@@ -271,7 +279,8 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
       is_active: record.is_active === 1,
     });
 
-    this.existingTenantLabel.set(`#${record.tenant_id}`);
+    this.existingTenantId.set(record.tenant_id);
+    this.existingTenantName.set(record.tenant_name ?? null);
     this.existingCategoryLabel.set(record.faq_category?.name ?? null);
     this.form.markAsPristine();
   }

@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { CouponType } from '@domain/enums/coupon-type';
 import { Coupon } from '@domain/models/coupon.model';
@@ -12,11 +13,11 @@ import {
 
 /** Generated-enum chip maps — never the server `_label` fields. */
 export function couponTypeLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(CouponType, {
     [CouponType.PERCENTAGE]: i18n.instant('coupons.type.percentage'),
     [CouponType.FIXED]: i18n.instant('coupons.type.fixed'),
     [CouponType.FREE_SHIPPING]: i18n.instant('coupons.type.freeShipping'),
-  };
+  });
 }
 
 export function couponStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {

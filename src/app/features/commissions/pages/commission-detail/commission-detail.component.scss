@@ -4,18 +4,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
-.commission-detail__settled {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-block-end: 20px;
-  padding: 12px 15px;
-  border-radius: 8px;
-  border-inline-start: 3px solid var(--successColor);
-  background-color: color-mix(in srgb, var(--successColor) 8%, transparent);
-  color: var(--paragraphColor);
-}
-
 .commission-detail__rate-kind {
   margin-inline-start: 8px;
   color: var(--paragraphColor);

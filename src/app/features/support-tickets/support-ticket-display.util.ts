@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { SupportTicketPriority } from '@domain/enums/support-ticket-priority';
 import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
@@ -21,23 +22,23 @@ import { MorphActorKind, morphActorKind } from '@shared/utils/morph-actor';
 export function supportTicketStatusLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(SupportTicketStatus, {
     [SupportTicketStatus.SUBMITTED]: i18n.instant('supportTickets.status.submitted'),
     [SupportTicketStatus.REVIEWING]: i18n.instant('supportTickets.status.reviewing'),
     [SupportTicketStatus.RESOLVED]: i18n.instant('supportTickets.status.resolved'),
     [SupportTicketStatus.REJECTED]: i18n.instant('supportTickets.status.rejected'),
-  };
+  });
 }
 
 export function supportTicketPriorityLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(SupportTicketPriority, {
     [SupportTicketPriority.LOW]: i18n.instant('supportTickets.priority.low'),
     [SupportTicketPriority.NORMAL]: i18n.instant('supportTickets.priority.normal'),
     [SupportTicketPriority.HIGH]: i18n.instant('supportTickets.priority.high'),
     [SupportTicketPriority.URGENT]: i18n.instant('supportTickets.priority.urgent'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

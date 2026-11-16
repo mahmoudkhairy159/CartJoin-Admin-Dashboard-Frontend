@@ -32,13 +32,14 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   styles: `
     :host {
       display: inline;
-      font-family: var(--appFontMono);
+      font-family: var(--fontFamily);
       font-variant-numeric: tabular-nums;
     }
 
     /* The muted reference tone every name+ID pair shares — themed for light
        and dark in styles/_tokens.scss, never hardcoded per screen. */
     .app-entity-label__id {
+      font-family: var(--appFontMono);
       color: var(--appEntityIdColor, var(--appMutedTextColor));
       font-size: max(12px, 0.86em);
     }

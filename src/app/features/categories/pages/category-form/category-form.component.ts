@@ -1,3 +1,4 @@
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -119,7 +120,13 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   );
 
   /** Edit-mode labels for the immutable fields (tenant, parent display). */
-  readonly existingTenantLabel = signal<string | null>(null);
+  private readonly tenantLookup = inject(TenantLookup);
+  readonly existingTenantId = signal<number | null>(null);
+  readonly existingTenantName = signal<string | null>(null);
+  readonly existingTenantLabel = computed(() => {
+    const id = this.existingTenantId();
+    return this.existingTenantName() ?? (id ? (this.tenantLookup.nameFor(id) ?? `#${id}`) : null);
+  });
 
   /** The loaded record — the edit form's parent picker excludes its subtree. */
   private readonly record = signal<Category | null>(null);
@@ -289,7 +296,8 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
       this.slugTouched.ar = false;
       this.lastAutoSlug.en = '';
       this.lastAutoSlug.ar = '';
-      this.existingTenantLabel.set(null);
+      this.existingTenantName.set(null);
+      this.existingTenantId.set(null);
       this.record.set(null);
       this.clearFiles();
       this.rememberCleanForm();
@@ -491,9 +499,8 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     });
     this.slugTouched.en = true;
     this.slugTouched.ar = true;
-    this.existingTenantLabel.set(
-      record.tenant ? `${record.tenant.name} (#${record.tenant.id})` : `#${record.tenant_id}`,
-    );
+    this.existingTenantId.set(record.tenant_id);
+    this.existingTenantName.set(record.tenant?.name ?? null);
     this.currentImageUrl.set(record.image_url);
     this.currentIconUrl.set(record.icon_url);
     this.clearFiles();

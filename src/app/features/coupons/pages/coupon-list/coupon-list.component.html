@@ -85,7 +85,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="type" let-row>
-            <span class="badge text-bg-light">{{ typeLabels()[row.type] }}</span>
+            <app-status-chip [value]="row.type" [labelMap]="typeLabels()" />
           </ng-template>
 
           <ng-template appDataTableCell="value" let-row>

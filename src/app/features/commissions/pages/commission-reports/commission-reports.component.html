@@ -6,10 +6,9 @@
     three 56px fields floating at another). As body content they get the
     full card width and align on one row at every breakpoint.
   -->
-  <div class="commission-reports__filters">
+  <div class="app-report-filters commission-reports__filters">
     <app-entity-select
       class="commission-reports__tenant"
-      [compact]="true"
       [formControl]="tenantControl"
       [label]="'commissions.reports.filters.tenant' | translate"
       [placeholder]="'commissions.reports.filters.tenant' | translate"
@@ -17,11 +16,13 @@
     />
     <app-date-field
       class="commission-reports__date"
+      appearance="fill"
       [formControl]="fromControl"
       [label]="'commissions.reports.filters.from' | translate"
     />
     <app-date-field
       class="commission-reports__date"
+      appearance="fill"
       [formControl]="toControl"
       [label]="'commissions.reports.filters.to' | translate"
     />
@@ -32,23 +33,21 @@
     no predicate, so for a tenant trading in more than one currency these totals
     are arithmetically meaningless. Persistent by design — not dismissible.
   -->
-  <p class="commission-reports__caveat" data-testid="commission-reports-currency-caveat">
-    <i class="ri-error-warning-line" aria-hidden="true"></i>
+  <app-alert tone="warning" data-testid="commission-reports-currency-caveat">
     {{ 'commissions.reports.currencyCaveat' | translate }}
-  </p>
+  </app-alert>
 
   @if (rangeIncomplete()) {
     <!--
       Constraint 2: a half-filled range is silently dropped server-side, which
       would label all-time figures with the operator's partial period.
     -->
-    <p class="commission-reports__range-warning" data-testid="commission-reports-range-warning">
-      <i class="ri-calendar-close-line" aria-hidden="true"></i>
+    <app-alert tone="warning" data-testid="commission-reports-range-warning">
       {{ 'commissions.reports.rangeIncomplete' | translate }}
       <button type="button" class="commission-reports__clear-range" (click)="clearRange()">
         {{ 'commissions.reports.clearRange' | translate }}
       </button>
-    </p>
+    </app-alert>
   }
 
   @if (status() === 'idle') {
@@ -127,7 +126,6 @@
           <app-data-table
             [rows]="byVendor()"
             [columns]="vendorColumns()"
-            [compact]="true"
             [tableLabel]="'commissions.reports.byVendor.title' | translate"
           />
         } @else {
@@ -152,7 +150,6 @@
           <app-data-table
             [rows]="byCategory()"
             [columns]="categoryColumns()"
-            [compact]="true"
             [tableLabel]="'commissions.reports.byCategory.title' | translate"
           >
             <ng-template appDataTableCell="category_id" let-row>

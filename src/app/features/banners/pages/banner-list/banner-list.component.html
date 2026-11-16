@@ -71,7 +71,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="placement" let-row>
-            <span class="badge text-bg-light">{{ placementLabel(row) }}</span>
+            <app-status-chip [value]="row.placement" [labelMap]="placementLabels()" />
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>

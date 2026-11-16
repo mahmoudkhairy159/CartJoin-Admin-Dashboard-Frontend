@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { WalletAccountStatus } from '@domain/enums/wallet-account-status';
 import { WalletReconciliationSeverity } from '@domain/enums/wallet-reconciliation-severity';
@@ -28,12 +29,12 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * insights breakdown names all four, which is the whole point of the tile.
  */
 export function walletAccountStatusLabels(i18n: I18nService): Record<number, string> {
-  return {
+  return withEnumColors(WalletAccountStatus, {
     [WalletAccountStatus.ACTIVE]: i18n.instant('wallet.overview.accountStatus.active'),
     [WalletAccountStatus.FROZEN]: i18n.instant('wallet.overview.accountStatus.frozen'),
     [WalletAccountStatus.CLOSING]: i18n.instant('wallet.overview.accountStatus.closing'),
     [WalletAccountStatus.CLOSED]: i18n.instant('wallet.overview.accountStatus.closed'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

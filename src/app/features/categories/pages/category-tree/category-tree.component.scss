@@ -1,17 +1,23 @@
 .category-tree__toolbar {
-  flex: 1 1 auto;
+  display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-  min-width: 0;
+  align-items: end;
+  gap: 16px;
+  min-inline-size: 0;
+  margin-block-end: 24px;
 }
-
 .category-tree__tenant {
-  flex: 1 1 260px;
-  min-width: 0;
+  flex: 1 1 280px;
+  max-inline-size: 360px;
+  min-inline-size: 0;
 }
-
 .category-tree__body {
   display: grid;
   gap: 8px;
+}
+@media (max-width: 575px) {
+  .category-tree__tenant {
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
 }

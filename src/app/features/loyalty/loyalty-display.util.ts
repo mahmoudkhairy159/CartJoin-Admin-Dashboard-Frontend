@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import {
   LoyaltyRiskAlertStatus,
@@ -52,31 +53,40 @@ export function formatSignedPoints(value: number | null | undefined, locale: str
 }
 
 export function loyaltyRiskAlertStatusLabels(i18n: I18nService): Readonly<Record<number, string>> {
-  return Object.fromEntries(
-    LoyaltyRiskAlertStatusValues.map((value) => [
-      value,
-      i18n.instant(`loyalty.riskAlerts.status.${value}`),
-    ]),
+  return withEnumColors(
+    LoyaltyRiskAlertStatus,
+    Object.fromEntries(
+      LoyaltyRiskAlertStatusValues.map((value) => [
+        value,
+        i18n.instant(`loyalty.riskAlerts.status.${value}`),
+      ]),
+    ),
   );
 }
 
 export function loyaltyRiskAlertTypeLabels(i18n: I18nService): Readonly<Record<number, string>> {
-  return Object.fromEntries(
-    LoyaltyRiskAlertTypeValues.map((value) => [
-      value,
-      i18n.instant(`loyalty.riskAlerts.type.${value}`),
-    ]),
+  return withEnumColors(
+    LoyaltyRiskAlertType,
+    Object.fromEntries(
+      LoyaltyRiskAlertTypeValues.map((value) => [
+        value,
+        i18n.instant(`loyalty.riskAlerts.type.${value}`),
+      ]),
+    ),
   );
 }
 
 export function loyaltyRiskAlertSeverityLabels(
   i18n: I18nService,
 ): Readonly<Record<number, string>> {
-  return Object.fromEntries(
-    LoyaltyRiskAlertSeverityValues.map((value) => [
-      value,
-      i18n.instant(`loyalty.riskAlerts.severity.${value}`),
-    ]),
+  return withEnumColors(
+    LoyaltyRiskAlertSeverity,
+    Object.fromEntries(
+      LoyaltyRiskAlertSeverityValues.map((value) => [
+        value,
+        i18n.instant(`loyalty.riskAlerts.severity.${value}`),
+      ]),
+    ),
   );
 }
 

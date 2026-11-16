@@ -49,12 +49,14 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
     .alert {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 12px;
       margin-block-end: 20px;
-      padding: 12px 15px;
-      border-radius: 8px;
-      border-inline-start: 3px solid transparent;
-      font-size: 13.5px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--appBorderColor);
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appTextColor);
+      font-size: 14px;
       line-height: 1.55;
 
       &:focus-visible {
@@ -64,30 +66,18 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
 
       i {
         flex-shrink: 0;
-        font-size: 17px;
+        font-size: 16px;
         line-height: 1.35;
       }
     }
 
-    .alert-success {
-      border-inline-start-color: var(--successColor);
-      background-color: var(--appPositiveSoftColor);
-      color: var(--successColor);
+    .alert-success i {
+      color: var(--appPositiveColor);
     }
-
-    .alert-danger {
-      border-inline-start-color: var(--dangerColor);
-      background-color: color-mix(in srgb, var(--appNegativeColor) 10%, transparent);
-      color: var(--dangerColor);
+    .alert-danger i {
+      color: var(--appNegativeColor);
     }
-
-    .alert-warning {
-      border-inline-start-color: var(--appWarningColor);
-      background-color: color-mix(in srgb, var(--appWarningColor) 12%, transparent);
-      color: var(--appWarningColor);
-    }
-
-    :host-context(body.dark-theme) .alert-warning {
+    .alert-warning i {
       color: var(--appWarningColor);
     }
   `,

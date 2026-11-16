@@ -19,7 +19,12 @@
       icon="ri-arrow-left-right-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="typeLabel(current)" [variant]="typeVariant(current.type)" />
+        <app-status-chip
+          [value]="current.type ?? ''"
+          [labelMap]="typeLabels()"
+          [displayLabel]="typeLabel(current)"
+          [variant]="typeVariant(current.type)"
+        />
         <app-status-chip [value]="activeValue(current)" [labelMap]="statusLabels()" />
       </ng-container>
 

@@ -117,13 +117,13 @@
               Labelled as a possibility, never as a fact: a tenant that saved
               its own settings a moment ago produces the same timestamp.
             -->
-          <p
+          <app-alert
+            tone="info"
             class="storefront-settings__hint storefront-settings__wide"
             data-testid="storefront-upsert-hint"
           >
-            <i class="ri-information-line" aria-hidden="true"></i>
             {{ 'storefrontSettings.viewer.upsertHint' | translate }}
-          </p>
+          </app-alert>
         }
 
         <section class="storefront-settings__card">

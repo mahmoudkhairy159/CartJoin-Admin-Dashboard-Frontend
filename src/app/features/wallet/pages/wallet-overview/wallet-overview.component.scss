@@ -49,29 +49,48 @@
 }
 
 .wallet-overview__controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: start;
+  gap: var(--appSpace4);
+  min-inline-size: 0;
 }
 
-.wallet-overview__scope {
-  min-inline-size: 190px;
+.wallet-overview__scope,
+.wallet-overview__period-field {
+  min-inline-size: 0;
+}
+
+.wallet-overview__period {
+  --mat-button-toggle-height: calc(var(--appTouchTarget) - 2 * var(--appHairlineWidth));
+  box-sizing: border-box;
+  block-size: var(--appTouchTarget);
+  inline-size: 100%;
+  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  mat-button-toggle {
+    flex: 1;
+    min-inline-size: 0;
+  }
 }
 
 .wallet-overview__refresh {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 15px;
+  align-self: end;
+  justify-self: end;
+  block-size: var(--appTouchTarget);
+  padding-inline: var(--appSpace4);
   border: 1px solid var(--appControlBorderColor);
   border-radius: var(--appRadiusButton);
   color: var(--appHeadingColor);
   background: var(--appControlSurfaceColor);
   font-weight: 500;
   cursor: pointer;
-  transition: color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
@@ -247,7 +266,8 @@
   color: var(--appTextColor);
   background: var(--appMutedFillColor);
   font-size: 18px;
-  transition: color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
@@ -378,21 +398,22 @@ a.wallet-overview__case-ref:focus-visible {
   transform: scaleX(-1);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 991px) {
   .wallet-overview__controls {
-    inline-size: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .wallet-overview__scope {
-    flex: 1 1 100%;
-    min-inline-size: 0;
+@media (max-width: 575px) {
+  .wallet-overview__controls {
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .wallet-overview__period,
   .wallet-overview__refresh {
-    flex: 1 1 auto;
+    justify-self: start;
   }
+}
 
+@media (max-width: 767px) {
   .wallet-overview__legend-value {
     white-space: normal;
     overflow-wrap: anywhere;

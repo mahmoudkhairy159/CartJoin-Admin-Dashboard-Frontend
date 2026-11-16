@@ -1,4 +1,12 @@
 :root {
+  --appEnumGreen: #3e6b4a;
+  --appEnumRose: #9d3955;
+  --appEnumAmber: #8a5a20;
+  --appEnumGrey: #65615c;
+  --appEnumBlue: #426788;
+  --appEnumTeal: #326f70;
+  --appEnumViolet: #715887;
+  --appEnumClay: #87563f;
   /* CartJoin colors from the storefront Noir and Ivory themes. */
   --appBrand50: #faf8f6;
   --appBrand100: #f3f0ed;
@@ -177,6 +185,14 @@ $app-bp-wide: 1600px;
 body.dark-theme,
 .dark-header,
 .dark-sidebar {
+  --appEnumGreen: #8fb89a;
+  --appEnumRose: #d994a4;
+  --appEnumAmber: #c9ab77;
+  --appEnumGrey: #aaa59e;
+  --appEnumBlue: #91aec9;
+  --appEnumTeal: #86b5b2;
+  --appEnumViolet: #b5a0c9;
+  --appEnumClay: #c5a08c;
   --appCanvasColor: #0b0b0c;
   --appMaterialOnPrimaryColor: #0b0b0c;
   --appMaterialOnErrorColor: var(--appNeutral950);

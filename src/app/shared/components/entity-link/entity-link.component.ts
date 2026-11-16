@@ -63,7 +63,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
       min-width: 0;
       max-width: 100%;
       vertical-align: bottom;
-      font-family: var(--appFontMono);
+      font-family: var(--fontFamily);
       font-variant-numeric: tabular-nums;
     }
     :host {
@@ -71,6 +71,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
       --appLinkHoverColor: var(--heraBlueColor);
     }
     :host(.app-entity-link--unnamed) {
+      font-family: var(--appFontMono);
       --appLinkColor: var(--appMutedTextColor);
       .app-entity-link__fallback {
         color: var(--appLinkColor);
@@ -88,7 +89,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
       display: inline-block;
       max-width: 100%;
       color: var(--appLinkColor);
-      text-decoration: underline;
+      text-decoration: none;
       text-decoration-thickness: 1px;
       text-underline-offset: 3px;
       border-radius: var(--appRadiusBadge);
@@ -98,7 +99,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
     .app-entity-link:hover,
     .app-entity-link:focus-visible {
       color: var(--appLinkHoverColor);
-      text-decoration-thickness: 2px;
+      text-decoration: underline;
     }
     .app-entity-link:focus-visible {
       outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
@@ -107,9 +108,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
     .app-entity-link__label {
       display: block;
       max-inline-size: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
       unicode-bidi: isolate;
     }
     .app-entity-link__fallback {

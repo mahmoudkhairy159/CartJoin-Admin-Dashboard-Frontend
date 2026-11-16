@@ -16,10 +16,9 @@
     API: a job id exists only in the tab that received it, so this list cannot
     survive a reload and is not a history.
   -->
-  <p class="job-center__note" data-testid="job-center-scope-note">
-    <i class="ri-information-line" aria-hidden="true"></i>
+  <app-alert tone="info" class="job-center__note" data-testid="job-center-scope-note">
     {{ 'jobs.sessionScope' | translate }}
-  </p>
+  </app-alert>
 
   <!--
     Polling progress is announced, not just spun. Screen-reader users get the

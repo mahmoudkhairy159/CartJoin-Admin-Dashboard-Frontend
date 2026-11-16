@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { CmsPageStatus } from '@domain/enums/cms-page-status';
 import { ContentBlockType } from '@domain/enums/content-block-type';
@@ -36,11 +37,11 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
  */
 
 export function cmsPageStatusLabels(i18n: I18nService): Record<CmsPageStatus, string> {
-  return {
+  return withEnumColors(CmsPageStatus, {
     [CmsPageStatus.DRAFT]: i18n.instant('cms.pages.statuses.draft'),
     [CmsPageStatus.PUBLISHED]: i18n.instant('cms.pages.statuses.published'),
     [CmsPageStatus.ARCHIVED]: i18n.instant('cms.pages.statuses.archived'),
-  };
+  });
 }
 
 /**
@@ -78,22 +79,22 @@ export function contentBlockTypeVariant(type: ContentBlockType | null): StatusCh
 }
 
 export function contentBlockTypeLabels(i18n: I18nService): Record<ContentBlockType, string> {
-  return {
+  return withEnumColors(ContentBlockType, {
     [ContentBlockType.HTML]: i18n.instant('cms.blocks.types.html'),
     [ContentBlockType.TEXT]: i18n.instant('cms.blocks.types.text'),
     [ContentBlockType.MARKDOWN]: i18n.instant('cms.blocks.types.markdown'),
-  };
+  });
 }
 
 export function navigationLinkTypeLabels(
   i18n: I18nService,
 ): Record<NavigationMenuItemLinkType, string> {
-  return {
+  return withEnumColors(NavigationMenuItemLinkType, {
     [NavigationMenuItemLinkType.CMS_PAGE]: i18n.instant('cms.menus.linkTypes.cmsPage'),
     [NavigationMenuItemLinkType.CATEGORY]: i18n.instant('cms.menus.linkTypes.category'),
     [NavigationMenuItemLinkType.EXTERNAL]: i18n.instant('cms.menus.linkTypes.external'),
     [NavigationMenuItemLinkType.NONE]: i18n.instant('cms.menus.linkTypes.none'),
-  };
+  });
 }
 
 export function activeStatusLabels(i18n: I18nService): Record<0 | 1, string> {

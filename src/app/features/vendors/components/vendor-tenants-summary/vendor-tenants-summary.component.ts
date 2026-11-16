@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -61,12 +62,14 @@ export class VendorTenantsSummaryComponent {
     ),
   );
 
-  readonly statusLabels = translatedComputed<Readonly<Record<TenantVendorStatus, string>>>(() => ({
-    [TenantVendorStatus.PENDING]: this.i18n.instant('vendors.tenantVendors.status.PENDING'),
-    [TenantVendorStatus.APPROVED]: this.i18n.instant('vendors.tenantVendors.status.APPROVED'),
-    [TenantVendorStatus.SUSPENDED]: this.i18n.instant('vendors.tenantVendors.status.SUSPENDED'),
-    [TenantVendorStatus.REJECTED]: this.i18n.instant('vendors.tenantVendors.status.REJECTED'),
-  }));
+  readonly statusLabels = translatedComputed<Readonly<Record<TenantVendorStatus, string>>>(() =>
+    withEnumColors(TenantVendorStatus, {
+      [TenantVendorStatus.PENDING]: this.i18n.instant('vendors.tenantVendors.status.PENDING'),
+      [TenantVendorStatus.APPROVED]: this.i18n.instant('vendors.tenantVendors.status.APPROVED'),
+      [TenantVendorStatus.SUSPENDED]: this.i18n.instant('vendors.tenantVendors.status.SUSPENDED'),
+      [TenantVendorStatus.REJECTED]: this.i18n.instant('vendors.tenantVendors.status.REJECTED'),
+    }),
+  );
 
   /** Chip tone per state; approved reads as positive, rejected as danger. */
   statusVariant(status: TenantVendorStatus): StatusChipVariant {

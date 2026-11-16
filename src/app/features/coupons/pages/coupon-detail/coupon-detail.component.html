@@ -38,7 +38,7 @@
     >
       <ng-container detailHeaderChips>
         <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
-        <span class="badge text-bg-light">{{ typeLabels()[current.type] }}</span>
+        <app-status-chip [value]="current.type" [labelMap]="typeLabels()" />
       </ng-container>
 
       <ng-container detailHeaderActions>

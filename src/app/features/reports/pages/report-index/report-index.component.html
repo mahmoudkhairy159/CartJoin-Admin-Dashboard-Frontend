@@ -4,10 +4,9 @@
     freshly-installed platform legitimately has no data for any of these. Said
     once here rather than repeated as an error on each report.
   -->
-  <p class="report-index__note" data-testid="report-index-note">
-    <i class="ri-information-line" aria-hidden="true"></i>
+  <app-alert tone="info" class="report-index__note" data-testid="report-index-note">
     {{ 'reports.index.snapshotNote' | translate }}
-  </p>
+  </app-alert>
 
   <!-- First-paint stagger: tiles rise in sequence once the list is ready. -->
   <div class="report-index__grid app-stagger-in" data-testid="report-index-grid">

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
@@ -77,25 +77,33 @@ import { personInitials } from '@shared/utils/person-initials';
           >
             <i class="ri-apps-2-line" aria-hidden="true"></i>
           </button>
-          <mat-menu class="menu-dropdown" #appsMenu="matMenu" xPosition="after">
-            <div class="menu-header d-flex align-items-center justify-content-space-between">
-              <h5 class="m-0">{{ 'nav.apps' | translate }}</h5>
+          <mat-menu class="apps-launcher" #appsMenu="matMenu" xPosition="after">
+            <div class="apps-launcher__search">
+              <input
+                #appSearch
+                type="search"
+                autocomplete="off"
+                [value]="appQuery()"
+                [placeholder]="'nav.searchPlaceholder' | translate"
+                [attr.aria-label]="'nav.searchPlaceholder' | translate"
+                (click)="$event.stopPropagation()"
+                (keydown)="onAppSearchKeydown($event)"
+                (input)="appQuery.set(appSearch.value)"
+              />
             </div>
-            <div class="menu-body">
-              <div class="d-flex flex-wrap align-items-center">
-                @for (item of appShortcuts(); track item.route) {
-                  <a class="dropdown-item" [routerLink]="item.route">
+            <div class="apps-launcher__body">
+              @for (group of appGroups(); track group.label) {
+                <p class="apps-launcher__group">{{ group.label | translate }}</p>
+                @for (item of group.items; track item.route) {
+                  <a mat-menu-item [routerLink]="item.route" [title]="item.label | translate">
                     <i [class]="item.icon" aria-hidden="true"></i>
-                    <span class="d-block mb-0 fw-medium">{{ item.label | translate }}</span>
+                    <span>{{ item.label | translate }}</span>
                   </a>
                 }
-              </div>
-            </div>
-            <div class="menu-footer">
-              <a routerLink="/dashboard" class="fw-medium position-relative">
-                {{ 'nav.viewAll' | translate }}
-                <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
-              </a>
+              }
+              @if (appGroups().length === 0) {
+                <p class="apps-launcher__group">{{ 'nav.searchEmpty' | translate }}</p>
+              }
             </div>
           </mat-menu>
 
@@ -215,9 +223,32 @@ export class HeaderComponent {
     );
   });
 
+  readonly appQuery = signal('');
+  readonly appGroups = computed(() => {
+    this.i18n.catalogueVersion();
+    const query = this.appQuery().trim().toLocaleLowerCase();
+    const groups = new Map<string, NavItem[]>();
+    for (const item of this.appShortcuts()) {
+      if (query && !this.i18n.instant(item.label).toLocaleLowerCase().includes(query)) continue;
+      const section = item.section ?? 'nav.sections.overview';
+      groups.set(section, [...(groups.get(section) ?? []), item]);
+    }
+    return Array.from(groups, ([label, items]) => ({ label, items }));
+  });
+
+  onAppSearchKeydown(event: KeyboardEvent): void {
+    if (!['ArrowDown', 'ArrowUp', 'Escape', 'Tab'].includes(event.key)) event.stopPropagation();
+  }
+
   readonly initials = computed(() => personInitials(this.displayName()));
 }
 
 function flattenNav(items: readonly NavItem[]): readonly NavItem[] {
-  return items.flatMap((item) => (item.children?.length ? flattenNav(item.children) : [item]));
+  return items.flatMap((item) =>
+    item.children?.length
+      ? flattenNav(
+          item.children.map((child) => ({ ...child, section: child.section ?? item.section })),
+        )
+      : [item],
+  );
 }

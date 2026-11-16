@@ -30,14 +30,13 @@
     </p>
   </div>
 
-  <div class="wallet-overview__controls">
+  <div class="app-report-filters wallet-overview__controls">
     <!--
       The only two scope params these endpoints read. Both stay camelCase in
       the URL; the service sends them snake_case at the wire edge.
     -->
     <app-entity-select
       class="wallet-overview__scope"
-      [compact]="true"
       [formControl]="tenantControl"
       [label]="'wallet.overview.filters.tenant' | translate"
       [placeholder]="'wallet.overview.filters.tenant' | translate"
@@ -46,7 +45,6 @@
 
     <app-entity-select
       class="wallet-overview__scope"
-      [compact]="true"
       [formControl]="currencyControl"
       [label]="'wallet.overview.filters.currency' | translate"
       [placeholder]="'wallet.overview.filters.currency' | translate"
@@ -54,19 +52,27 @@
     />
 
     <!-- Exactly the windows `insights()` validates (min 7, max 90). -->
-    <mat-button-toggle-group
-      class="wallet-overview__period"
-      data-testid="wallet-overview-period"
-      [attr.aria-label]="'wallet.overview.period.label' | translate"
-      [value]="period()"
-      (change)="selectPeriod($event.value)"
-    >
-      @for (option of periods; track option) {
-        <mat-button-toggle [attr.data-testid]="'wallet-overview-period-' + option" [value]="option">
-          <app-bidi-translate key="wallet.overview.period.days" [params]="{ count: option }" />
-        </mat-button-toggle>
-      }
-    </mat-button-toggle-group>
+    <div class="tagus-form-group wallet-overview__period-field">
+      <span class="app-field-label" id="wallet-overview-period-label">
+        {{ 'wallet.overview.period.label' | translate }}
+      </span>
+      <mat-button-toggle-group
+        class="wallet-overview__period"
+        data-testid="wallet-overview-period"
+        aria-labelledby="wallet-overview-period-label"
+        [value]="period()"
+        (change)="selectPeriod($event.value)"
+      >
+        @for (option of periods; track option) {
+          <mat-button-toggle
+            [attr.data-testid]="'wallet-overview-period-' + option"
+            [value]="option"
+          >
+            <app-bidi-translate key="wallet.overview.period.days" [params]="{ count: option }" />
+          </mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
 
     <button
       class="wallet-overview__refresh"
@@ -446,7 +452,6 @@
           data-testid="wallet-overview-top-balances"
           [rows]="topBalances()"
           [columns]="topBalanceColumns()"
-          [compact]="true"
           [showPaginator]="false"
           [tableLabel]="'wallet.overview.topBalances.title' | translate"
         >

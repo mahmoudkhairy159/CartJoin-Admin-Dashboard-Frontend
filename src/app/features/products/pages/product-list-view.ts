@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductStatus } from '@domain/enums/product-status';
 import { ProductType } from '@domain/enums/product-type';
@@ -13,13 +14,13 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
 /** Chips are driven by generated enum maps, never the server `_label` fields. */
 export function productStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ProductStatus, {
     [ProductStatus.DRAFT]: i18n.instant('products.status.draft'),
     [ProductStatus.ACTIVE]: i18n.instant('products.status.active'),
     [ProductStatus.INACTIVE]: i18n.instant('products.status.inactive'),
     [ProductStatus.ARCHIVED]: i18n.instant('products.status.archived'),
     [ProductStatus.UNDER_REVIEW]: i18n.instant('products.status.underReview'),
-  };
+  });
 }
 
 /**
@@ -45,10 +46,10 @@ export function productStatusVariant(status: ProductStatus | null | undefined): 
 }
 
 export function productTypeLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ProductType, {
     [ProductType.SIMPLE]: i18n.instant('products.type.simple'),
     [ProductType.VARIABLE]: i18n.instant('products.type.variable'),
-  };
+  });
 }
 
 /**

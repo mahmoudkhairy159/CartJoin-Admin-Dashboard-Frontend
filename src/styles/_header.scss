@@ -8,7 +8,8 @@
   inset-inline-start: var(--header-sidebar-offset);
   inset-inline-end: var(--header-edge);
   z-index: 22;
-  padding: 20px 25px;
+  padding: 16px 20px;
+  border-block-end: 1px solid var(--appHairlineColor);
   color: var(--blackColor);
 
   &.rtl-enabled {
@@ -56,7 +57,7 @@
   }
   .header-right-side {
     flex: 0 1 auto;
-    gap: 4px;
+    gap: 8px;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -90,7 +91,7 @@
     height: 44px;
     padding: 0;
     border: 0;
-    border-radius: var(--appRadiusControl);
+    border-radius: var(--appRadiusControl) !important;
     background: transparent;
     color: var(--blackColor);
     cursor: pointer;
@@ -152,8 +153,8 @@
       width: 100%;
       min-width: 0;
       padding-inline: 16px 44px;
-      border: 0;
-      border-radius: var(--appRadiusPill);
+      border: 1px solid var(--appBorderColor);
+      border-radius: var(--appRadiusControl);
       background: var(--appMutedSurfaceColor);
       color: var(--blackColor);
       text-overflow: ellipsis;
@@ -170,7 +171,7 @@
       border: 0;
       border-radius: 50%;
       background: transparent;
-      color: var(--heraBlueColor);
+      color: var(--appMutedTextColor);
       font-size: 20px;
       cursor: pointer;
     }
@@ -229,8 +230,8 @@
       height: 22px;
       overflow: hidden;
       border-radius: 50%;
-      background: var(--appAccentFillColor);
-      color: var(--appOnAccentColor);
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appHeadingColor);
       font-size: 11px;
       font-weight: 500;
       img {
@@ -281,8 +282,8 @@
       width: 36px;
       height: 36px;
       overflow: hidden;
-      background: var(--appAccentFillColor);
-      color: var(--appOnAccentColor);
+      background: var(--appRaisedSurfaceColor);
+      color: var(--appHeadingColor);
       font-size: 14px;
       font-weight: 500;
       img {
@@ -383,20 +384,32 @@
 @media (max-width: 767px) {
   .header-area {
     --header-edge: 15px;
-    padding: 15px 8px 66px;
+    padding: 16px 8px 64px;
 
     .header-right-side > .header-tenant-scope {
       position: absolute;
       inset-inline: 8px;
-      inset-block-end: 10px;
+      inset-block-end: 12px;
     }
 
+    app-tenant-scope-picker,
+    .tenant-scope {
+      inline-size: 100%;
+    }
+    .tenant-scope .tenant-scope-btn {
+      flex: 1;
+      max-inline-size: none;
+      justify-content: flex-start;
+    }
+    .tenant-scope-label {
+      flex: 1;
+    }
     .header-toolbar {
-      gap: 8px;
+      gap: 0;
     }
     .header-left-side,
     .header-right-side {
-      gap: 4px;
+      gap: 0;
     }
     .header-right-side > li:last-child {
       padding-inline-start: 0;
@@ -425,7 +438,7 @@
     .search-box:focus-within {
       position: absolute !important;
       inset-inline: 8px;
-      inset-block-start: 15px;
+      inset-block-start: 16px;
       width: auto;
       z-index: 2;
       border-radius: var(--appRadiusPill);
@@ -440,5 +453,34 @@
   .header-area *::after {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1399px) {
+  .header-area {
+    app-nav-search {
+      flex: none;
+      inline-size: 44px;
+    }
+    .search-box:not(:focus-within) {
+      .input-search {
+        padding: 0;
+        color: transparent;
+        &::placeholder {
+          color: transparent;
+        }
+      }
+      button {
+        pointer-events: none;
+      }
+    }
+    .search-box:focus-within {
+      position: absolute !important;
+      inset-inline: 20px;
+      inset-block-start: 16px;
+      inline-size: auto;
+      z-index: 2;
+      background: var(--appSurfaceColor);
+    }
   }
 }

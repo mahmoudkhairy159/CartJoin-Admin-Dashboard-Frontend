@@ -20,10 +20,20 @@
     >
       <ng-container detailHeaderChips>
         @if (severityValue(); as severity) {
-          <app-status-chip [value]="severityLabel()" [variant]="severityVariant(severity)" />
+          <app-status-chip
+            [value]="severity"
+            [labelMap]="severityLabels()"
+            [displayLabel]="severityLabel()"
+            [variant]="severityVariant(severity)"
+          />
         }
         @if (statusValue(); as caseStatus) {
-          <app-status-chip [value]="statusLabel()" [variant]="statusVariant(caseStatus)" />
+          <app-status-chip
+            [value]="caseStatus"
+            [labelMap]="statusLabels()"
+            [displayLabel]="statusLabel()"
+            [variant]="statusVariant(caseStatus)"
+          />
         }
       </ng-container>
 
@@ -92,7 +102,12 @@
             <dt>{{ 'wallet.cases.columns.severity' | translate }}</dt>
             <dd>
               @if (severityValue(); as severity) {
-                <app-status-chip [value]="severityLabel()" [variant]="severityVariant(severity)" />
+                <app-status-chip
+                  [value]="severity"
+                  [labelMap]="severityLabels()"
+                  [displayLabel]="severityLabel()"
+                  [variant]="severityVariant(severity)"
+                />
               } @else {
                 <bdi dir="auto">{{ emptyValue() }}</bdi>
               }
@@ -102,7 +117,12 @@
             <dt>{{ 'wallet.cases.columns.status' | translate }}</dt>
             <dd>
               @if (statusValue(); as caseStatus) {
-                <app-status-chip [value]="statusLabel()" [variant]="statusVariant(caseStatus)" />
+                <app-status-chip
+                  [value]="caseStatus"
+                  [labelMap]="statusLabels()"
+                  [displayLabel]="statusLabel()"
+                  [variant]="statusVariant(caseStatus)"
+                />
               } @else {
                 <bdi dir="auto">{{ emptyValue() }}</bdi>
               }
@@ -269,7 +289,9 @@
                   <dd>
                     @if (severityValue(); as severity) {
                       <app-status-chip
-                        [value]="severityLabel()"
+                        [value]="severity"
+                        [labelMap]="severityLabels()"
+                        [displayLabel]="severityLabel()"
                         [variant]="severityVariant(severity)"
                       />
                     } @else {
@@ -283,7 +305,9 @@
                   <dd>
                     @if (statusValue(); as caseStatus) {
                       <app-status-chip
-                        [value]="statusLabel()"
+                        [value]="caseStatus"
+                        [labelMap]="statusLabels()"
+                        [displayLabel]="statusLabel()"
                         [variant]="statusVariant(caseStatus)"
                       />
                     } @else {

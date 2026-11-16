@@ -1,3 +1,4 @@
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -95,7 +96,13 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
   );
 
   /** Edit-mode label for the immutable owning tenant (Constraint 4). */
-  readonly existingTenantLabel = signal<string | null>(null);
+  private readonly tenantLookup = inject(TenantLookup);
+  readonly existingTenantId = signal<number | null>(null);
+  readonly existingTenantName = signal<string | null>(null);
+  readonly existingTenantLabel = computed(() => {
+    const id = this.existingTenantId();
+    return this.existingTenantName() ?? (id ? (this.tenantLookup.nameFor(id) ?? `#${id}`) : null);
+  });
 
   /**
    * The persisted slugs, shown read-only on the edit form — server-generated
@@ -176,7 +183,8 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
         sort_order: null,
         is_active: true,
       });
-      this.existingTenantLabel.set(null);
+      this.existingTenantName.set(null);
+      this.existingTenantId.set(null);
       this.currentSlugs.set({ en: null, ar: null });
       this.clearFile();
       this.rememberCleanForm();
@@ -302,7 +310,8 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
       sort_order: record.sort_order && record.sort_order > 0 ? record.sort_order : null,
       is_active: record.is_active === 1,
     });
-    this.existingTenantLabel.set(`#${record.tenant_id}`);
+    this.existingTenantId.set(record.tenant_id);
+    this.existingTenantName.set(record.tenant?.name ?? null);
     this.currentSlugs.set({
       en: record.translations?.['en']?.slug ?? record.slug,
       ar: record.translations?.['ar']?.slug ?? null,

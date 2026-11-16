@@ -105,7 +105,7 @@ describe('BrandFormComponent', () => {
     expect(fixture.componentInstance.form.controls.ar.controls.name.value).toBe('نايكي');
     expect(fixture.componentInstance.form.controls.website_url.value).toBe('https://nike.com');
     expect(fixture.componentInstance.currentSlugs()).toEqual({ en: 'nike', ar: 'nike-ar' });
-    expect(fixture.componentInstance.existingTenantLabel()).toBe('#3');
+    expect(fixture.componentInstance.existingTenantLabel()).toBe('Acme');
   });
 
   it('renders not-found on a 404 show', () => {

@@ -42,8 +42,8 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
         min-width: min(360px, calc(100vw - 32px));
         max-width: min(520px, calc(100vw - 32px));
         padding: var(--appSpace3) var(--appSpace4);
-        color: var(--appHeadingColor);
-        background: var(--appSurfaceColor);
+        color: var(--appTextColor);
+        background: var(--appRaisedSurfaceColor);
         border: var(--appHairlineWidth) solid var(--appBorderColor);
         border-radius: var(--appRadiusCard);
         box-shadow: var(--appCardShadow);
@@ -64,18 +64,18 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       .app-toast-card__icon {
         display: inline-grid;
         place-items: center;
-        width: 32px;
-        height: 32px;
+        width: 16px;
+        height: 16px;
         color: var(--toast-accent);
         background: transparent;
         border-radius: var(--appRadiusControl);
-        font-size: 18px;
+        font-size: 16px;
         line-height: 1;
       }
 
       .app-toast-card__message {
         min-width: 0;
-        color: var(--appHeadingColor);
+        color: var(--appTextColor);
         font-size: 14px;
         font-weight: 400;
         line-height: 1.45;
@@ -83,14 +83,14 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       :host-context(body.dark-theme) .app-toast-card {
-        color: var(--appHeadingColor);
-        background: var(--appSurfaceColor);
+        color: var(--appTextColor);
+        background: var(--appRaisedSurfaceColor);
         border-color: var(--appBorderColor);
         box-shadow: none;
       }
 
       :host-context(body.dark-theme) .app-toast-card__message {
-        color: var(--whiteColor, #ffffff);
+        color: var(--appTextColor);
       }
 
       @media (prefers-reduced-motion: reduce) {

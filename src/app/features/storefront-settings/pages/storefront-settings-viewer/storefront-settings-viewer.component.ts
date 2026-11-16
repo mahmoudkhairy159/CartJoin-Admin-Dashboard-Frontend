@@ -1,3 +1,4 @@
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   AfterViewInit,
@@ -96,6 +97,7 @@ export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'error'
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     TranslatePipe,
     EntitySelectComponent,
     EntityLinkComponent,

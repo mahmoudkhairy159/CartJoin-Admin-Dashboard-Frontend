@@ -90,7 +90,12 @@
           -->
           <ng-template appDataTableCell="severity" let-row>
             @if (chipValue(row.severity); as severity) {
-              <app-status-chip [value]="severityLabel(row)" [variant]="severityVariant(severity)" />
+              <app-status-chip
+                [value]="severity"
+                [labelMap]="severityLabels()"
+                [displayLabel]="severityLabel(row)"
+                [variant]="severityVariant(severity)"
+              />
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }
@@ -98,7 +103,12 @@
 
           <ng-template appDataTableCell="status" let-row>
             @if (chipValue(row.status); as caseStatus) {
-              <app-status-chip [value]="statusLabel(row)" [variant]="statusVariant(caseStatus)" />
+              <app-status-chip
+                [value]="caseStatus"
+                [labelMap]="statusLabels()"
+                [displayLabel]="statusLabel(row)"
+                [variant]="statusVariant(caseStatus)"
+              />
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }

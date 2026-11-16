@@ -1,79 +1,57 @@
-// Period and date controls share a label baseline; filters wrap on smaller screens.
+// The shared report field recipe owns labels, 44px controls and subscript spacing.
 .report-view__toolbar {
   display: grid;
-  grid-template-columns: minmax(240px, 1.5fr) repeat(2, minmax(0, 1fr)) auto;
+  grid-template-columns: minmax(224px, 1.25fr) repeat(2, minmax(0, 1fr)) auto;
   align-items: start;
-  gap: 16px;
+  gap: var(--appSpace4);
   min-inline-size: 0;
-  margin-block-end: 24px;
+  margin-block-end: var(--appSpace4);
 }
 
-.report-view__period-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+.report-view__period-group,
+.report-view__date {
+  min-inline-size: 0;
+  margin: 0;
 }
 
-.report-view__group-label {
-  padding-inline-start: 0;
-  color: var(--paragraphColor);
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 500;
-}
-
-/* Tagus button-group treatment: one pill, three mutually exclusive segments. */
 .report-view__segmented {
-  display: inline-flex;
-  padding: 0;
-  block-size: 44px;
-  inline-size: 100%;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  background-color: var(--appControlSurfaceColor);
+  display: flex;
+  block-size: var(--appTouchTarget);
+  box-sizing: border-box;
+  padding: var(--appSpace1);
+  border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
 }
 
 .report-view__segment {
-  padding: 0 8px;
-  flex: 1 1 0;
+  flex: 1;
   min-inline-size: 0;
-  min-block-size: 42px;
-  border: none;
-  border-radius: 8px;
+  padding-inline: var(--appSpace2);
+  border: 0;
+  border-radius: var(--appRadiusBadge);
   background: transparent;
-  color: var(--paragraphColor);
-  font-size: 13.5px;
+  color: var(--appTextColor);
+  font-size: var(--appTextSmall);
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease);
-
   &:focus-visible {
-    outline: 2px solid var(--heraBlueColor);
-    outline-offset: 2px;
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
   }
 }
 
 .report-view__segment--active {
-  background-color: var(--appRaisedSurfaceColor);
+  background: var(--appSurfaceColor);
   color: var(--appHeadingColor);
-  box-shadow: var(--appCardShadow);
-}
-
-.report-view__date {
-  flex: 0 1 180px;
-  min-width: 0;
 }
 
 .report-view__export {
-  padding-block-start: 28px;
+  align-self: end;
+  justify-self: end;
   min-inline-size: 0;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--appSpace2);
   flex-wrap: wrap;
 }
 
@@ -95,7 +73,7 @@
   border-radius: 8px;
   background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
   color: var(--headingColor);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -148,7 +126,6 @@
   }
   .report-view__export {
     grid-column: 1 / -1;
-    padding-block-start: 0;
   }
 }
 @media (max-width: 575px) {
@@ -159,10 +136,14 @@
   .report-view__export {
     grid-column: auto;
   }
+  .report-view__export {
+    justify-self: start;
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .report-view__segment {
-    transition: none;
-  }
+.report-view__hint {
+  margin-block: 0 24px;
+  color: var(--appMutedTextColor);
+  font-size: 13px;
+  line-height: 1.6;
 }

@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { SeoRedirectType, SeoRedirectTypeValues } from '@domain/enums/seo-redirect-type';
 import { SeoMeta, SeoRedirect } from '@domain/models/seo.model';
@@ -34,10 +35,10 @@ import {
 export function seoRedirectTypeLabels(
   i18n: I18nService,
 ): Readonly<Record<SeoRedirectType, string>> {
-  return {
+  return withEnumColors(SeoRedirectType, {
     [SeoRedirectType.MOVED_PERMANENTLY]: i18n.instant('seo.redirectType.301'),
     [SeoRedirectType.FOUND]: i18n.instant('seo.redirectType.302'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

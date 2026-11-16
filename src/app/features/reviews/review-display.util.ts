@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ReviewStatus } from '@domain/enums/review-status';
 import { Review } from '@domain/models/review.model';
@@ -19,12 +20,12 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * `orders/order-display.util.ts`).
  */
 export function reviewStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ReviewStatus, {
     [ReviewStatus.PENDING]: i18n.instant('reviews.status.pending'),
     [ReviewStatus.APPROVED]: i18n.instant('reviews.status.approved'),
     [ReviewStatus.REJECTED]: i18n.instant('reviews.status.rejected'),
     [ReviewStatus.HIDDEN]: i18n.instant('reviews.status.hidden'),
-  };
+  });
 }
 
 /**

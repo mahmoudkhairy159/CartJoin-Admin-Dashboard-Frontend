@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { RefundDestination } from '@domain/enums/refund-destination';
 import { RefundStatus } from '@domain/enums/refund-status';
 import { Refund } from '@domain/models/refund.model';
@@ -16,21 +17,21 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * files (mirrors `payments/payment-display.util.ts`).
  */
 export function refundStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(RefundStatus, {
     [RefundStatus.PENDING]: i18n.instant('refunds.status.pending'),
     [RefundStatus.MANUAL_PENDING]: i18n.instant('refunds.status.manualPending'),
     [RefundStatus.SUCCEEDED]: i18n.instant('refunds.status.succeeded'),
     [RefundStatus.FAILED]: i18n.instant('refunds.status.failed'),
-  };
+  });
 }
 
 export function refundDestinationLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(RefundDestination, {
     [RefundDestination.ORIGINAL_PAYMENT]: i18n.instant('refunds.destination.originalPayment'),
     [RefundDestination.WALLET]: i18n.instant('refunds.destination.wallet'),
-  };
+  });
 }
 
 /**

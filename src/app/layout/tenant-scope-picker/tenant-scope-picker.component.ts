@@ -90,10 +90,6 @@ const SEARCH_DEBOUNCE_MS = 250;
     </div>
 
     <mat-menu #menu="matMenu" class="menu-dropdown tenant-scope-menu" xPosition="before">
-      <div class="menu-header d-flex align-items-center justify-content-space-between">
-        <h5 class="m-0">{{ 'header.tenantScope.label' | translate }}</h5>
-      </div>
-
       <!-- Clicks inside the search must not bubble to a menu item; letter and
            Home/End keys must not reach MatMenu's typeahead / focus manager. -->
       <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus --

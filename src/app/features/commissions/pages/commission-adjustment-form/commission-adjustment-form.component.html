@@ -10,10 +10,13 @@
       only thing on screen that tells the operator a second submit is a second
       real money movement before the confirm dialog says it again.
     -->
-    <p class="adjustment-form__notice" data-testid="commission-adjustment-append-only">
-      <i class="ri-error-warning-line" aria-hidden="true"></i>
+    <app-alert
+      tone="warning"
+      class="adjustment-form__notice"
+      data-testid="commission-adjustment-append-only"
+    >
       {{ 'commissions.adjustments.form.appendOnlyNotice' | translate }}
-    </p>
+    </app-alert>
 
     <form class="adjustment-form__form" [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {

@@ -1,3 +1,4 @@
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -37,6 +38,7 @@ import { FeatureFlagsApiService } from '../../services/feature-flags-api.service
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    StatusChipComponent,
     TranslatePipe,
     MatCardModule,
     MatSlideToggleModule,

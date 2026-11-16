@@ -64,10 +64,13 @@
   -->
   @if (record(); as current) {
     @if (isSettled()) {
-      <p class="commission-detail__settled" data-testid="commission-settled-banner">
-        <i class="ri-lock-line" aria-hidden="true"></i>
+      <app-alert
+        tone="success"
+        class="commission-detail__settled"
+        data-testid="commission-settled-banner"
+      >
         {{ 'commissions.detail.settledNotice' | translate }}
-      </p>
+      </app-alert>
     }
 
     <app-detail-tabs

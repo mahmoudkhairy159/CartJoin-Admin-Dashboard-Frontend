@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { ChangeDetectionStrategy, Component, Signal, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -115,10 +116,11 @@ export class RoleListComponent {
   readonly permissionTypeVariant = permissionTypeVariant;
 
   readonly permissionTypeLabels = translatedComputed<Readonly<Record<RolePermissionType, string>>>(
-    () => ({
-      [RolePermissionType.ALL]: this.i18n.instant('roles.permissionType.all'),
-      [RolePermissionType.CUSTOM]: this.i18n.instant('roles.permissionType.custom'),
-    }),
+    () =>
+      withEnumColors(RolePermissionType, {
+        [RolePermissionType.ALL]: this.i18n.instant('roles.permissionType.all'),
+        [RolePermissionType.CUSTOM]: this.i18n.instant('roles.permissionType.custom'),
+      }),
   );
   readonly columns = translatedComputed<readonly DataTableColumn<Role>[]>(() => {
     return [

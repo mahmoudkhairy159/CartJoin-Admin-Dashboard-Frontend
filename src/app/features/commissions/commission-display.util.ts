@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
 import { CommissionResolutionSource } from '@domain/enums/commission-resolution-source';
@@ -17,12 +18,12 @@ import { actorLabelKey } from '@shared/utils/actor-label';
 export function commissionStatusLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(CommissionStatus, {
     [CommissionStatus.PENDING]: i18n.instant('commissions.status.pending'),
     [CommissionStatus.AVAILABLE]: i18n.instant('commissions.status.available'),
     [CommissionStatus.SETTLED]: i18n.instant('commissions.status.settled'),
     [CommissionStatus.REVERSED]: i18n.instant('commissions.status.reversed'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */
@@ -44,7 +45,7 @@ export function commissionStatusVariant(status: CommissionStatus | null): Status
 export function commissionResolutionSourceLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(CommissionResolutionSource, {
     [CommissionResolutionSource.PRODUCT_RULE]: i18n.instant(
       'commissions.resolutionSource.productRule',
     ),
@@ -66,7 +67,7 @@ export function commissionResolutionSourceLabels(
     [CommissionResolutionSource.CONFIG_DEFAULT]: i18n.instant(
       'commissions.resolutionSource.configDefault',
     ),
-  };
+  });
 }
 
 /**
@@ -83,13 +84,13 @@ export function commissionResolutionSourceLabel(source: string | null, i18n: I18
 export function commissionAdjustmentTypeLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(CommissionAdjustmentType, {
     [CommissionAdjustmentType.REFUND]: i18n.instant('commissions.adjustmentType.refund'),
     [CommissionAdjustmentType.RETURN]: i18n.instant('commissions.adjustmentType.return'),
     [CommissionAdjustmentType.CORRECTION]: i18n.instant('commissions.adjustmentType.correction'),
     [CommissionAdjustmentType.GOODWILL]: i18n.instant('commissions.adjustmentType.goodwill'),
     [CommissionAdjustmentType.MANUAL]: i18n.instant('commissions.adjustmentType.manual'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

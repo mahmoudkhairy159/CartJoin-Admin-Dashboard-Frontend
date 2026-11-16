@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -204,11 +205,14 @@ export class SettlementStatementComponent {
   readonly typeLabels = computed(() => {
     this.i18n.language();
     this.i18n.catalogueVersion();
-    return Object.fromEntries(
-      this.types.map((type) => [
-        type,
-        this.i18n.instant('settlements.statement.types.' + SettlementLineTypeLabels[type]),
-      ]),
+    return withEnumColors(
+      SettlementLineType,
+      Object.fromEntries(
+        this.types.map((type) => [
+          type,
+          this.i18n.instant('settlements.statement.types.' + SettlementLineTypeLabels[type]),
+        ]),
+      ),
     );
   });
   // Decimal strings remain strings, including zero detection; no numeric conversion.

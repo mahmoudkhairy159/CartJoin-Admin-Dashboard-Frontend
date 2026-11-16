@@ -76,18 +76,30 @@
             throwing or rendering a blank cell.
           -->
           <ng-template appDataTableCell="type" let-row>
-            <app-status-chip [value]="typeLabel(row)" [variant]="typeVariant(row.type)" />
+            <app-status-chip
+              [value]="row.type"
+              [labelMap]="typeLabels()"
+              [displayLabel]="typeLabel(row)"
+              [variant]="typeVariant(row.type)"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="severity" let-row>
             <app-status-chip
-              [value]="severityLabel(row)"
+              [value]="row.severity"
+              [labelMap]="severityLabels()"
+              [displayLabel]="severityLabel(row)"
               [variant]="severityVariant(row.severity)"
             />
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
-            <app-status-chip [value]="statusLabel(row)" [variant]="statusVariant(row.status)" />
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [displayLabel]="statusLabel(row)"
+              [variant]="statusVariant(row.status)"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="created_at" let-row>

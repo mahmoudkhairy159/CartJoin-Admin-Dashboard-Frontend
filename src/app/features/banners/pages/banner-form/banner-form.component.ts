@@ -1,3 +1,4 @@
+﻿import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -114,7 +115,13 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreateMode() ? 'banners.form.createTitle' : 'banners.form.editTitle',
   );
 
-  readonly existingTenantLabel = signal<string | null>(null);
+  private readonly tenantLookup = inject(TenantLookup);
+  readonly existingTenantId = signal<number | null>(null);
+  readonly existingTenantName = signal<string | null>(null);
+  readonly existingTenantLabel = computed(() => {
+    const id = this.existingTenantId();
+    return this.existingTenantName() ?? (id ? (this.tenantLookup.nameFor(id) ?? `#${id}`) : null);
+  });
   readonly imageFile = signal<File | null>(null);
   readonly imageError = signal<string | null>(null);
   readonly mobileImageFile = signal<File | null>(null);
@@ -208,7 +215,8 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
         ends_at_date: '',
         ends_at_time: '',
       });
-      this.existingTenantLabel.set(null);
+      this.existingTenantName.set(null);
+      this.existingTenantId.set(null);
       this.clearFiles();
       this.form.markAsPristine();
       this.status.set('ready');
@@ -377,7 +385,8 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
       ends_at_date: endsAt.date,
       ends_at_time: endsAt.time,
     });
-    this.existingTenantLabel.set(`#${record.tenant_id}`);
+    this.existingTenantId.set(record.tenant_id);
+    this.existingTenantName.set(null);
     this.currentImageUrl.set(record.image_url);
     this.currentMobileImageUrl.set(record.mobile_image_url);
     this.clearFiles();

@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { ShipmentStatus } from '@domain/enums/shipment-status';
 import { ShippingMethodType } from '@domain/enums/shipping-method-type';
 import { Shipment } from '@domain/models/shipment.model';
@@ -13,7 +14,7 @@ import { EntityType } from '@shared/utils/entity-destinations';
  * `return-display.util.ts`.
  */
 export function shipmentStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ShipmentStatus, {
     [ShipmentStatus.PENDING]: i18n.instant('shipments.status.pending'),
     [ShipmentStatus.PICKED]: i18n.instant('shipments.status.picked'),
     [ShipmentStatus.PACKED]: i18n.instant('shipments.status.packed'),
@@ -21,18 +22,18 @@ export function shipmentStatusLabels(i18n: I18nService): Readonly<Record<string 
     [ShipmentStatus.IN_TRANSIT]: i18n.instant('shipments.status.inTransit'),
     [ShipmentStatus.DELIVERED]: i18n.instant('shipments.status.delivered'),
     [ShipmentStatus.RETURNED]: i18n.instant('shipments.status.returned'),
-  };
+  });
 }
 
 export function shippingMethodTypeLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ShippingMethodType, {
     [ShippingMethodType.FLAT_RATE]: i18n.instant('shipments.methodType.flatRate'),
     [ShippingMethodType.WEIGHT_BASED]: i18n.instant('shipments.methodType.weightBased'),
     [ShippingMethodType.FREE]: i18n.instant('shipments.methodType.free'),
     [ShippingMethodType.PICKUP]: i18n.instant('shipments.methodType.pickup'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

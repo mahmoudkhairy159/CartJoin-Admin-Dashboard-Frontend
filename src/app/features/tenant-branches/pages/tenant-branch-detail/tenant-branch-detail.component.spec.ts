@@ -273,7 +273,20 @@ describe('TenantBranchDetailComponent', () => {
   }
 
   function query(selector: string): Element | null {
-    return fixture.nativeElement.querySelector(selector) as Element | null;
+    const inline = fixture.nativeElement.querySelector(selector) as Element | null;
+    if (inline) return inline;
+    const trigger = fixture.nativeElement.querySelector(
+      '.app-detail-header__overflow > button',
+    ) as HTMLButtonElement | null;
+    if (trigger?.getAttribute('aria-expanded') === 'false') {
+      trigger.click();
+      TestBed.tick();
+    }
+    return (
+      document
+        .getElementById(trigger?.getAttribute('aria-controls') ?? '')
+        ?.querySelector(selector) ?? null
+    );
   }
 
   function text(): string {

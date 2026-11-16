@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
@@ -125,12 +126,12 @@ export class TenantAdminDetailComponent {
   });
   readonly addressTypeLabels = computed<Readonly<Record<TenantAdminAddressType, string>>>(() => {
     this.i18n.catalogueVersion();
-    return {
+    return withEnumColors(TenantAdminAddressType, {
       [TenantAdminAddressType.HOME]: this.i18n.instant('tenantAdmins.form.addressTypes.home'),
       [TenantAdminAddressType.WORK]: this.i18n.instant('tenantAdmins.form.addressTypes.work'),
       [TenantAdminAddressType.OFFICE]: this.i18n.instant('tenantAdmins.form.addressTypes.office'),
       [TenantAdminAddressType.OTHER]: this.i18n.instant('tenantAdmins.form.addressTypes.other'),
-    };
+    });
   });
 
   constructor() {

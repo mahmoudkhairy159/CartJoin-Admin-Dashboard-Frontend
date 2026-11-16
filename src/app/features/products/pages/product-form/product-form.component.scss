@@ -1,226 +1,63 @@
 .product-form__form {
   display: grid;
-  gap: 20px;
+  gap: 24px;
 }
-
-/* Identity section: an even 3-column grid — every field the same width per
-   breakpoint and the same 48px height, one row of three on desktop. */
 .product-form__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 20px;
-
-  @media (max-width: 1100px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 640px) {
-    grid-template-columns: 1fr;
-  }
+  gap: 16px;
 }
-
 .product-form__cell {
-  min-width: 0;
-
+  min-inline-size: 0;
   .tagus-form-group {
     margin: 0;
   }
 }
-
-/* Consolidated micro-hints: one quiet line per group instead of a paragraph
-   scattered under every field (the scattered-hints look). */
 .product-form__hints {
   display: grid;
-  gap: 4px;
-  padding: 2px 4px;
-
+  gap: 8px;
   p {
     margin: 0;
-    color: var(--paragraphColor);
-    font-size: 0.8125rem;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-
-    i {
-      font-size: 14px;
-      color: var(--appSecondaryTextColor, inherit);
-    }
+    color: var(--appTextColor);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  i {
+    margin-inline-end: 8px;
+    color: var(--appMutedTextColor);
   }
 }
-
 .product-form__section {
   display: grid;
-  gap: 6px;
+  gap: 8px;
 }
-
-/* No per-field Material overrides: the shared `_form.scss` contract is the
-   single source of truth for field height, label/value lanes and float
-   behavior (the translatable Name field is the reference look). Per-page
-   compact overrides fought it and produced the inconsistent spacing. */
-
-/* Static (locked) Tenant field mirrors the shared Material contract: small
-   label top-left INSIDE the surface, value below — the shared 56px height
-   and quiet tint, same as every other field on the form. */
-.product-form__cell-static {
-  min-width: 0;
-  /* The absolute label anchors here — without this it resolves to the
-     nearest positioned ancestor and lands OUTSIDE the field surface. */
-  position: relative;
+.product-form__hint {
+  margin: 0;
+  color: var(--appMutedTextColor);
+  font-size: 13px;
 }
-
-.product-form__static-label {
-  position: absolute;
-  inset-block-start: 8px;
-  inset-inline-start: 16px;
-  font-size: 12px;
-  color: var(--appSecondaryTextColor, inherit);
-  pointer-events: none;
-}
-
-.product-form__static-field {
-  position: relative;
-  height: 56px;
-  display: flex;
-  align-items: flex-end;
-  padding: 8px 16px 10px;
-  /* Quiet filled surface — same language as the inputs beside it, no box. */
-  border-radius: 12px;
-  background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent);
-  color: var(--appHeadingColor);
-  overflow: hidden;
-
-  bdi {
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+.product-form__media {
+  min-inline-size: 0;
+  block-size: 100%;
+  h6 {
+    margin-block-end: 12px;
+    font-size: 16px;
     font-weight: 500;
   }
 }
-
-.product-form__hint {
-  margin: 6px 0 0;
-  color: var(--paragraphColor);
-  font-size: 0.8125rem;
-}
-
 .product-form__actions {
-  gap: 10px;
-
-  button {
-    border-radius: 12px;
+  margin-block-start: 0;
+}
+@media (max-width: 1100px) {
+  .product-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-/* --- Cover image + gallery (multipart uploads riding on the write) --- */
-
-.product-form__media {
-  min-width: 0;
-}
-
-.product-form__image-box {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.product-form__image-preview {
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  background-color: var(--appMutedSurfaceColor);
-}
-
-.product-form__image-input {
-  /* The styled label is the accessible control surface. */
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.product-form__image-clear {
-  margin-block-start: 4px;
-}
-
-.product-form__gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 10px;
-  margin-block-end: 10px;
-}
-
-.product-form__gallery-item {
-  position: relative;
-  margin: 0;
-
-  img {
-    display: block;
-    inline-size: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-    border: 1px solid var(--appBorderColor);
-    border-radius: 8px;
-    background-color: var(--appMutedSurfaceColor);
+@media (max-width: 640px) {
+  .product-form__grid {
+    grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.product-form__gallery-remove {
-  position: absolute;
-  inset-block-start: 4px;
-  inset-inline-end: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--appShadowBaseColor) 55%, transparent);
-  color: var(--appOnPrimaryColor);
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--heraBlueColor);
-    outline-offset: 2px;
-  }
-}
-
-.product-form__gallery-dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 22px 14px;
-  border: 1px dashed var(--appBorderColor);
-  border-radius: 12px;
-  background-color: color-mix(in srgb, var(--heraBlueColor) 4%, transparent);
-  color: var(--paragraphColor);
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color var(--app-motion-duration) var(--app-motion-ease);
-
-  &:hover {
-    border-color: color-mix(in srgb, var(--heraBlueColor) 45%, var(--appBorderColor));
-  }
-
-  i {
-    font-size: 20px;
-    color: var(--heraBlueColor);
-  }
-
-  &--full {
-    opacity: 0.5;
-    pointer-events: none;
+  .product-form__media {
+    margin-block-end: 16px;
   }
 }

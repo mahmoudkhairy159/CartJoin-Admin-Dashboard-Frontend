@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { OrderStatus } from '@domain/enums/order-status';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
@@ -21,7 +22,7 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * never rendered (CLAUDE.md "Generated code": real en/ar copy is owned here).
  */
 export function orderStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(OrderStatus, {
     [OrderStatus.PENDING]: i18n.instant('orders.status.pending'),
     [OrderStatus.CONFIRMED]: i18n.instant('orders.status.confirmed'),
     [OrderStatus.PROCESSING]: i18n.instant('orders.status.processing'),
@@ -30,13 +31,13 @@ export function orderStatusLabels(i18n: I18nService): Readonly<Record<string | n
     [OrderStatus.CANCELLED]: i18n.instant('orders.status.cancelled'),
     [OrderStatus.REFUND_REQUESTED]: i18n.instant('orders.status.refundRequested'),
     [OrderStatus.REFUNDED]: i18n.instant('orders.status.refunded'),
-  };
+  });
 }
 
 export function orderPaymentStatusLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(OrderPaymentStatus, {
     [OrderPaymentStatus.PENDING]: i18n.instant('orders.paymentStatus.pending'),
     [OrderPaymentStatus.AWAITING_CONFIRMATION]: i18n.instant(
       'orders.paymentStatus.awaitingConfirmation',
@@ -46,19 +47,19 @@ export function orderPaymentStatusLabels(
     [OrderPaymentStatus.FAILED]: i18n.instant('orders.paymentStatus.failed'),
     [OrderPaymentStatus.REFUNDED]: i18n.instant('orders.paymentStatus.refunded'),
     [OrderPaymentStatus.PARTIAL_REFUND]: i18n.instant('orders.paymentStatus.partialRefund'),
-  };
+  });
 }
 
 export function orderShippingStatusLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
-  return {
+  return withEnumColors(ShippingStatus, {
     [ShippingStatus.PENDING]: i18n.instant('orders.shippingStatus.pending'),
     [ShippingStatus.PROCESSING]: i18n.instant('orders.shippingStatus.processing'),
     [ShippingStatus.SHIPPED]: i18n.instant('orders.shippingStatus.shipped'),
     [ShippingStatus.DELIVERED]: i18n.instant('orders.shippingStatus.delivered'),
     [ShippingStatus.RETURNED]: i18n.instant('orders.shippingStatus.returned'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

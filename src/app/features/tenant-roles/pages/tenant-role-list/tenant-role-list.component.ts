@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -164,10 +165,14 @@ export class TenantRoleListComponent implements OnInit {
   /** `ALL` must not inherit the chip's `1 = success` heuristic — see the helper. */
   readonly permissionTypeVariant = permissionTypeVariant;
 
-  readonly permissionTypeLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
-    [TenantRolePermissionType.ALL]: this.i18n.instant('tenantRoles.form.permissionType.all'),
-    [TenantRolePermissionType.CUSTOM]: this.i18n.instant('tenantRoles.form.permissionType.custom'),
-  }));
+  readonly permissionTypeLabels = translatedComputed<Readonly<Record<number, string>>>(() =>
+    withEnumColors(TenantRolePermissionType, {
+      [TenantRolePermissionType.ALL]: this.i18n.instant('tenantRoles.form.permissionType.all'),
+      [TenantRolePermissionType.CUSTOM]: this.i18n.instant(
+        'tenantRoles.form.permissionType.custom',
+      ),
+    }),
+  );
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.createPermission)
       ? this.i18n.instant('tenantRoles.actions.create')

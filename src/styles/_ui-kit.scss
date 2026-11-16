@@ -2371,3 +2371,26 @@ blockquote {
     font-size: 14px !important;
   }
 }
+
+// Legacy native alert consumers share the same neutral recipe as app-alert.
+.alert {
+  --alert-color: var(--appTextColor);
+  --alert-bg: var(--appRaisedSurfaceColor);
+  --alert-border-color: var(--appBorderColor);
+  --alert-border-radius: var(--appRadiusCard);
+  border: 1px solid var(--appBorderColor);
+  padding: 12px 16px;
+  > i {
+    font-size: 16px;
+    color: var(--appInfoColor);
+  }
+  &.alert-success > i {
+    color: var(--appPositiveColor);
+  }
+  &.alert-danger > i {
+    color: var(--appNegativeColor);
+  }
+  &.alert-warning > i {
+    color: var(--appWarningColor);
+  }
+}

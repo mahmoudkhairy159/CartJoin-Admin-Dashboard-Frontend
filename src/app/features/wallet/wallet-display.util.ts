@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { WalletReconciliationCaseType } from '@domain/enums/wallet-reconciliation-case-type';
 import { WalletReconciliationSeverity } from '@domain/enums/wallet-reconciliation-severity';
@@ -25,25 +26,25 @@ export const WALLET_UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function walletCaseStatusLabels(i18n: I18nService): Record<number, string> {
-  return {
+  return withEnumColors(WalletReconciliationStatus, {
     [WalletReconciliationStatus.OPEN]: i18n.instant('wallet.cases.status.open'),
     [WalletReconciliationStatus.INVESTIGATING]: i18n.instant('wallet.cases.status.investigating'),
     [WalletReconciliationStatus.RESOLVED]: i18n.instant('wallet.cases.status.resolved'),
     [WalletReconciliationStatus.DISMISSED]: i18n.instant('wallet.cases.status.dismissed'),
-  };
+  });
 }
 
 export function walletCaseSeverityLabels(i18n: I18nService): Record<number, string> {
-  return {
+  return withEnumColors(WalletReconciliationSeverity, {
     [WalletReconciliationSeverity.LOW]: i18n.instant('wallet.cases.severity.low'),
     [WalletReconciliationSeverity.MEDIUM]: i18n.instant('wallet.cases.severity.medium'),
     [WalletReconciliationSeverity.HIGH]: i18n.instant('wallet.cases.severity.high'),
     [WalletReconciliationSeverity.CRITICAL]: i18n.instant('wallet.cases.severity.critical'),
-  };
+  });
 }
 
 export function walletCaseTypeLabels(i18n: I18nService): Record<number, string> {
-  return {
+  return withEnumColors(WalletReconciliationCaseType, {
     [WalletReconciliationCaseType.BALANCE_DRIFT]: i18n.instant('wallet.cases.type.balanceDrift'),
     [WalletReconciliationCaseType.HELD_BALANCE_DRIFT]: i18n.instant(
       'wallet.cases.type.heldBalanceDrift',
@@ -70,7 +71,7 @@ export function walletCaseTypeLabels(i18n: I18nService): Record<number, string> 
     [WalletReconciliationCaseType.INTEGRATION_FAILURE]: i18n.instant(
       'wallet.cases.type.integrationFailure',
     ),
-  };
+  });
 }
 
 /**

@@ -57,7 +57,7 @@
               <span class="feature-flags-page__key">{{ flag.key }}</span>
             </div>
 
-            <span class="badge">{{ scopeLabels()[flag.scope] }}</span>
+            <app-status-chip [value]="flag.scope" [labelMap]="scopeLabels()" />
 
             @if (flag.tenant_id !== null) {
               <span class="feature-flags-page__tenant">

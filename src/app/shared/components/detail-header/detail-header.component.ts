@@ -1,6 +1,16 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityReference } from '@shared/utils/entity-destinations';
-import { ChangeDetectionStrategy, Component, ElementRef, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterEveryRender,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -12,8 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, EntityLinkComponent, TranslatePipe],
-  host: { '(document:click)': 'closeOnOutsideClick($event)' },
+  imports: [MatCardModule, MatMenuModule, MatButtonModule, EntityLinkComponent, TranslatePipe],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -65,24 +74,30 @@ import { TranslatePipe } from '@ngx-translate/core';
 
           <div class="app-detail-header__actions">
             <ng-content select="[detailHeaderActions]" />
-            <details
-              #overflow
-              class="app-detail-header__overflow"
-              tabindex="-1"
-              (keydown.escape)="closeOverflow(overflow, $event)"
-            >
-              <summary>
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-                {{ 'table.columns.actions' | translate }}
-              </summary>
-              <div
-                class="app-detail-header__overflow-body"
-                role="group"
-                [attr.aria-label]="'table.columns.actions' | translate"
+            <div class="app-detail-header__overflow" [hidden]="!hasSecondary()">
+              <button
+                mat-stroked-button
+                type="button"
+                [matMenuTriggerFor]="moreMenu"
+                #moreTrigger="matMenuTrigger"
+                (menuOpened)="focusMenu()"
               >
-                <ng-content select="[detailHeaderSecondaryActions]" />
-              </div>
-            </details>
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+                {{ 'actions.more' | translate }}
+              </button>
+              <mat-menu #moreMenu="matMenu" class="detail-actions-menu" xPosition="before">
+                <div
+                  #menuBody
+                  class="app-detail-header__overflow-body"
+                  role="group"
+                  tabindex="-1"
+                  (keydown)="onMenuKeydown($event)"
+                  (click)="closeOnAction($event)"
+                >
+                  <ng-content select="[detailHeaderSecondaryActions]" />
+                </div>
+              </mat-menu>
+            </div>
           </div>
         </div>
       </mat-card-content>
@@ -91,54 +106,25 @@ import { TranslatePipe } from '@ngx-translate/core';
   styles: `
     .app-detail-header__overflow {
       min-inline-size: 0;
-      max-inline-size: 100%;
     }
-    .app-detail-header__overflow:not(:has(button, a, input)) {
+    .app-detail-header__overflow > button {
+      min-block-size: 44px;
+      border-radius: 8px;
+    }
+    .app-detail-header__overflow[hidden] {
       display: none;
-    }
-    summary {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 44px;
-      padding: 8px 16px;
-      cursor: pointer;
-      list-style: none;
-      border: 1px solid var(--appControlBorderColor);
-      border-radius: var(--appRadiusButton);
-      color: var(--appHeadingColor);
-      background: var(--appSurfaceColor);
-      font-weight: 500;
-    }
-    summary::-webkit-details-marker {
-      display: none;
-    }
-    summary:focus-visible {
-      outline: 2px solid var(--heraBlueColor);
-      outline-offset: 2px;
-    }
-    summary:hover {
-      background: var(--appHoverSurfaceColor);
-    }
-    .app-detail-header__overflow-body {
-      // Reserve the expanded actions' height above the following summary.
-      position: static;
-      margin-block-start: 8px;
-      box-sizing: border-box;
-      display: grid;
-      gap: 8px;
-      min-inline-size: min(200px, 100%);
-      max-inline-size: min(360px, 100%);
-      padding: 12px;
-      border: 1px solid var(--appBorderColor);
-      border-radius: var(--appRadiusCard);
-      background: var(--appSurfaceColor);
-      box-shadow: var(--appOverlayShadow);
     }
   `,
 })
 export class DetailHeaderComponent {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly menuBody = viewChild<ElementRef<HTMLElement>>('menuBody');
+  private readonly moreTrigger = viewChild<MatMenuTrigger>('moreTrigger');
+  readonly hasSecondary = signal(true);
+  constructor() {
+    afterEveryRender(() =>
+      this.hasSecondary.set(!!this.menuBody()?.nativeElement.querySelector('button, a, input')),
+    );
+  }
   readonly title = input.required<string>();
   readonly titleReference = input<EntityReference | null>(null);
   isIdReference(value: string): boolean {
@@ -150,18 +136,54 @@ export class DetailHeaderComponent {
   readonly initials = input<string | null>(null);
   readonly icon = input<string | null>(null);
 
-  closeOverflow(overflow: HTMLDetailsElement, event: Event): void {
-    if (!overflow.open) return;
-    event.preventDefault();
-    event.stopPropagation();
-    overflow.open = false;
-    overflow.querySelector('summary')?.focus();
+  private menuItems(): HTMLElement[] {
+    return Array.from(
+      this.menuBody()?.nativeElement.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), a:not([aria-disabled="true"])',
+      ) ?? [],
+    );
   }
 
-  closeOnOutsideClick(event: Event): void {
-    const overflow = this.host.nativeElement.querySelector<HTMLDetailsElement>('details');
-    if (overflow?.open && event.target instanceof Node && !overflow.contains(event.target)) {
-      overflow.open = false;
+  focusMenu(): void {
+    // Projected action components keep their permissions and handlers. Material
+    // owns overlay dismissal; their native controls form the keyboard menu.
+    queueMicrotask(() => {
+      this.menuItems().forEach((item) => {
+        if (item.getAttribute('role') === 'switch') item.setAttribute('role', 'menuitemcheckbox');
+        else if (!item.hasAttribute('role')) item.setAttribute('role', 'menuitem');
+      });
+      this.menuItems()[0]?.focus();
+    });
+  }
+
+  onMenuKeydown(event: KeyboardEvent): void {
+    const items = this.menuItems();
+    const index = items.indexOf(event.target as HTMLElement);
+    let next: number;
+    switch (event.key) {
+      case 'ArrowDown':
+        next = (index + 1) % items.length;
+        break;
+      case 'ArrowUp':
+        next = (index - 1 + items.length) % items.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = items.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    items[next]?.focus();
+  }
+
+  closeOnAction(event: MouseEvent): void {
+    if ((event.target as Element).closest('button:not(:disabled), a:not([aria-disabled="true"])')) {
+      this.moreTrigger()?.closeMenu();
     }
   }
 }

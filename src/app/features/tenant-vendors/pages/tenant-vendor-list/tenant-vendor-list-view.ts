@@ -1,3 +1,4 @@
+import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { TenantVendorListItem } from '@domain/models/tenant-vendor.model';
@@ -10,12 +11,12 @@ export const TENANT_VENDOR_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at']
 export function tenantVendorStatusLabels(
   i18n: I18nService,
 ): Readonly<Record<TenantVendorStatus, string>> {
-  return {
+  return withEnumColors(TenantVendorStatus, {
     [TenantVendorStatus.PENDING]: i18n.instant('tenantVendors.status.pending'),
     [TenantVendorStatus.APPROVED]: i18n.instant('tenantVendors.status.approved'),
     [TenantVendorStatus.SUSPENDED]: i18n.instant('tenantVendors.status.suspended'),
     [TenantVendorStatus.REJECTED]: i18n.instant('tenantVendors.status.rejected'),
-  };
+  });
 }
 
 /** Status tones express positive, negative, attention or neutral meaning. */

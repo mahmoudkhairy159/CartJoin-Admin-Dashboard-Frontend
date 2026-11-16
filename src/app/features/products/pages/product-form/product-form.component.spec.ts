@@ -121,7 +121,25 @@ describe('ProductFormComponent', () => {
     // PROD-OPEN-3: the complete category set hydrates the picker.
     expect(fixture.componentInstance.form.controls.categories.value).toEqual([12]);
     expect(fixture.componentInstance.form.controls.sku.value).toBe('ACME-001');
-    expect(fixture.componentInstance.existingTenantLabel()).toBe('Acme Store (ACME)');
+    expect(fixture.componentInstance.existingTenantLabel()).toBe('Acme Store');
+  });
+
+  it('loads the current cover and restores it when a replacement is removed', () => {
+    productsApi.show.mockReturnValueOnce(of({ ...record(), image_url: '/saved-cover.png' }));
+    params$.next(convertToParamMap({ id: '91' }));
+    fixture = TestBed.createComponent(ProductFormComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.coverPreviews()).toEqual(['/saved-cover.png']);
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:replacement');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    fixture.componentInstance.selectCoverFiles([
+      new File(['image'], 'cover.png', { type: 'image/png' }),
+    ]);
+    expect(fixture.componentInstance.coverPreviews()).toEqual(['blob:replacement']);
+    fixture.componentInstance.clearSelectedImage();
+    expect(fixture.componentInstance.coverPreviews()).toEqual(['/saved-cover.png']);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:replacement');
+    vi.restoreAllMocks();
   });
 
   it('keeps the embedded category name after the form writes its ids again', () => {

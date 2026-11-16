@@ -250,7 +250,11 @@ describe('InvoiceDetailComponent', () => {
   it('offers no mutating action — the surface is read-only by contract', () => {
     configure('7001', of(invoiceRow()));
     const host = fixture.nativeElement as HTMLElement;
-    const text = host.textContent ?? '';
+    host.querySelector<HTMLButtonElement>('.app-detail-header__overflow > button')!.click();
+    TestBed.tick();
+    const text =
+      (host.textContent ?? '') +
+      (document.querySelector('.detail-actions-menu')?.textContent ?? '');
 
     expect(text).not.toContain('invoices.actions.cancel');
     expect(text).not.toContain('invoices.actions.export');

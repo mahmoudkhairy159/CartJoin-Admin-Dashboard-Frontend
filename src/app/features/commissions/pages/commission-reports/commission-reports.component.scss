@@ -17,31 +17,6 @@
   min-width: 0;
 }
 
-.commission-reports__caveat,
-.commission-reports__range-warning {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-block-end: 20px;
-  padding: 12px 15px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.commission-reports__caveat {
-  border-inline-start: 3px solid var(--orangeColor, var(--dangerColor));
-  background-color: color-mix(in srgb, var(--orangeColor, var(--dangerColor)) 8%, transparent);
-  color: var(--paragraphColor);
-}
-
-.commission-reports__range-warning {
-  border-inline-start: 3px solid var(--dangerColor);
-  background-color: color-mix(in srgb, var(--dangerColor) 8%, transparent);
-  color: var(--paragraphColor);
-  flex-wrap: wrap;
-}
-
 .commission-reports__clear-range {
   padding: 0;
   border: none;
