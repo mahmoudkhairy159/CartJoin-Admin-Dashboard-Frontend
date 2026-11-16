@@ -330,6 +330,10 @@
               }
             }
           }
+
+          // Nested submenu (a group inside a group, e.g. Operations >
+          // Notifications) indents via the tree block at the bottom of this
+          // file: padding-inline-start + hairline guide line.
         }
 
         .mat-expansion-panel-header {
@@ -2940,7 +2944,9 @@
     margin-block: 4px;
     margin-inline: 0;
     padding: 0;
-    padding-inline-start: 12px;
+    // Beat the base block's `padding-inline-start: 0` (higher specificity):
+    // without this the nested group renders flat with its siblings.
+    padding-inline-start: 12px !important;
     border-inline-start: 1px solid var(--appHairlineColor);
   }
   .sidebar-sub-menu .sidemenu-item {
@@ -2952,6 +2958,12 @@
   }
   .sidebar-sub-menu .mat-expansion-panel .mat-expansion-panel-header {
     padding-inline: 0 24px !important;
+
+    // Tree rows: nested group headers have no bullet — the hairline above
+    // marks the subtree, and the dot would land on the title at padding 0.
+    &::after {
+      content: none !important;
+    }
   }
   .mat-accordion .sidemenu-link::after {
     inline-size: 4px !important;
