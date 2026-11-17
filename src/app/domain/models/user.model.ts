@@ -14,7 +14,8 @@ export interface User {
   email: string | null;
   is_active: 0 | 1;
   blocked: 0 | 1;
-  tenant_id: number;
+  /** First registration attribution; never the current storefront. */
+  tenant_id: number | null;
   deleted_by_user_at: string | null;
   login_attempts: number;
   last_failed_login_at: string | null;
@@ -38,7 +39,7 @@ export interface User {
   updated_by?: UserAuditActor | null;
 }
 
-/** The owning tenant summary the user resource embeds when eager-loaded. */
+/** The first-registration tenant summary the user resource embeds when eager-loaded. */
 interface UserTenantSummary {
   id: number;
   name: string;

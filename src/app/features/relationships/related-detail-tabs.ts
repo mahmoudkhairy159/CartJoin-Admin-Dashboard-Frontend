@@ -543,7 +543,7 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
       // tenant's own admins, branches, roles, taxes and vendor links are
       // embedded by the detail page itself, so they are not repeated here.
       return [
-        tab('users', 'tenantId'),
+        tab('users', 'customerTenantId'),
         tab('user-groups', 'tenantId'),
         tab('products', 'tenantId'),
         tab('categories', 'tenantId'),

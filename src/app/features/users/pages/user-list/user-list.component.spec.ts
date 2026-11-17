@@ -126,6 +126,7 @@ describe('UserListComponent', () => {
           page: 1,
           tenantId: 8,
           userGroupId: null,
+          customerTenantId: null,
           blocked: 0,
           verified: 1,
         },

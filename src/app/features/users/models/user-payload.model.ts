@@ -25,7 +25,8 @@ export interface UserCreatePayload {
   image?: File;
 }
 
-export type UserUpdatePayload = Omit<UserCreatePayload, 'password' | 'password_confirmation'> & {
+export type UserUpdatePayload = Omit<UserCreatePayload, 'tenant_id' | 'password' | 'password_confirmation'> & {
+  tenant_id: number | null;
   password?: string;
   password_confirmation?: string;
 };

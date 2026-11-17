@@ -124,6 +124,7 @@ function toUserQueryRecord(query: UserListQuery): Record<string, QueryParamValue
     per_page: query.per_page,
     search: query.search,
     tenantId: query.tenantId,
+    customerTenantId: query.customerTenantId,
     userGroupId: query.userGroupId,
     blocked: query.blocked,
     verified: query.verified,
@@ -136,6 +137,7 @@ function toUserExportRecord(query: UserListQuery): Record<string, QueryParamValu
   return {
     search: query.search,
     tenantId: query.tenantId,
+    customerTenantId: query.customerTenantId,
     blocked: query.blocked,
     verified: query.verified,
   };

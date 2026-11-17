@@ -44,5 +44,6 @@ export function toUserCreatePayload(value: UserFormValue, image: File | null): U
 export function toUserUpdatePayload(value: UserFormValue, image: File | null): UserUpdatePayload {
   const { password, password_confirmation, ...base } = toUserCreatePayload(value, image);
   const changesPassword = Boolean(value.password.trim() || value.password_confirmation.trim());
-  return changesPassword ? { ...base, password, password_confirmation } : base;
+  const update = { ...base, tenant_id: value.tenant_id };
+  return changesPassword ? { ...update, password, password_confirmation } : update;
 }
