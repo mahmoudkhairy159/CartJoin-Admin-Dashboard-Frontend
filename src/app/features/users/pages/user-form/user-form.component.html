@@ -49,6 +49,11 @@
                 [source]="tenantSource"
                 [required]="true"
               />
+              @if (!isCreate()) {
+                <p class="user-form__field-hint" data-testid="signup-origin-hint">
+                  {{ 'users.form.signupOriginManaged' | translate }}
+                </p>
+              }
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group">

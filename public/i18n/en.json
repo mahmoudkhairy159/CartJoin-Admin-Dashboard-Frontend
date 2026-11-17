@@ -2443,6 +2443,7 @@
         "identity": "Identity",
         "account": "Account & security"
       },
+      "signupOriginManaged": "The registration store is fixed when the customer is created and cannot be reassigned.",
       "usernameManaged": "Usernames are managed by the platform and cannot be changed here",
       "passwordOptional": "Leave blank to keep the current password",
       "avatarHint": "PNG, JPG or GIF up to 10 MB",

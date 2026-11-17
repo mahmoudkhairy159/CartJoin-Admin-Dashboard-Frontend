@@ -66,6 +66,21 @@ describe('UserFormComponent', () => {
     expect(fixture.componentInstance.isCreate()).toBe(true);
   });
 
+  it('locks the registration store on edit and preserves it in the update payload', () => {
+    params$.next(convertToParamMap({ id: '4' }));
+    fixture = TestBed.createComponent(UserFormComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.form.controls.tenant_id.disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('[data-testid="signup-origin-hint"]')).toBeTruthy();
+    expect(fixture.componentInstance.form.getRawValue().tenant_id).toBe(7);
+    fixture.componentInstance.submit();
+    expect(usersApi.update).toHaveBeenCalledWith(
+      4,
+      expect.objectContaining({ tenant_id: 7 }),
+      expect.anything(),
+    );
+  });
+
   it('applies the create-mode name bound of 6 and the update-mode bound of 3', () => {
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();

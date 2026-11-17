@@ -266,6 +266,13 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
    * the server would silently drop any edit anyway.
    */
   private configureModeValidators(): void {
+    const tenant = this.form.controls.tenant_id;
+    if (this.isCreate()) {
+      tenant.enable({ emitEvent: false });
+    } else {
+      tenant.disable({ emitEvent: false });
+    }
+
     const username = this.form.controls.username;
     if (this.isCreate()) {
       username.enable({ emitEvent: false });

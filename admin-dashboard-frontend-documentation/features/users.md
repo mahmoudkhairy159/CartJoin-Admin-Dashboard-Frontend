@@ -440,3 +440,7 @@ a create/edit screen.
   `stats_snapshot`, whose keys no Resource defines. Render defensively.
 - **Expired vs unowned export/import jobs are indistinguishable** (same as Admins' OPEN-4) â€” both
   present as a `400` with no differentiating code.
+
+## Registration-store protection — 17 November 2026
+
+The edit form disables the tenant picker and explains the restriction in English and Arabic. Creation still accepts a tenant. Updates retain the original value using getRawValue(); the backend validates reassignment as 422 and also rejects ORM reassignment. This is the first roadmap safeguard, not evidence that global customer login is enabled. Existing Tagus form hint styles are reused; no new visual system. Verified with the user-form component and payload tests.
