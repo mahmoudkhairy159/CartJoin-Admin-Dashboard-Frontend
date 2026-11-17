@@ -10,6 +10,7 @@ export const OtpPurpose = {
   PhoneVerification: 2,
   PhoneChange: 3,
   PasswordReset: 4,
+  GuestPurchaseClaim: 5,
 } as const;
 
 export type OtpPurpose = (typeof OtpPurpose)[keyof typeof OtpPurpose];
@@ -25,6 +26,7 @@ export const OtpPurposeLabels: Record<OtpPurpose, string> = {
   [OtpPurpose.PhoneVerification]: 'Phoneverification',
   [OtpPurpose.PhoneChange]: 'Phonechange',
   [OtpPurpose.PasswordReset]: 'Passwordreset',
+  [OtpPurpose.GuestPurchaseClaim]: 'Guestpurchaseclaim',
 };
 
 export function isOtpPurpose(value: unknown): value is OtpPurpose {

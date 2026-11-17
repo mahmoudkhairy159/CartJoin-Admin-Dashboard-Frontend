@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 222 permission keys from 43 module acl.php files.
+// 226 permission keys from 44 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -192,6 +192,11 @@ export type PermissionKey =
   | 'shipping-providers.update'
   // Storefront
   | 'storefront.settings.show'
+  // Subscription
+  | 'merchant-applications.manage'
+  | 'merchant-applications.show'
+  | 'subscriptions.manage'
+  | 'subscriptions.show'
   // SupportTicket
   | 'support-tickets.export'
   | 'support-tickets.show'
@@ -371,6 +376,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'loyalty.programs.show-all',
   'loyalty.reconcile',
   'loyalty.risk-monitor',
+  'merchant-applications.manage',
+  'merchant-applications.show',
   'navigation-menus.moderate',
   'navigation-menus.show',
   'notifications.destroy',
@@ -419,6 +426,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'states.show',
   'states.update',
   'storefront.settings.show',
+  'subscriptions.manage',
+  'subscriptions.show',
   'support-tickets.export',
   'support-tickets.show',
   'support-tickets.update',

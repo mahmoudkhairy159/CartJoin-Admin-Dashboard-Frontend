@@ -1,0 +1,116 @@
+<mat-card class="billing-card"
+  ><h2>{{ 'billingOps.applicationsTitle' | translate }}</h2>
+  <p class="billing-caption">{{ 'billingOps.applicationHelp' | translate }}</p></mat-card
+>
+@if (error()) {
+  <div class="billing-error" role="alert">{{ 'billingOps.error' | translate }}</div>
+}
+@if (selected(); as application) {
+  <mat-card class="billing-card"
+    ><h2>{{ application.business_name }}</h2>
+    <dl class="billing-details">
+      <div>
+        <dt>{{ 'billingOps.owner' | translate }}</dt>
+        <dd>{{ application.owner_name }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'billingOps.phone' | translate }}</dt>
+        <dd>
+          <bdi>{{ application.phone }}</bdi>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'billing.status' | translate }}</dt>
+        <dd>{{ application.status_label }}</dd>
+      </div>
+    </dl>
+    @if (application.tenant_id) {
+      <a mat-stroked-button [routerLink]="['/tenants', application.tenant_id]">{{
+        'billingOps.openStore' | translate
+      }}</a>
+      <p class="billing-caption">{{ 'billingOps.ownerSetup' | translate }}</p>
+    }
+    @if (application.status === 1 || application.status === 2 || application.status === 3) {
+      <div *appHasPermission="'merchant-applications.manage'">
+        <mat-form-field class="billing-plan-select"
+          ><mat-label>{{ 'billing.plan' | translate }}</mat-label
+          ><mat-select [(ngModel)]="planId">
+            @for (plan of plans(); track plan.id) {
+              @if (application.requested_mode === 1 || plan.marketplace_enabled) {
+                <mat-option [value]="plan.id"
+                  >{{ plan.name }} · {{ plan.price }} {{ plan.currency_code }}</mat-option
+                >
+              }
+            }
+          </mat-select></mat-form-field
+        ><mat-form-field class="billing-plan-select"
+          ><mat-label>{{ 'billingOps.reviewNotes' | translate }}</mat-label
+          ><textarea matInput [(ngModel)]="notes" minlength="10" maxlength="2000"></textarea>
+        </mat-form-field>
+        <p class="billing-warning">{{ 'billingOps.approvalHelp' | translate }}</p>
+        <div class="billing-actions">
+          <button
+            mat-flat-button
+            [disabled]="busy() || !planId || notes.trim().length < 10"
+            (click)="review(true)"
+          >
+            {{ 'billingOps.approve' | translate }}</button
+          ><button
+            mat-stroked-button
+            [disabled]="busy() || notes.trim().length < 10"
+            (click)="review(false)"
+          >
+            {{ 'billingOps.reject' | translate }}
+          </button>
+        </div>
+      </div>
+    }
+  </mat-card>
+}
+<mat-card class="billing-card"
+  ><div class="billing-table-wrap">
+    <table class="billing-table">
+      <thead>
+        <tr>
+          <th>{{ 'billingOps.business' | translate }}</th>
+          <th>{{ 'billingOps.owner' | translate }}</th>
+          <th>{{ 'billingOps.mode' | translate }}</th>
+          <th>{{ 'billing.status' | translate }}</th>
+          <th>{{ 'billing.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (application of applications(); track application.id) {
+          <tr>
+            <td>{{ application.business_name }}</td>
+            <td>{{ application.owner_name }}</td>
+            <td>
+              {{
+                (application.requested_mode === 2 ? 'billingOps.marketplace' : 'billingOps.store')
+                  | translate
+              }}
+            </td>
+            <td>{{ application.status_label }}</td>
+            <td>
+              <button mat-button (click)="select(application)">
+                {{ 'billingOps.review' | translate }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">{{ 'billingOps.noApplications' | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="billing-page-nav">
+    <button mat-button [disabled]="page() === 1" (click)="changePage(-1)">
+      {{ 'billing.previous' | translate }}</button
+    ><span>{{ page() }} / {{ lastPage() }}</span
+    ><button mat-button [disabled]="page() === lastPage()" (click)="changePage(1)">
+      {{ 'billing.next' | translate }}
+    </button>
+  </div></mat-card
+>

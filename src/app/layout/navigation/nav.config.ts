@@ -805,6 +805,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'ri-shield-user-line',
     section: SYSTEM_SECTION,
     children: [
+      {id:'subscription-plans',label:'billingOps.plansTitle',icon:'ri-bank-card-line',route:'/subscription-plans',permission:'subscriptions.show'},
+      {id:'merchant-applications',label:'billingOps.applicationsTitle',icon:'ri-store-2-line',route:'/merchant-applications',permission:'merchant-applications.show'},
+      {id:'subscription',label:'billing.title',icon:'ri-bank-card-line',route:'/subscription',permission:'subscriptions.show'},
       {
         id: 'roles',
         label: 'nav.roles',

@@ -1,0 +1,61 @@
+import { Injectable, inject } from '@angular/core';
+import { ApiClient } from '@core/api/api-client.service';
+import {
+  BillingOverview,
+  BillingPlan,
+  BillingQuote,
+  BillingInvoice,
+  BillingPage,
+  SetupReadiness,
+} from './billing.models';
+@Injectable({ providedIn: 'root' })
+export class BillingApiService {
+  private readonly api = inject(ApiClient);
+  private base(tenantId?: number) {
+    return `tenants/${tenantId}/subscription`;
+  }
+  overview(tenantId?: number) {
+    return this.api.get<BillingOverview>(this.base(tenantId));
+  }
+  plans() {
+    return this.api.get<BillingPlan[]>('subscription-plans');
+  }
+  readiness(tenantId?: number) {
+    return this.api.get<SetupReadiness>(`tenants/${tenantId}/onboarding`);
+  }
+  invoices(tenantId?: number, page = 1) {
+    return this.api.get<BillingPage<BillingInvoice>>(this.base(tenantId) + '/invoices', {
+      params: { page },
+    });
+  }
+  enroll(planId: number, tenantId?: number) {
+    return this.api.post(this.base(tenantId) + '/enroll', { plan_id: planId });
+  }
+  quote(planId: number, tenantId?: number) {
+    return this.api.post<BillingQuote>(this.base(tenantId) + '/quotes', { plan_id: planId });
+  }
+  confirm(quoteId: string, key: string, tenantId?: number) {
+    return this.api.post<{ invoice_id: number | null }>(this.base(tenantId) + '/changes', {
+      quote_id: quoteId,
+      idempotency_key: key,
+    });
+  }
+  testPayment(invoiceId: number, succeeded: boolean, eventId: string, tenantId?: number) {
+    return this.api.post(this.base(tenantId) + `/invoices/${invoiceId}/test-payment`, {
+      succeeded,
+      event_id: eventId,
+    });
+  }
+  cancelChange(tenantId?: number) {
+    return this.api.delete(this.base(tenantId) + '/changes/scheduled');
+  }
+  cancel(cancel: boolean, tenantId?: number) {
+    return this.api.put(this.base(tenantId) + '/cancellation', { cancel_at_period_end: cancel });
+  }
+  reconcile(invoiceId: number, tenantId: number) {
+    return this.api.post(this.base(tenantId) + `/invoices/${invoiceId}/reconcile`, {});
+  }
+  voidInvoice(invoiceId: number, reason: string, tenantId: number) {
+    return this.api.post(this.base(tenantId) + `/invoices/${invoiceId}/void`, { reason });
+  }
+}

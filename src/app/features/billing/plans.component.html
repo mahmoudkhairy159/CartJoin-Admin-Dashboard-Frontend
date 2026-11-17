@@ -1,0 +1,184 @@
+<mat-card class="billing-card"
+  ><h2>{{ 'billingOps.plansTitle' | translate }}</h2>
+  <p class="billing-caption">{{ 'billingOps.planHelp' | translate }}</p>
+  <button mat-flat-button *appHasPermission="'subscriptions.manage'" (click)="newVersion()">
+    {{ 'billingOps.newPlan' | translate }}
+  </button></mat-card
+>
+@if (error()) {
+  <p class="billing-error" role="alert">{{ 'billingOps.error' | translate }}</p>
+}
+@if (editing()) {
+  <mat-card class="billing-card"
+    ><form (ngSubmit)="save()" #planForm="ngForm">
+      <h2>{{ 'billingOps.publishVersion' | translate }}</h2>
+      <p class="billing-warning">{{ 'billingOps.testOnly' | translate }}</p>
+      <div class="billing-details">
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.nameEn' | translate }}</mat-label
+          ><input matInput type="text" [(ngModel)]="draft.nameEn" name="nameEn" required
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.nameAr' | translate }}</mat-label
+          ><input matInput type="text" [(ngModel)]="draft.nameAr" name="nameAr" required
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.code' | translate }}</mat-label
+          ><input
+            matInput
+            type="text"
+            [(ngModel)]="draft.slug"
+            name="slug"
+            required
+            pattern="[a-z0-9-]+"
+            maxlength="100"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.version' | translate }}</mat-label
+          ><input
+            matInput
+            type="number"
+            [(ngModel)]="draft.version"
+            name="version"
+            required
+            min="1"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.price' | translate }}</mat-label
+          ><input
+            matInput
+            type="text"
+            [(ngModel)]="draft.price"
+            name="price"
+            required
+            pattern="[0-9]{1,8}([.][0-9]{1,2})?"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.currency' | translate }}</mat-label
+          ><input
+            matInput
+            type="text"
+            [(ngModel)]="draft.currency"
+            name="currency"
+            required
+            minlength="3"
+            maxlength="3"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.trial' | translate }}</mat-label
+          ><input
+            matInput
+            type="number"
+            [(ngModel)]="draft.trial"
+            name="trial"
+            required
+            min="0"
+            max="90"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.grace' | translate }}</mat-label
+          ><input
+            matInput
+            type="number"
+            [(ngModel)]="draft.grace"
+            name="grace"
+            required
+            min="0"
+            max="30"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.products' | translate }}</mat-label
+          ><input matInput type="number" [(ngModel)]="draft.maxProducts" name="maxProducts" min="0"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.vendors' | translate }}</mat-label
+          ><input matInput type="number" [(ngModel)]="draft.maxVendors" name="maxVendors" min="0"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.staff' | translate }}</mat-label
+          ><input matInput type="number" [(ngModel)]="draft.maxStaff" name="maxStaff" min="0"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.fields.cycle' | translate }}</mat-label
+          ><mat-select [(ngModel)]="draft.cycle" name="cycle"
+            ><mat-option [value]="1">{{ 'billingOps.monthly' | translate }}</mat-option
+            ><mat-option [value]="2">{{ 'billingOps.annual' | translate }}</mat-option></mat-select
+          ></mat-form-field
+        >
+      </div>
+      <mat-checkbox [(ngModel)]="draft.marketplace" name="marketplace">{{
+        'billingOps.marketplace' | translate
+      }}</mat-checkbox>
+      <div class="billing-details">
+        <mat-form-field
+          ><mat-label>{{ 'billingOps.descriptionEn' | translate }}</mat-label
+          ><textarea
+            matInput
+            [(ngModel)]="draft.descriptionEn"
+            name="description_en"
+          ></textarea></mat-form-field
+        ><mat-form-field
+          ><mat-label>{{ 'billingOps.descriptionAr' | translate }}</mat-label
+          ><textarea matInput [(ngModel)]="draft.descriptionAr" name="description_ar"></textarea>
+        </mat-form-field>
+      </div>
+      <div class="billing-actions">
+        <button mat-flat-button type="submit" [disabled]="planForm.invalid || busy()">
+          {{ 'billingOps.publishVersion' | translate }}</button
+        ><button mat-button type="button" (click)="editing.set(false)">
+          {{ 'actions.cancel' | translate }}
+        </button>
+      </div>
+    </form></mat-card
+  >
+}
+<mat-card class="billing-card"
+  ><div class="billing-table-wrap">
+    <table class="billing-table">
+      <thead>
+        <tr>
+          <th>{{ 'billingOps.package' | translate }}</th>
+          <th>{{ 'billing.price' | translate }}</th>
+          <th>{{ 'billingOps.fields.version' | translate }}</th>
+          <th>{{ 'billing.status' | translate }}</th>
+          <th>{{ 'billing.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (plan of plans(); track plan.id) {
+          <tr>
+            <td>
+              {{ plan.name }}
+              <p class="billing-caption">
+                <bdi>{{ plan.slug }}</bdi>
+              </p>
+            </td>
+            <td>
+              <bdi>{{ plan.price }} {{ plan.currency_code }}</bdi>
+            </td>
+            <td>{{ plan.version }}</td>
+            <td>
+              {{ (plan.is_active ? 'billingOps.offered' : 'billingOps.retired') | translate }}
+              @if (plan.is_test) {
+                · {{ 'billing.test' | translate }}
+              }
+            </td>
+            <td>
+              <ng-container *appHasPermission="'subscriptions.manage'"
+                ><button mat-button (click)="newVersion(plan)">
+                  {{ 'billingOps.createVersion' | translate }}</button
+                ><button mat-button [disabled]="!plan.is_active || busy()" (click)="retire(plan)">
+                  {{ 'billingOps.retire' | translate }}
+                </button></ng-container
+              >
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">{{ 'billingOps.noPlans' | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div></mat-card
+>
