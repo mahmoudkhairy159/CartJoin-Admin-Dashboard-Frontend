@@ -15,6 +15,7 @@ export interface VendorAdminListItem {
   role_id: number | null;
   name: string;
   email: string;
+  phone?: string | null;
   is_active: 0 | 1;
   is_owner: 0 | 1;
   role?: VendorRoleListItem | null;

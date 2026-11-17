@@ -21,6 +21,7 @@
       icon="ri-shopping-cart-2-line"
     >
       <ng-container detailHeaderChips>
+        @if (current.is_guest_checkout) { <app-status-chip [value]="'guest.orderBadge' | translate" variant="neutral" /> }
         @if (current.status) {
           <app-status-chip
             [value]="current.status"

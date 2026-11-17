@@ -149,6 +149,7 @@ interface OrderTenantRef {
 }
 
 export interface Order {
+  is_guest_checkout?: boolean;
   id: number;
   tenant_id: number;
   tenant?: OrderTenantRef | null;

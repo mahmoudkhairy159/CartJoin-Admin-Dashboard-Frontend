@@ -31,6 +31,7 @@ export interface VendorAdminFormValue {
   role_id: number | null;
   name: string;
   email: string;
+  phone: string;
   password: string;
   password_confirmation: string;
   is_active: 0 | 1;
@@ -56,6 +57,7 @@ export function toVendorAdminCreatePayload(value: VendorAdminFormValue): VendorA
     role_id: value.role_id,
     name: value.name,
     email: value.email,
+    phone: value.phone,
     password: value.password,
     password_confirmation: value.password_confirmation,
     is_active: value.is_active,

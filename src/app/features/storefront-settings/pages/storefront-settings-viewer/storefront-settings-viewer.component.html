@@ -117,6 +117,11 @@
         <div class="app-detail-columns">
           <main>
             <section class="storefront-settings__card">
+              <h2>{{ 'guest.checkoutTitle' | translate }}</h2>
+              <p>{{ (record.guest_checkout_enabled ? 'guest.enabled' : 'guest.disabled') | translate }}</p>
+              <p>{{ 'guest.checkoutPolicy' | translate }}</p>
+            </section>
+            <section class="storefront-settings__card">
               <h2 class="storefront-settings__section-title">
                 {{ 'storefrontSettings.sections.announcement' | translate }}
               </h2>

@@ -23,6 +23,7 @@
  * - `updated_at` is an ISO-8601 string or `null` (`:35`).
  */
 export interface StorefrontSettings {
+  guest_checkout_enabled?: boolean;
   announcement_bar_enabled: boolean;
   announcement_bar_text: string | null;
   announcement_bar_url: string | null;
