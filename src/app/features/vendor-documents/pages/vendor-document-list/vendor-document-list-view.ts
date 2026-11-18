@@ -50,6 +50,7 @@ export function vendorDocumentColumns(
     { key: 'id', header: i18n.instant('vendorDocuments.list.columns.id'), align: 'end' },
     { key: 'type', header: i18n.instant('vendorDocuments.list.columns.type') },
     { key: 'status', header: i18n.instant('vendorDocuments.list.columns.status') },
+    { key: 'expires_on', header: i18n.instant('vendorDocuments.expiry.date') },
     { key: 'preview', header: i18n.instant('vendorDocuments.list.columns.preview') },
     { key: 'created_at', header: i18n.instant('vendorDocuments.list.columns.createdAt') },
     { key: 'actions', header: i18n.instant('vendorDocuments.list.actions') },

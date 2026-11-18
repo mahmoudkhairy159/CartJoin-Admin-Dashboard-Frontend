@@ -35,12 +35,20 @@
         </mat-form-field>
       </div>
 
+      <app-date-field
+        formControlName="expires_on"
+        [label]="'vendorDocuments.expiry.date' | translate"
+        [error]="controlError('expires_on')"
+      />
+      <p class="gray-color">{{ 'vendorDocuments.expiry.hint' | translate }}</p>
+      <p class="gray-color">{{ 'vendorDocuments.expiry.reviewHint' | translate }}</p>
+
       <!-- Reviewing is a separate grant from uploading, so an operator without
            it cannot set a status at all — approve/reject stay row actions. -->
       <div class="tagus-form-group without-icon" *appHasPermission="approvePermission">
         <mat-form-field appearance="fill">
           <mat-label>{{ 'vendorDocuments.fields.status' | translate }}</mat-label>
-          <mat-select formControlName="status" data-testid="vendor-document-status">
+          <mat-select formControlName="status" [placeholder]="'vendorDocuments.expiry.keepStatus' | translate" data-testid="vendor-document-status">
             @for (option of statuses(); track option.value) {
               <mat-option [value]="option.value">{{ option.label }}</mat-option>
             }

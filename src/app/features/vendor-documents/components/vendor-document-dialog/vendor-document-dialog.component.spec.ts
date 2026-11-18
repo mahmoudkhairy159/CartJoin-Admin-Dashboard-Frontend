@@ -129,15 +129,13 @@ describe('VendorDocumentDialogComponent', () => {
       data = { vendorId: 7, vendorName: 'Acme', document: existingDocument() };
     });
 
-    it('pre-fills type and status from the record', async () => {
+    it('pre-fills type while leaving review status explicitly unselected', async () => {
       await create();
 
       expect(fixture.componentInstance.form.controls.type.value).toBe(
         VendorDocumentType.TAX_CERTIFICATE,
       );
-      expect(fixture.componentInstance.form.controls.status.value).toBe(
-        VendorDocumentStatus.PENDING,
-      );
+      expect(fixture.componentInstance.form.controls.status.value).toBe(null);
     });
 
     it('updates without a file, which leaves the stored one in place', async () => {
@@ -148,7 +146,22 @@ describe('VendorDocumentDialogComponent', () => {
       const payload = documentsApi.update.mock.calls[0]?.[1];
       expect(documentsApi.update.mock.calls[0]?.[0]).toBe(4);
       expect(payload).not.toHaveProperty('path');
+      expect(payload).not.toHaveProperty('status');
       expect(toast.success).toHaveBeenCalledWith('vendorDocuments.dialog.updated');
+    });
+
+    it('sends clearing a recorded expiry explicitly without reusing an old approval', async () => {
+      data.document = {
+        ...existingDocument(),
+        status: VendorDocumentStatus.APPROVED,
+        expires_on: '2027-01-01',
+      };
+      await create();
+      fixture.componentInstance.form.controls.expires_on.setValue('');
+      fixture.componentInstance.submit();
+      const payload = documentsApi.update.mock.calls[0]?.[1];
+      expect(payload.expires_on).toBeNull();
+      expect(payload).not.toHaveProperty('status');
     });
 
     it('attaches a replacement file when one is picked', async () => {

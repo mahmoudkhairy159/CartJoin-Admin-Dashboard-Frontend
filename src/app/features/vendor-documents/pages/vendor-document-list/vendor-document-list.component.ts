@@ -137,6 +137,15 @@ export class VendorDocumentListComponent implements OnInit {
   readonly columns = translatedComputed(() => vendorDocumentColumns(this.i18n));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
     {
+      key: 'expiry',
+      label: this.i18n.instant('vendorDocuments.expiry.filter'),
+      options: [
+        { value: 'expired', label: this.i18n.instant('vendorDocuments.expiry.expired') },
+        { value: 'expiring', label: this.i18n.instant('vendorDocuments.expiry.expiring') },
+        { value: 'undated', label: this.i18n.instant('vendorDocuments.expiry.undated') },
+      ],
+    },
+    {
       key: 'type',
       label: this.i18n.instant('vendorDocuments.filters.type'),
       options: [

@@ -10,6 +10,7 @@ export interface VendorDocumentCreatePayload {
   type: VendorDocumentType;
   /** The uploaded file. Named `path` because that is the request's field name. */
   path: File;
+  expires_on?: string | null;
   status?: VendorDocumentStatus | null;
 }
 
@@ -22,6 +23,7 @@ export interface VendorDocumentUpdatePayload {
   vendor_id?: number;
   type?: VendorDocumentType;
   path?: File;
+  expires_on?: string | null;
   status?: VendorDocumentStatus;
 }
 

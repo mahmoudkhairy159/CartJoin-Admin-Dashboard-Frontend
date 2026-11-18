@@ -1,3 +1,6 @@
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import {
@@ -65,6 +68,7 @@ export interface VendorDocumentDialogData {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     BidiTranslateComponent,
+    DateFieldComponent,
     DialogShellComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -79,6 +83,8 @@ export interface VendorDocumentDialogData {
 })
 export class VendorDocumentDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly documentsApi = inject(VendorDocumentsApiService);
   private readonly dialogRef = inject(MatDialogRef<VendorDocumentDialogComponent, boolean>);
   private readonly toast = inject(ToastService);
@@ -123,8 +129,11 @@ export class VendorDocumentDialogComponent {
     { value: VendorDocumentType.OTHER, label: this.i18n.instant('vendorDocuments.types.other') },
   ]);
 
-  readonly statuses = translatedComputed<readonly { value: VendorDocumentStatus; label: string }[]>(
-    () => [
+  readonly statuses = translatedComputed<
+    readonly { value: VendorDocumentStatus | null; label: string }[]
+  >(() =>
+    [
+      { value: null, label: this.i18n.instant('vendorDocuments.expiry.keepStatus') },
       {
         value: VendorDocumentStatus.PENDING,
         label: this.i18n.instant('vendorDocuments.status.pending'),
@@ -137,10 +146,15 @@ export class VendorDocumentDialogComponent {
         value: VendorDocumentStatus.REJECTED,
         label: this.i18n.instant('vendorDocuments.status.rejected'),
       },
-    ],
+    ].filter(
+      (option) =>
+        option.value !== VendorDocumentStatus.REJECTED ||
+        this.permissions.has(this.session.admin()?.role, VENDOR_DOCUMENT_PERMISSIONS.reject),
+    ),
   );
 
   readonly form = this.fb.group({
+    expires_on: this.fb.control(''),
     type: this.fb.control<VendorDocumentType | null>(null, { validators: [Validators.required] }),
     status: this.fb.control<VendorDocumentStatus | null>(null),
   });
@@ -148,7 +162,7 @@ export class VendorDocumentDialogComponent {
   constructor() {
     const document = this.data.document;
     if (document) {
-      this.form.reset({ type: document.type, status: document.status });
+      this.form.reset({ type: document.type, status: null, expires_on: document.expires_on ?? '' });
     }
   }
 
@@ -252,6 +266,7 @@ export class VendorDocumentDialogComponent {
       vendor_id: this.data.vendorId,
       type: value.type as VendorDocumentType,
       path: file,
+      expires_on: value.expires_on || null,
     };
     // Omitted rather than sent as null, so the column default (`pending`) wins.
     if (value.status !== null) {
@@ -269,6 +284,8 @@ export class VendorDocumentDialogComponent {
     if (value.status !== null) {
       payload.status = value.status;
     }
+    const expiry = value.expires_on || null;
+    if (expiry !== (this.data.document?.expires_on ?? null)) payload.expires_on = expiry;
     // Absent unless the operator picked a replacement — every update rule is
     // `sometimes`, so omitting `path` leaves the stored file untouched.
     if (file) {

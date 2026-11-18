@@ -2842,6 +2842,16 @@
       "required": "Choose a file to upload",
       "invalidType": "File must be a PDF, JPG, PNG or WEBP",
       "tooLarge": "File must be 15 MB or smaller"
+    },
+    "expiry": {
+      "date": "Expiry date",
+      "hint": "Enter the printed date or leave blank when no expiry is recorded. The document remains current through the end of that UTC day. Approval does not override expiry.",
+      "reviewHint": "Changing the file, type or expiry sends the document back for review unless you explicitly set a newly reviewed status. Approve and reject require their own permissions.",
+      "keepStatus": "No explicit status change",
+      "filter": "Document expiry",
+      "expired": "Expired",
+      "expiring": "Expires within 30 days",
+      "undated": "No expiry recorded"
     }
   },
   "vendorPayoutAccounts": {

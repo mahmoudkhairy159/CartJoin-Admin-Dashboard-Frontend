@@ -51,6 +51,26 @@
               [variant]="statusVariant(document.status)"
             />
           </ng-template>
+          <ng-template appDataTableCell="expires_on" let-document>
+            @if (document.expires_on) {
+              <bdi dir="ltr">{{ document.expires_on }}</bdi>
+            } @else {
+              <span>{{ 'vendorDocuments.expiry.undated' | translate }}</span>
+            }
+            @if (document.is_expired) {
+              <app-status-chip
+                value="expired"
+                variant="danger"
+                [displayLabel]="'vendorDocuments.expiry.expired' | translate"
+              />
+            } @else if (document.expires_soon) {
+              <app-status-chip
+                value="expiring"
+                variant="warning"
+                [displayLabel]="'vendorDocuments.expiry.expiring' | translate"
+              />
+            }
+          </ng-template>
           <ng-template appDataTableCell="preview" let-document>
             @if (document.url) {
               <a [href]="document.url" target="_blank" rel="noopener">
@@ -91,6 +111,7 @@
                   *appHasPermission="approvePermission"
                   mat-menu-item
                   type="button"
+                  [disabled]="document.is_expired"
                   (click)="approve(document)"
                 >
                   <i class="ri-check-line" aria-hidden="true"></i>
