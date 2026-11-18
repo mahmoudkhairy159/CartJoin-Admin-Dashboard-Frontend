@@ -63,3 +63,7 @@ Thumbs.db
 # Design-audit screenshot artifacts (regenerable via e2e/design-capture.spec.ts)
 design-audit/before
 design-audit/after
+
+# Local roadmap verification logs
+.carrier-*.log
+.session-*.log
