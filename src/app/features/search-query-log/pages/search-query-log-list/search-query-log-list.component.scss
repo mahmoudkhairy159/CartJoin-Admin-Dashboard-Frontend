@@ -22,7 +22,8 @@
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
-  transition: color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease),
     box-shadow var(--app-motion-duration) var(--app-motion-ease),

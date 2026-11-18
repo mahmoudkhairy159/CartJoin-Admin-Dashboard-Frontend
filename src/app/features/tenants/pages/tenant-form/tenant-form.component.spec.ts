@@ -67,7 +67,9 @@ describe('TenantFormComponent', () => {
 
     const component = fixture.componentInstance;
     fillValidCreate(component);
-    component.form.controls.phone.setValue('201234567890');
+    // Dashes fail the digit-only E.164 pattern; plain 10-14 digit local
+    // numbers are accepted since the phone-first accounts change.
+    component.form.controls.phone.setValue('01-00-10');
     component.submit();
 
     expect(component.form.controls.phone.hasError('e164')).toBe(true);

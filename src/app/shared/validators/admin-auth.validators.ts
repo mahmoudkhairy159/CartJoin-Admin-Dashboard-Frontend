@@ -43,7 +43,10 @@ export function loginPasswordValidators() {
 }
 
 export function recoveryEmailValidators() {
-  return [Validators.required, Validators.pattern(/^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[\d\s()-]{10,22})$/)];
+  return [
+    Validators.required,
+    Validators.pattern(/^(?:[^\s@]+@[^\s@]+\.[^\s@]+|\+?[\d\s()-]{10,22})$/),
+  ];
 }
 
 export function recoveryCodeValidators() {

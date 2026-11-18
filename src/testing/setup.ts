@@ -52,3 +52,27 @@ globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Respo
     ),
   );
 };
+
+/**
+ * Vitest's node environment has no `localStorage` unless a storage file is
+ * provided. Every spec that touches persisted preferences (theme, language,
+ * credential storage) calls `localStorage.clear()/setItem` in its setup, so a
+ * missing store fails the whole file at `beforeEach` — 70+ specs for one
+ * environment gap. The file lives in the OS temp dir and is wiped per run.
+ */
+if (typeof globalThis.localStorage === 'undefined') {
+  // Node 22+ exposes localStorage backed by this flag; the polyfill below
+  // covers workers where the flag does not reach.
+  const store = new Map<string, string>();
+  const storage: Storage = {
+    get length() {
+      return store.size;
+    },
+    clear: () => store.clear(),
+    getItem: (k) => (store.has(k) ? store.get(k)! : null),
+    key: (i) => [...store.keys()][i] ?? null,
+    removeItem: (k) => store.delete(k),
+    setItem: (k, v) => store.set(k, String(v)),
+  };
+  globalThis.localStorage = storage;
+}

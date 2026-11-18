@@ -13,7 +13,10 @@ class HostComponent {}
 @Component({
   imports: [SummaryStripComponent],
   template: `<app-summary-strip label="Summary" [recordId]="id()" [recordIdLabel]="idLabel()"
-    ><div class="app-summary-strip__fact"><dt>Created</dt><dd>today</dd></div></app-summary-strip
+    ><div class="app-summary-strip__fact">
+      <dt>Created</dt>
+      <dd>today</dd>
+    </div></app-summary-strip
   >`,
 })
 class IdHostComponent {

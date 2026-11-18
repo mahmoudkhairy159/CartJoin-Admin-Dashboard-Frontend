@@ -4,16 +4,16 @@ Manual read-only review of the combined implementation by the requested reviewer
 
 ## Findings communicated during implementation
 
-| Severity | Finding | Disposition |
-| --- | --- | --- |
-| P1 | Filled destructive dialog buttons used `--appNegativeColor`, which becomes pale rose in dark mode, with white labels. | Corrected by dialog owner to `--appDangerFillColor` plus `--appOnPrimaryColor`; verified confirm-dialog source and reported family updates. |
-| P1 | Filled primary buttons hovered to bright `--aareRiverColor` with white labels, failing 4.5:1 text contrast. | Root added `--appAccentHoverFillColor` and repointed button hover fills; verified `_tables.scss` and token definition. |
-| P2 | The shell backdrop mixed heading color; dark-mode headings are near-white, producing a light scrim. | Root switched to `--appScrimColor`; verified source. |
-| P2 | Arabic entity labels on an English UI fell back to system fonts because the Latin stack omitted the self-hosted Arabic face. | Root added IBM Plex Sans Arabic after Public Sans; verified stack. |
-| P2 | `info-card` moved its rows class to the definition-list host, making old direct-child CSS rules miss the inner `dl > div`. | Detail owner added matching selectors in `_entity-detail.scss`; verified desktop/mobile definitions. |
-| P2 | Old Bootstrap column widths remained inside the narrower main column after main/aside composition. | Detail owner added explicit single-column main-stack rules and full-width children; verified CSS. |
-| P2 | Some dialog Cancel actions could close while busy, bypassing the shell's disabled X/Escape. | Dialog owner already corrected busy consumers during migration; re-read vendor-address HTML confirms disabled Cancel. No remaining demonstrated defect at that call site. |
-| P2 | Empty moved-card wrappers contain whitespace, so CSS `:empty` does not reliably hide them and leaves extra grid gaps. | Sent to detail owner for physical removal; check final disposition below. |
+| Severity | Finding                                                                                                                      | Disposition                                                                                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1       | Filled destructive dialog buttons used `--appNegativeColor`, which becomes pale rose in dark mode, with white labels.        | Corrected by dialog owner to `--appDangerFillColor` plus `--appOnPrimaryColor`; verified confirm-dialog source and reported family updates.                               |
+| P1       | Filled primary buttons hovered to bright `--aareRiverColor` with white labels, failing 4.5:1 text contrast.                  | Root added `--appAccentHoverFillColor` and repointed button hover fills; verified `_tables.scss` and token definition.                                                    |
+| P2       | The shell backdrop mixed heading color; dark-mode headings are near-white, producing a light scrim.                          | Root switched to `--appScrimColor`; verified source.                                                                                                                      |
+| P2       | Arabic entity labels on an English UI fell back to system fonts because the Latin stack omitted the self-hosted Arabic face. | Root added IBM Plex Sans Arabic after Public Sans; verified stack.                                                                                                        |
+| P2       | `info-card` moved its rows class to the definition-list host, making old direct-child CSS rules miss the inner `dl > div`.   | Detail owner added matching selectors in `_entity-detail.scss`; verified desktop/mobile definitions.                                                                      |
+| P2       | Old Bootstrap column widths remained inside the narrower main column after main/aside composition.                           | Detail owner added explicit single-column main-stack rules and full-width children; verified CSS.                                                                         |
+| P2       | Some dialog Cancel actions could close while busy, bypassing the shell's disabled X/Escape.                                  | Dialog owner already corrected busy consumers during migration; re-read vendor-address HTML confirms disabled Cancel. No remaining demonstrated defect at that call site. |
+| P2       | Empty moved-card wrappers contain whitespace, so CSS `:empty` does not reliably hide them and leaves extra grid gaps.        | Sent to detail owner for physical removal; check final disposition below.                                                                                                 |
 
 ## Preservation review
 
@@ -32,7 +32,6 @@ These counters are evidence against deleted content, **not** proof of rendered v
 At review time, the largest order/return templates had not yet been split into feature-local presentational children, and existing raw JSON (for example audit-log/payment) remained outside collapsed technical disclosures. These were sent to the detail owner as concrete specification gaps. They must be implemented or explicitly reported as incomplete, not described as fully satisfied.
 
 Runtime verification remains limited: the focused Angular test command failed in esbuild before any tests executed because ancestor-directory access was denied. Earlier `ngc --noEmit` and targeted ESLint passed, but edits continued after those checks. The orchestrator must record the final gate outcomes honestly. No rendered light/dark/RTL, keyboard, mobile, touch, screenshot, or runtime-console claim is made.
-
 
 ## Final theme cascade review
 

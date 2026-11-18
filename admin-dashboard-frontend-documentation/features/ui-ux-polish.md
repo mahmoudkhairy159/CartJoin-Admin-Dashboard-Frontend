@@ -183,14 +183,14 @@ No dev server, application build command, branch, commit, or `.git` operation wa
 
 ### Final verification record
 
-| Command | Result |
-| --- | --- |
-| `cmd /c npm run lint` | PASS, exit 0; zero errors/warnings |
-| `cmd /c npx ng test --watch=false` | BLOCKED/FAIL, exit 1 during bundle compilation; 0 tests executed (no pass/fail assertions reported) |
-| `npx.cmd ngc --noEmit -p tsconfig.spec.json` | PASS, exit 0; Angular template/spec type validation |
-| `npx.cmd sass --load-path=node_modules src/styles.scss .redesign-theme-check.css --no-source-map` | PASS, exit 0; temporary output removed |
-| `python review/check-detail-preservation.py` | PASS: 44 screens, 0 failures |
-| `node scripts/check-theme-contrast.mjs` | PASS: 382 contrast pairs, plus global stylesheet literal checks |
+| Command                                                                                           | Result                                                                                              |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `cmd /c npm run lint`                                                                             | PASS, exit 0; zero errors/warnings                                                                  |
+| `cmd /c npx ng test --watch=false`                                                                | BLOCKED/FAIL, exit 1 during bundle compilation; 0 tests executed (no pass/fail assertions reported) |
+| `npx.cmd ngc --noEmit -p tsconfig.spec.json`                                                      | PASS, exit 0; Angular template/spec type validation                                                 |
+| `npx.cmd sass --load-path=node_modules src/styles.scss .redesign-theme-check.css --no-source-map` | PASS, exit 0; temporary output removed                                                              |
+| `python review/check-detail-preservation.py`                                                      | PASS: 44 screens, 0 failures                                                                        |
+| `node scripts/check-theme-contrast.mjs`                                                           | PASS: 382 contrast pairs, plus global stylesheet literal checks                                     |
 
 The required test gate was attempted in full twice and also in focused agent runs. Each
 attempt stopped before execution with `Cannot read directory "../../../../../..": Access is
@@ -435,7 +435,6 @@ confirmed with `ng serve` when requested.
   is still not serialized.
 - `INV-OPEN-1` is closed for `tenantId`; the buyer remains a bare `user_id` and `pdf_ready`
   still has no `/pdf` route on the admin guard.
-
 
 ## Form field alignment ? 2026-11-05
 

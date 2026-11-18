@@ -14,37 +14,37 @@ All **14 concrete dialog components** now use `app-dialog-shell`. Existing calle
 
 ## Bugs found/fixed
 
-| ID | Finding | Treatment |
-| --- | --- | --- |
-| D1 | Duplicated headings/chrome, narrow close targets | Shared h2 header, token surfaces, sticky actions, 44px controls |
-| D2 | Accidental backdrop dismissal loses unsaved dialog edits | Shell dirty input protects backdrop |
-| D3 | Cancel/X available during several in-flight mutations | Shell busy plus disabled existing cancel controls |
-| D4 | Import file picker lacked accessible name | Existing translated file label; regression assertion |
-| D5 | Location search spinner lacked accessible name | Existing translated loading label |
-| D6 | 280px card minimum could overflow narrow settlement/payout dialogs | Responsive minmax(min(100%, 280px), 1fr) |
-| D7 | Settlement hash used obsolete mono token | appFontMono |
-| D8 | Pale dark-theme danger fills produced low-contrast white text | Dedicated solid danger-fill/on-primary tokens |
+| ID  | Finding                                                            | Treatment                                                       |
+| --- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| D1  | Duplicated headings/chrome, narrow close targets                   | Shared h2 header, token surfaces, sticky actions, 44px controls |
+| D2  | Accidental backdrop dismissal loses unsaved dialog edits           | Shell dirty input protects backdrop                             |
+| D3  | Cancel/X available during several in-flight mutations              | Shell busy plus disabled existing cancel controls               |
+| D4  | Import file picker lacked accessible name                          | Existing translated file label; regression assertion            |
+| D5  | Location search spinner lacked accessible name                     | Existing translated loading label                               |
+| D6  | 280px card minimum could overflow narrow settlement/payout dialogs | Responsive minmax(min(100%, 280px), 1fr)                        |
+| D7  | Settlement hash used obsolete mono token                           | appFontMono                                                     |
+| D8  | Pale dark-theme danger fills produced low-contrast white text      | Dedicated solid danger-fill/on-primary tokens                   |
 
 ## Preservation matrix
 
 Original source snapshots were compared with migrated templates: all original body display expressions, event handler expressions, form controls and test IDs remain. Title/close controls were moved to shell inputs/output. The feature classes were unchanged by the dialog migration. A concurrent payout display helper update renamed currencyName to currencyCode and adds the existing currency code beside the amount; it is preserved, not overwritten by this migration.
 
-| Dialog | Body expressions | Form controls | Event bindings | Feature class | Original content |
-| --- | ---: | ---: | ---: | --- | --- |
-| coupon-delete-dialog | 4 | 0 | 2 | Unchanged | All retained |
-| faq-reorder-dialog | 5 | 0 | 6 | Unchanged | All retained |
-| payout-details-dialog | 20 | 0 | 2 | Concurrent display helper update; see note | All retained |
-| payout-hold-dialog | 16 | 1 | 2 | Unchanged | All retained |
-| settlement-details-dialog | 19 | 0 | 1 | Concurrent display helper update; see note | All retained |
-| vendor-address-dialog | 16 | 5 | 2 | Unchanged | All retained |
-| vendor-document-dialog | 18 | 2 | 7 | Unchanged | All retained |
-| vendor-payout-account-dialog | 12 | 3 | 3 | Unchanged | All retained |
-| account-freeze-dialog | 15 | 4 | 2 | Unchanged | All retained |
-| webhook-block-dialog | 9 | 1 | 2 | Unchanged | All retained |
-| confirm-dialog | 3 | 0 | 2 | Unchanged | All retained |
-| import-dialog | 30 | 0 | 12 | Unchanged | All retained |
-| location-picker-dialog | 13 | 0 | 8 | Unchanged | All retained |
-| type-to-confirm-dialog | 5 | 0 | 3 | Unchanged | All retained |
+| Dialog                       | Body expressions | Form controls | Event bindings | Feature class                              | Original content |
+| ---------------------------- | ---------------: | ------------: | -------------: | ------------------------------------------ | ---------------- |
+| coupon-delete-dialog         |                4 |             0 |              2 | Unchanged                                  | All retained     |
+| faq-reorder-dialog           |                5 |             0 |              6 | Unchanged                                  | All retained     |
+| payout-details-dialog        |               20 |             0 |              2 | Concurrent display helper update; see note | All retained     |
+| payout-hold-dialog           |               16 |             1 |              2 | Unchanged                                  | All retained     |
+| settlement-details-dialog    |               19 |             0 |              1 | Concurrent display helper update; see note | All retained     |
+| vendor-address-dialog        |               16 |             5 |              2 | Unchanged                                  | All retained     |
+| vendor-document-dialog       |               18 |             2 |              7 | Unchanged                                  | All retained     |
+| vendor-payout-account-dialog |               12 |             3 |              3 | Unchanged                                  | All retained     |
+| account-freeze-dialog        |               15 |             4 |              2 | Unchanged                                  | All retained     |
+| webhook-block-dialog         |                9 |             1 |              2 | Unchanged                                  | All retained     |
+| confirm-dialog               |                3 |             0 |              2 | Unchanged                                  | All retained     |
+| import-dialog                |               30 |             0 |             12 | Unchanged                                  | All retained     |
+| location-picker-dialog       |               13 |             0 |              8 | Unchanged                                  | All retained     |
+| type-to-confirm-dialog       |                5 |             0 |              3 | Unchanged                                  | All retained     |
 
 ## Verification
 
@@ -64,12 +64,14 @@ No dialog is left unmigrated. Screenshots and running-app visual checks (desktop
 Source: `src/app/features/coupons/components/coupon-delete-dialog/coupon-delete-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'coupons.delete.prompt' | translate: { code: data.code }`
 - `message`
 - `'dialog.cancel' | translate`
 - `(busy() ? 'coupons.delete.deleting' : 'coupons.actions.delete') | translate`
 
 Original actions (retained):
+
 - `cancel()`
 - `confirm()`
 
@@ -78,6 +80,7 @@ Original actions (retained):
 Source: `src/app/features/faqs/components/faq-reorder-dialog/faq-reorder-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'faqs.reorder.description' | translate`
 - `'faqs.reorder.categoryScope' | translate`
 - `message | translate`
@@ -85,6 +88,7 @@ Original display expressions (retained):
 - `(saving() ? 'faqs.reorder.saving' : 'faqs.reorder.save') | translate`
 
 Original actions (retained):
+
 - `close()`
 - `load()`
 - `onCategoryChange($event)`
@@ -97,6 +101,7 @@ Original actions (retained):
 Source: `src/app/features/settlements/components/payout-details-dialog/payout-details-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'payouts.columns.status' | translate`
 - `statusText()`
 - `'payouts.columns.amount' | translate`
@@ -119,6 +124,7 @@ Original display expressions (retained):
 - `'actions.close' | translate`
 
 Original actions (retained):
+
 - `close()`
 - `filterBySettlement()`
 
@@ -127,6 +133,7 @@ Original actions (retained):
 Source: `src/app/features/settlements/components/payout-hold-dialog/payout-hold-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'payouts.hold.prompt' | translate`
 - `'payouts.columns.tenant' | translate`
 - `tenantLabel()`
@@ -145,6 +152,7 @@ Original display expressions (retained):
 - `(busy() ? 'payouts.hold.holding' : 'payouts.actions.hold') | translate`
 
 Original actions (retained):
+
 - `close()`
 - `submit()`
 
@@ -153,6 +161,7 @@ Original actions (retained):
 Source: `src/app/features/settlements/components/settlement-details-dialog/settlement-details-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'settlements.columns.status' | translate`
 - `statusText()`
 - `'settlements.columns.tenant' | translate`
@@ -174,6 +183,7 @@ Original display expressions (retained):
 - `'actions.close' | translate`
 
 Original actions (retained):
+
 - `close()`
 
 ### vendor-address-dialog
@@ -181,6 +191,7 @@ Original actions (retained):
 Source: `src/app/features/vendor-addresses/components/vendor-address-dialog/vendor-address-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'vendorAddresses.dialog.subtitle' | translate: { vendor: data.vendorName ?? '' }`
 - `summary | translate`
 - `'vendorAddresses.dialog.sections.details' | translate`
@@ -199,6 +210,7 @@ Original display expressions (retained):
 - `'actions.save' | translate`
 
 Original actions (retained):
+
 - `close()`
 - `submit()`
 
@@ -207,6 +219,7 @@ Original actions (retained):
 Source: `src/app/features/vendor-documents/components/vendor-document-dialog/vendor-document-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'vendorDocuments.dialog.subtitle' | translate: { vendor: data.vendorName ?? '' }`
 - `summary | translate`
 - `'vendorDocuments.fields.type' | translate`
@@ -227,6 +240,7 @@ Original display expressions (retained):
 - `'actions.save' | translate`
 
 Original actions (retained):
+
 - `clearFile()`
 - `close()`
 - `onDragLeave($event)`
@@ -240,6 +254,7 @@ Original actions (retained):
 Source: `src/app/features/vendor-payout-accounts/components/vendor-payout-account-dialog/vendor-payout-account-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'vendorPayoutAccounts.dialog.subtitle' | translate: { vendor: data.vendorName ?? '' }`
 - `summary | translate`
 - `'vendorPayoutAccounts.fields.tenant' | translate`
@@ -254,6 +269,7 @@ Original display expressions (retained):
 - `'actions.save' | translate`
 
 Original actions (retained):
+
 - `close()`
 - `form.controls.is_verified.setValue($event.checked ? 1 : 0)`
 - `submit()`
@@ -263,6 +279,7 @@ Original actions (retained):
 Source: `src/app/features/wallet/components/account-freeze-dialog/account-freeze-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `descriptionKey() | translate`
 - `summary | translate`
 - `conflictHint() | translate`
@@ -280,6 +297,7 @@ Original display expressions (retained):
 - `submitKey() | translate`
 
 Original actions (retained):
+
 - `close()`
 - `submit()`
 
@@ -288,6 +306,7 @@ Original actions (retained):
 Source: `src/app/features/webhooks/components/webhook-block-dialog/webhook-block-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'webhooks.block.description' | translate: { tenant: data.tenantName }`
 - `data.url`
 - `summary | translate`
@@ -299,6 +318,7 @@ Original display expressions (retained):
 - `'webhooks.block.submit' | translate`
 
 Original actions (retained):
+
 - `close()`
 - `submit()`
 
@@ -307,11 +327,13 @@ Original actions (retained):
 Source: `src/app/shared/components/confirm-dialog/confirm-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `data.body | translate: data.bodyParams`
 - `data.cancelLabel ?? 'dialog.cancel' | translate`
 - `data.confirmLabel ?? 'dialog.confirm' | translate`
 
 Original actions (retained):
+
 - `close(false)`
 - `close(true)`
 
@@ -320,6 +342,7 @@ Original actions (retained):
 Source: `src/app/shared/components/import-dialog/import-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'export.import.template.hint' | translate`
 - `(templateDownloading() ? 'export.import.template.downloading' : 'export.import.template.action' ) | translate`
 - `failure | translate`
@@ -352,6 +375,7 @@ Original display expressions (retained):
 - `'export.import.actions.import' | translate`
 
 Original actions (retained):
+
 - `close()`
 - `downloadTemplate()`
 - `importFile()`
@@ -370,6 +394,7 @@ Original actions (retained):
 Source: `src/app/shared/components/location-picker/location-picker-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `'locationPicker.noMatches' | translate`
 - `suggestion.description`
 - `preview`
@@ -385,6 +410,7 @@ Original display expressions (retained):
 - `'locationPicker.confirm' | translate`
 
 Original actions (retained):
+
 - `cancel()`
 - `confirm()`
 - `onSearchInput($event)`
@@ -398,6 +424,7 @@ Original actions (retained):
 Source: `src/app/shared/components/type-to-confirm-dialog/type-to-confirm-dialog.component.ts`
 
 Original display expressions (retained):
+
 - `data.prompt | translate`
 - `data.expectedValue`
 - `data.expectedValue`
@@ -405,6 +432,7 @@ Original display expressions (retained):
 - `data.confirmLabel ?? 'profile.actions.closeAccount' | translate`
 
 Original actions (retained):
+
 - `close(false)`
 - `close(true)`
 - `typed.set($event)`

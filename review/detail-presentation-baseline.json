@@ -42,9 +42,7 @@
       "(click)=\"confirmToggleStatus(currentAdmin, $event)\"",
       "(clicked)=\"confirmDelete(currentAdmin)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -147,9 +145,7 @@
       "(clicked)=\"confirmDelete(current)\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -199,9 +195,7 @@
       "(clicked)=\"confirmDelete(current)\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -261,9 +255,7 @@
       "(clicked)=\"confirmDelete(current)\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -311,11 +303,7 @@
       "(clicked)=\"backToList()\"",
       "(clicked)=\"confirmModerate(current)\""
     ],
-    "tabs": [
-      "overview",
-      "locale-en",
-      "locale-ar"
-    ],
+    "tabs": ["overview", "locale-en", "locale-ar"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -348,11 +336,7 @@
       "(clicked)=\"backToList()\"",
       "(clicked)=\"confirmModerate(current)\""
     ],
-    "tabs": [
-      "overview",
-      "locale-en",
-      "locale-ar"
-    ],
+    "tabs": ["overview", "locale-en", "locale-ar"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -392,11 +376,7 @@
       "(clicked)=\"backToList()\"",
       "(clicked)=\"confirmModerate(current)\""
     ],
-    "tabs": [
-      "overview",
-      "locale-en",
-      "locale-ar"
-    ],
+    "tabs": ["overview", "locale-en", "locale-ar"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -473,9 +453,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"confirmDelete(current)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -504,9 +482,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"confirmDelete(current)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -582,11 +558,7 @@
       "(clicked)=\"confirmDelete(current)\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "products",
-      "categories"
-    ],
+    "tabs": ["overview", "products", "categories"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -627,9 +599,7 @@
       "(clicked)=\"changeStatus(current)\"",
       "(clicked)=\"confirmDelete(current)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -671,10 +641,7 @@
       "(clicked)=\"toggleActive(current)\"",
       "(clicked)=\"confirmDelete(current)\""
     ],
-    "tabs": [
-      "overview",
-      "faqs"
-    ],
+    "tabs": ["overview", "faqs"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -708,9 +675,7 @@
       "(clicked)=\"toggleActive(current)\"",
       "(clicked)=\"confirmDelete(current)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -759,10 +724,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "products"
-    ],
+    "tabs": ["overview", "products"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -810,13 +772,7 @@
       "(clicked)=\"toggleActive(current)\"",
       "(clicked)=\"confirmDelete(current)\""
     ],
-    "tabs": [
-      "overview",
-      "states",
-      "cities",
-      "taxes",
-      "cities"
-    ],
+    "tabs": ["overview", "states", "cities", "taxes", "cities"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -921,12 +877,7 @@
       "(clicked)=\"downloadInvoice()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "items",
-      "orders",
-      "snapshots"
-    ],
+    "tabs": ["overview", "items", "orders", "snapshots"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -995,11 +946,7 @@
       "(clicked)=\"confirmDelete()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "translations",
-      "recipients"
-    ],
+    "tabs": ["overview", "translations", "recipients"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1090,14 +1037,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "items",
-      "addresses",
-      "timeline",
-      "notes",
-      "payments"
-    ],
+    "tabs": ["overview", "items", "addresses", "timeline", "notes", "payments"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1171,10 +1111,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "settled-orders"
-    ],
+    "tabs": ["overview", "settled-orders"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1211,10 +1148,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "items"
-    ],
+    "tabs": ["overview", "items"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1272,10 +1206,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "variants"
-    ],
+    "tabs": ["overview", "variants"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1333,11 +1264,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "items",
-      "timeline"
-    ],
+    "tabs": ["overview", "items", "timeline"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1440,12 +1367,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "items",
-      "shipments",
-      "timeline"
-    ],
+    "tabs": ["overview", "items", "shipments", "timeline"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1492,11 +1414,7 @@
       "(clicked)=\"backToList()\"",
       "(error)=\"onImageError(image)\""
     ],
-    "tabs": [
-      "overview",
-      "images",
-      "responses"
-    ],
+    "tabs": ["overview", "images", "responses"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1532,10 +1450,7 @@
       "(clicked)=\"confirmDelete(currentRole)\"",
       "(totalChange)=\"onAdminsTotal($event)\""
     ],
-    "tabs": [
-      "details",
-      "admins"
-    ],
+    "tabs": ["details", "admins"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1655,13 +1570,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "timeline",
-      "items",
-      "labels",
-      "quotes"
-    ],
+    "tabs": ["overview", "timeline", "items", "labels", "quotes"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1730,11 +1639,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"confirmDelete(current)\""
     ],
-    "tabs": [
-      "overview",
-      "labels",
-      "rate-quotes"
-    ],
+    "tabs": ["overview", "labels", "rate-quotes"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1823,9 +1728,7 @@
       "(clicked)=\"toggleActive(current)\"",
       "(clicked)=\"confirmDelete(current)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1895,9 +1798,7 @@
       "(clicked)=\"confirmActivate(currentAdmin)\"",
       "(clicked)=\"confirmDelete(currentAdmin)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1943,9 +1844,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"confirmDelete(currentBranch)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -1979,9 +1878,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"confirmDelete(currentRole)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -2036,9 +1933,7 @@
       "(click)=\"transition('pending', row)\"",
       "(ngSubmit)=\"updateCommission(row)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -2086,14 +1981,7 @@
       "(click)=\"confirmToggleActive(currentTenant, $event)\"",
       "(clicked)=\"confirmDelete(currentTenant)\""
     ],
-    "tabs": [
-      "overview",
-      "branches",
-      "admins",
-      "roles",
-      "taxes",
-      "tenant-vendors"
-    ],
+    "tabs": ["overview", "branches", "admins", "roles", "taxes", "tenant-vendors"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -2127,9 +2015,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -2187,9 +2073,7 @@
       "(clicked)=\"confirmToggleActive(currentUser)\"",
       "(clicked)=\"confirmDelete(currentUser)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -2241,9 +2125,7 @@
       "(clicked)=\"confirmRestore(currentAdmin)\"",
       "(clicked)=\"confirmDelete(currentAdmin)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -2279,9 +2161,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"confirmDelete(currentRole)\""
     ],
-    "tabs": [
-      "overview"
-    ],
+    "tabs": ["overview"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -2325,14 +2205,7 @@
       "(click)=\"confirmToggleActive(currentVendor, $event)\"",
       "(clicked)=\"confirmDelete(currentVendor)\""
     ],
-    "tabs": [
-      "overview",
-      "admins",
-      "roles",
-      "documents",
-      "payout-accounts",
-      "addresses"
-    ],
+    "tabs": ["overview", "admins", "roles", "documents", "payout-accounts", "addresses"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",
@@ -2444,11 +2317,7 @@
       "(notFoundAction)=\"backToList()\"",
       "(clicked)=\"backToList()\""
     ],
-    "tabs": [
-      "overview",
-      "attempts",
-      "payload"
-    ],
+    "tabs": ["overview", "attempts", "payload"],
     "states": [
       "[status]=\"status()\"",
       "[refreshing]=\"refreshing()\"",

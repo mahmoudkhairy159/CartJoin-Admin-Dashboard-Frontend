@@ -119,7 +119,8 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
     return (
       Boolean(query['search']) ||
       this.filterKeys.some(
-        (key) => !(key in (this.config.fixedFilters ?? {})) &&
+        (key) =>
+          !(key in (this.config.fixedFilters ?? {})) &&
           !(key === TENANT_FILTER_KEY && this.tenantScope.tenantId() !== null) &&
           query[key] !== undefined,
       )

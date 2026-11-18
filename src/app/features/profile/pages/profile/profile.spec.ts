@@ -38,7 +38,9 @@ describe('ProfileComponent', () => {
     component.form.controls.name.markAsTouched();
     expect(component.fieldError('name')).toBe('validation.required');
 
-    component.form.controls.phone.setValue('01001001001');
+    // Dashes fail the digit-only E.164 pattern; plain 10-14 digit local
+    // numbers are accepted since the phone-first accounts change.
+    component.form.controls.phone.setValue('01-00-10');
     component.form.controls.phone.markAsTouched();
     expect(component.fieldError('phone')).toBe('validation.e164');
 

@@ -10,6 +10,9 @@ describe('phoneE164Validator', () => {
   });
 
   it('rejects other shapes', () => {
-    expect(validator(new FormControl('01001001001'))).toEqual({ e164: true });
+    // Dashes/spaces never pass the digit-only pattern; plain 10-14 digit
+    // local numbers (e.g. Egyptian mobile) are accepted since the
+    // phone-first accounts change.
+    expect(validator(new FormControl('01-0010-01001'))).toEqual({ e164: true });
   });
 });

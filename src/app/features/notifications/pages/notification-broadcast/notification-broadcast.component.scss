@@ -108,7 +108,8 @@
   background-color: transparent;
   color: var(--paragraphColor);
   cursor: pointer;
-  transition: color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover,

@@ -78,8 +78,7 @@ export function commissionAdjustmentColumns(
       // The admin surface eager-loads the currency, so the payload code
       // leads (amounts are quoted in codes); the cached session-wide
       // dropdown is the fallback and the muted #id the last resort.
-      referenceName: (row) =>
-        row.currency_code ?? currencyLookup.nameFor(row.currency_id) ?? null,
+      referenceName: (row) => row.currency_code ?? currencyLookup.nameFor(row.currency_id) ?? null,
     },
     { key: 'type', header: i18n.instant('commissions.columns.type') },
     {

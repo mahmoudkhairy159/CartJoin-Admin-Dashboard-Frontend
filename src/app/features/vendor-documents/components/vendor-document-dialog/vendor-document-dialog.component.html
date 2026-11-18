@@ -48,7 +48,11 @@
       <div class="tagus-form-group without-icon" *appHasPermission="approvePermission">
         <mat-form-field appearance="fill">
           <mat-label>{{ 'vendorDocuments.fields.status' | translate }}</mat-label>
-          <mat-select formControlName="status" [placeholder]="'vendorDocuments.expiry.keepStatus' | translate" data-testid="vendor-document-status">
+          <mat-select
+            formControlName="status"
+            [placeholder]="'vendorDocuments.expiry.keepStatus' | translate"
+            data-testid="vendor-document-status"
+          >
             @for (option of statuses(); track option.value) {
               <mat-option [value]="option.value">{{ option.label }}</mat-option>
             }

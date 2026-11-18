@@ -304,13 +304,13 @@ so **the form can be generated and pre-validated entirely from the read response
 
 Representative rules from the Core registry:
 
-| Settings | Validation |
-| --- | --- |
-| Localized platform branding and policies | Optional text |
-| Customer phone login, dual login, and SMS delivery | Required 0 or 1 |
-| OTP lifetime, attempts, and resend interval | Whole numbers within the registry limits |
-| Notification pruning | Optional 0 or 1 and a retention period of 1 to 3650 days |
-| Store links and release versions | HTTP(S) URLs and optional numeric versions with up to three components |
+| Settings                                           | Validation                                                             |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| Localized platform branding and policies           | Optional text                                                          |
+| Customer phone login, dual login, and SMS delivery | Required 0 or 1                                                        |
+| OTP lifetime, attempts, and resend interval        | Whole numbers within the registry limits                               |
+| Notification pruning                               | Optional 0 or 1 and a retention period of 1 to 3650 days               |
+| Store links and release versions                   | HTTP(S) URLs and optional numeric versions with up to three components |
 
 **Unregistered keys are rejected with 422**, one error per offending key, message
 `The config key ":key" is not registered.`

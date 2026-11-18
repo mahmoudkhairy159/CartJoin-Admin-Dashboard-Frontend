@@ -155,24 +155,22 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   );
 
   readonly tenantSource = (query: { search?: string; per_page: number }) =>
-    this.tenantsApi
-      .listDropdown(query.search, query.per_page)
-      .pipe(
-        map((page) =>
-          page
-            ? {
-                ...page,
-                items: page.items.map((option) => ({
-                  ...option,
-                  name:
-                    'code' in option && typeof option.code === 'string' && option.code
-                      ? `${option.name} (${option.code})`
-                      : option.name,
-                })),
-              }
-            : page,
-        ),
-      );
+    this.tenantsApi.listDropdown(query.search, query.per_page).pipe(
+      map((page) =>
+        page
+          ? {
+              ...page,
+              items: page.items.map((option) => ({
+                ...option,
+                name:
+                  'code' in option && typeof option.code === 'string' && option.code
+                    ? `${option.name} (${option.code})`
+                    : option.name,
+              })),
+            }
+          : page,
+      ),
+    );
   readonly vendorSource: EntitySelectSource = (query) => {
     const tenantId = this.tenantId();
     if (
