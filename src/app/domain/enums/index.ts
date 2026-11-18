@@ -118,6 +118,7 @@ export * from './setting-section';
 export * from './settlement-cadence';
 export * from './settlement-line-type';
 export * from './settlement-status';
+export * from './shipment-evidence-source';
 export * from './shipment-status';
 export * from './shipping-method-type';
 export * from './shipping-status';

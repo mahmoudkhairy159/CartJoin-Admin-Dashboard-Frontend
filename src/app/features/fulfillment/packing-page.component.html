@@ -46,7 +46,7 @@
       </div>
     </div>
     @if (record.order_blocked_reason) {
-      <p class="packing-notice" dir="auto">{{ record.order_blocked_reason }}</p>
+      <p class="packing-notice" dir="auto">{{ blockedMessage(record) | translate }}</p>
     }
     @if (!record.can_save && !record.can_reopen) {
       <p>{{ 'packing.readOnly' | translate }}</p>
@@ -121,8 +121,8 @@
     } @empty {
       <p>{{ 'packing.noAllocations' | translate }}</p>
     }
-    @for (message of record.readiness_errors; track $index) {
-      <p class="packing-hint" dir="auto">{{ message }}</p>
+    @for (message of readinessMessages(record); track $index) {
+      <p class="packing-hint" dir="auto">{{ message | translate }}</p>
     }
   </app-entity-card>
 
