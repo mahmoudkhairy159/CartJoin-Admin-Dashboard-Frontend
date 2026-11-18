@@ -89,6 +89,12 @@
         [compact]="true"
       >
         <ng-template appDataTableCell="evidence" let-row>
+          @if (row.review_action) {
+            <p>{{ publicationLabel(row.review_action) | translate }}</p>
+            <p>{{ 'productReview.revision' | translate: { revision: row.review_revision } }}</p>
+          } @else if (queueKey() === 'offers-under-review') {
+            <p>{{ 'productReview.noReceipt' | translate }}</p>
+          }
           @if (row.document_type) {
             <span>{{ 'operations.documentType.' + row.document_type | translate }}</span>
           }
@@ -111,6 +117,9 @@
               <app-entity-link type="order" [id]="row.source_id" [name]="row.reference" />
             }
             @case ('offers-under-review') {
+              <app-entity-link type="product" [id]="row.source_id" [name]="row.reference" />
+            }
+            @case ('publication-corrections') {
               <app-entity-link type="product" [id]="row.source_id" [name]="row.reference" />
             }
             @case ('open-returns') {

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 
 import { createCrudRoutes } from '@shared/utils/crud-routes';
 import { PRODUCT_PERMISSIONS } from './products.permissions';
@@ -20,4 +21,6 @@ export const productsRoutes: Routes = createCrudRoutes({
         (module) => module.ProductDetailComponent,
       ),
   },
-});
+}).map((route) =>
+  route.path === ':id' ? { ...route, canDeactivate: [unsavedChangesGuard] } : route,
+);

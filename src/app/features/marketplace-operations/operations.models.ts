@@ -1,4 +1,5 @@
 import type { OperationsActorType } from '@domain/enums/operations-actor-type';
+import type { ProductReviewAction } from '@domain/enums/product-review-action';
 import type { ServiceCaseEventKind } from '@domain/enums/service-case-event-kind';
 import type { ServiceCaseKind } from '@domain/enums/service-case-kind';
 import { ServiceCaseKindValues } from '@domain/enums/service-case-kind';
@@ -80,11 +81,16 @@ export const OPERATIONS_QUEUE_KEYS = [
   'required-evidence',
   'participation',
   'offers-under-review',
+  'publication-corrections',
   'open-returns',
   'payout-exceptions',
 ] as const;
 export type QueueKey = (typeof OPERATIONS_QUEUE_KEYS)[number];
 export interface QueueItem {
+  review_id?: number | null;
+  review_action?: ProductReviewAction | null;
+  review_revision?: number | null;
+  reviewed_at?: string | null;
   queue_id: number;
   tenant_id: number;
   tenant_name: string;

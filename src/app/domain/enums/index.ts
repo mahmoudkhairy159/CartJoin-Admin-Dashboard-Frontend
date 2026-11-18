@@ -76,6 +76,8 @@ export * from './preferred-language-enum';
 export * from './product-price-type';
 export * from './product-question-status';
 export * from './product-relation-type';
+export * from './product-review-action';
+export * from './product-review-actor-type';
 export * from './product-status';
 export * from './product-type';
 export * from './promotion-status';

@@ -35,6 +35,7 @@ import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { OperationsApiService } from './operations-api.service';
 import { OperationsCaseListComponent } from './operations-case-list.component';
 import { OPERATIONS_QUEUE_KEYS, OperationsSummary, QueueItem, QueueKey } from './operations.models';
+import { productReviewActionLabel } from '@features/products/models/product-review.model';
 
 @Component({
   selector: 'app-marketplace-operations',
@@ -59,6 +60,7 @@ import { OPERATIONS_QUEUE_KEYS, OperationsSummary, QueueItem, QueueKey } from '.
   styleUrl: './operations.component.scss',
 })
 export class OperationsComponent {
+  readonly publicationLabel = productReviewActionLabel;
   private readonly api = inject(OperationsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

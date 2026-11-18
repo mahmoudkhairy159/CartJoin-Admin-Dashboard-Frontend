@@ -1,5 +1,12 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { toQueryParams } from '@core/api/query-params.util';
+import {
+  ProductReviewCommand,
+  ProductReviewDecision,
+  ProductReviewEvent,
+  ProductReviewState,
+} from '../models/product-review.model';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
@@ -10,10 +17,9 @@ import { ProductListQuery } from '../models/product-filters.model';
 import { productListParams } from './product-query.util';
 
 /**
- * `Modules/Product/routes/admin-api.php` — five endpoints only, on the
+ * `Modules/Product/routes/admin-api.php` — CRUD and guarded publication review, on the
  * module-prefixed path `product/products` (a `products` path 404s on every
- * call). No toggle, no export, no import, no dropdown, no publish action on
- * this guard: those live on the tenant/vendor surfaces.
+ * call). No toggle, export, import or dropdown on this guard.
  *
  * Update is PUT-only (JSON) — there is no `POST` + `_method=PUT` spoof route
  * here, and the multipart `image` field is deliberately not shipped
@@ -29,6 +35,32 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
 
   listRecords(query: ProductListQuery = {}): Observable<Paginated<Product> | undefined> {
     return this.list(productListParams(query));
+  }
+
+  reviewState(id: number): Observable<ProductReviewState | undefined> {
+    return this.api.get<ProductReviewState>(`${this.resourcePath}/${id}/review`);
+  }
+
+  reviewEvents(
+    id: number,
+    before: number,
+  ): Observable<{ items: ProductReviewEvent[]; next_before_id: number | null } | undefined> {
+    return this.api.get<{ items: ProductReviewEvent[]; next_before_id: number | null }>(
+      `${this.resourcePath}/${id}/review/events`,
+      { params: toQueryParams({ before_id: before }) },
+    );
+  }
+
+  reviewCommand(
+    id: number,
+    decision: ProductReviewDecision,
+    command: ProductReviewCommand,
+  ): Observable<ProductReviewState | undefined> {
+    return this.api.post<ProductReviewState>(`${this.resourcePath}/${id}/${decision}`, command);
+  }
+
+  unpublish(id: number): Observable<ProductReviewState | undefined> {
+    return this.api.post<ProductReviewState>(`${this.resourcePath}/${id}/unpublish`);
   }
 
   createRecord(

@@ -12,7 +12,7 @@ import {
 } from '@shared/components/data-table/data-table.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -32,6 +32,10 @@ import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { PRODUCT_PERMISSIONS } from '../../products.permissions';
 import { ProductsApiService } from '../../services/products-api.service';
 import { productStatusLabels, productStatusVariant, productTypeLabels } from '../product-list-view';
+import { ProductReviewComponent } from './product-review/product-review.component';
+import { ProductReviewDraftStore } from '../../services/product-review-draft.store';
+import { ProductStatus } from '@domain/enums/product-status';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 
 @Component({
   selector: 'app-product-detail',
@@ -55,19 +59,54 @@ import { productStatusLabels, productStatusVariant, productTypeLabels } from '..
     StatusChipComponent,
     DataTableComponent,
     DataTableCellDirective,
+    ProductReviewComponent,
   ],
   templateUrl: './product-detail.component.html',
+  providers: [ProductReviewDraftStore],
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent {
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    {
+      id: 'publication-review',
+      labelKey: 'productReview.title',
+      icon: 'ri-file-list-3-line',
+      permission: PRODUCT_PERMISSIONS.show,
+    },
     { id: 'variants', labelKey: 'products.detail.variants', icon: 'ri-stack-line' },
   ];
   private readonly api = inject(ProductsApiService);
+  private readonly reviewDraft = inject(ProductReviewDraftStore);
+
+  hasUnsavedChanges(): boolean {
+    return this.reviewDraft.hasDraft();
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  protectPendingReview(event: BeforeUnloadEvent): void {
+    if (!this.hasUnsavedChanges()) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly confirm = createConfirmAction();
+  readonly productStatus = ProductStatus;
+
+  unpublish(product: Product): void {
+    this.confirm.run(
+      {
+        title: 'productReview.withdrawTitle',
+        body: 'productReview.withdrawPrompt',
+        confirmLabel: 'productReview.withdraw',
+        destructive: true,
+      },
+      () => this.api.unpublish(product.id),
+      { success: 'productReview.saved', onSuccess: () => this.reload() },
+    );
+  }
 
   readonly permissions = PRODUCT_PERMISSIONS;
 

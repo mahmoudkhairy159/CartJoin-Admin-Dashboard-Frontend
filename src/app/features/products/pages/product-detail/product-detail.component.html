@@ -19,6 +19,22 @@
       icon="ri-shopping-bag-3-line"
     >
       <ng-container detailHeaderChips>
+        <span class="product-detail__owner"
+          ><span>{{ 'productReview.owningStore' | translate }}</span
+          ><app-entity-link
+            type="tenant"
+            [id]="current.tenant_id"
+            [name]="current.tenant?.name ?? null"
+        /></span>
+        @if (current.vendor_id) {
+          <span class="product-detail__owner"
+            ><span>{{ 'productReview.vendor' | translate }}</span
+            ><app-entity-link
+              type="vendor"
+              [id]="current.vendor_id"
+              [name]="current.vendor?.name ?? null"
+          /></span>
+        }
         <app-status-chip [value]="current.type" [labelMap]="typeLabels()" variant="neutral" />
         <app-status-chip
           [value]="current.status"
@@ -44,6 +60,15 @@
         </app-action-button>
       </ng-container>
       <ng-container detailHeaderSecondaryActions>
+        @if (current.status === productStatus.ACTIVE) {
+          <app-action-button
+            *appHasPermission="permissions.publish"
+            variant="secondary"
+            icon="ri-eye-off-line"
+            (clicked)="unpublish(current)"
+            >{{ 'productReview.withdraw' | translate }}</app-action-button
+          >
+        }
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"
@@ -61,6 +86,15 @@
       [relatedTabs]="relatedTabs()"
       testId="product-detail-tabs"
     >
+      <ng-template appDetailTabContent="publication-review">
+        <div class="app-detail-tabs__panel">
+          <app-product-review
+            [productId]="current.id"
+            [productStatus]="current.status"
+            (changed)="reload()"
+          />
+        </div>
+      </ng-template>
       <ng-template appDetailTabContent="overview">
         <app-summary-strip
           [recordId]="current.id"

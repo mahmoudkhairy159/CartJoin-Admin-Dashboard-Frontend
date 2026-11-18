@@ -271,6 +271,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   constructor() {
+    this.form.controls.status.disable({ emitEvent: false });
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
@@ -423,7 +424,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       slug: record.slug ?? '',
       type: record.type,
       status: record.status,
-      weight_unit: WeightUnit.KG,
+      weight_unit: record.weight_unit ?? null,
       categories: (record.categories ?? []).map((category) => category.id),
     });
     this.categoryLabels.set(
