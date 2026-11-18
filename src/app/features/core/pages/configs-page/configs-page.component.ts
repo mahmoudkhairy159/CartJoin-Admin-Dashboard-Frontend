@@ -121,10 +121,10 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
 
   readonly fieldHints = translatedComputed(() =>
     Object.fromEntries(
-      [
-        'auth_user_otp_resend_cooldown_seconds',
-        'auto_delete_notifications',
-      ].map((key) => [key, this.i18n.instant(`configs.hints.${key}`)]),
+      ['auth_user_otp_resend_cooldown_seconds', 'auto_delete_notifications'].map((key) => [
+        key,
+        this.i18n.instant(`configs.hints.${key}`),
+      ]),
     ),
   );
 
@@ -227,10 +227,7 @@ function editorSectionFor(entry: CoreConfigEntry): ConfigEditorSection {
     return 'mobile_app';
   }
 
-  if (
-    entry.key.startsWith('auth_user_') ||
-    entry.key.startsWith('auto_delete_notifications')
-  ) {
+  if (entry.key.startsWith('auth_user_') || entry.key.startsWith('auto_delete_notifications')) {
     return 'restrictions';
   }
 

@@ -10,16 +10,16 @@ All calls use `/api/admin/v1/marketplace-operations`, `admin-api`, and
 `marketplace-cases.review`. Permissions and seven operation enums are generated
 from the in-repository checkout; no tenant header is sent.
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/summary` | Case counts and pending order projections |
-| GET | `/cases` | Searchable, paginated cases |
-| GET | `/queues/{key}` | Paginated operational evidence |
-| GET | `/cases/{id}` | Case context and newest 100 immutable events |
-| GET | `/cases/{id}/events?before_id=…` | Older event cursor |
-| GET | `/cases/{id}/reviewers` | Eligible active staff of the owning store |
-| POST | `/cases/{id}/review` | Explicit warning, resolution or dismissal |
-| PUT | `/cases/{id}/assignment` | Reviewer and optional deadline change |
+| Method | Path                             | Purpose                                      |
+| ------ | -------------------------------- | -------------------------------------------- |
+| GET    | `/summary`                       | Case counts and pending order projections    |
+| GET    | `/cases`                         | Searchable, paginated cases                  |
+| GET    | `/queues/{key}`                  | Paginated operational evidence               |
+| GET    | `/cases/{id}`                    | Case context and newest 100 immutable events |
+| GET    | `/cases/{id}/events?before_id=…` | Older event cursor                           |
+| GET    | `/cases/{id}/reviewers`          | Eligible active staff of the owning store    |
+| POST   | `/cases/{id}/review`             | Explicit warning, resolution or dismissal    |
+| PUT    | `/cases/{id}/assignment`         | Reviewer and optional deadline change        |
 
 Only summary, case index and queue GET requests accept the header store filter
 as query `tenantId`. Detail, history, roster and mutations derive ownership from

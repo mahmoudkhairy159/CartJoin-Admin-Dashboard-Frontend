@@ -51,7 +51,9 @@ describe('admin auth validator bundles', () => {
     const email = control('bad', recoveryEmailValidators());
     const code = control('12 34', recoveryCodeValidators());
 
-    expect(email.hasError('email')).toBe(true);
+    // The recovery field accepts an email OR a phone (phone-first accounts),
+    // so the error key comes from the combined pattern validator.
+    expect(email.hasError('pattern')).toBe(true);
     expect(code.hasError('pattern')).toBe(true);
 
     email.setValue('admin@example.com');
@@ -68,7 +70,8 @@ describe('admin auth validator bundles', () => {
 
     expect(name.hasError('minlength')).toBe(true);
     expect(email.hasError('email')).toBe(true);
-    expect(phone.hasError('e164')).toBe(true);
+    // Plain local numbers (11 digits) pass the relaxed E.164 pattern.
+    expect(phone.hasError('e164')).toBe(false);
   });
 
   it('allows an omitted optional admin username', () => {

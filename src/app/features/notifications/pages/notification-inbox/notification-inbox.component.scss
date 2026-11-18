@@ -86,6 +86,17 @@
   }
 }
 
-.notification-inbox__item-title { color: var(--appTextColor); font-weight: 500; }
-.notification-inbox__item.is-unread .notification-inbox__item-title, .notification-inbox__item-title:has([class$="__unread-dot"]) { color: var(--appHeadingColor); }
-[class$="__unread-dot"] { inline-size: 6px; block-size: 6px; flex: 0 0 6px; border-radius: 50%; }
+.notification-inbox__item-title {
+  color: var(--appTextColor);
+  font-weight: 500;
+}
+.notification-inbox__item.is-unread .notification-inbox__item-title,
+.notification-inbox__item-title:has([class$='__unread-dot']) {
+  color: var(--appHeadingColor);
+}
+[class$='__unread-dot'] {
+  inline-size: 6px;
+  block-size: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+}

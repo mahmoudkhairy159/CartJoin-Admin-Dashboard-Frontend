@@ -35,7 +35,10 @@ html {
   --headingFontFamily: var(--appFontSans);
   --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --fontSize: 15px;
-  --transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+  --transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
   --borderBoxShadow:
     color-mix(in srgb, var(--appShadowBaseColor) 5%, transparent) 0px 6px 24px 0px,
     color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent) 0px 0px 0px 1px;
@@ -120,7 +123,10 @@ h6 {
 }
 
 a {
-  transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
   color: var(--blackColor);
   text-decoration: none;
   outline: 0;
@@ -233,7 +239,10 @@ button {
   border-radius: 8px;
   color: var(--whiteColor);
   padding: 11px 31px 11px 15px;
-  transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
   background-color: var(--appAccentFillColor);
 
   i {
@@ -307,7 +316,10 @@ button {
 
         li {
           border-bottom: 1px solid var(--appBorderColor);
-          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+          transition:
+            color var(--app-motion-duration) var(--app-motion-ease),
+            background-color var(--app-motion-duration) var(--app-motion-ease),
+            border-color var(--app-motion-duration) var(--app-motion-ease);
           padding: 15px 35px 15px 15px;
 
           img {
@@ -344,7 +356,10 @@ button {
           }
 
           .close-btn {
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
             color: var(--paragraphColor);
             transform: translateY(-50%);
             position: absolute;
@@ -520,7 +535,10 @@ button {
             text-align: start;
             padding: 9px 13px 9px 42px;
             color: var(--paragraphColor);
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
             background-color: transparent;
             font: {
               size: 15px;
@@ -580,18 +598,27 @@ button {
           color: var(--paragraphColor);
           background-color: transparent;
           border: none;
-          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+          transition:
+            color var(--app-motion-duration) var(--app-motion-ease),
+            background-color var(--app-motion-duration) var(--app-motion-ease),
+            border-color var(--app-motion-duration) var(--app-motion-ease);
 
           .mdc-list-item__primary-text {
             color: var(--paragraphColor);
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
           }
 
           i {
             color: var(--appMutedTextColor);
             font-size: 16px;
             line-height: 1;
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
           }
 
           &:hover {
@@ -760,7 +787,10 @@ button {
         font-size: 25px !important;
         min-width: unset !important;
         color: var(--paragraphColor);
-        transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+        transition:
+          color var(--app-motion-duration) var(--app-motion-ease),
+          background-color var(--app-motion-duration) var(--app-motion-ease),
+          border-color var(--app-motion-duration) var(--app-motion-ease);
 
         &:hover {
           color: var(--heraBlueColor);
@@ -824,7 +854,10 @@ button {
 
           &::placeholder {
             color: var(--appMutedTextColor);
-            transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+            transition:
+              color var(--app-motion-duration) var(--app-motion-ease),
+              background-color var(--app-motion-duration) var(--app-motion-ease),
+              border-color var(--app-motion-duration) var(--app-motion-ease);
           }
 
           &:focus {
@@ -846,7 +879,10 @@ button {
           transform: translateY(-50%);
           color: var(--heraBlueColor);
           background-color: transparent;
-          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+          transition:
+            color var(--app-motion-duration) var(--app-motion-ease),
+            background-color var(--app-motion-duration) var(--app-motion-ease),
+            border-color var(--app-motion-duration) var(--app-motion-ease);
 
           &:hover {
             color: var(--blackColor);
@@ -1352,7 +1388,10 @@ quill-editor {
     padding: 25px;
 
     .close-btn {
-      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+      transition:
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
       font-size: 18px !important;
       cursor: pointer;
       line-height: 1;
@@ -1383,7 +1422,10 @@ quill-editor {
         color: var(--blackColor);
         font-size: var(--fontSize);
         border: 1px solid var(--appControlBorderColor);
-        transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+        transition:
+          color var(--app-motion-duration) var(--app-motion-ease),
+          background-color var(--app-motion-duration) var(--app-motion-ease),
+          border-color var(--app-motion-duration) var(--app-motion-ease);
         padding: {
           inline-start: 20px;
           inline-end: 20px;
@@ -1391,7 +1433,10 @@ quill-editor {
 
         &::placeholder {
           color: var(--appMutedTextColor);
-          transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+          transition:
+            color var(--app-motion-duration) var(--app-motion-ease),
+            background-color var(--app-motion-duration) var(--app-motion-ease),
+            border-color var(--app-motion-duration) var(--app-motion-ease);
         }
 
         &:focus {
@@ -1410,7 +1455,10 @@ quill-editor {
 
     button {
       background-color: var(--appAccentFillColor);
-      transition: color var(--app-motion-duration) var(--app-motion-ease), background-color var(--app-motion-duration) var(--app-motion-ease), border-color var(--app-motion-duration) var(--app-motion-ease);
+      transition:
+        color var(--app-motion-duration) var(--app-motion-ease),
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
       padding: 15px 28px 15px 50px;
       color: var(--whiteColor);
       display: inline-block;
@@ -3703,7 +3751,9 @@ body.dark-theme,
   background: transparent !important;
   color: var(--appMutedTextColor) !important;
   border-radius: 0;
-  i { font-size: var(--appIconSize) !important; }
+  i {
+    font-size: var(--appIconSize) !important;
+  }
 }
 
 .app-money {
@@ -3719,8 +3769,8 @@ body.dark-theme,
   .dot-btn,
   .app-datatable__actions button,
   .tagus-mat-table .mat-mdc-icon-button,
-  .tagus-mat-table [class*="__view-action"],
-  .tagus-table-cards [class*="__view-action"],
+  .tagus-mat-table [class*='__view-action'],
+  .tagus-table-cards [class*='__view-action'],
   .tagus-table-cards button,
   .mat-mdc-paginator .mat-mdc-select-trigger {
     min-inline-size: 44px !important;
@@ -3730,18 +3780,33 @@ body.dark-theme,
 
 @media (min-width: 768px) and (max-width: 1399px) {
   .header-area {
-    .profile-btn { max-width: 136px; }
-    .tenant-scope .tenant-scope-btn { max-width: 156px; }
-    .header-right-side > li:last-child { padding-inline-start: 4px; }
-    app-nav-search { min-width: 100px; }
+    .profile-btn {
+      max-width: 136px;
+    }
+    .tenant-scope .tenant-scope-btn {
+      max-width: 156px;
+    }
+    .header-right-side > li:last-child {
+      padding-inline-start: 4px;
+    }
+    app-nav-search {
+      min-width: 100px;
+    }
   }
 }
 
 @media (max-width: 575px) {
-  .header-area .header-toolbar { gap: 0; }
+  .header-area .header-toolbar {
+    gap: 0;
+  }
   .header-area .header-left-side,
-  .header-area .header-right-side { gap: 0; }
-  .header-area .profile-btn .profile-avatar { width: 32px; height: 32px; }
+  .header-area .header-right-side {
+    gap: 0;
+  }
+  .header-area .profile-btn .profile-avatar {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 // app-card-list projected item content (the component cannot style
@@ -4095,6 +4160,8 @@ button.rounded-circle,
   .header-area {
     --header-edge: 0px;
     padding-inline: 6px;
-    .profile-btn { min-inline-size: 44px; }
+    .profile-btn {
+      min-inline-size: 44px;
+    }
   }
 }

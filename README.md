@@ -11,7 +11,7 @@
 [![Generated types](https://img.shields.io/badge/enums%20%26%20permissions-code%20generated-1F6FEB?style=flat-square)](scripts/generate-backend-types.mjs)
 [![Live](https://img.shields.io/badge/%E2%97%8F%20live-admin--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://admin-cart-join.mahmoud-khairy.com)
 
-*Frontend #2 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/CartJoin-Backend) platform.*
+_Frontend #2 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/CartJoin-Backend) platform._
 
 </div>
 
@@ -23,14 +23,14 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 
 ## Coverage
 
-| Area | Screens |
-|---|---|
-| **Tenancy** | Tenants, tenant settings, tenant admins, vendor approvals & tenant-vendor links |
-| **Catalog** | Products, variants, categories & tree, brands, price lists, taxes |
-| **Commerce** | Orders, invoices, refunds, returns, coupons, gift cards, flash sales |
-| **Finance** | Settlements, payout statements, commissions, commission adjustments |
-| **Ops** | Inventory balances, shipments, support tickets, banners, CMS content, FAQs, SEO meta, webhooks, notifications |
-| **Insight** | Ten-plus report pages (revenue, products, vendors…) with a shared filter anatomy |
+| Area         | Screens                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| **Tenancy**  | Tenants, tenant settings, tenant admins, vendor approvals & tenant-vendor links                               |
+| **Catalog**  | Products, variants, categories & tree, brands, price lists, taxes                                             |
+| **Commerce** | Orders, invoices, refunds, returns, coupons, gift cards, flash sales                                          |
+| **Finance**  | Settlements, payout statements, commissions, commission adjustments                                           |
+| **Ops**      | Inventory balances, shipments, support tickets, banners, CMS content, FAQs, SEO meta, webhooks, notifications |
+| **Insight**  | Ten-plus report pages (revenue, products, vendors…) with a shared filter anatomy                              |
 
 ## Engineering notes
 
@@ -52,8 +52,8 @@ npm start
 
 Open `http://localhost:4200/auth/login` and sign in.
 
-| Email | Password |
-| --- | --- |
+| Email                      | Password         |
+| -------------------------- | ---------------- |
 | `demo.admin@cartjoin.test` | `Cartjoin@12345` |
 
 Open the tenants or vendors list to explore the seeded marketplace.

@@ -63,7 +63,8 @@
 .tagus-table-card,
 .sidebar-menu-link,
 .sidemenu-link {
-  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    background-color var(--app-motion-duration) var(--app-motion-ease),
     color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
 }
@@ -95,7 +96,8 @@
 .dot-btn,
 .action-button,
 .default-btn {
-  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    background-color var(--app-motion-duration) var(--app-motion-ease),
     color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
 } /* Press feedback for buttons/icon-buttons — apply `.app-pressable` to a

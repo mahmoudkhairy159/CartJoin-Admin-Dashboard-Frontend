@@ -17,7 +17,7 @@ test.describe('authentication', () => {
     await page.goto('/');
 
     await expect(page).toHaveURL(/\/auth\/login/);
-    await expect(page.locator('#login-identity')).toBeVisible();
+    await expect(page.getByLabel(/phone number or email/i)).toBeVisible();
   });
 
   test('the login retains entered credentials when switching to Arabic', async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe('authentication', () => {
     await page.route('**/api/admin/v1/auth/login', (route) => route.fulfill(loginResponse(admin)));
 
     await page.goto('/auth/login');
-    await page.locator('#login-identity').fill('e2e-admin');
+    await page.getByLabel(/phone number or email/i).fill('e2e-admin');
     await page.getByRole('textbox', { name: 'Password' }).fill('secret-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 
@@ -56,7 +56,7 @@ test.describe('authentication', () => {
     );
 
     await page.goto('/auth/login');
-    await page.locator('#login-identity').fill('e2e-admin');
+    await page.getByLabel(/phone number or email/i).fill('e2e-admin');
     await page.getByRole('textbox', { name: 'Password' }).fill('wrong-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 
@@ -75,7 +75,7 @@ test.describe('authentication', () => {
     await page.goto('/auth/login');
     // Both fields filled so client-side `required` passes and the request
     // actually reaches the (mocked) API.
-    await page.locator('#login-identity').fill('e2e-admin');
+    await page.getByLabel(/phone number or email/i).fill('e2e-admin');
     await page.getByRole('textbox', { name: 'Password' }).fill('wrong-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 

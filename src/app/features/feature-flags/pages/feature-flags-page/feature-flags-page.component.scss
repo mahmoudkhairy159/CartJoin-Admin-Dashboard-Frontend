@@ -47,7 +47,8 @@
   gap: 16px;
   padding: 15px 8px;
   border-bottom: 1px solid var(--appBorderColor);
-  transition: color var(--app-motion-duration) var(--app-motion-ease),
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease),
     box-shadow var(--app-motion-duration) var(--app-motion-ease),

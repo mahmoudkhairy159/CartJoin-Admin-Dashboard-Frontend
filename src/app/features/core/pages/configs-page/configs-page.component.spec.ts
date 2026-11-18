@@ -70,7 +70,10 @@ describe('ConfigsPageComponent', () => {
     canUpdate = true;
     build();
 
-    expect(component.entries().map((entry) => entry.key)).toEqual(['title_en', 'auth_user_phone_login_enabled']);
+    expect(component.entries().map((entry) => entry.key)).toEqual([
+      'title_en',
+      'auth_user_phone_login_enabled',
+    ]);
   });
 
   it('binds a boolean config sent as the string "0" to an off toggle', () => {

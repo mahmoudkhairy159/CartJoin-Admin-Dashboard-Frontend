@@ -84,15 +84,24 @@
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-                <mat-form-field appearance="fill">
-                  <mat-label>{{ 'guest.phone' | translate }}</mat-label>
-                  <input matInput type="tel" dir="ltr" formControlName="phone" autocomplete="tel" placeholder="+201012345678" />
-                  @if (controlError('phone'); as error) { <mat-error>{{ error | translate }}</mat-error> }
-                </mat-form-field>
-              </div>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'guest.phone' | translate }}</mat-label>
+                <input
+                  matInput
+                  type="tel"
+                  dir="ltr"
+                  formControlName="phone"
+                  autocomplete="tel"
+                  placeholder="+201012345678"
+                />
+                @if (controlError('phone'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
           </div>
           <div class="col-lg-6 col-md-6">
-              <div class="tagus-form-group">
+            <div class="tagus-form-group">
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'vendorAdmins.form.fields.email' | translate }}</mat-label
                 ><i class="ri-mail-line" aria-hidden="true"></i>
