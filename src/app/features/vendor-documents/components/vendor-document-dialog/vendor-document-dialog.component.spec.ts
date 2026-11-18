@@ -135,7 +135,7 @@ describe('VendorDocumentDialogComponent', () => {
       expect(fixture.componentInstance.form.controls.type.value).toBe(
         VendorDocumentType.TAX_CERTIFICATE,
       );
-      expect(fixture.componentInstance.form.controls.status.value).toBe(null);
+      expect(fixture.componentInstance.form.controls.status.value).toBe('unchanged');
     });
 
     it('updates without a file, which leaves the stored one in place', async () => {

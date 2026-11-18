@@ -130,10 +130,13 @@ export class VendorDocumentDialogComponent {
   ]);
 
   readonly statuses = translatedComputed<
-    readonly { value: VendorDocumentStatus | null; label: string }[]
+    readonly { value: VendorDocumentStatus | 'unchanged'; label: string }[]
   >(() =>
     [
-      { value: null, label: this.i18n.instant('vendorDocuments.expiry.keepStatus') },
+      {
+        value: 'unchanged' as const,
+        label: this.i18n.instant('vendorDocuments.expiry.keepStatus'),
+      },
       {
         value: VendorDocumentStatus.PENDING,
         label: this.i18n.instant('vendorDocuments.status.pending'),
@@ -156,13 +159,17 @@ export class VendorDocumentDialogComponent {
   readonly form = this.fb.group({
     expires_on: this.fb.control(''),
     type: this.fb.control<VendorDocumentType | null>(null, { validators: [Validators.required] }),
-    status: this.fb.control<VendorDocumentStatus | null>(null),
+    status: this.fb.control<VendorDocumentStatus | 'unchanged'>('unchanged'),
   });
 
   constructor() {
     const document = this.data.document;
     if (document) {
-      this.form.reset({ type: document.type, status: null, expires_on: document.expires_on ?? '' });
+      this.form.reset({
+        type: document.type,
+        status: 'unchanged',
+        expires_on: document.expires_on ?? '',
+      });
     }
   }
 
@@ -269,7 +276,7 @@ export class VendorDocumentDialogComponent {
       expires_on: value.expires_on || null,
     };
     // Omitted rather than sent as null, so the column default (`pending`) wins.
-    if (value.status !== null) {
+    if (typeof value.status === 'number') {
       payload.status = value.status;
     }
     return payload;
@@ -281,7 +288,7 @@ export class VendorDocumentDialogComponent {
       vendor_id: this.data.vendorId,
       type: value.type as VendorDocumentType,
     };
-    if (value.status !== null) {
+    if (typeof value.status === 'number') {
       payload.status = value.status;
     }
     const expiry = value.expires_on || null;
