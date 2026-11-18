@@ -1,4 +1,4 @@
-import { Injectable, Injector, inject } from '@angular/core';
+import { DestroyRef, Injectable, Injector, inject } from '@angular/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiResponseMessageStore } from './api-response-message-store';
@@ -6,6 +6,7 @@ import type { ToastKind } from './toast.component';
 
 @Injectable({ providedIn: 'root' })
 export class ToastService {
+  private readonly lifetime = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
   private readonly apiMessages = inject(ApiResponseMessageStore);
@@ -29,6 +30,7 @@ export class ToastService {
     const translatedMessage =
       kind === 'success' ? this.apiMessages.consume(fallbackMessage) : fallbackMessage;
     const { ToastPresenter } = await import('./toast-presenter.service');
+    if (this.lifetime.destroyed) return;
     this.injector.get(ToastPresenter).open(translatedMessage, kind);
   }
 }
