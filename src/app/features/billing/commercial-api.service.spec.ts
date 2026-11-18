@@ -14,7 +14,10 @@ describe('Commercial operations contract', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
-  it('publishes bilingual versioned test offers and disables vendor quota for Store', () => {
+  it.each([
+    { isTest: true, flag: 1 },
+    { isTest: false, flag: 0 },
+  ])('publishes the selected package mode (is_test: $flag)', ({ isTest, flag }) => {
     const draft: PlanDraft = {
       slug: 'store',
       version: 2,
@@ -31,6 +34,7 @@ describe('Commercial operations contract', () => {
       maxVendors: 10,
       maxStaff: 2,
       marketplace: false,
+      isTest,
     };
     api.createPlan(draft).subscribe();
     const r = http.expectOne(apiUrl('/subscription-plans'));
@@ -38,7 +42,9 @@ describe('Commercial operations contract', () => {
       version: 2,
       currency_code: 'EGP',
       max_vendors: 0,
-      is_test: 1,
+      is_test: flag,
+      is_active: 1,
+      is_published: 1,
       en: { name: 'Store' },
       ar: { name: 'متجر' },
     });

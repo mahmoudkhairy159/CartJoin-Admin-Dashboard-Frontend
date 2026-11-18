@@ -32,6 +32,7 @@ export interface PlanDraft {
   maxVendors: number | null;
   maxStaff: number | null;
   marketplace: boolean;
+  isTest: boolean;
 }
 @Injectable({ providedIn: 'root' })
 export class CommercialApiService {
@@ -52,7 +53,7 @@ export class CommercialApiService {
       max_vendors: d.marketplace ? d.maxVendors : 0,
       max_staff: d.maxStaff,
       marketplace_enabled: d.marketplace,
-      is_test: 1,
+      is_test: d.isTest ? 1 : 0,
       is_published: 1,
       is_active: 1,
       en: { name: d.nameEn, description: d.descriptionEn },

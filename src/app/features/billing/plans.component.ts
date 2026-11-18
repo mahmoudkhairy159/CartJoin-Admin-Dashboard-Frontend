@@ -57,6 +57,7 @@ export class PlansComponent {
       maxVendors: 0,
       maxStaff: 3,
       marketplace: false,
+      isTest: true,
     };
   }
   load(): void {
@@ -83,6 +84,7 @@ export class PlansComponent {
           maxVendors: plan.max_vendors,
           maxStaff: plan.max_staff,
           marketplace: plan.marketplace_enabled,
+          isTest: plan.is_test ?? true,
         }
       : this.empty();
     this.error.set(false);

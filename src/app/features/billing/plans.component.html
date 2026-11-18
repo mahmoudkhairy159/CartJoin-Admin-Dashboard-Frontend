@@ -12,8 +12,19 @@
   <mat-card class="billing-card"
     ><form (ngSubmit)="save()" #planForm="ngForm">
       <h2>{{ 'billingOps.publishVersion' | translate }}</h2>
-      <p class="billing-warning">{{ 'billingOps.testOnly' | translate }}</p>
+      <p class="billing-warning" aria-live="polite">
+        {{ (draft.isTest ? 'billingOps.testOnly' : 'billingOps.commercialHelp') | translate }}
+      </p>
       <div class="billing-details">
+        <mat-form-field>
+          <mat-label>{{ 'billingOps.packageMode' | translate }}</mat-label>
+          <mat-select [(ngModel)]="draft.isTest" name="is_test">
+            <mat-option [value]="true">{{ 'billing.test' | translate }}</mat-option>
+            <mat-option [value]="false">{{
+              'billingOps.commercialPackage' | translate
+            }}</mat-option>
+          </mat-select>
+        </mat-form-field>
         <mat-form-field
           ><mat-label>{{ 'billingOps.fields.nameEn' | translate }}</mat-label
           ><input matInput type="text" [(ngModel)]="draft.nameEn" name="nameEn" required
@@ -124,7 +135,9 @@
       </div>
       <div class="billing-actions">
         <button mat-flat-button type="submit" [disabled]="planForm.invalid || busy()">
-          {{ 'billingOps.publishVersion' | translate }}</button
+          {{
+            (draft.isTest ? 'billingOps.publishTest' : 'billingOps.publishCommercial') | translate
+          }}</button
         ><button mat-button type="button" (click)="editing.set(false)">
           {{ 'actions.cancel' | translate }}
         </button>
@@ -159,9 +172,7 @@
             <td>{{ plan.version }}</td>
             <td>
               {{ (plan.is_active ? 'billingOps.offered' : 'billingOps.retired') | translate }}
-              @if (plan.is_test) {
-                · {{ 'billing.test' | translate }}
-              }
+              · {{ (plan.is_test ? 'billing.test' : 'billingOps.commercialPackage') | translate }}
             </td>
             <td>
               <ng-container *appHasPermission="'subscriptions.manage'"
