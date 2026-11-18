@@ -1,0 +1,180 @@
+<header class="discovery-heading">
+  <div>
+    <h2>{{ t('Global discovery review', 'مراجعة الاكتشاف العام') }}</h2>
+    <p>
+      {{
+        t(
+          'Review explicit store requests and individually selected offers. Approval never substitutes for active store, seller consent, publication, stock or subscription eligibility.',
+          'راجع طلبات المتاجر الصريحة والعروض المختارة كلًا على حدة. لا يحل الاعتماد محل نشاط المتجر أو موافقة البائع أو النشر أو المخزون أو استحقاق الاشتراك.'
+        )
+      }}
+    </p>
+  </div>
+  <button mat-stroked-button [disabled]="loading() || busy()" (click)="load()">
+    {{ t('Refresh', 'تحديث') }}
+  </button>
+</header>
+@if (error()) {
+  <p role="alert" class="error">{{ error() }}</p>
+}
+@if (saved()) {
+  <p role="status">
+    {{
+      t(
+        'Decision retained. Eligible offers are reconciled by the background worker.',
+        'حُفظ القرار. يطابق عامل الخلفية العروض المؤهلة.'
+      )
+    }}
+  </p>
+}
+@if (selected(); as selection) {
+  <mat-card class="mb-25 discovery-card"
+    ><h3>
+      {{
+        selection.kind === 'store'
+          ? t('Review store domain and consent', 'مراجعة نطاق المتجر وموافقته')
+          : t('Review selected offer', 'مراجعة العرض المختار')
+      }}
+    </h3>
+    <p>{{ name(selection.row.name) }}</p>
+    <form (ngSubmit)="submit()" #reviewForm="ngForm">
+      <mat-form-field appearance="outline"
+        ><mat-label>{{ t('Decision', 'القرار') }}</mat-label
+        ><mat-select name="approved" [(ngModel)]="approved"
+          ><mat-option [value]="true">{{ t('Approve', 'اعتماد') }}</mat-option
+          ><mat-option [value]="false">{{
+            t('Reject / withdraw approval', 'رفض / سحب الاعتماد')
+          }}</mat-option></mat-select
+        ></mat-form-field
+      ><mat-form-field appearance="outline"
+        ><mat-label>{{ t('Review reason', 'سبب القرار') }}</mat-label
+        ><textarea
+          matInput
+          name="notes"
+          [(ngModel)]="notes"
+          required
+          minlength="10"
+          maxlength="2000"
+          rows="4"
+        ></textarea>
+      </mat-form-field>
+      @if (approved) {
+        <mat-checkbox name="verified" [(ngModel)]="verified" required>{{
+          selection.kind === 'store'
+            ? t(
+                'I verified that this domain belongs to the selected store and serves its tenant content.',
+                'تحققت من ملكية النطاق للمتجر المحدد ومن عرضه محتوى المستأجر الصحيح.'
+              )
+            : t(
+                'I reviewed the current product content, seller ownership and public presentation.',
+                'راجعت محتوى المنتج الحالي وملكية البائع والعرض العام.'
+              )
+        }}</mat-checkbox>
+      }
+      <p>
+        {{
+          t(
+            'If the request or product changes while you review it, the server requires a fresh review. Decisions are retained in the audit history.',
+            'إذا تغير الطلب أو المنتج أثناء المراجعة، يطلب الخادم مراجعة جديدة. تُحفظ القرارات في سجل التدقيق.'
+          )
+        }}
+      </p>
+      <div class="actions">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="busy() || reviewForm.invalid || (approved && !verified)"
+        >
+          {{ t('Save decision', 'حفظ القرار') }}</button
+        ><button mat-button type="button" [disabled]="busy()" (click)="selected.set(null)">
+          {{ t('Cancel', 'إلغاء') }}
+        </button>
+      </div>
+    </form></mat-card
+  >
+}
+<mat-card class="mb-25 discovery-card"
+  ><h3>{{ t('Store requests', 'طلبات المتاجر') }}</h3>
+  @for (store of queue()?.stores ?? []; track store.id) {
+    <article>
+      <div>
+        <h4><app-entity-link type="tenant" [id]="store.tenant_id" [name]="name(store.name)" /></h4>
+        <p>
+          <bdi>{{ store.storefront_url }}</bdi>
+        </p>
+        <p>
+          {{ store.opted_in ? status(store.status) : t('Consent withdrawn', 'سُحبت الموافقة') }}
+        </p>
+        @if (store.review_notes) {
+          <blockquote>{{ store.review_notes }}</blockquote>
+        }
+      </div>
+      <button mat-stroked-button [disabled]="busy()" (click)="choose('store', store)">
+        {{ t('Review store', 'مراجعة المتجر') }}
+      </button>
+    </article>
+  } @empty {
+    <p>{{ t('No store requests on this page.', 'لا توجد طلبات متاجر في هذه الصفحة.') }}</p>
+  }
+</mat-card>
+<mat-card class="mb-25 discovery-card"
+  ><h3>{{ t('Selected offers', 'العروض المختارة') }}</h3>
+  @for (offer of queue()?.offers ?? []; track offer.id) {
+    <article>
+      <div>
+        <p>{{ name(offer.store) }}</p>
+        <h4>
+          <app-entity-link type="product" [id]="offer.product_id" [name]="name(offer.name)" />
+        </h4>
+        <p>{{ offer.opted_in ? status(offer.status) : t('Offer withdrawn', 'سُحب العرض') }}</p>
+        @if (offer.review_notes) {
+          <blockquote>{{ offer.review_notes }}</blockquote>
+        }
+        @if (offer.sync_error) {
+          <p>
+            {{
+              t(
+                'Currently hidden. Recheck source changes, approvals, seller consent, stock, store and billing.',
+                'مخفي حاليًا. راجع تغيير المصدر والاعتمادات وموافقة البائع والمخزون والمتجر والفوترة.'
+              )
+            }}
+          </p>
+        }
+        @if (offer.synced_at) {
+          <p>
+            {{ t('Last eligibility check', 'آخر فحص أهلية') }}: <bdi>{{ offer.synced_at }}</bdi>
+          </p>
+        }
+      </div>
+      <button
+        mat-stroked-button
+        [disabled]="busy() || !offer.source_hash"
+        (click)="choose('offer', offer)"
+      >
+        {{ t('Review offer', 'مراجعة العرض') }}
+      </button>
+    </article>
+  } @empty {
+    <p>{{ t('No selected offers on this page.', 'لا توجد عروض مختارة في هذه الصفحة.') }}</p>
+  }
+</mat-card>
+@if (queue(); as data) {
+  @if (data.pagination.last_page > 1) {
+    <nav class="actions" [attr.aria-label]="t('Review pages', 'صفحات المراجعة')">
+      <button
+        mat-button
+        [disabled]="loading() || data.pagination.current_page <= 1"
+        (click)="load(data.pagination.current_page - 1)"
+      >
+        {{ t('Previous', 'السابق') }}</button
+      ><span>{{ data.pagination.current_page }} / {{ data.pagination.last_page }}</span
+      ><button
+        mat-button
+        [disabled]="loading() || data.pagination.current_page >= data.pagination.last_page"
+        (click)="load(data.pagination.current_page + 1)"
+      >
+        {{ t('Next', 'التالي') }}
+      </button>
+    </nav>
+  }
+}

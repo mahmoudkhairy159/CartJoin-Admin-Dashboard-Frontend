@@ -1,0 +1,65 @@
+:host {
+  display: block;
+}
+.discovery-heading,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.discovery-heading {
+  justify-content: space-between;
+  margin-block-end: 24px;
+}
+.discovery-heading p {
+  max-inline-size: 76ch;
+  line-height: 1.8;
+}
+.discovery-card {
+  padding: 26px;
+}
+.discovery-card p {
+  line-height: 1.8;
+  max-inline-size: 85ch;
+}
+.discovery-card form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.discovery-card mat-form-field {
+  inline-size: min(100%, 480px);
+}
+.actions {
+  margin-block: 16px;
+}
+article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  border-block-end: 1px solid var(--appBorderColor);
+  padding-block: 20px;
+}
+article h4 {
+  margin: 0;
+}
+article button {
+  flex-shrink: 0;
+}
+blockquote {
+  border-inline-start: 3px solid var(--heraBlueColor);
+  padding-inline-start: 16px;
+  margin-inline: 0;
+}
+.error {
+  color: var(--dangerColor);
+}
+@media (max-width: 600px) {
+  article {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -249,7 +249,8 @@
     "notificationsGroup": "Notifications",
     "referenceData": "Reference data",
     "settlementsGroup": "Settlements & payouts",
-    "wallet": "Wallet"
+    "wallet": "Wallet",
+    "discovery": "Global discovery"
   },
   "page": {
     "dashboard": {

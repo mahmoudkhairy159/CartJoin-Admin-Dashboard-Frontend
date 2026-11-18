@@ -249,7 +249,8 @@
     "notificationsGroup": "الإشعارات",
     "referenceData": "البيانات المرجعية",
     "settlementsGroup": "التسويات والمدفوعات",
-    "wallet": "المحفظة"
+    "wallet": "المحفظة",
+    "discovery": "الاكتشاف العام"
   },
   "page": {
     "dashboard": {

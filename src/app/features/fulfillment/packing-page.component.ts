@@ -1,9 +1,17 @@
+import { FULFILLMENT_COPY } from './fulfillment-copy';
 import { packingReadinessMessages, packingBlockedMessage } from './packing.model';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { I18nService } from '@core/i18n/i18n.service';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -43,6 +51,7 @@ export class PackingPageComponent {
   readonly loading = signal(false);
   readonly historyBusy = signal(false);
   readonly error = signal('');
+  readonly physicalCopy = computed(() => FULFILLMENT_COPY[this.i18n.language()]);
   readonly readinessMessages = packingReadinessMessages;
   readonly blockedMessage = packingBlockedMessage;
   readonly manifestState = PackingManifestState;
@@ -122,6 +131,20 @@ export class PackingPageComponent {
         },
       });
   }
+  physicalBlockers(): string[] {
+    const progress = this.state()?.physical_progress;
+    return [...new Set([...(progress?.blockers ?? []), ...(progress?.projection?.blockers ?? [])])];
+  }
+  physicalBlockerMessage(code: string): string {
+    const copy = this.physicalCopy();
+    if (['packing_not_sealed', 'packing_changed', 'allocation_incomplete'].includes(code))
+      return copy.packingBlock;
+    if (['invalid_evidence_time', 'contradictory_evidence'].includes(code)) return copy.timeBlock;
+    if (code === 'order_not_ready') return copy.paymentBlock;
+    if (code === 'awaiting_physical_evidence') return copy.awaitingBlock;
+    return copy.proofBlock;
+  }
+
   eventTime(value: string) {
     return formatBackendUtcDateTime(value, this.i18n.language());
   }

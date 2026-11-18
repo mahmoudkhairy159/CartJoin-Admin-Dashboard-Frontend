@@ -53,6 +53,80 @@
     }
   </app-entity-card>
 
+  @if (record.physical_progress; as progress) {
+    <app-entity-card [title]="physicalCopy().title">
+      <p>{{ physicalCopy().hint }}</p>
+      <div class="packing-summary" aria-live="polite">
+        <div>
+          <span>{{ physicalCopy().required }}</span
+          ><strong>{{ progress.required_quantity }}</strong>
+        </div>
+        <div>
+          <span>{{ physicalCopy().dispatched }}</span
+          ><strong dir="ltr"
+            >{{ progress.dispatched_quantity }} / {{ progress.required_quantity }}</strong
+          >
+        </div>
+        <div>
+          <span>{{ physicalCopy().delivered }}</span
+          ><strong dir="ltr"
+            >{{ progress.delivered_quantity }} / {{ progress.required_quantity }}</strong
+          >
+        </div>
+      </div>
+      @if (progress.is_test) {
+        <p class="packing-notice">{{ physicalCopy().test }}</p>
+      }
+      @if (progress.dispatched_at) {
+        <p>{{ physicalCopy().dispatch }}: {{ eventTime(progress.dispatched_at) }}</p>
+      }
+      @if (progress.delivered_at) {
+        <p>{{ physicalCopy().delivery }}: {{ eventTime(progress.delivered_at) }}</p>
+      }
+      @if (progress.all_dispatched && !progress.dispatched_at) {
+        <p>{{ physicalCopy().unknown }}</p>
+      }
+      @if (progress.automatic_updates_enabled === false) {
+        <p class="packing-notice">{{ physicalCopy().paused }}</p>
+      }
+      @if (progress.projection; as projection) {
+        <p>
+          {{ physicalCopy().state }}:
+          <strong>{{
+            [
+              physicalCopy().pending,
+              physicalCopy().held,
+              physicalCopy().complete,
+              physicalCopy().retrying,
+              physicalCopy().attention,
+            ][projection.state - 1]
+          }}</strong>
+        </p>
+        @if (
+          progress.automatic_updates_enabled && projection.available_at && projection.state !== 3
+        ) {
+          <p>{{ physicalCopy().next }}: {{ eventTime(projection.available_at) }}</p>
+        }
+      }
+      @for (code of physicalBlockers(); track code) {
+        <p class="packing-notice">{{ physicalBlockerMessage(code) }}</p>
+      }
+      @for (parcel of progress.parcels; track parcel.shipment_id) {
+        <p>
+          {{ physicalCopy().parcel }} #{{ parcel.shipment_id }} · {{ parcel.quantity }} ·
+          {{
+            parcel.delivered
+              ? physicalCopy().delivery
+              : parcel.dispatched
+                ? physicalCopy().dispatch
+                : physicalCopy().pending
+          }}
+        </p>
+      }
+      <p class="packing-hint">{{ physicalCopy().payment }}</p>
+    </app-entity-card>
+  }
+
   <app-entity-card [title]="'packing.items' | translate">
     <div class="packing-table-scroll" tabindex="0" [attr.aria-label]="'packing.items' | translate">
       <table class="packing-table">

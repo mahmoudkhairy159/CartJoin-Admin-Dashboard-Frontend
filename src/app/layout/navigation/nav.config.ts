@@ -498,6 +498,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     section: PEOPLE_SECTION,
     children: [
       {
+        id: 'discovery',
+        label: 'nav.discovery',
+        icon: 'ri-store-3-line',
+        route: '/discovery',
+        permission: 'discovery.review',
+      },
+      {
         id: 'marketplace-operations',
         label: 'operations.title',
         icon: 'ri-briefcase-line',
