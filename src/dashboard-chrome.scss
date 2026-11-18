@@ -1,0 +1,8 @@
+// The authenticated workspace owns these styles. Auth and recovery pages never render this chrome.
+@use 'sass:meta';
+@include meta.load-css('quill/dist/quill.snow.css');
+@include meta.load-css('./styles/header');
+@include meta.load-css('./styles/sidebar');
+@include meta.load-css('./styles/tables');
+@include meta.load-css('./styles/list-toolbar');
+@include meta.load-css('./styles/entity-detail');

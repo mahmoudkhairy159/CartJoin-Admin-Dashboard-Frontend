@@ -1,6 +1,7 @@
+import { ChartRendererComponent } from './chart-renderer.component';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import {
+import type {
   ApexAxisChartSeries,
   ApexFill,
   ApexNonAxisChartSeries,
@@ -8,7 +9,6 @@ import {
   ApexStroke,
   ApexTooltip,
   ApexYAxis,
-  NgApexchartsModule,
 } from 'ng-apexcharts';
 
 import { I18nService } from '@core/i18n/i18n.service';
@@ -70,26 +70,8 @@ type LabelStyle = {
   selector: 'app-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [NgApexchartsModule],
-  template: `
-    <apx-chart
-      [series]="options().series"
-      [chart]="options().chart"
-      [theme]="options().theme"
-      [colors]="options().colors"
-      [labels]="options().labels"
-      [stroke]="options().stroke"
-      [fill]="options().fill"
-      [markers]="options().markers"
-      [dataLabels]="options().dataLabels"
-      [plotOptions]="options().plotOptions"
-      [grid]="options().grid"
-      [xaxis]="options().xaxis"
-      [yaxis]="options().yaxis"
-      [legend]="options().legend"
-      [tooltip]="options().tooltip"
-    />
-  `,
+  imports: [ChartRendererComponent],
+  template: '<app-chart-renderer [options]="options()" />',
   styles: `
     :host {
       display: block;

@@ -252,7 +252,7 @@ button {
 }
 
 // Remix Icon (only icon font shipped alongside ported Tagus markup)
-@include meta.load-css('remixicon/fonts/remixicon.css');
+@include meta.load-css('./styles/remixicon-subset');
 
 // Utilities CSS
 @include meta.load-css('./styles/utilities');
@@ -264,7 +264,7 @@ button {
 @include meta.load-css('./styles/form');
 
 // Header (Tagus `common/header/header.component.scss`)
-@include meta.load-css('./styles/header');
+// Dashboard-only styles are loaded by the authenticated route.
 
 // Menu Dropdown CSS
 .menu-dropdown {
@@ -696,7 +696,7 @@ button {
 }
 
 // Sidemenu CSS
-@include meta.load-css('./styles/sidebar');
+// Dashboard-only styles are loaded by the authenticated route.
 
 // Mat Card CSS
 .mat-mdc-card {
@@ -3602,10 +3602,10 @@ select:focus-visible,
 }
 
 // App table additions: server-side pagination toolbar + mobile stacked-card fallback
-@include meta.load-css('./styles/tables');
+// Dashboard-only styles are loaded by the authenticated route.
 
 // List card toolbars: Filters/Search + actions on row 1, filter chips on row 2
-@include meta.load-css('./styles/list-toolbar');
+// Dashboard-only styles are loaded by the authenticated route.
 
 // Motion
 @include meta.load-css('./styles/motion');
@@ -3614,7 +3614,7 @@ select:focus-visible,
 // equal specificity here wins the tie against the Tagus blocks it refines.
 @include meta.load-css('./styles/overlays');
 
-@include meta.load-css('./styles/entity-detail');
+// Dashboard-only styles are loaded by the authenticated route.
 
 /* Merchant ledger polish, adapted from the shared vendor Tagus port. */
 b,

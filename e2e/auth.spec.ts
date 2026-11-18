@@ -17,7 +17,20 @@ test.describe('authentication', () => {
     await page.goto('/');
 
     await expect(page).toHaveURL(/\/auth\/login/);
-    await expect(page.getByLabel(/identity/i)).toBeVisible();
+    await expect(page.locator('#login-identity')).toBeVisible();
+  });
+
+  test('the login retains entered credentials when switching to Arabic', async ({ page }) => {
+    installApiMocks(page);
+    await page.goto('/auth/login');
+    const identity = page.locator('#login-identity');
+    await page.locator('#login-identity').fill('unsaved-demo');
+    const before = await page.evaluate(() => performance.timeOrigin);
+    await page.getByRole('button', { name: 'العربية' }).click();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(identity).toHaveValue('unsaved-demo');
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(before);
+    await expect(page.locator('link#dashboard-chrome')).toHaveCount(0);
   });
 
   test('a successful login lands on the dashboard with the admin signed in', async ({ page }) => {
@@ -26,7 +39,7 @@ test.describe('authentication', () => {
     await page.route('**/api/admin/v1/auth/login', (route) => route.fulfill(loginResponse(admin)));
 
     await page.goto('/auth/login');
-    await page.getByLabel(/identity/i).fill('e2e-admin');
+    await page.locator('#login-identity').fill('e2e-admin');
     await page.getByRole('textbox', { name: 'Password' }).fill('secret-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 
@@ -43,7 +56,7 @@ test.describe('authentication', () => {
     );
 
     await page.goto('/auth/login');
-    await page.getByLabel(/identity/i).fill('e2e-admin');
+    await page.locator('#login-identity').fill('e2e-admin');
     await page.getByRole('textbox', { name: 'Password' }).fill('wrong-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 
@@ -62,7 +75,7 @@ test.describe('authentication', () => {
     await page.goto('/auth/login');
     // Both fields filled so client-side `required` passes and the request
     // actually reaches the (mocked) API.
-    await page.getByLabel(/identity/i).fill('e2e-admin');
+    await page.locator('#login-identity').fill('e2e-admin');
     await page.getByRole('textbox', { name: 'Password' }).fill('wrong-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 

@@ -1,8 +1,10 @@
+import { loadDashboardStyles } from '@layout/dashboard-layout/dashboard-styles.resolver';
 import { Routes } from '@angular/router';
 
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { OPERATIONS_PERMISSIONS } from '@features/marketplace-operations/operations.permissions';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -69,11 +71,19 @@ export const routes: Routes = [
   {
     path: '',
     canMatch: [authGuard],
+    resolve: { dashboardStyles: loadDashboardStyles },
     loadComponent: () =>
       import('@layout/dashboard-layout/dashboard-layout.component').then(
         (module) => module.DashboardLayoutComponent,
       ),
     children: [
+      {
+        path: 'fulfillment/orders/:id',
+        canMatch: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('@features/fulfillment/packing-page.component').then(m => m.PackingPageComponent),
+        data: { permission: SHIPMENT_PERMISSIONS.show, title: 'packing.title', breadcrumb: 'packing.title' },
+      },
       {
         path: 'marketplace-operations',
         canMatch: [permissionGuard],

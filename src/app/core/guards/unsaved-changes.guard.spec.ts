@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EnvironmentInjector, runInInjectionContext } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable, of } from 'rxjs';
+import { Observable, firstValueFrom, of } from 'rxjs';
 
 import { unsavedChangesGuard } from './unsaved-changes.guard';
 
@@ -30,23 +30,21 @@ describe('unsavedChangesGuard', () => {
     expect(dialog.open).not.toHaveBeenCalled();
   });
 
-  it('confirms through a translatable dialog rather than window.confirm', () => {
+  it('confirms through a translatable dialog rather than window.confirm', async () => {
     const confirmSpy = vi.spyOn(window, 'confirm');
     dialog.open.mockReturnValue({ afterClosed: () => of(true) });
 
-    let result: boolean | undefined;
-    (run(true) as Observable<boolean>).subscribe((value) => (result = value));
+    const result = await firstValueFrom(run(true) as Observable<boolean>);
 
     expect(result).toBe(true);
     expect(confirmSpy).not.toHaveBeenCalled();
     confirmSpy.mockRestore();
   });
 
-  it('keeps the administrator on the page when the dialog is dismissed', () => {
+  it('keeps the administrator on the page when the dialog is dismissed', async () => {
     dialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
 
-    let result: boolean | undefined;
-    (run(true) as Observable<boolean>).subscribe((value) => (result = value));
+    const result = await firstValueFrom(run(true) as Observable<boolean>);
 
     expect(result).toBe(false);
   });

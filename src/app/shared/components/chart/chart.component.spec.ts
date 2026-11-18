@@ -1,7 +1,8 @@
 import { Component, input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
+import type { ApexOptions } from 'ng-apexcharts';
+import { ChartRendererComponent } from './chart-renderer.component';
 
 import { ThemeService } from '@core/preferences/theme.service';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
@@ -13,26 +14,12 @@ import { ChartComponent, ChartSeries, ChartType } from './chart.component';
  * wrapper derives — which is the whole contract between a page and the chart.
  */
 @Component({
-  selector: 'apx-chart',
+  selector: 'app-chart-renderer',
   standalone: true,
   template: '<span class="apx-stub"></span>',
 })
 class ApxChartStubComponent {
-  readonly series = input<unknown>();
-  readonly chart = input<unknown>();
-  readonly theme = input<unknown>();
-  readonly colors = input<unknown>();
-  readonly labels = input<unknown>();
-  readonly stroke = input<unknown>();
-  readonly fill = input<unknown>();
-  readonly markers = input<unknown>();
-  readonly dataLabels = input<unknown>();
-  readonly plotOptions = input<unknown>();
-  readonly grid = input<unknown>();
-  readonly xaxis = input<unknown>();
-  readonly yaxis = input<unknown>();
-  readonly legend = input<unknown>();
-  readonly tooltip = input<unknown>();
+  readonly options = input.required<ApexOptions>();
 }
 
 @Component({
@@ -74,7 +61,7 @@ describe('ChartComponent', () => {
       providers: [provideTranslateStub()],
     });
     TestBed.overrideComponent(ChartComponent, {
-      remove: { imports: [NgApexchartsModule] },
+      remove: { imports: [ChartRendererComponent] },
       add: { imports: [ApxChartStubComponent] },
     });
     TestBed.compileComponents();

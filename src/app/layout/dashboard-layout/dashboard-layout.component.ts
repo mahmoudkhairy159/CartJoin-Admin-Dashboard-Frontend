@@ -1,3 +1,7 @@
+import { MatDialog } from '@angular/material/dialog';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { AppPaginatorIntl } from '@core/i18n/app-paginator-intl';
+import { RouteFocusService } from '@core/a11y/route-focus.service';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -15,7 +19,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   selector: 'app-dashboard-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  providers: [CustomizerStateService],
+  providers: [CustomizerStateService, MatDialog, { provide: MatPaginatorIntl, useClass: AppPaginatorIntl }],
   imports: [
     RouterOutlet,
     SidebarComponent,
@@ -47,6 +51,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       </div>
       <app-customizer />
     </div>
+    <div class="cdk-visually-hidden" aria-live="polite" aria-atomic="true">{{ routeFocus.announcement() }}</div>
   `,
   styles: `
     /*
@@ -228,6 +233,12 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   `,
 })
 export class DashboardLayoutComponent {
+  readonly routeFocus = inject(RouteFocusService);
+
+  constructor() {
+    this.routeFocus.start();
+  }
+
   readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
 }

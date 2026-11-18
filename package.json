@@ -14,7 +14,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "gen:types": "node scripts/generate-backend-types.mjs",
-    "gen:types:check": "node scripts/generate-backend-types.mjs --check"
+    "gen:types:check": "node scripts/generate-backend-types.mjs --check",
+    "gen:icons": "node scripts/generate-icon-subset.mjs",
+    "gen:icons:check": "node scripts/generate-icon-subset.mjs --check",
+    "knip": "knip"
   },
   "private": true,
   "packageManager": "npm@11.16.0",
@@ -42,7 +45,8 @@
     "remixicon": "^4.9.1",
     "rxjs": "~7.8.0",
     "sass": "^1.102.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "@cartjoin/dashboard-core": "file:vendor/cartjoin-dashboard-core-1.2.0.tgz"
   },
   "devDependencies": {
     "@angular/build": "^22.1.4",

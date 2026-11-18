@@ -5,7 +5,7 @@ import { TechnicalDetailsComponent } from '@shared/components/technical-details/
 import { OrderDetailSummaryComponent } from './order-detail-summary.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -49,6 +49,8 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
 import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
+import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import {
   paymentProviderLabels,
@@ -84,6 +86,8 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
+    HasPermissionDirective,
     DetailSectionComponent,
     RelativeDateComponent,
     OrderMoneyDetailsComponent,
@@ -118,6 +122,7 @@ export class OrderDetailComponent {
   readonly tenantLookup = inject(TenantLookup);
 
   readonly permissions = ORDER_PERMISSIONS;
+  readonly packingPermissions = SHIPMENT_PERMISSIONS;
 
   private readonly detail = createDetailPage<Order>({
     route: this.route,

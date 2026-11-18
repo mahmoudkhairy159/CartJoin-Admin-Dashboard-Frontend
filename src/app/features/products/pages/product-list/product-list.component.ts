@@ -1,3 +1,5 @@
+import { ListPageComponent } from '@shared/components/list-page/list-page.component';
+import { SavedViewsComponent, type SavedListView } from '@cartjoin/dashboard-core/saved-views';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
@@ -32,15 +34,12 @@ import {
   DataTableComponent,
   DataTableSort,
 } from '@shared/components/data-table/data-table.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
   FilterBarSort,
 } from '@shared/components/filter-bar/filter-bar.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -67,6 +66,8 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ListPageComponent,
+    SavedViewsComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
@@ -75,12 +76,9 @@ import {
     ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
-    EmptyStateComponent,
     EntityCardComponent,
-    ErrorStateComponent,
     FilterBarComponent,
     HasPermissionDirective,
-    LoadingBlockComponent,
     StatusChipComponent,
   ],
   templateUrl: './product-list.component.html',
@@ -102,6 +100,28 @@ export class ProductListComponent implements OnInit {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
+
+  readonly savedViewScope = computed(() => {
+    const actor = this.session.admin();
+    if (!actor) return null;
+    const tenant = this.list.query().tenantId ?? 'all';
+    return tenant ? `admin.products.${actor.id}.${tenant}` : null;
+  });
+  readonly savedViewLabels = translatedComputed(() => ({
+    views: this.i18n.instant('savedViews.views'),
+    name: this.i18n.instant('savedViews.name'),
+    save: this.i18n.instant('savedViews.save'),
+    remove: this.i18n.instant('savedViews.remove'),
+    unavailable: this.i18n.instant('savedViews.unavailable'),
+  }));
+
+  restoreView(view: SavedListView): void {
+    const sort =
+      view.sort && this.sortableColumns.some((field) => field === view.sort?.field)
+        ? view.sort
+        : null;
+    this.list.applyFilters(view.filters, sort);
+  }
 
   readonly permissionsMap = PRODUCT_PERMISSIONS;
   private readonly confirm = createConfirmAction();

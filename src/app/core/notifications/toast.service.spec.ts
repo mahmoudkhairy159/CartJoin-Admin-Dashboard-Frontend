@@ -29,9 +29,10 @@ describe('ToastService', () => {
     });
   });
 
-  it('opens a snackbar with a translated action and announces politely', () => {
+  it('opens a snackbar with a translated action and announces politely', async () => {
     TestBed.inject(ToastService).success('Saved');
 
+    await vi.waitFor(() => expect(snackBar.openFromComponent).toHaveBeenCalled());
     expect(snackBar.openFromComponent).toHaveBeenCalledWith(
       ToastComponent,
       expect.objectContaining({
@@ -48,11 +49,12 @@ describe('ToastService', () => {
     expect(announcer.announce).toHaveBeenCalledWith('Saved', 'polite');
   });
 
-  it('prefers the latest backend success message over a fallback key', () => {
+  it('prefers the latest backend success message over a fallback key', async () => {
     apiMessages.consume.mockReturnValue('FAQ updated.');
 
     TestBed.inject(ToastService).success('faqs.form.updated');
 
+    await vi.waitFor(() => expect(snackBar.openFromComponent).toHaveBeenCalled());
     expect(snackBar.openFromComponent).toHaveBeenCalledWith(
       ToastComponent,
       expect.objectContaining({
@@ -61,9 +63,9 @@ describe('ToastService', () => {
     );
   });
 
-  it('announces errors assertively so they are not missed', () => {
+  it('announces errors assertively so they are not missed', async () => {
     TestBed.inject(ToastService).error('Boom');
 
-    expect(announcer.announce).toHaveBeenCalledWith('Boom', 'assertive');
+    await vi.waitFor(() => expect(announcer.announce).toHaveBeenCalledWith('Boom', 'assertive'));
   });
 });

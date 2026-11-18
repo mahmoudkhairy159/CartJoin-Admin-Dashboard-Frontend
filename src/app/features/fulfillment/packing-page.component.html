@@ -1,0 +1,161 @@
+<app-detail-header [title]="'packing.title' | translate" icon="ri-archive-line">
+  <div detailHeaderActions>
+    <a mat-button routerLink="/shipments">{{ 'packing.backShipments' | translate }}</a>
+    <a mat-button *appHasPermission="orderPermissions.show" [routerLink]="['/orders', orderId]">{{
+      'packing.back' | translate
+    }}</a>
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="refresh()">
+      {{ 'packing.refresh' | translate }}
+    </button>
+  </div>
+</app-detail-header>
+<p class="packing-intro">{{ 'packing.intro' | translate }}</p>
+@if (loading()) {
+  <p role="status">{{ 'packing.loading' | translate }}</p>
+}
+@if (error()) {
+  <div class="packing-notice packing-notice--error" role="alert">{{ error() | translate }}</div>
+}
+
+@if (state(); as record) {
+  <app-entity-card [title]="record.order_number">
+    <div class="packing-summary">
+      <div>
+        <span>{{ 'packing.store' | translate }}</span
+        ><strong>#{{ record.tenant_id }}</strong>
+      </div>
+      <div>
+        <span>{{ 'packing.seller' | translate }}</span
+        ><strong>{{
+          record.vendor_id === null ? ('packing.storeOwned' | translate) : '#' + record.vendor_id
+        }}</strong>
+      </div>
+      <div>
+        <span>{{ 'packing.state' | translate }}</span
+        ><strong>{{
+          (record.status === manifestState.SEALED ? 'packing.sealed' : 'packing.draft') | translate
+        }}</strong>
+      </div>
+      <div>
+        <span>{{ 'packing.revision' | translate }}</span
+        ><strong>{{ record.revision }}</strong>
+      </div>
+      <div>
+        <span>{{ 'packing.sealedRevision' | translate }}</span
+        ><strong>{{ record.sealed_revision ?? '—' }}</strong>
+      </div>
+    </div>
+    @if (record.order_blocked_reason) {
+      <p class="packing-notice" dir="auto">{{ record.order_blocked_reason }}</p>
+    }
+    @if (!record.can_save && !record.can_reopen) {
+      <p>{{ 'packing.readOnly' | translate }}</p>
+    }
+  </app-entity-card>
+
+  <app-entity-card [title]="'packing.items' | translate">
+    <div class="packing-table-scroll" tabindex="0" [attr.aria-label]="'packing.items' | translate">
+      <table class="packing-table">
+        <thead>
+          <tr>
+            <th>{{ 'packing.item' | translate }}</th>
+            <th>{{ 'packing.ordered' | translate }}</th>
+            <th>{{ 'packing.refunded' | translate }}</th>
+            <th>{{ 'packing.required' | translate }}</th>
+            <th>{{ 'packing.assigned' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of record.items; track item.id) {
+            <tr>
+              <th scope="row">
+                <span dir="auto">{{ item.product_name }}</span
+                ><small dir="auto">{{ item.sku }}</small>
+              </th>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.refunded_quantity }}</td>
+              <td>{{ item.required_quantity }}</td>
+              <td [class.packing-over]="assigned(item.id) > item.required_quantity">
+                {{ assigned(item.id) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="packing-hint">{{ 'packing.refundHint' | translate }}</p>
+  </app-entity-card>
+
+  <app-entity-card [title]="'packing.parcels' | translate">
+    @for (parcel of record.parcels; track parcel.id) {
+      <div class="packing-parcel" [class.packing-parcel--void]="!!parcel.voided_at">
+        <div>
+          <strong>{{ 'packing.parcel' | translate }} #{{ parcel.id }}</strong>
+          <p dir="auto">{{ parcel.tracking_number || ('packing.noTracking' | translate) }}</p>
+          @if (parcel.voided_at) {
+            <span>{{ 'packing.voided' | translate }}</span>
+          } @else if (parcel.shipped_at || parcel.delivered_at) {
+            <span>{{ 'packing.handoff' | translate }}</span>
+          }
+        </div>
+      </div>
+    } @empty {
+      <p>{{ 'packing.noParcels' | translate }}</p>
+    }
+  </app-entity-card>
+
+  <app-entity-card [title]="'packing.allocations' | translate">
+    @for (row of record.allocations; track $index) {
+      <p>
+        {{ 'packing.parcel' | translate }} #{{ row.shipment_id }} ·
+        {{ 'packing.item' | translate }} #{{ row.order_item_id }} ·
+        {{ 'packing.quantity' | translate }} {{ row.quantity }}
+      </p>
+    } @empty {
+      <p>{{ 'packing.noAllocations' | translate }}</p>
+    }
+    @for (message of record.readiness_errors; track $index) {
+      <p class="packing-hint" dir="auto">{{ message }}</p>
+    }
+  </app-entity-card>
+
+  <app-entity-card [title]="'packing.history' | translate">
+    @if (historyBefore()) {
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="historyBusy() || loading()"
+        (click)="moreHistory()"
+      >
+        {{ 'packing.older' | translate }}
+      </button>
+    }
+    <ol class="packing-history">
+      @for (event of history(); track event.id) {
+        <li>
+          <strong
+            >{{ actionKey(event.action) | translate }} · {{ 'packing.revision' | translate }}
+            {{ event.result_revision }}</strong
+          >
+          <p>
+            {{ actorKey(event.actor_type) | translate }} ·
+            <time>{{ eventTime(event.occurred_at) }}</time>
+          </p>
+          <p dir="auto">{{ event.message }}</p>
+          <details>
+            <summary>{{ 'packing.receipt' | translate }}</summary>
+            @for (allocation of event.snapshot.allocations; track $index) {
+              <p>
+                {{ 'packing.parcel' | translate }} #{{ allocation.shipment_id }} ·
+                {{ 'packing.item' | translate }} #{{ allocation.order_item_id }} ·
+                {{ 'packing.quantity' | translate }} {{ allocation.quantity }}
+              </p>
+            }
+          </details>
+        </li>
+      } @empty {
+        <li>{{ 'packing.noHistory' | translate }}</li>
+      }
+    </ol>
+  </app-entity-card>
+}

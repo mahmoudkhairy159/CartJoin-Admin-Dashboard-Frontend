@@ -2,15 +2,11 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
   ErrorHandler,
-  importProvidersFrom,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import { MatDialogModule } from '@angular/material/dialog';
-import { MatPaginatorIntl } from '@angular/material/paginator';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { TitleStrategy, provideRouter, withInMemoryScrolling } from '@angular/router';
 import { provideTranslateService } from '@ngx-translate/core';
@@ -19,7 +15,6 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { AuthService } from '@core/auth/auth.service';
 import { GlobalErrorHandler } from '@core/errors/global-error-handler';
 import { APP_LOCALE_ID } from '@core/i18n/app-locale';
-import { AppPaginatorIntl } from '@core/i18n/app-paginator-intl';
 import { I18nService } from '@core/i18n/i18n.service';
 import { TranslatedTitleStrategy } from '@core/i18n/translated-title.strategy';
 import { ThemeService } from '@core/preferences/theme.service';
@@ -53,9 +48,6 @@ export const appConfig: ApplicationConfig = {
         suffix: '.json',
       }),
     }),
-    importProvidersFrom(MatDialogModule, MatSnackBarModule),
-    // One translated paginator intl for every mat-paginator in the app.
-    { provide: MatPaginatorIntl, useClass: AppPaginatorIntl },
     APP_LOCALE_ID,
     provideRouter(
       routes,

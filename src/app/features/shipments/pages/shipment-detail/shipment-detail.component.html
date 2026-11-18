@@ -28,6 +28,7 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <app-action-button variant="secondary" icon="ri-archive-line" [routerLink]="['/fulfillment/orders', current.order_id]">{{ 'packing.title' | translate }}</app-action-button>
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"

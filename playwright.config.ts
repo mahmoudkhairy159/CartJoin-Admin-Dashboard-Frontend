@@ -16,11 +16,12 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:4200',
+    baseURL: process.env.DASHBOARD_E2E_URL ?? 'http://localhost:4200',
+    channel: process.env.PLAYWRIGHT_CHANNEL,
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
+  webServer: process.env.DASHBOARD_E2E_URL ? undefined : {
     command: 'npm start -- --port 4200',
     url: 'http://localhost:4200',
     reuseExistingServer: !process.env.CI,
