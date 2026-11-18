@@ -21,10 +21,12 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: process.env.DASHBOARD_E2E_URL ? undefined : {
-    command: 'npm start -- --port 4200',
-    url: 'http://localhost:4200',
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
+  webServer: process.env.DASHBOARD_E2E_URL
+    ? undefined
+    : {
+        command: 'npm start -- --port 4200',
+        url: 'http://localhost:4200',
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
+      },
 });

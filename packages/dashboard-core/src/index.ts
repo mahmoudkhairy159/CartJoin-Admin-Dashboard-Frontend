@@ -4,7 +4,8 @@ interface QueryParamMap {
 }
 
 export type QueryParamPrimitive = string | number | boolean;
-export type QueryParamValue = QueryParamPrimitive | readonly QueryParamPrimitive[] | null | undefined;
+export type QueryParamValue =
+  QueryParamPrimitive | readonly QueryParamPrimitive[] | null | undefined;
 
 export interface Pagination {
   total: number;

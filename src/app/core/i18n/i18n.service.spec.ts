@@ -8,7 +8,6 @@ import { DirectionService } from './direction.service';
 import { I18nService } from './i18n.service';
 
 describe('i18n and direction services', () => {
-
   beforeEach(() => {
     localStorage.clear();
     TestBed.configureTestingModule({
@@ -65,5 +64,4 @@ describe('i18n and direction services', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(localStorage.getItem('ui.language')).toContain('ar');
   });
-
 });

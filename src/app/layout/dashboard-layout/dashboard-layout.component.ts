@@ -19,7 +19,11 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   selector: 'app-dashboard-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  providers: [CustomizerStateService, MatDialog, { provide: MatPaginatorIntl, useClass: AppPaginatorIntl }],
+  providers: [
+    CustomizerStateService,
+    MatDialog,
+    { provide: MatPaginatorIntl, useClass: AppPaginatorIntl },
+  ],
   imports: [
     RouterOutlet,
     SidebarComponent,
@@ -51,7 +55,9 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       </div>
       <app-customizer />
     </div>
-    <div class="cdk-visually-hidden" aria-live="polite" aria-atomic="true">{{ routeFocus.announcement() }}</div>
+    <div class="cdk-visually-hidden" aria-live="polite" aria-atomic="true">
+      {{ routeFocus.announcement() }}
+    </div>
   `,
   styles: `
     /*

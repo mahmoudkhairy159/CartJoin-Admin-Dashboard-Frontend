@@ -117,12 +117,14 @@ function buildSubset(used) {
   // package from here. The font binaries themselves are untouched.
   const preamble = css
     .slice(0, firstIcon)
-    .replace(/url\((['"]?)remixicon/g, "url($1../../node_modules/remixicon/fonts/remixicon")
+    .replace(/url\((['"]?)remixicon/g, 'url($1../../node_modules/remixicon/fonts/remixicon')
     .trimEnd();
   const kept = [];
   const seen = new Set();
 
-  for (const match of css.matchAll(/^\.(ri-[a-z0-9-]+):before \{ content: "(\\[0-9a-f]+)"; \}$/gm)) {
+  for (const match of css.matchAll(
+    /^\.(ri-[a-z0-9-]+):before \{ content: "(\\[0-9a-f]+)"; \}$/gm,
+  )) {
     const [, name, content] = match;
     if (used.has(name) && !seen.has(name)) {
       seen.add(name);
@@ -157,9 +159,17 @@ function buildSubset(used) {
 
 /** `ri-lg`, `ri-fw`, `ri-spin`… are sizing/rotation helpers, not icons. */
 function isHelperClass(name) {
-  return ['ri-lg', 'ri-xl', 'ri-xxs', 'ri-xs', 'ri-sm', 'ri-1x', 'ri-2x', 'ri-3x', 'ri-fw'].includes(
-    name,
-  );
+  return [
+    'ri-lg',
+    'ri-xl',
+    'ri-xxs',
+    'ri-xs',
+    'ri-sm',
+    'ri-1x',
+    'ri-2x',
+    'ri-3x',
+    'ri-fw',
+  ].includes(name);
 }
 
 function countDeclaredIcons() {

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, input, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  input,
+  viewChild,
+} from '@angular/core';
 import type { ApexOptions } from 'ng-apexcharts';
 
 /** The dashboard is client-rendered. Load only the browser chart engine when this view is mounted. */

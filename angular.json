@@ -34,7 +34,11 @@
               "node_modules/@fontsource/ibm-plex-mono/500.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/400.css",
               "node_modules/@fontsource/ibm-plex-sans-arabic/500.css",
-              { "input": "src/dashboard-chrome.scss", "bundleName": "dashboard-chrome", "inject": false },
+              {
+                "input": "src/dashboard-chrome.scss",
+                "bundleName": "dashboard-chrome",
+                "inject": false
+              },
               "src/styles.scss"
             ],
             "security": {

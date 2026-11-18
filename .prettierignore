@@ -11,3 +11,4 @@ pnpm-lock.yaml
 # would put `prettier --check` and `gen:types:check` in permanent conflict.
 src/app/domain/enums/
 src/app/core/authorization/permission-keys.ts
+src/styles/_remixicon-subset.scss

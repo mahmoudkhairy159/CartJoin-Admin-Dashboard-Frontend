@@ -9,17 +9,24 @@ export function loadDashboardStyles(): Promise<boolean> | boolean {
   const link = existing ?? document.createElement('link');
   return new Promise<boolean>((resolve, reject) => {
     link.addEventListener('load', () => resolve(true), { once: true });
-    link.addEventListener('error', () => {
-      link.remove();
-      reject(new Error('Unable to load dashboard styles.'));
-    }, { once: true });
+    link.addEventListener(
+      'error',
+      () => {
+        link.remove();
+        reject(new Error('Unable to load dashboard styles.'));
+      },
+      { once: true },
+    );
     if (!existing) {
       link.id = 'dashboard-chrome';
       link.rel = 'stylesheet';
       const url = new URL('dashboard-chrome.css', document.baseURI);
       url.searchParams.set('v', new URL(import.meta.url).pathname.split('/').pop() ?? '');
       link.href = url.href;
-      document.head.insertBefore(link, document.head.querySelector('style, link[rel="stylesheet"]'));
+      document.head.insertBefore(
+        link,
+        document.head.querySelector('style, link[rel="stylesheet"]'),
+      );
     }
   });
 }

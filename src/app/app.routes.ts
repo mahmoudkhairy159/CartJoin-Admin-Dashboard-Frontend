@@ -81,8 +81,15 @@ export const routes: Routes = [
         path: 'fulfillment/orders/:id',
         canMatch: [permissionGuard],
         canDeactivate: [unsavedChangesGuard],
-        loadComponent: () => import('@features/fulfillment/packing-page.component').then(m => m.PackingPageComponent),
-        data: { permission: SHIPMENT_PERMISSIONS.show, title: 'packing.title', breadcrumb: 'packing.title' },
+        loadComponent: () =>
+          import('@features/fulfillment/packing-page.component').then(
+            (m) => m.PackingPageComponent,
+          ),
+        data: {
+          permission: SHIPMENT_PERMISSIONS.show,
+          title: 'packing.title',
+          breadcrumb: 'packing.title',
+        },
       },
       {
         path: 'marketplace-operations',
