@@ -58,6 +58,10 @@ Open `http://localhost:4200/auth/login` and sign in.
 
 Open the tenants or vendors list to explore the seeded marketplace.
 
+## Deploy to the Dell
+
+Pushes to `master` build and test the dashboard on GitHub. Once the Dell runner is configured, it publishes the successful build to the admin site and verifies the release in English and Arabic. [One-time WSL setup](docs/admin-deployment.md)
+
 ## The platform
 
 One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/CartJoin-Backend):
