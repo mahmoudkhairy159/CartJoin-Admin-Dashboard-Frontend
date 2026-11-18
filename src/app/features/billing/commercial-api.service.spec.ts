@@ -35,6 +35,7 @@ describe('Commercial operations contract', () => {
       maxStaff: 2,
       marketplace: false,
       isTest,
+      featureKeys: flag === 1 ? [] : ['customer.wishlist.add'],
     };
     api.createPlan(draft).subscribe();
     const r = http.expectOne(apiUrl('/subscription-plans'));
@@ -45,6 +46,7 @@ describe('Commercial operations contract', () => {
       is_test: flag,
       is_active: 1,
       is_published: 1,
+      feature_keys: draft.featureKeys,
       en: { name: 'Store' },
       ar: { name: 'متجر' },
     });

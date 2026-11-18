@@ -10,7 +10,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { CommercialApiService, PlanDraft } from './commercial-api.service';
-import { BillingPlan } from './billing.models';
+import { BillingPlan, FEATURE_AUDIENCES, FeatureAudience, PackageFeature } from './billing.models';
 @Component({
   selector: 'app-subscription-plans',
   standalone: true,
@@ -36,9 +36,13 @@ export class PlansComponent {
   readonly error = signal(false);
   readonly busy = signal(false);
   readonly editing = signal(false);
+  readonly featureAudiences = FEATURE_AUDIENCES;
+  readonly catalog = signal<PackageFeature[] | null>(null);
+  readonly catalogError = signal(false);
   draft: PlanDraft = this.empty();
   constructor() {
     this.load();
+    this.loadFeatures();
   }
   private empty(): PlanDraft {
     return {
@@ -58,6 +62,7 @@ export class PlansComponent {
       maxStaff: 3,
       marketplace: false,
       isTest: true,
+      featureKeys: [],
     };
   }
   load(): void {
@@ -66,11 +71,41 @@ export class PlansComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ next: (p) => this.plans.set(p ?? []), error: () => this.error.set(true) });
   }
+
+  loadFeatures(): void {
+    this.catalogError.set(false);
+    this.api
+      .features()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (features) => this.catalog.set(features ?? []),
+        error: () => this.catalogError.set(true),
+      });
+  }
+
+  featuresFor(audience: FeatureAudience, selectedKeys?: string[]): PackageFeature[] {
+    return (this.catalog() ?? []).filter(
+      ({ key, audience: owner }) =>
+        owner === audience && (selectedKeys === undefined || selectedKeys.includes(key)),
+    );
+  }
+
+  toggleFeature(key: string, selected: boolean): void {
+    const keys = this.draft.featureKeys ?? [];
+    this.draft.featureKeys = selected ? [...keys, key] : keys.filter((item) => item !== key);
+  }
+
   newVersion(plan?: BillingPlan): void {
     this.draft = plan
       ? {
           slug: plan.slug,
-          version: plan.version + 1,
+          version:
+            Math.max(
+              plan.version,
+              ...this.plans()
+                .filter(({ slug }) => slug === plan.slug)
+                .map(({ version }) => version),
+            ) + 1,
           nameEn: plan.translations['en']?.name ?? plan.name,
           nameAr: plan.translations['ar']?.name ?? plan.name,
           descriptionEn: plan.translations['en']?.description ?? '',
@@ -85,17 +120,22 @@ export class PlansComponent {
           maxStaff: plan.max_staff,
           marketplace: plan.marketplace_enabled,
           isTest: plan.is_test ?? true,
+          featureKeys: [...(plan.feature_keys ?? [])],
         }
       : this.empty();
     this.error.set(false);
     this.editing.set(true);
   }
   save(): void {
-    if (this.busy()) return;
+    if (this.busy() || this.catalog() === null) return;
+    const vendorKeys = new Set(this.featuresFor('vendor').map(({ key }) => key));
+    const featureKeys = this.draft.featureKeys?.filter(
+      (key) => this.draft.marketplace || !vendorKeys.has(key),
+    );
     this.busy.set(true);
     this.error.set(false);
     this.api
-      .createPlan(this.draft)
+      .createPlan({ ...this.draft, featureKeys })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

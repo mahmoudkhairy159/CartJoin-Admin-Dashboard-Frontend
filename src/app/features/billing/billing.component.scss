@@ -60,6 +60,23 @@
   margin: 0;
   font-size: 16px;
 }
+.billing-feature-group {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--appBorderColor, #8883);
+  border-radius: 8px;
+}
+.billing-feature-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+.billing-feature-option p {
+  margin: 0 0 12px;
+  padding-inline-start: 12px;
+}
+.billing-feature-access + .billing-feature-access {
+  margin-block-start: 20px;
+}
 .billing-usage {
   width: 100%;
   border-collapse: collapse;
@@ -158,6 +175,9 @@
   }
   .billing-details {
     grid-template-columns: 1fr 1fr;
+  }
+  .billing-feature-grid {
+    grid-template-columns: 1fr;
   }
   .billing-actions {
     align-items: stretch;

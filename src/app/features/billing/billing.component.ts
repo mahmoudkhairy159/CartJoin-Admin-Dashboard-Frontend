@@ -7,8 +7,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { forkJoin, Observable } from 'rxjs';
+import { catchError, forkJoin, Observable, of, Subscription } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { BillingApiService } from './billing-api.service';
@@ -17,6 +19,9 @@ import {
   BillingPlan,
   BillingQuote,
   BillingInvoice,
+  FEATURE_AUDIENCES,
+  FeatureAudience,
+  PackageFeatureAccess,
   SetupReadiness,
 } from './billing.models';
 import {
@@ -46,6 +51,8 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 export class BillingComponent {
   private readonly api = inject(BillingApiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly permission = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   readonly i18n = inject(I18nService);
   readonly adminMode = true;
   private readonly tenantsApi = inject(TenantsApiService);
@@ -63,12 +70,18 @@ export class BillingComponent {
   readonly invoicePage = signal(1);
   readonly lastPage = signal(1);
   readonly resources = ['products', 'vendors', 'staff'] as const;
+  readonly featureAudiences = FEATURE_AUDIENCES;
   readonly voidTarget = signal<number | null>(null);
   voidReason = '';
   selectedPlan: number | null = null;
   private confirmKey = '';
+  private overviewRequest?: Subscription;
   constructor() {}
   selectTenant(id: number | null): void {
+    this.overviewRequest?.unsubscribe();
+    this.loading.set(false);
+    this.error.set(false);
+    this.saved.set(false);
     this.tenantId = id ?? undefined;
     this.invoicePage.set(1);
     this.voidTarget.set(null);
@@ -76,17 +89,25 @@ export class BillingComponent {
     this.quote.set(null);
     this.selectedPlan = null;
     this.overview.set(null);
+    this.readiness.set(null);
     if (id) this.load();
   }
   load(): void {
     if (!this.tenantId) return;
+    this.overviewRequest?.unsubscribe();
     this.loading.set(true);
     this.error.set(false);
-    forkJoin({
+    const canSeeReadiness = this.permission.has(
+      this.session.admin()?.role,
+      'merchant-applications.show',
+    );
+    this.overviewRequest = forkJoin({
       overview: this.api.overview(this.tenantId),
       plans: this.api.plans(),
       invoices: this.api.invoices(this.tenantId, this.invoicePage()),
-      readiness: this.api.readiness(this.tenantId),
+      readiness: canSeeReadiness
+        ? this.api.readiness(this.tenantId).pipe(catchError(() => of(null)))
+        : of(null),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -103,6 +124,9 @@ export class BillingComponent {
           this.error.set(true);
         },
       });
+  }
+  featureDecisions(access: PackageFeatureAccess, audience: FeatureAudience) {
+    return access.features.filter((item) => item.audience === audience);
   }
   planName(plan: BillingPlan): string {
     return plan.translations[this.i18n.language()]?.name ?? plan.name;

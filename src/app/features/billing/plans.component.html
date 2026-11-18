@@ -133,8 +133,58 @@
           ><textarea matInput [(ngModel)]="draft.descriptionAr" name="description_ar"></textarea>
         </mat-form-field>
       </div>
+      <h3>{{ 'billingFeatures.title' | translate }}</h3>
+      <p class="billing-caption">{{ 'billingFeatures.versionHelp' | translate }}</p>
+      @if (catalogError()) {
+        <p class="billing-error" role="alert">{{ 'billingFeatures.loadError' | translate }}</p>
+        <button mat-button type="button" (click)="loadFeatures()">
+          {{ 'actions.retry' | translate }}
+        </button>
+      } @else if (catalog() === null) {
+        <p class="billing-caption" role="status">{{ 'billing.loading' | translate }}</p>
+      } @else {
+        <div class="billing-details billing-feature-grid">
+          @for (audience of featureAudiences; track audience) {
+            <fieldset class="billing-feature-group" [attr.data-audience]="audience">
+              <legend>{{ 'billingFeatures.audience.' + audience | translate }}</legend>
+              @if (audience === 'vendor' && !draft.marketplace) {
+                <p class="billing-caption">
+                  {{ 'billingFeatures.reasons.marketplace_required' | translate }}
+                </p>
+              }
+              @for (feature of featuresFor(audience); track feature.key) {
+                @let labelKey = 'billingFeatures.labels.' + feature.key;
+                @let descriptionKey = 'billingFeatures.descriptions.' + feature.key;
+                @let label = labelKey | translate;
+                @let description = descriptionKey | translate;
+                <div class="billing-feature-option">
+                  <mat-checkbox
+                    [attr.data-feature-key]="feature.key"
+                    [checked]="
+                      (audience !== 'vendor' || draft.marketplace) &&
+                      !!draft.featureKeys?.includes(feature.key)
+                    "
+                    [disabled]="busy() || (audience === 'vendor' && !draft.marketplace)"
+                    [aria-describedby]="'feature-description-' + feature.key"
+                    (change)="toggleFeature(feature.key, $event.checked)"
+                  >
+                    {{ label === labelKey ? feature.label : label }}
+                  </mat-checkbox>
+                  <p class="billing-caption" [id]="'feature-description-' + feature.key">
+                    {{ description === descriptionKey ? feature.description : description }}
+                  </p>
+                </div>
+              }
+            </fieldset>
+          }
+        </div>
+      }
       <div class="billing-actions">
-        <button mat-flat-button type="submit" [disabled]="planForm.invalid || busy()">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="planForm.invalid || busy() || catalog() === null"
+        >
           {{
             (draft.isTest ? 'billingOps.publishTest' : 'billingOps.publishCommercial') | translate
           }}</button
@@ -165,6 +215,27 @@
               <p class="billing-caption">
                 <bdi>{{ plan.slug }}</bdi>
               </p>
+              @if (catalog() !== null && plan.feature_keys; as featureKeys) {
+                <details>
+                  <summary>
+                    {{ 'billingFeatures.summary' | translate: { count: featureKeys.length } }}
+                  </summary>
+                  @for (audience of featureAudiences; track audience) {
+                    <p class="billing-caption">
+                      {{ 'billingFeatures.audience.' + audience | translate }}
+                    </p>
+                    <ul>
+                      @for (feature of featuresFor(audience, featureKeys); track feature.key) {
+                        @let key = 'billingFeatures.labels.' + feature.key;
+                        @let label = key | translate;
+                        <li>{{ label === key ? feature.label : label }}</li>
+                      } @empty {
+                        <li>{{ 'billingFeatures.none' | translate }}</li>
+                      }
+                    </ul>
+                  }
+                </details>
+              }
             </td>
             <td>
               <bdi>{{ plan.price }} {{ plan.currency_code }}</bdi>

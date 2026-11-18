@@ -1,4 +1,30 @@
 import { Paginated } from '@core/models/paginated.model';
+
+export type FeatureAudience = 'tenant' | 'vendor' | 'customer';
+
+export const FEATURE_AUDIENCES: readonly FeatureAudience[] = ['tenant', 'vendor', 'customer'];
+
+export interface PackageFeature {
+  key: string;
+  audience: FeatureAudience;
+  label: string;
+  description: string;
+}
+
+export interface PackageFeatureDecision {
+  key: string;
+  audience: FeatureAudience;
+  granted: boolean;
+  available: boolean;
+  reason: string;
+}
+
+export interface PackageFeatureAccess {
+  mode: 'observe' | 'enforce';
+  source: 'legacy' | 'plan';
+  features: PackageFeatureDecision[];
+}
+
 export interface BillingPlan {
   id: number;
   slug: string;
@@ -17,6 +43,7 @@ export interface BillingPlan {
   is_test: boolean;
   is_active: boolean;
   is_published: boolean;
+  feature_keys?: string[];
   translations: Record<string, { name: string; description?: string }>;
 }
 export interface BillingSubscription {
@@ -43,6 +70,7 @@ export interface BillingOverview {
   mode: number;
   downgrade_blockers: Record<string, number>;
   test_payments_available: boolean;
+  feature_access?: PackageFeatureAccess;
 }
 export interface BillingQuote {
   quote_id: string;
@@ -55,6 +83,8 @@ export interface BillingQuote {
   tax_total: string;
   total: string;
   currency_code: string;
+  gained_feature_keys?: string[];
+  removed_feature_keys?: string[];
 }
 export interface BillingInvoice {
   id: number;

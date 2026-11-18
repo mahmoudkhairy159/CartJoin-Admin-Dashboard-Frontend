@@ -28,7 +28,12 @@ describe('package publication mode', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: CommercialApiService, useValue: { plans: () => of([]) } }],
+      providers: [
+        {
+          provide: CommercialApiService,
+          useValue: { plans: () => of([]), features: () => of([]) },
+        },
+      ],
     });
   });
 
@@ -46,5 +51,16 @@ describe('package publication mode', () => {
     page.newVersion(published);
     page.newVersion();
     expect(page.draft.isTest).toBe(true);
+  });
+
+  it('copies the selected version grants and advances beyond all existing versions', () => {
+    const page = TestBed.runInInjectionContext(() => new PlansComponent());
+    const source = { ...published, feature_keys: ['tenant.catalog.import'] };
+    page.plans.set([source, { ...source, id: 8, version: 3 }]);
+    page.newVersion(source);
+    expect(page.draft.version).toBe(4);
+    expect(page.draft.featureKeys).toEqual(['tenant.catalog.import']);
+    page.toggleFeature('customer.wishlist.add', true);
+    expect(source.feature_keys).toEqual(['tenant.catalog.import']);
   });
 });

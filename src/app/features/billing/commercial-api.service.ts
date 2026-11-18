@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
-import { BillingPage, BillingPlan } from './billing.models';
+import { BillingPage, BillingPlan, PackageFeature } from './billing.models';
 export interface MerchantApplication {
   id: number;
   reference: string;
@@ -33,12 +33,16 @@ export interface PlanDraft {
   maxStaff: number | null;
   marketplace: boolean;
   isTest: boolean;
+  featureKeys?: string[];
 }
 @Injectable({ providedIn: 'root' })
 export class CommercialApiService {
   private readonly api = inject(ApiClient);
   plans() {
     return this.api.get<BillingPlan[]>('subscription-plans');
+  }
+  features() {
+    return this.api.get<PackageFeature[]>('subscription-plans/features');
   }
   createPlan(d: PlanDraft) {
     return this.api.post<BillingPlan>('subscription-plans', {
@@ -56,6 +60,7 @@ export class CommercialApiService {
       is_test: d.isTest ? 1 : 0,
       is_published: 1,
       is_active: 1,
+      ...(d.featureKeys !== undefined && { feature_keys: d.featureKeys }),
       en: { name: d.nameEn, description: d.descriptionEn },
       ar: { name: d.nameAr, description: d.descriptionAr },
     });

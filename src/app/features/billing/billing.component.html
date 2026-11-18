@@ -3,6 +3,7 @@
     [(ngModel)]="tenantId"
     [label]="'billing.tenant' | translate"
     [source]="tenantSource"
+    [disabled]="busy()"
     (ngModelChange)="selectTenant($event)"
   />
 </div>
@@ -110,7 +111,11 @@
         <p class="billing-caption">{{ 'billing.quoteHelp' | translate }}</p>
         <mat-form-field class="billing-plan-select"
           ><mat-label>{{ 'billing.plan' | translate }}</mat-label
-          ><mat-select [(ngModel)]="selectedPlan" (selectionChange)="quote.set(null)">
+          ><mat-select
+            [(ngModel)]="selectedPlan"
+            [disabled]="busy()"
+            (selectionChange)="quote.set(null)"
+          >
             @for (plan of plans(); track plan.id) {
               <mat-option [value]="plan.id"
                 >{{ planName(plan) }} · {{ plan.price }} {{ plan.currency_code }}
@@ -151,6 +156,26 @@
                   | translate
               }}
             </p>
+            @if (quote.gained_feature_keys?.length) {
+              <p>{{ 'billingFeatures.gained' | translate }}</p>
+              <ul>
+                @for (key of quote.gained_feature_keys; track key) {
+                  @let labelKey = 'billingFeatures.labels.' + key;
+                  @let label = labelKey | translate;
+                  <li>{{ label === labelKey ? key : label }}</li>
+                }
+              </ul>
+            }
+            @if (quote.removed_feature_keys?.length) {
+              <p>{{ 'billingFeatures.removed' | translate }}</p>
+              <ul>
+                @for (key of quote.removed_feature_keys; track key) {
+                  @let labelKey = 'billingFeatures.labels.' + key;
+                  @let label = labelKey | translate;
+                  <li>{{ label === labelKey ? key : label }}</li>
+                }
+              </ul>
+            }
             <button mat-flat-button [disabled]="busy()" (click)="confirmQuote()">
               {{ 'billing.confirmQuote' | translate }}
             </button>
@@ -158,28 +183,91 @@
         }
       </mat-card>
     </div>
-    <aside>
-      <mat-card class="billing-card"
-        ><h2>{{ 'billing.setup' | translate }}</h2>
-        <p class="billing-caption">{{ 'billing.setupHelp' | translate }}</p>
-        <ul class="billing-steps">
-          @for (step of steps(); track step.key) {
-            <li>
-              <span
-                [class.complete]="step.complete"
-                [class.incomplete]="!step.complete"
-                aria-hidden="true"
-                >{{ step.complete ? '✓' : '○' }}</span
-              ><span>{{ 'billing.steps.' + step.key | translate }}</span
-              ><span class="billing-caption">{{
-                (step.complete ? 'billing.done' : 'billing.todo') | translate
-              }}</span>
-            </li>
-          }
-        </ul></mat-card
-      >
-    </aside>
+    @if (readiness()) {
+      <aside>
+        <mat-card class="billing-card"
+          ><h2>{{ 'billing.setup' | translate }}</h2>
+          <p class="billing-caption">{{ 'billing.setupHelp' | translate }}</p>
+          <ul class="billing-steps">
+            @for (step of steps(); track step.key) {
+              <li>
+                <span
+                  [class.complete]="step.complete"
+                  [class.incomplete]="!step.complete"
+                  aria-hidden="true"
+                  >{{ step.complete ? '✓' : '○' }}</span
+                ><span>{{ 'billing.steps.' + step.key | translate }}</span
+                ><span class="billing-caption">{{
+                  (step.complete ? 'billing.done' : 'billing.todo') | translate
+                }}</span>
+              </li>
+            }
+          </ul></mat-card
+        >
+      </aside>
+    }
   </div>
+  @if (data.feature_access; as access) {
+    <mat-card class="billing-card" data-testid="package-feature-access">
+      <h2>{{ 'billingFeatures.accessTitle' | translate }}</h2>
+      <p class="billing-caption">
+        {{
+          (access.mode === 'enforce' ? 'billingFeatures.enforcedAccessHelp' : 'billingFeatures.accessHelp')
+            | translate
+        }}
+      </p>
+      <p>{{ 'billingFeatures.source.' + access.source | translate }}</p>
+      @for (audience of featureAudiences; track audience) {
+        <section class="billing-feature-access" [attr.data-audience]="audience">
+          <h3>{{ 'billingFeatures.audience.' + audience | translate }}</h3>
+          <div class="billing-table-wrap">
+            <table class="billing-usage">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'billingFeatures.feature' | translate }}</th>
+                  <th scope="col">{{ 'billingFeatures.grant' | translate }}</th>
+                  <th scope="col">{{ 'billingFeatures.decision' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (feature of featureDecisions(access, audience); track feature.key) {
+                  @let labelKey = 'billingFeatures.labels.' + feature.key;
+                  @let label = labelKey | translate;
+                  @let reasonKey = 'billingFeatures.reasons.' + feature.reason;
+                  @let reason = reasonKey | translate;
+                  <tr
+                    [attr.data-feature-key]="feature.key"
+                    [attr.data-feature-available]="feature.available"
+                  >
+                    <th scope="row">{{ label === labelKey ? feature.key : label }}</th>
+                    <td>
+                      {{
+                        (feature.granted ? 'billingFeatures.granted' : 'billingFeatures.excluded')
+                          | translate
+                      }}
+                    </td>
+                    <td>
+                      {{
+                        (feature.available
+                          ? 'billingFeatures.available'
+                          : 'billingFeatures.unavailable'
+                        ) | translate
+                      }}
+                      @if (!feature.available) {
+                        <p class="billing-caption">
+                          {{ reason === reasonKey ? feature.reason : reason }}
+                        </p>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+    </mat-card>
+  }
   <mat-card class="billing-card"
     ><h2>{{ 'billing.invoices' | translate }}</h2>
     <p class="billing-caption">{{ 'billing.invoiceSeparation' | translate }}</p>

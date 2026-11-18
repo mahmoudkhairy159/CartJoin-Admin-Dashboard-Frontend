@@ -8671,6 +8671,101 @@
     "financeReason": "Finance reason (at least 10 characters)",
     "confirmVoid": "Confirm void"
   },
+  "billingFeatures": {
+    "title": "Package features",
+    "versionHelp": "Select the features included in this version. Merchants on existing versions keep their terms.",
+    "loadError": "The feature catalog could not be loaded.",
+    "summary": "Included features ({{ count }})",
+    "none": "No included features",
+    "accessTitle": "Package feature access",
+    "accessHelp": "This preview evaluates the selected store’s package, subscription, and commerce mode. Live actions follow the existing permissions and rules.",
+    "enforcedAccessHelp": "Access reflects the selected store’s package, subscription, commerce mode and feature defaults. Vendor and customer exceptions apply to their own accounts, subject to existing permissions.",
+    "feature": "Feature",
+    "grant": "Package grant",
+    "decision": "Evaluated access",
+    "granted": "Included",
+    "excluded": "Excluded",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "gained": "Features added",
+    "removed": "Features removed",
+    "source": {
+      "legacy": "Source: grandfathered access",
+      "plan": "Source: current package version"
+    },
+    "audience": {
+      "tenant": "Tenant features",
+      "vendor": "Vendor features",
+      "customer": "Customer features"
+    },
+    "reasons": {
+      "included": "Included in the current terms",
+      "not_included": "Excluded from the current terms",
+      "service_restricted": "Subscription service is restricted",
+      "marketplace_required": "Requires Marketplace",
+      "master_disabled": "Disabled for everyone at this store",
+      "default_disabled": "Disabled by the store’s default"
+    },
+    "labels": {
+      "tenant": {
+        "catalog": {
+          "import": "Import catalog products",
+          "export": "Catalog spreadsheet export"
+        },
+        "reviews": {
+          "respond": "Reply to product reviews"
+        },
+        "questions": {
+          "answer": "Store product answers"
+        },
+        "coupons": {
+          "create": "Create coupons"
+        },
+        "flash-sales": {
+          "create": "Create flash sales"
+        },
+        "webhooks": {
+          "create": "Create webhook subscriptions"
+        }
+      },
+      "vendor": {
+        "reviews": {
+          "respond": "Reply to reviews on vendor products"
+        },
+        "questions": {
+          "answer": "Vendor product answers"
+        }
+      },
+      "customer": {
+        "wishlist": {
+          "add": "Add items to the wishlist"
+        },
+        "stock-watch": {
+          "subscribe": "Subscribe to back-in-stock alerts"
+        },
+        "reviews": {
+          "create": "Submit product reviews",
+          "vote": "Vote on product reviews"
+        },
+        "questions": {
+          "ask": "Ask product questions"
+        }
+      }
+    },
+    "descriptions": {
+      "tenant": {
+        "catalog": { "import": "Submit a bulk product import." },
+        "reviews": { "respond": "Post replies to product reviews in the store." }
+      },
+      "vendor": {
+        "reviews": { "respond": "Post replies to reviews on a vendor’s products." }
+      },
+      "customer": {
+        "wishlist": { "add": "Save new products to the customer’s wishlist." },
+        "stock-watch": { "subscribe": "Request a notification when a product is back in stock." }
+      }
+    }
+  },
   "billingOps": {
     "plansTitle": "Packages & versions",
     "planHelp": "Published commercial terms are fixed. Create a new version for a price or limit change. Retiring an offer removes it from new signup without changing existing contracts.",
