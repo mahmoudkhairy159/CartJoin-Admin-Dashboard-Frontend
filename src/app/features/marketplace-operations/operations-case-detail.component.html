@@ -1,0 +1,263 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'operations.loading' | translate"
+  [notFoundTitle]="'operations.notFound' | translate"
+  [notFoundDescription]="'operations.notFoundHelp' | translate"
+  [notFoundActionLabel]="'operations.backToCases' | translate"
+  [errorTitle]="'operations.error' | translate"
+  [errorMessage]="loadError() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header detailPageHeader [title]="current.title">
+      <div detailHeaderSubtitle>
+        <app-entity-link type="tenant" [id]="current.tenant_id" [name]="current.tenant_name" /> ·
+        <app-entity-link type="vendor" [id]="current.vendor_id" [name]="current.vendor_name" />
+      </div>
+      <ng-container detailHeaderChips
+        ><app-status-chip [value]="current.status" [labelMap]="statusLabels()"
+      /></ng-container>
+      <div detailHeaderActions>
+        <a mat-stroked-button routerLink="/marketplace-operations">{{
+          'operations.backToCases' | translate
+        }}</a
+        ><button mat-button [disabled]="busy() || refreshing()" (click)="reload()">
+          {{ 'operations.refreshCase' | translate }}
+        </button>
+      </div>
+    </app-detail-header>
+  }
+  @if (record(); as current) {
+    @if (error()) {
+      <div class="operations-notice" role="alert">
+        <p>{{ error() | translate }}</p>
+        @for (field of validation(); track $index) {
+          <p>{{ field }}</p>
+        }
+        @if (conflict()) {
+          <p>{{ 'operations.conflict' | translate }}</p>
+        }
+      </div>
+    }
+    @if (saved()) {
+      <p role="status">{{ 'operations.saved' | translate }}</p>
+    }
+    <app-detail-tabs [tabs]="tabs" testId="operations-case-tabs">
+      <ng-template appDetailTabContent="overview">
+        <app-info-card [title]="'operations.caseContext' | translate">
+          <div infoCardRow>
+            <dt>{{ 'operations.store' | translate }}</dt>
+            <dd>
+              <app-entity-link
+                type="tenant"
+                [id]="current.tenant_id"
+                [name]="current.tenant_name"
+              />
+            </dd>
+          </div>
+          <div infoCardRow>
+            <dt>{{ 'operations.vendor' | translate }}</dt>
+            <dd>
+              <app-entity-link
+                type="vendor"
+                [id]="current.vendor_id"
+                [name]="current.vendor_name"
+              />
+            </dd>
+          </div>
+          <div infoCardRow>
+            <dt>{{ 'operations.owner' | translate }}</dt>
+            <dd>
+              <app-entity-link
+                type="tenant-admin"
+                [id]="current.owner_id"
+                [name]="current.owner_name"
+              />
+            </dd>
+          </div>
+          <div infoCardRow>
+            <dt>{{ 'operations.due' | translate }}</dt>
+            <dd>{{ current.due_at | localDateTime }}</dd>
+          </div>
+          <div infoCardRow>
+            <dt>{{ 'operations.category' | translate }}</dt>
+            <dd>{{ 'operations.kind.' + current.kind | translate }}</dd>
+          </div>
+          @if (current.order_id) {
+            <div infoCardRow>
+              <dt>{{ 'operations.reference' | translate }}</dt>
+              <dd>
+                <app-entity-link
+                  type="order"
+                  [id]="current.order_id"
+                  [name]="current.source_reference"
+                />
+              </dd>
+            </div>
+          }
+          @if (current.document_id) {
+            <div infoCardRow>
+              <dt>{{ 'operations.reference' | translate }}</dt>
+              <dd>
+                <bdi>{{ current.source_reference }}</bdi> ·
+                <app-entity-link
+                  type="vendor"
+                  [id]="current.vendor_id"
+                  [name]="current.vendor_name"
+                />
+              </dd>
+            </div>
+          }
+          <p class="operations-copy" dir="auto">{{ current.message }}</p>
+        </app-info-card>
+        @if (active()) {
+          <section class="operations-form" *appHasPermission="permissions.review">
+            <h3>{{ 'operations.review' | translate }}</h3>
+            <p>{{ 'operations.adminReviewHelp' | translate }}</p>
+            @if (message.trim() || dueChanged) {
+              <p>{{ 'operations.draftHelp' | translate }}</p>
+              <button mat-button [disabled]="busy()" (click)="discard()">
+                {{ 'operations.discardReview' | translate }}
+              </button>
+            }
+            <mat-form-field
+              ><mat-label>{{ 'operations.explanation' | translate }}</mat-label
+              ><textarea
+                matInput
+                [(ngModel)]="message"
+                #explanation="ngModel"
+                required
+                minlength="10"
+                maxlength="4000"
+                rows="4"
+                dir="auto"
+                [disabled]="busy() || refreshing()"
+              ></textarea>
+            </mat-form-field>
+            <mat-form-field
+              ><mat-label>{{ 'operations.outcome' | translate }}</mat-label
+              ><mat-select [(ngModel)]="outcome" [disabled]="busy() || refreshing()">
+                @for (value of outcomes; track value) {
+                  <mat-option [value]="value">{{
+                    'operations.status.' + value | translate
+                  }}</mat-option>
+                }
+              </mat-select></mat-form-field
+            >
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="busy() || refreshing() || !outcome || explanation.invalid"
+              (click)="review()"
+            >
+              {{ 'operations.saveReview' | translate }}
+            </button>
+            <details class="operations-form" (toggle)="reviewers().length === 0 && loadReviewers()">
+              <summary>{{ 'operations.assignment' | translate }}</summary>
+              <p>{{ 'operations.assignmentHelp' | translate }}</p>
+              @if (reviewersLoading()) {
+                <p role="status">{{ 'operations.loading' | translate }}</p>
+              }
+              <mat-form-field
+                ><mat-label>{{ 'operations.owner' | translate }}</mat-label
+                ><mat-select [(ngModel)]="ownerId" [disabled]="busy() || refreshing()">
+                  @for (owner of reviewers(); track owner.id) {
+                    <mat-option [value]="owner.id">{{ owner.name }}</mat-option>
+                  }
+                </mat-select></mat-form-field
+              >
+              <app-date-field
+                inputId="operations-case-due"
+                [label]="'operations.due' | translate"
+                [(ngModel)]="dueDate"
+                #dueControl="ngModel"
+                (ngModelChange)="dueChanged = true"
+                [disabled]="busy() || refreshing()"
+              />
+              <app-time-field
+                inputId="operations-case-due-time"
+                [label]="'operations.dueTime' | translate"
+                [(ngModel)]="dueTime"
+                #dueTimeControl="ngModel"
+                (ngModelChange)="dueChanged = true"
+                [disabled]="busy() || refreshing()"
+              />
+              <p>{{ 'operations.dueHelp' | translate }}</p>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="
+                  busy() ||
+                  refreshing() ||
+                  !ownerId ||
+                  explanation.invalid ||
+                  dueControl.invalid ||
+                  dueTimeControl.invalid ||
+                  dueInvalid ||
+                  reviewersLoading()
+                "
+                (click)="assign()"
+              >
+                {{ 'operations.saveAssignment' | translate }}
+              </button>
+            </details>
+          </section>
+        }
+      </ng-template>
+      <ng-template appDetailTabContent="history">
+        <app-info-card [title]="'operations.history' | translate"
+          ><p>{{ 'operations.staffHistoryHelp' | translate }}</p>
+          @if (historyBefore()) {
+            <button mat-stroked-button [disabled]="historyLoading()" (click)="olderEvents()">
+              {{ 'operations.olderEvents' | translate }}
+            </button>
+          }
+          @if (historyLoading()) {
+            <p role="status">{{ 'operations.loading' | translate }}</p>
+          }
+          <div class="operations-thread">
+            @for (event of history(); track event.id) {
+              <article class="operations-event">
+                <header>
+                  <strong>{{ 'operations.event.' + event.event_kind | translate }}</strong
+                  ><app-actor-reference
+                    [actor]="actor(event)"
+                    [emptyLabel]="'operations.actor.' + event.actor_type | translate"
+                  /><time>{{ event.occurred_at | localDateTime }}</time
+                  ><app-status-chip [value]="event.to_status" [labelMap]="statusLabels()" />
+                </header>
+                <p class="operations-copy" dir="auto">{{ event.message }}</p>
+                @if (event.changes['owner_id']; as owner) {
+                  <p>
+                    {{ 'operations.owner' | translate }}:
+                    @if (referenceId(owner.from); as previousOwner) {
+                      <app-entity-link type="tenant-admin" [id]="previousOwner" [name]="null" />
+                    } @else {
+                      —
+                    }
+                    →
+                    @if (referenceId(owner.to); as nextOwner) {
+                      <app-entity-link type="tenant-admin" [id]="nextOwner" [name]="null" />
+                    } @else {
+                      —
+                    }
+                  </p>
+                }
+                @if (event.changes['due_at']; as deadline) {
+                  <p>
+                    {{ 'operations.due' | translate }}:
+                    {{ timestamp(deadline.from) | localDateTime }} →
+                    {{ timestamp(deadline.to) | localDateTime }}
+                  </p>
+                }
+              </article>
+            }
+          </div>
+        </app-info-card>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

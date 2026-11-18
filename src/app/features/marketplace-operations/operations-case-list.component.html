@@ -1,0 +1,59 @@
+<app-entity-card
+  [title]="'operations.cases' | translate"
+  [count]="list.page()?.pagination.total ?? null"
+>
+  <app-filter-bar
+    entityCardActions
+    [searchLabel]="'operations.caseSearch' | translate"
+    [clearLabel]="'filters.clearAll' | translate"
+    [filters]="filters()"
+    [initialQuery]="list.filterQuery()"
+    (queryChange)="list.applyFilters($event)"
+  />
+  @if (list.status() === 'loading' && !list.page()) {
+    <app-loading-block [label]="'operations.loading' | translate" />
+  }
+  @if (list.status() === 'error') {
+    <app-error-state
+      [title]="'operations.error' | translate"
+      [message]="list.errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="list.retry()"
+    />
+  }
+  @if (list.page(); as result) {
+    <div [attr.aria-busy]="list.status() === 'loading'">
+      @if (result.items.length) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="result"
+          [rowLink]="caseLink"
+          [compact]="true"
+          [tableLabel]="'operations.cases' | translate"
+          [pageSizeOptions]="pageSizes"
+          (pageChange)="list.applyPage($event)"
+        >
+          <ng-template appDataTableCell="title" let-row
+            ><bdi dir="auto">{{ row.title }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="status" let-row
+            ><app-status-chip [value]="row.status" [labelMap]="statusLabels()"
+          /></ng-template>
+          <ng-template appDataTableCell="actions" let-row
+            ><a mat-button [routerLink]="caseLink(row)">{{
+              'operations.viewCase' | translate
+            }}</a></ng-template
+          >
+        </app-data-table>
+      } @else {
+        <app-empty-state
+          icon="ri-customer-service-2-line"
+          [title]="'operations.emptyCases' | translate"
+          [description]="'operations.emptyCaseHelp' | translate"
+          [actionLabel]="list.isFiltered() ? ('filters.clearAll' | translate) : null"
+          (action)="list.clearFilters()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

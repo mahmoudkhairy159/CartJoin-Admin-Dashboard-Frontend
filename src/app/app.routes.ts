@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { OPERATIONS_PERMISSIONS } from '@features/marketplace-operations/operations.permissions';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
@@ -73,9 +74,52 @@ export const routes: Routes = [
         (module) => module.DashboardLayoutComponent,
       ),
     children: [
-      {path:'subscription-plans',canMatch:[permissionGuard],loadComponent:()=>import('@features/billing/plans.component').then(m=>m.PlansComponent),data:{permission:'subscriptions.show',title:'billingOps.plansTitle',breadcrumb:'billingOps.plansTitle'}},
-      {path:'merchant-applications',canMatch:[permissionGuard],loadComponent:()=>import('@features/billing/applications.component').then(m=>m.ApplicationsComponent),data:{permission:'merchant-applications.show',title:'billingOps.applicationsTitle',breadcrumb:'billingOps.applicationsTitle'}},
-      {path:'subscription',canMatch:[permissionGuard],loadComponent:()=>import('@features/billing/billing.component').then(m=>m.BillingComponent),data:{permission:'subscriptions.show',title:'billing.title',breadcrumb:'billing.title'}},
+      {
+        path: 'marketplace-operations',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/marketplace-operations/operations.routes').then(
+            (module) => module.operationsRoutes,
+          ),
+        data: {
+          permission: OPERATIONS_PERMISSIONS.show,
+          title: 'operations.title',
+          breadcrumb: 'operations.title',
+        },
+      },
+      {
+        path: 'subscription-plans',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/billing/plans.component').then((m) => m.PlansComponent),
+        data: {
+          permission: 'subscriptions.show',
+          title: 'billingOps.plansTitle',
+          breadcrumb: 'billingOps.plansTitle',
+        },
+      },
+      {
+        path: 'merchant-applications',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/billing/applications.component').then((m) => m.ApplicationsComponent),
+        data: {
+          permission: 'merchant-applications.show',
+          title: 'billingOps.applicationsTitle',
+          breadcrumb: 'billingOps.applicationsTitle',
+        },
+      },
+      {
+        path: 'subscription',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/billing/billing.component').then((m) => m.BillingComponent),
+        data: {
+          permission: 'subscriptions.show',
+          title: 'billing.title',
+          breadcrumb: 'billing.title',
+        },
+      },
       {
         path: '',
         pathMatch: 'full',

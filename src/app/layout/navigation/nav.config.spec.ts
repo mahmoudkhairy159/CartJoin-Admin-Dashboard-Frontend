@@ -1,6 +1,7 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { VENDOR_ROLE_PERMISSIONS } from '@features/vendor-roles/vendor-roles.permissions';
+import { OPERATIONS_PERMISSIONS } from '@features/marketplace-operations/operations.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
 import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
@@ -106,6 +107,7 @@ describe('NAV_ITEMS information architecture', () => {
 
   it('links Vendor Roles from Marketplace behind its own generated key', () => {
     expect(childIds('marketplace')).toEqual([
+      'marketplace-operations',
       'vendors',
       'vendor-admins',
       'vendor-roles',
@@ -113,6 +115,8 @@ describe('NAV_ITEMS information architecture', () => {
     ]);
     expect(find('vendor-roles').route).toBe('/vendor-roles');
     expect(find('vendor-roles').permission).toBe(VENDOR_ROLE_PERMISSIONS.show);
+    expect(find('marketplace-operations').route).toBe('/marketplace-operations');
+    expect(find('marketplace-operations').permission).toBe(OPERATIONS_PERMISSIONS.show);
   });
 
   it('splits the order chain into Fulfilment and Billing at depth 3', () => {

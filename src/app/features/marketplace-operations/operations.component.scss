@@ -1,0 +1,103 @@
+:host {
+  display: block;
+}
+.operations-heading,
+.operations-actions,
+.operations-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.operations-heading {
+  justify-content: space-between;
+  margin-block-end: 24px;
+}
+.operations-heading p {
+  max-inline-size: 76ch;
+  line-height: 1.8;
+}
+.operations-scope {
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+}
+.operations-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+.operations-tabs {
+  margin-block: 24px;
+  border-block-end: 1px solid var(--appBorderColor);
+}
+.operations-tabs [aria-current] {
+  color: var(--heraBlueColor);
+  border-block-end: 2px solid currentColor;
+  border-radius: 0;
+}
+.operations-notice {
+  padding: 16px;
+  border-inline-start: 3px solid var(--appWarningColor);
+  margin-block: 20px;
+  line-height: 1.8;
+}
+.operations-actions {
+  margin-block: 16px;
+}
+mat-form-field {
+  min-inline-size: min(100%, 280px);
+}
+.operations-thread {
+  display: grid;
+  gap: 20px;
+}
+.operations-event {
+  padding: 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 12px;
+  background: var(--appSurfaceColor);
+  min-inline-size: 0;
+}
+.operations-event header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block-end: 12px;
+}
+.operations-copy {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+.operations-event time,
+.operations-meta {
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+}
+.operations-form {
+  padding-block-start: 20px;
+  margin-block-start: 20px;
+  border-block-start: 1px solid var(--appBorderColor);
+}
+.operations-form mat-form-field {
+  inline-size: 100%;
+}
+.operations-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 24px;
+}
+.operations-details dt {
+  font-size: var(--appTextSmall);
+  color: var(--appMutedTextColor);
+}
+.operations-details dd {
+  margin: 8px 0 0;
+}
+@media (max-width: 600px) {
+  .operations-metrics {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}

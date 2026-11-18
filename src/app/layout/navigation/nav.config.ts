@@ -1,4 +1,5 @@
 import { NavItem } from '@core/models/nav-item.model';
+import { OPERATIONS_PERMISSIONS } from '@features/marketplace-operations/operations.permissions';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
@@ -497,6 +498,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     section: PEOPLE_SECTION,
     children: [
       {
+        id: 'marketplace-operations',
+        label: 'operations.title',
+        icon: 'ri-briefcase-line',
+        route: '/marketplace-operations',
+        permission: OPERATIONS_PERMISSIONS.show,
+      },
+      {
         id: 'vendors',
         label: 'nav.vendors',
         icon: 'ri-store-3-line',
@@ -805,9 +813,27 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: 'ri-shield-user-line',
     section: SYSTEM_SECTION,
     children: [
-      {id:'subscription-plans',label:'billingOps.plansTitle',icon:'ri-bank-card-line',route:'/subscription-plans',permission:'subscriptions.show'},
-      {id:'merchant-applications',label:'billingOps.applicationsTitle',icon:'ri-store-2-line',route:'/merchant-applications',permission:'merchant-applications.show'},
-      {id:'subscription',label:'billing.title',icon:'ri-bank-card-line',route:'/subscription',permission:'subscriptions.show'},
+      {
+        id: 'subscription-plans',
+        label: 'billingOps.plansTitle',
+        icon: 'ri-bank-card-line',
+        route: '/subscription-plans',
+        permission: 'subscriptions.show',
+      },
+      {
+        id: 'merchant-applications',
+        label: 'billingOps.applicationsTitle',
+        icon: 'ri-store-2-line',
+        route: '/merchant-applications',
+        permission: 'merchant-applications.show',
+      },
+      {
+        id: 'subscription',
+        label: 'billing.title',
+        icon: 'ri-bank-card-line',
+        route: '/subscription',
+        permission: 'subscriptions.show',
+      },
       {
         id: 'roles',
         label: 'nav.roles',

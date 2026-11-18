@@ -1,0 +1,157 @@
+<header class="operations-heading">
+  <div>
+    <p>{{ 'operations.intro' | translate }}</p>
+    <p class="operations-scope">
+      {{ (tenantId() ? 'operations.scopeSelected' : 'operations.scopeAll') | translate }}
+      @if (tenantId()) {
+        @if (scope.tenant(); as store) {
+          · <bdi>{{ store.name }}</bdi>
+        }
+      }
+    </p>
+  </div>
+  <button mat-stroked-button (click)="reload()">{{ 'operations.refresh' | translate }}</button>
+</header>
+@if (summaryError()) {
+  <app-error-state
+    [title]="'operations.error' | translate"
+    [message]="summaryError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+}
+@if (summary(); as data) {
+  <div class="operations-metrics">
+    <app-stat-card
+      [label]="'operations.open' | translate"
+      [value]="count(data.cases.open + data.cases.response_received)"
+    /><app-stat-card
+      [label]="'operations.warnings' | translate"
+      [value]="count(data.cases.warning)"
+    /><app-stat-card
+      [label]="'operations.overdueCases' | translate"
+      [value]="count(data.cases.overdue)"
+    />
+  </div>
+  @if (data.pending_order_projections) {
+    <p class="operations-notice">
+      {{ 'operations.projectionPending' | translate: { count: data.pending_order_projections } }}
+    </p>
+  }
+}
+<nav class="operations-tabs" [attr.aria-label]="'operations.sections' | translate">
+  <button
+    mat-button
+    [attr.aria-current]="section() === 'cases' ? 'page' : null"
+    (click)="selectSection('cases')"
+  >
+    {{ 'operations.cases' | translate }}</button
+  ><button
+    mat-button
+    [attr.aria-current]="section() === 'queues' ? 'page' : null"
+    (click)="selectSection('queues')"
+  >
+    {{ 'operations.queues' | translate }}
+  </button>
+</nav>
+@if (section() === 'cases') {
+  <app-operations-case-list />
+} @else {
+  <app-entity-card
+    [title]="'operations.queues' | translate"
+    [count]="queue()?.pagination.total ?? null"
+    ><p>{{ 'operations.queueHelp' | translate }}</p>
+    <mat-form-field
+      ><mat-label>{{ 'operations.queue' | translate }}</mat-label
+      ><mat-select [ngModel]="queueKey()" (ngModelChange)="selectQueue($event)">
+        @for (key of queueKeys; track key) {
+          <mat-option [value]="key">{{ 'operations.queueLabels.' + key | translate }}</mat-option>
+        }
+      </mat-select></mat-form-field
+    >
+    @if (queueLoading()) {
+      <app-loading-block [label]="'operations.loading' | translate" />
+    }
+    @if (queueError()) {
+      <app-error-state
+        [title]="'operations.error' | translate"
+        [message]="queueError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retryQueue()"
+      />
+    }
+    @if (queue(); as result) {
+      <app-data-table
+        [columns]="queueColumns()"
+        [rows]="result.items"
+        [showPaginator]="false"
+        [tableLabel]="'operations.queues' | translate"
+        [compact]="true"
+      >
+        <ng-template appDataTableCell="evidence" let-row>
+          @if (row.document_type) {
+            <span>{{ 'operations.documentType.' + row.document_type | translate }}</span>
+          }
+          @if (row.expires_on) {
+            <span>{{ row.expires_on | localDateTime: 'mediumDate' }}</span>
+          }
+          @if (row.due_at) {
+            <span>{{ row.due_at | localDateTime }}</span>
+          }
+          @if (row.amount) {
+            <bdi>{{ row.amount }} {{ row.currency_code || '—' }}</bdi>
+          }
+        </ng-template>
+        <ng-template appDataTableCell="observed_at" let-row>{{
+          row.observed_at | localDateTime
+        }}</ng-template>
+        <ng-template appDataTableCell="source" let-row>
+          @switch (queueKey()) {
+            @case ('late-dispatch') {
+              <app-entity-link type="order" [id]="row.source_id" [name]="row.reference" />
+            }
+            @case ('offers-under-review') {
+              <app-entity-link type="product" [id]="row.source_id" [name]="row.reference" />
+            }
+            @case ('open-returns') {
+              <app-entity-link type="return" [id]="row.source_id" [name]="row.reference" />
+            }
+            @case ('payout-exceptions') {
+              <span>{{ row.reference }}</span>
+            }
+            @case ('participation') {
+              <app-entity-link type="tenant-vendor" [id]="row.source_id" [name]="row.vendor_name" />
+            }
+            @case ('required-evidence') {
+              <app-entity-link type="tenant-vendor" [id]="row.source_id" [name]="row.vendor_name" />
+            }
+            @case ('document-expiry') {
+              <app-entity-link type="vendor" [id]="row.vendor_id" [name]="row.vendor_name" />
+            }
+          }
+        </ng-template>
+      </app-data-table>
+      @if (!result.items.length) {
+        <p>{{ 'operations.emptyQueue' | translate }}</p>
+      }
+      <div class="operations-actions">
+        <button
+          mat-button
+          [disabled]="queuePage() <= 1 || queueLoading()"
+          (click)="changeQueuePage(queuePage() - 1)"
+        >
+          {{ 'operations.previous' | translate }}</button
+        ><span
+          >{{ count(result.pagination.current_page) }} /
+          {{ count(result.pagination.last_page) }}</span
+        ><button
+          mat-button
+          [disabled]="queuePage() >= result.pagination.last_page || queueLoading()"
+          (click)="changeQueuePage(queuePage() + 1)"
+        >
+          {{ 'operations.next' | translate }}
+        </button>
+      </div>
+    }
+  </app-entity-card>
+}
