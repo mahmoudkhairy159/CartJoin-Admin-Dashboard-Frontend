@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, Subscription, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
@@ -201,8 +201,17 @@ export class ReportViewComponent {
       // A new report means the previous export job is irrelevant; leaving it on
       // screen would offer a download of a different report's data.
       this.resetExport();
-      this.readQueryParams();
+      this.applyQueryParams(this.route.snapshot.queryParamMap);
       this.request();
+    });
+
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      // The URL also changes when navigating back or forward. The controls
+      // already match when the change came from syncUrl().
+      if (this.applyQueryParams(params)) {
+        this.resetExport();
+        this.request();
+      }
     });
 
     this.fromControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.onRangeChange());
@@ -333,12 +342,19 @@ export class ReportViewComponent {
       });
   }
 
-  private readQueryParams(): void {
-    const params = this.route.snapshot.queryParamMap;
-    const period = params.get('period');
-    this.period.set(isReportPeriod(period) ? period : DEFAULT_REPORT_PERIOD);
-    this.fromControl.setValue(stringQueryValue(params.get('from')) ?? null, { emitEvent: false });
-    this.toControl.setValue(stringQueryValue(params.get('to')) ?? null, { emitEvent: false });
+  private applyQueryParams(params: ParamMap): boolean {
+    const requestedPeriod = params.get('period');
+    const period = isReportPeriod(requestedPeriod) ? requestedPeriod : DEFAULT_REPORT_PERIOD;
+    const from = stringQueryValue(params.get('from')) ?? null;
+    const to = stringQueryValue(params.get('to')) ?? null;
+    if (this.period() === period && this.fromControl.value === from && this.toControl.value === to) {
+      return false;
+    }
+
+    this.period.set(period);
+    this.fromControl.setValue(from, { emitEvent: false });
+    this.toControl.setValue(to, { emitEvent: false });
+    return true;
   }
 
   private onRangeChange(): void {

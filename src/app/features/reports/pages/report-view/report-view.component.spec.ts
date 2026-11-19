@@ -7,7 +7,7 @@ import AR from '../../../../../../public/i18n/ar.json';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -25,9 +25,12 @@ describe('ReportViewComponent', () => {
   let fixture: ComponentFixture<ReportViewComponent>;
   let api: { read: ReturnType<typeof vi.fn>; download: ReturnType<typeof vi.fn> };
 
-  async function configure(type: string, response: ReportResponse) {
+  let queryParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+
+  async function configure(type: string, response: ReportResponse | Observable<ReportResponse>) {
+    queryParams = new BehaviorSubject(convertToParamMap({}));
     api = {
-      read: vi.fn(() => of(response)),
+      read: vi.fn(() => (response instanceof Observable ? response : of(response))),
       download: vi.fn(() => of(new Blob())),
     };
 
@@ -46,7 +49,7 @@ describe('ReportViewComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(convertToParamMap({ type })),
-            queryParamMap: of(convertToParamMap({})),
+            queryParamMap: queryParams,
             queryParams: of({}),
             snapshot: {
               queryParamMap: convertToParamMap({}),
@@ -79,6 +82,38 @@ describe('ReportViewComponent', () => {
       data,
     };
   }
+
+  it.each(['period control', 'URL filters'] as const)(
+    'cancels an obsolete snapshot after changing the %s',
+    async (source) => {
+      const staleRead = new Subject<ReportResponse>();
+      const freshRead = new Subject<ReportResponse>();
+      await configure('revenue', staleRead);
+      const component = fixture.componentInstance;
+      api.read.mockReturnValue(freshRead);
+      expect(staleRead.observed).toBe(true);
+
+      if (source === 'period control') {
+        component.selectPeriod('monthly');
+      } else {
+        queryParams.next(convertToParamMap({ period: 'monthly' }));
+      }
+      expect(staleRead.observed).toBe(false);
+      expect(api.read).toHaveBeenLastCalledWith('revenue', expect.objectContaining({ period: 'monthly' }));
+
+      staleRead.next(snapshot('revenue', { paid_total: '11.00' }));
+      expect(component.status()).toBe('loading');
+      freshRead.next(snapshot('revenue', { paid_total: '22.00' }));
+      const current = component.sections();
+      expect(current?.metrics).toEqual(expect.arrayContaining([expect.objectContaining({ value: '22.00' })]));
+      staleRead.error({ statusCode: 500, message: 'old snapshot failed' });
+      expect(component.sections()).toBe(current);
+      expect(component.status()).toBe('ready');
+
+      fixture.destroy();
+      expect(freshRead.observed).toBe(false);
+    },
+  );
 
   it('offers exactly the three periods the controller accepts', async () => {
     await configure('revenue', snapshot('revenue', { paid_total: '0.00' }));
