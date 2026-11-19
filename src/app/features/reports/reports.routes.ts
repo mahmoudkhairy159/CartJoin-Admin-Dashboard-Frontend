@@ -41,6 +41,7 @@ export const reportsRoutes: Routes = [
       breadcrumb: 'cohortReports.title',
     },
   },
+  {path:'shopping-funnel',loadComponent:()=>import('./shopping-funnel/funnel-report.component').then(m=>m.FunnelReportComponent),canMatch:[permissionGuard],data:{permission:REPORT_PERMISSIONS.show,title:'shoppingFunnel.title',breadcrumb:'shoppingFunnel.title'}},
   {
     path: ':type',
     loadComponent: () =>

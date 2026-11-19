@@ -138,6 +138,8 @@ export * from './shipment-status';
 export * from './shipping-method-type';
 export * from './shipping-status';
 export * from './shipping-status-code';
+export * from './shopping-funnel-stage';
+export * from './shopping-measurement-actor';
 export * from './subscription-status';
 export * from './support-ticket-priority';
 export * from './support-ticket-status';

@@ -31,6 +31,10 @@ const COHORT_GENERATE_PATH = '/reports/customer-cohorts/generate';
 const COHORT_GENERATION_PATH =
   /^\/reports\/customer-cohorts\/generations\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const FUNNEL_GENERATE_PATH = '/reports/shopping-funnel/generate';
+const FUNNEL_WORK_PATH =
+  /^\/reports\/shopping-funnel\/(?:generations\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|exports\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\/download)?)$/i;
+
 export const tenantScopeInterceptor: HttpInterceptorFn = (request, next) => {
   const path = apiPath(request);
   if (path === null || hasTenantParam(request)) {
@@ -53,7 +57,9 @@ export const tenantScopeInterceptor: HttpInterceptorFn = (request, next) => {
 
 function tenantParamFor(path: string, method: string): string | null {
   if (method === 'POST') {
-    return REPORT_EXPORT_PATH.test(path) || path === COHORT_GENERATE_PATH
+    return REPORT_EXPORT_PATH.test(path) ||
+      path === COHORT_GENERATE_PATH ||
+      path === FUNNEL_GENERATE_PATH
       ? TENANT_SCOPE_PARAM
       : null;
   }
@@ -69,7 +75,8 @@ function tenantParamFor(path: string, method: string): string | null {
   return CAMEL_CASE_READS.has(path) ||
     DASHBOARD_WIDGET_PATH.test(path) ||
     REPORT_PATH.test(path) ||
-    COHORT_GENERATION_PATH.test(path)
+    COHORT_GENERATION_PATH.test(path) ||
+    FUNNEL_WORK_PATH.test(path)
     ? TENANT_SCOPE_PARAM
     : null;
 }

@@ -132,6 +132,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     permission: REPORT_PERMISSIONS.show,
     section: OVERVIEW_SECTION,
   },
+  {id:'shopping-funnel',label:'shoppingFunnel.title',icon:'ri-filter-line',route:'/reports/shopping-funnel',permission:REPORT_PERMISSIONS.show,section:OVERVIEW_SECTION},
 
   // ── Commerce ───────────────────────────────────────────────────────────
   {
