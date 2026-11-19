@@ -1,5 +1,17 @@
 # Shared UI/UX polish and motion
 
+## Sidebar submenu overlap — 2026-11-19
+
+Closing Orders while its Fulfilment subgroup was still expanded let the Shipments and Returns
+rows paint over Finance. The Tagus-derived navigation tree now keeps Angular Material's default
+panel clipping. Sidebar group headers and nested links draw the existing focus outline inside
+the row so the panel edge preserves the full outline.
+
+The [sidebar browser regression](../../e2e/sidebar.spec.ts) starts on Shipments, closes Orders,
+opens Finance, and reopens Orders to check that the active link returns. It passed in Chrome with
+mocked APIs for Arabic desktop light, English desktop dark, and Arabic mobile dark with reduced
+motion. The focused sidebar unit suite also passed.
+
 ## Detail/dialog/theme redesign — 2026-11-05
 
 This section supersedes the older cobalt/Fraunces palette and the earlier exemption for

@@ -2903,13 +2903,17 @@
 
 // Nested navigation is a tree of text rows, not nested cards.
 .sidebar-area .sidebar-menu {
+  // Keep Material's panel clipping when an expanded child outlives its closed parent.
   .mat-accordion .mat-expansion-panel.mat-expansion-panel {
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
-    overflow: visible;
+  }
+  :is(.mat-expansion-panel-header, .sidemenu-link):focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: calc(-1 * var(--appFocusRingWidth));
   }
   .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
   .mat-accordion .sidebar-menu-link,
