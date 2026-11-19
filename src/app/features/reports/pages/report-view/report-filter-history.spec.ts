@@ -27,7 +27,10 @@ describe('ReportViewComponent browser history', () => {
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: ReportsApiService, useValue: { read } },
-        { provide: ReportExportAdapter, useValue: { startAndPoll: () => of(), pollStatus: () => of() } },
+        {
+          provide: ReportExportAdapter,
+          useValue: { startAndPoll: () => of(), pollStatus: () => of() },
+        },
       ],
     });
     signInWith([REPORT_PERMISSIONS.show, REPORT_PERMISSIONS.export]);

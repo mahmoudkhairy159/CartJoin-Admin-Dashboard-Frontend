@@ -61,14 +61,14 @@
           {{ 'coupons.actions.redemptions' | translate }}
         </app-action-button>
         @if (!current.coupon_batch_id) {
-        <app-action-button
-          *appHasPermission="permissions.destroy"
-          variant="danger"
-          icon="ri-delete-bin-line"
-          (clicked)="confirmDelete(current)"
-        >
-          {{ 'coupons.actions.delete' | translate }}
-        </app-action-button>
+          <app-action-button
+            *appHasPermission="permissions.destroy"
+            variant="danger"
+            icon="ri-delete-bin-line"
+            (clicked)="confirmDelete(current)"
+          >
+            {{ 'coupons.actions.delete' | translate }}
+          </app-action-button>
         }
         <app-action-button
           variant="secondary"

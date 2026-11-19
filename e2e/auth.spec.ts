@@ -17,7 +17,7 @@ test.describe('authentication', () => {
     await page.goto('/');
 
     await expect(page).toHaveURL(/\/auth\/login/);
-    await expect(page.getByLabel(/phone number or email/i)).toBeVisible();
+    await expect(page.getByLabel('Email, username or phone number', { exact: true })).toBeVisible();
   });
 
   test('the login retains entered credentials when switching to Arabic', async ({ page }) => {
@@ -39,8 +39,8 @@ test.describe('authentication', () => {
     await page.route('**/api/admin/v1/auth/login', (route) => route.fulfill(loginResponse(admin)));
 
     await page.goto('/auth/login');
-    await page.getByLabel(/phone number or email/i).fill('e2e-admin');
-    await page.getByRole('textbox', { name: 'Password' }).fill('secret-password');
+    await page.getByLabel('Email, username or phone number', { exact: true }).fill('e2e-admin');
+    await page.getByLabel('Password', { exact: true }).fill('secret-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 
     await expect(page).not.toHaveURL(/\/auth\/login/);
@@ -56,14 +56,16 @@ test.describe('authentication', () => {
     );
 
     await page.goto('/auth/login');
-    await page.getByLabel(/phone number or email/i).fill('e2e-admin');
-    await page.getByRole('textbox', { name: 'Password' }).fill('wrong-password');
+    await page.getByLabel('Email, username or phone number', { exact: true }).fill('e2e-admin');
+    await page.getByLabel('Password', { exact: true }).fill('wrong-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 
     // A 401 is translated to the `auth.login.errors.invalid` fallback, not the
     // raw backend message.
     await expect(page).toHaveURL(/\/auth\/login/);
-    await expect(page.getByText(/identity or password is incorrect/i)).toBeVisible();
+    await expect(
+      page.getByText('Your sign-in details or password are incorrect', { exact: true }),
+    ).toBeVisible();
   });
 
   test('a 422 validation response maps onto the offending fields', async ({ page }) => {
@@ -75,8 +77,8 @@ test.describe('authentication', () => {
     await page.goto('/auth/login');
     // Both fields filled so client-side `required` passes and the request
     // actually reaches the (mocked) API.
-    await page.getByLabel(/phone number or email/i).fill('e2e-admin');
-    await page.getByRole('textbox', { name: 'Password' }).fill('wrong-password');
+    await page.getByLabel('Email, username or phone number', { exact: true }).fill('e2e-admin');
+    await page.getByLabel('Password', { exact: true }).fill('wrong-password');
     await page.getByRole('button', { name: /sign in|login/i }).click();
 
     await expect(page.getByText(/the password is too short/i)).toBeVisible();

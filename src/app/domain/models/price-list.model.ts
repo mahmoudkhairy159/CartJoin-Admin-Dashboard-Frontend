@@ -1,9 +1,5 @@
 export type PriceListEffectiveState =
-  | 'review_required'
-  | 'disabled'
-  | 'scheduled'
-  | 'live'
-  | 'expired';
+  'review_required' | 'disabled' | 'scheduled' | 'live' | 'expired';
 
 export interface PriceListItem {
   id: number;

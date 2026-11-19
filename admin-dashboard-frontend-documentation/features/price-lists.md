@@ -4,13 +4,13 @@ Platform staff inspect store pricing across tenants. Store staff manage lists an
 
 ## Admin API
 
-| Method | Path | Permission |
-|---|---|---|
-| GET | /api/admin/v1/price-lists | price_lists.show |
-| GET | /api/admin/v1/price-lists/{id} | price_lists.show |
-| GET | /api/admin/v1/price-lists/{id}/items | price_lists.show |
-| GET | /api/admin/v1/user-groups | user_groups.show |
-| GET | /api/admin/v1/user-groups/{id} | user_groups.show |
+| Method | Path                                 | Permission       |
+| ------ | ------------------------------------ | ---------------- |
+| GET    | /api/admin/v1/price-lists            | price_lists.show |
+| GET    | /api/admin/v1/price-lists/{id}       | price_lists.show |
+| GET    | /api/admin/v1/price-lists/{id}/items | price_lists.show |
+| GET    | /api/admin/v1/user-groups            | user_groups.show |
+| GET    | /api/admin/v1/user-groups/{id}       | user_groups.show |
 
 Price-list index filters are search, tenantId, userGroupId, currencyId, isActive, and dateRange. The enablement filter uses the stored is_active setting. The status chip displays the effective state calculated in the store timezone. Scheduled and expired prices may still be enabled.
 

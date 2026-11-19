@@ -41,11 +41,11 @@ nor the token they were issued under, so a restored list would be a wall of expi
 type JobRegistryEntry = StandardJobEntry | ReportJobEntry;
 ```
 
-|              | `kind: 'export' \| 'import'`                 | `kind: 'report-export'`           |
-| ------------ | -------------------------------------------- | --------------------------------- |
-| status       | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`  |
+|              | `kind: 'export' \| 'import'`                 | `kind: 'report-export'`                       |
+| ------------ | -------------------------------------------- | --------------------------------------------- |
+| status       | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`              |
 | extra fields | —                                            | `expiresAt` (no URL — downloads go by job id) |
-| status copy  | `export.status.*`                            | `reports.export.status.*`         |
+| status copy  | `export.status.*`                            | `reports.export.status.*`                     |
 
 The two status vocabularies are kept in **separate i18n namespaces** deliberately: a shared map
 would have to assert `ready ≟ COMPLETED`, an equivalence the backend does not make.

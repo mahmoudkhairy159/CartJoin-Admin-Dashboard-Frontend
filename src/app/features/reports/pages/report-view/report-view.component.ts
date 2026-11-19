@@ -347,7 +347,11 @@ export class ReportViewComponent {
     const period = isReportPeriod(requestedPeriod) ? requestedPeriod : DEFAULT_REPORT_PERIOD;
     const from = stringQueryValue(params.get('from')) ?? null;
     const to = stringQueryValue(params.get('to')) ?? null;
-    if (this.period() === period && this.fromControl.value === from && this.toControl.value === to) {
+    if (
+      this.period() === period &&
+      this.fromControl.value === from &&
+      this.toControl.value === to
+    ) {
       return false;
     }
 

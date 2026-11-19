@@ -32,7 +32,10 @@ export function priceListStateVariant(record: PriceList): StatusChipVariant {
   return stateVariants[priceListState(record)];
 }
 
-export function priceListTenantName(record: PriceList, lookupName: () => string | undefined): string {
+export function priceListTenantName(
+  record: PriceList,
+  lookupName: () => string | undefined,
+): string {
   return (
     record.tenant_name?.trim() ||
     record.tenant?.name?.trim() ||

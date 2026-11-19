@@ -67,7 +67,9 @@ export function priceListColumns(
       key: 'valid_from',
       header: i18n.instant('priceLists.columns.validFrom'),
       cell: (row) =>
-        row.valid_from ? formatBackendUtcDateTime(row.valid_from, locale, 'mediumDate', dash) : dash,
+        row.valid_from
+          ? formatBackendUtcDateTime(row.valid_from, locale, 'mediumDate', dash)
+          : dash,
     },
     {
       key: 'valid_to',

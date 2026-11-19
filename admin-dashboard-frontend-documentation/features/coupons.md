@@ -274,7 +274,7 @@ Constraint 5.
   "status_label": "Confirmed",
   "created_at": "2026-09-02T14:20:00+00:00",
   "confirmed_at": "2026-09-02T14:21:00+00:00",
-  "released_at": null
+  "released_at": null,
 }
 ```
 
@@ -292,7 +292,7 @@ Mirrors `StoreCouponRequest` (`:22-53`) / `UpdateCouponRequest` (`:18-47`).
 
 | Field                  | Create                                                                          | Update                               | Notes                                                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `tenant_id`            | **required**, integer, `exists:tenants,id`                                      | Prohibited in updates               | Select when creating the coupon. The field is read-only in edit mode. |
+| `tenant_id`            | **required**, integer, `exists:tenants,id`                                      | Prohibited in updates                | Select when creating the coupon. The field is read-only in edit mode.                                      |
 | `code`                 | **required**, string, max 64, `regex:/^[A-Za-z0-9_-]+$/` (`Store…:33`)          | `sometimes                           | required`, same (`Update…:29`)                                                                             | uppercased + trimmed in `prepareForValidation()` (`Store…:95-100`) **and** again in the service (`CouponService.php:167-175` region); uniqueness checked per tenant in `withValidator()` → **422 on `code`** (`Store…:68-93`, `Update…:64-89`) |
 | `type`                 | **required**, `Rule::in(CouponType::getValues())` (`Store…:34`)                 | `sometimes                           | required`, same (`Update…:30`)                                                                             | **string** values                                                                                                                                                                                                                              |
 | `value`                | **required**, numeric, `min:0` (`Store…:35`)                                    | `sometimes                           | required`, same (`Update…:31`)                                                                             | plus a percentage cap → 422 on `value` (Constraint 2)                                                                                                                                                                                          |

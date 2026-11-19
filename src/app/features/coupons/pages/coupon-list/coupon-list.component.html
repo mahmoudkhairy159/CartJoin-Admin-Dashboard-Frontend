@@ -152,17 +152,17 @@
                   <span>{{ 'coupons.actions.redemptions' | translate }}</span>
                 </a>
                 @if (!row.coupon_batch_id) {
-                <mat-divider />
-                <button
-                  *appHasPermission="permissionsMap.destroy"
-                  mat-menu-item
-                  class="position-relative menu-item--danger"
-                  type="button"
-                  (click)="confirmDelete(row)"
-                >
-                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                  <span>{{ 'coupons.actions.delete' | translate }}</span>
-                </button>
+                  <mat-divider />
+                  <button
+                    *appHasPermission="permissionsMap.destroy"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    (click)="confirmDelete(row)"
+                  >
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                    <span>{{ 'coupons.actions.delete' | translate }}</span>
+                  </button>
                 }
               </mat-menu>
             </span>

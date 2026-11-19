@@ -346,7 +346,13 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     const value = this.form.getRawValue() as CouponFormValue;
 
     this.api
-      .updateRecord(id, this.isBatchCode() ? { is_active: value.is_active ? 1 : 0 } : this.buildUpdatePayload(value), formWriteOptions())
+      .updateRecord(
+        id,
+        this.isBatchCode()
+          ? { is_active: value.is_active ? 1 : 0 }
+          : this.buildUpdatePayload(value),
+        formWriteOptions(),
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.onSaved(id),

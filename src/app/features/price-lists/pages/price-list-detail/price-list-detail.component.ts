@@ -165,7 +165,7 @@ export class PriceListDetailComponent {
     const state = this.itemPageState();
     return state.status === 'ready'
       ? state.page.pagination.total
-      : this.record()?.items_count ?? this.record()?.items?.length ?? null;
+      : (this.record()?.items_count ?? this.record()?.items?.length ?? null);
   });
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<PriceListItem>[]>(() => [

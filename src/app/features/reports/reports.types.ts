@@ -218,7 +218,13 @@ export function toReportSections(aggregate: ReportAggregate): ReportSections {
   const couponTables: { key: string; rows: readonly Record<string, unknown>[] }[] = [];
 
   for (const [key, value] of Object.entries(aggregate)) {
-    if (key === 'campaigns' || key === 'campaign_vendors' || key === 'currency_totals' || key === 'batches' || key === 'batch_vendors') {
+    if (
+      key === 'campaigns' ||
+      key === 'campaign_vendors' ||
+      key === 'currency_totals' ||
+      key === 'batches' ||
+      key === 'batch_vendors'
+    ) {
       const rows = Array.isArray(value) ? value.filter(isRecord) : [];
       if (rows.length > 0) {
         couponTables.push({ key, rows });

@@ -99,13 +99,18 @@ describe('ReportViewComponent', () => {
         queryParams.next(convertToParamMap({ period: 'monthly' }));
       }
       expect(staleRead.observed).toBe(false);
-      expect(api.read).toHaveBeenLastCalledWith('revenue', expect.objectContaining({ period: 'monthly' }));
+      expect(api.read).toHaveBeenLastCalledWith(
+        'revenue',
+        expect.objectContaining({ period: 'monthly' }),
+      );
 
       staleRead.next(snapshot('revenue', { paid_total: '11.00' }));
       expect(component.status()).toBe('loading');
       freshRead.next(snapshot('revenue', { paid_total: '22.00' }));
       const current = component.sections();
-      expect(current?.metrics).toEqual(expect.arrayContaining([expect.objectContaining({ value: '22.00' })]));
+      expect(current?.metrics).toEqual(
+        expect.arrayContaining([expect.objectContaining({ value: '22.00' })]),
+      );
       staleRead.error({ statusCode: 500, message: 'old snapshot failed' });
       expect(component.sections()).toBe(current);
       expect(component.status()).toBe('ready');

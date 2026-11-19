@@ -10,12 +10,12 @@ Verified against source 2026-11-19 (private-export contract).
 `Modules/Reports/routes/admin-api.php` — four routes; permissions in the controller
 constructor per action:
 
-| Verb | Path                                           | Permission                    | Notes                                 |
-| ---- | ---------------------------------------------- | ----------------------------- | ------------------------------------- |
-| GET  | `/api/admin/v1/reports/{type}`                 | `reports.show`                | Synchronous snapshot read             |
-| POST | `/api/admin/v1/reports/{type}/export`          | `reports.export`              | Queues a job, returns `{job_id}`      |
-| GET  | `/api/admin/v1/reports/exports/{jobId}`        | **auth only — no permission** | Job status (lowercase vocabulary)     |
-| GET  | `/api/admin/v1/reports/exports/{jobId}/download` | `reports.export`            | Streams the private JSON artifact     |
+| Verb | Path                                             | Permission                    | Notes                             |
+| ---- | ------------------------------------------------ | ----------------------------- | --------------------------------- |
+| GET  | `/api/admin/v1/reports/{type}`                   | `reports.show`                | Synchronous snapshot read         |
+| POST | `/api/admin/v1/reports/{type}/export`            | `reports.export`              | Queues a job, returns `{job_id}`  |
+| GET  | `/api/admin/v1/reports/exports/{jobId}`          | **auth only — no permission** | Job status (lowercase vocabulary) |
+| GET  | `/api/admin/v1/reports/exports/{jobId}/download` | `reports.export`              | Streams the private JSON artifact |
 
 - **The ten `{type}` values** (fixed map, `ReportsServiceProvider.php:50`): `revenue`, `orders`,
   `inventory`, `coupons`, `payments`, `shipping`, `products`, `users`, `refunds`, `profit`.
@@ -131,12 +131,12 @@ no pagination.
 
 `ReportExportAdapter` deliberately does not reuse `ExportJobService`:
 
-|           | §6.5-A (Admins, Users, …)                    | Reports                                        |
-| --------- | -------------------------------------------- | ---------------------------------------------- |
-| statuses  | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`               |
-| expiry    | explicit `EXPIRED` status                    | a **404** on the status route                  |
+|           | §6.5-A (Admins, Users, …)                    | Reports                                              |
+| --------- | -------------------------------------------- | ---------------------------------------------------- |
+| statuses  | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`                     |
+| expiry    | explicit `EXPIRED` status                    | a **404** on the status route                        |
 | download  | `GET …/export/{job}/download`, a spreadsheet | `GET reports/exports/{jobId}/download`, private JSON |
-| ownership | permission-gated                             | current export access + actor; mismatch ⇒ 404 |
+| ownership | permission-gated                             | current export access + actor; mismatch ⇒ 404        |
 
 `parseExportJobStatus` would throw on the first poll, and the `EXPIRED` branch would never
 fire. The adapter keeps lowercase statuses end to end and maps **any** 404 (expired, unknown,

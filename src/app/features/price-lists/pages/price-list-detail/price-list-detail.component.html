@@ -113,7 +113,9 @@
                 @if (current.priority !== undefined) {
                   <div>
                     <dt>{{ 'priceLists.columns.priority' | translate }}</dt>
-                    <dd><bdi dir="ltr">{{ current.priority }}</bdi></dd>
+                    <dd>
+                      <bdi dir="ltr">{{ current.priority }}</bdi>
+                    </dd>
                   </div>
                 }
 
@@ -206,9 +208,13 @@
 
                   <ng-template appDataTableCell="price" let-row>
                     @if (row.price === null) {
-                      <bdi dir="auto">{{ 'priceLists.items.percentageAdjustment' | translate }}</bdi>
+                      <bdi dir="auto">{{
+                        'priceLists.items.percentageAdjustment' | translate
+                      }}</bdi>
                     } @else {
-                      <bdi dir="ltr" class="app-money price-list-detail__price">{{ row.price }}</bdi>
+                      <bdi dir="ltr" class="app-money price-list-detail__price">{{
+                        row.price
+                      }}</bdi>
                     }
                   </ng-template>
 

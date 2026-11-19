@@ -1,7 +1,13 @@
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, ParamMap, Router, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  ParamMap,
+  Router,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
@@ -26,10 +32,12 @@ describe('PriceListDetailComponent', () => {
     queries = new BehaviorSubject(convertToParamMap({ tab }));
     api = {
       showSummary: vi.fn(() => response),
-      listItems: vi.fn((_id: number, page: number, perPage: number) => of({
-        items: priceListRow().items,
-        pagination: { total: 212, per_page: perPage, current_page: page, last_page: 22 },
-      })),
+      listItems: vi.fn((_id: number, page: number, perPage: number) =>
+        of({
+          items: priceListRow().items,
+          pagination: { total: 212, per_page: perPage, current_page: page, last_page: 22 },
+        }),
+      ),
     };
 
     TestBed.configureTestingModule({
@@ -130,10 +138,13 @@ describe('PriceListDetailComponent', () => {
     queries.next(convertToParamMap({ tab: 'items', page: 23 }));
     await fixture.whenStable();
 
-    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({
-      queryParams: { page: 22, per_page: 10 },
-      replaceUrl: true,
-    }));
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { page: 22, per_page: 10 },
+        replaceUrl: true,
+      }),
+    );
   });
 
   /** Raw model attribute — rendered verbatim, never parsed or reformatted. */
@@ -156,7 +167,10 @@ describe('PriceListDetailComponent', () => {
   });
 
   it('shows the item count and effective state from the summary', () => {
-    configure('31', of({ ...priceListRow(), items: undefined, items_count: 212, effective_state: 'scheduled' }));
+    configure(
+      '31',
+      of({ ...priceListRow(), items: undefined, items_count: 212, effective_state: 'scheduled' }),
+    );
     expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual(['overview', 'items']);
     expect(fixture.componentInstance.tabs()[1]!.count).toBe(212);
     expect(fixture.nativeElement.textContent).toContain('priceLists.states.scheduled');
