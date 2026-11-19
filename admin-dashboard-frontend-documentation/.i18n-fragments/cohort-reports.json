@@ -2,7 +2,7 @@
   "en": {
     "cohortReports": {
       "title": "Customer purchase cohorts",
-      "description": "Compare repeat buyers by the month of their earliest retained qualifying paid purchase. These are generated snapshots, not live customer lists.",
+      "description": "Compare repeat purchases by grouping customers by the month of their earliest recorded paid purchase that meets the report criteria. The figures come from saved reports.",
       "storeScope": "Registration-origin counts, store relationships and purchase cohorts describe different events. A customer's original registration store never limits where they can sign in.",
       "vendorScope": "Only your vendor's eligible purchases in the selected approved store workspace are included. Global registration origins, other sellers and customer identities are not shown.",
       "from": "First cohort month",
@@ -80,7 +80,7 @@
   "ar": {
     "cohortReports": {
       "title": "شرائح العملاء حسب المشتريات",
-      "description": "قارن المشترين المتكررين بحسب شهر أقدم شراء مدفوع مؤهل محفوظ. هذه لقطات تقارير مولدة وليست قوائم عملاء حية.",
+      "description": "قارن تكرار الشراء بعد تقسيم العملاء حسب شهر أول عملية شراء مدفوعة مسجّلة تستوفي شروط التقرير. تستند الأرقام إلى التقارير المحفوظة.",
       "storeScope": "مصدر التسجيل وعلاقات المتجر وشرائح الشراء أحداث مختلفة. لا يقيد متجر التسجيل الأول الأماكن التي يستطيع العميل الدخول إليها.",
       "vendorScope": "تُعرض مشتريات موردك المؤهلة فقط داخل مساحة المتجر المعتمدة المحددة. لا تظهر مصادر التسجيل العامة أو الموردون الآخرون أو هويات العملاء.",
       "from": "أول شهر للشريحة",

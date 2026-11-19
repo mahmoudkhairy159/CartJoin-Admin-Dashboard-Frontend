@@ -7,27 +7,27 @@
       "title": "Storefront settings",
       "emptyValue": "—",
       "viewer": {
-        "title": "Tenant storefront settings",
-        "description": "Review a tenant’s storefront configuration.",
+        "title": "Store storefront settings",
+        "description": "Review the storefront settings for the selected store",
         "readOnly": "Read-only",
         "loading": "Loading storefront settings…",
         "scope": "Showing the storefront settings of",
-        "upsertHint": "This record was last updated moments ago. It may be a default row the platform created when this page asked for it, rather than settings the tenant saved.",
+        "upsertHint": "This record was last updated moments ago. It may be a default row the platform created when this page asked for it, rather than settings the store saved.",
         "error": {
           "title": "Storefront settings could not be loaded"
         }
       },
       "tenant": {
-        "label": "Tenant",
-        "placeholder": "Search tenants",
-        "required": "Choose a tenant before loading storefront settings.",
+        "label": "Store",
+        "placeholder": "Search stores",
+        "required": "Choose a store before loading storefront settings.",
         "prompt": {
-          "title": "Choose a tenant",
-          "description": "Storefront settings are held per tenant. Pick a tenant above to load its configuration."
+          "title": "Choose a store",
+          "description": "Choose a store to view its storefront settings."
         },
         "unresolved": {
-          "title": "That link's tenant is not in your list",
-          "description": "Tenant #{{id}} did not match any tenant you can select. Nothing was requested. Pick a tenant from the list above."
+          "title": "That link's store is not in your list",
+          "description": "Store #{{id}} did not match any store you can select. Nothing was requested. Pick a store from the list above."
         }
       },
       "sections": {
@@ -59,52 +59,52 @@
         "unavailable": "Image unavailable",
         "logo_url": {
           "label": "Logo",
-          "alt": "Tenant storefront logo"
+          "alt": "Store storefront logo"
         },
         "favicon_url": {
           "label": "Favicon",
-          "alt": "Tenant storefront favicon"
+          "alt": "Store storefront favicon"
         },
         "og_default_image_url": {
           "label": "Default share image",
-          "alt": "Tenant default social sharing image"
+          "alt": "Store default social sharing image"
         }
       },
       "customCss": {
-        "note": "Shown as plain text only. This dashboard never applies tenant CSS and offers no storefront preview.",
-        "empty": "This tenant has no custom CSS."
+        "note": "Shown as plain text only. This dashboard never applies store CSS and offers no storefront preview.",
+        "empty": "This store has no custom CSS."
       }
     }
   },
   "ar": {
     "nav": {
-      "storefrontSettings": "إعدادات المتجر"
+      "storefrontSettings": "إعدادات واجهة المتجر"
     },
     "storefrontSettings": {
-      "title": "إعدادات المتجر",
+      "title": "إعدادات واجهة المتجر",
       "emptyValue": "—",
       "viewer": {
-        "title": "إعدادات متجر المستأجر",
-        "description": "راجع إعدادات واجهة متجر المستأجر.",
+        "title": "إعدادات متجر المتجر",
+        "description": "راجع إعدادات واجهة المتجر المحدد",
         "readOnly": "للعرض فقط",
         "loading": "جارٍ تحميل إعدادات المتجر…",
         "scope": "تعرض إعدادات متجر",
-        "upsertHint": "جرى تحديث هذا السجل قبل لحظات. قد يكون سجلًا افتراضيًا أنشأته المنصة عند طلب هذه الصفحة له، لا إعدادات حفظها المستأجر.",
+        "upsertHint": "جرى تحديث هذا السجل قبل لحظات. قد يكون سجلًا افتراضيًا أنشأته المنصة عند طلب هذه الصفحة له، لا إعدادات حفظها المتجر.",
         "error": {
           "title": "تعذّر تحميل إعدادات المتجر"
         }
       },
       "tenant": {
-        "label": "المستأجر",
-        "placeholder": "ابحث عن مستأجر",
-        "required": "اختر مستأجرًا قبل تحميل إعدادات المتجر.",
+        "label": "المتجر",
+        "placeholder": "ابحث عن متجر",
+        "required": "اختر متجرًا قبل تحميل إعدادات المتجر.",
         "prompt": {
-          "title": "اختر مستأجرًا",
-          "description": "تُحفظ إعدادات المتجر لكل مستأجر على حدة. اختر مستأجرًا بالأعلى لتحميل إعداداته."
+          "title": "اختر متجرًا",
+          "description": "اختر متجرًا لعرض إعدادات واجهة المتجر."
         },
         "unresolved": {
-          "title": "المستأجر الوارد في الرابط غير موجود في قائمتك",
-          "description": "المستأجر رقم {{id}} لا يطابق أي مستأجر يمكنك اختياره، ولم يُرسل أي طلب. اختر مستأجرًا من القائمة بالأعلى."
+          "title": "المتجر الوارد في الرابط غير موجود في قائمتك",
+          "description": "المتجر رقم {{id}} لا يطابق أي متجر يمكنك اختياره، ولم يُرسل أي طلب. اختر متجرًا من القائمة بالأعلى."
         }
       },
       "sections": {
@@ -136,20 +136,20 @@
         "unavailable": "الصورة غير متاحة",
         "logo_url": {
           "label": "الشعار",
-          "alt": "شعار متجر المستأجر"
+          "alt": "شعار متجر المتجر"
         },
         "favicon_url": {
           "label": "أيقونة الموقع",
-          "alt": "أيقونة متجر المستأجر"
+          "alt": "أيقونة متجر المتجر"
         },
         "og_default_image_url": {
           "label": "صورة المشاركة الافتراضية",
-          "alt": "صورة المشاركة الاجتماعية الافتراضية للمستأجر"
+          "alt": "صورة المشاركة الاجتماعية الافتراضية للمتجر"
         }
       },
       "customCss": {
-        "note": "يُعرض كنص عادي فقط. لا تطبّق هذه اللوحة أنماط المستأجر ولا توفّر معاينة للمتجر.",
-        "empty": "لا توجد أنماط CSS مخصصة لهذا المستأجر."
+        "note": "يُعرض كنص عادي فقط. لا تطبّق هذه اللوحة أنماط المتجر ولا توفّر معاينة للمتجر.",
+        "empty": "لا توجد أنماط CSS مخصصة لهذا المتجر."
       }
     }
   }

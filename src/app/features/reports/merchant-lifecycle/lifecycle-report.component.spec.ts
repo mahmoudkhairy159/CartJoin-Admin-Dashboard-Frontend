@@ -68,21 +68,13 @@ describe('Merchant lifecycle staff workflow', () => {
       translations.use(locale);
       language.set(locale);
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain(
-        locale === 'en'
-          ? 'Loading the saved merchant-progress snapshot…'
-          : 'جارٍ تحميل لقطة تقدّم التجار المحفوظة…',
-      );
+      expect(fixture.nativeElement.textContent).toContain(catalog.merchantLifecycle.loading);
       expect(fixture.nativeElement.textContent).not.toMatch(
         /order-operations snapshot|shopping-funnel snapshot|لقطة عمليات الطلبات|لقطة مراحل التسوق/,
       );
       pending.error(Error('offline'));
       fixture.detectChanges();
-      expect(fixture.nativeElement.textContent).toContain(
-        locale === 'en'
-          ? 'Unable to read a supported merchant-progress snapshot. Check the selected months and your access.'
-          : 'تعذرت قراءة لقطة مدعومة لتقدّم التجار. راجع الأشهر المختارة وصلاحيات الوصول.',
-      );
+      expect(fixture.nativeElement.textContent).toContain(catalog.merchantLifecycle.error);
       expect(catalog.merchantLifecycle.activationLimits).toContain(
         locale === 'en'
           ? 'Checkout still checks stock and payment separately.'

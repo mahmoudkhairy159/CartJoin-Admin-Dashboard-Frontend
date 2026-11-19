@@ -113,7 +113,7 @@
         "test_excluded": "Known test orders excluded",
         "commitment_missing_projection": "Confirmations lacking commitment projection",
         "vendor": "Vendor initiated",
-        "tenant": "Tenant initiated",
+        "tenant": "Store initiated",
         "platform": "Platform initiated",
         "customer": "Customer initiated",
         "system": "Verified system initiated",

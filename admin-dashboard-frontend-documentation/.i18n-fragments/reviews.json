@@ -26,7 +26,7 @@
         "hidden": "Hidden"
       },
       "statusActor": {
-        "tenant": "by the tenant",
+        "tenant": "by the store",
         "platform": "by the platform"
       },
       "verified": {
@@ -37,7 +37,7 @@
       },
       "actors": {
         "admin": "Platform admin",
-        "tenant_admin": "Tenant admin",
+        "tenant_admin": "Store admin",
         "vendor_admin": "Vendor admin",
         "user": "Customer",
         "unknown": "Unknown responder"
@@ -49,7 +49,7 @@
       },
       "filters": {
         "status": "Status",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "reviewer": "Reviewer",
         "product": "Product ID",
         "productPlaceholder": "e.g. 1420",
@@ -62,7 +62,7 @@
       },
       "hide": {
         "title": "Hide this review?",
-        "prompt": "Review #{{id}} will be hidden from every storefront immediately. The review is not deleted, but there is no platform action to bring it back — only the owning tenant can restore it from their own portal.",
+        "prompt": "Hide review #{{id}} from all stores? The review will stay on file. Only the owner of the original store can restore it from the store dashboard.",
         "success": "The review is now hidden from the storefront."
       },
       "tabs": {
@@ -81,20 +81,20 @@
       "responses": {
         "empty": {
           "title": "No replies",
-          "description": "Neither the tenant nor the vendor has replied to this review. Replying is a tenant-side action and is not available here."
+          "description": "Neither the store nor the vendor has replied to this review. Replying is a tenant-side action and is not available here."
         }
       },
       "list": {
         "title": "Reviews",
         "loading": "Loading reviews…",
-        "allTenants": "All tenants",
+        "allTenants": "All stores",
         "actionsFor": "Actions for review {{id}}",
         "error": {
           "title": "Could not load reviews"
         },
         "empty": {
           "title": "No reviews yet",
-          "description": "No shopper has reviewed a product on any tenant yet."
+          "description": "No shopper has reviewed a product on any store yet."
         },
         "filteredEmpty": {
           "title": "No matching reviews",
@@ -106,7 +106,7 @@
         "title": "Review",
         "loading": "Loading review…",
         "content": "Review",
-        "hiddenNotice": "This review is hidden from every storefront. There is no platform action to restore it — only the owning tenant can bring it back from their own portal.",
+        "hiddenNotice": "This review is hidden from all stores. Only the owner of the original store can restore it from the store dashboard.",
         "notFound": {
           "title": "Review not found",
           "description": "This review no longer exists, or the id in the address is wrong."
@@ -144,7 +144,7 @@
         "hidden": "مخفي"
       },
       "statusActor": {
-        "tenant": "بقرار المستأجر",
+        "tenant": "بقرار المتجر",
         "platform": "بقرار المنصة"
       },
       "verified": {
@@ -154,9 +154,9 @@
         "hint": "اشترى صاحب التقييم هذا المنتج ضمن طلب تم تسليمه."
       },
       "actors": {
-        "admin": "مدير المنصة",
-        "tenant_admin": "مدير المستأجر",
-        "vendor_admin": "مدير البائع",
+        "admin": "مسؤول المنصة",
+        "tenant_admin": "مسؤول المتجر",
+        "vendor_admin": "مسؤول البائع",
         "user": "عميل",
         "unknown": "جهة رد غير معروفة"
       },
@@ -167,7 +167,7 @@
       },
       "filters": {
         "status": "الحالة",
-        "tenant": "المستأجر",
+        "tenant": "المتجر",
         "reviewer": "صاحب التقييم",
         "product": "معرّف المنتج",
         "productPlaceholder": "مثال: 1420",
@@ -180,7 +180,7 @@
       },
       "hide": {
         "title": "إخفاء هذا التقييم؟",
-        "prompt": "سيُخفى التقييم رقم {{id}} من جميع المتاجر فورًا. لن يُحذف التقييم، لكن لا يوجد إجراء على مستوى المنصة لإعادته — المستأجر المالك وحده يستطيع استرجاعه من بوابته.",
+        "prompt": "هل تريد إخفاء التقييم رقم {{id}} من كل المتاجر؟ سيظل التقييم محفوظًا. يمكن لصاحب المتجر المعني فقط إعادته من لوحة تحكم المتجر.",
         "success": "أصبح التقييم مخفيًا عن المتجر الآن."
       },
       "tabs": {
@@ -199,32 +199,32 @@
       "responses": {
         "empty": {
           "title": "لا توجد ردود",
-          "description": "لم يرد المستأجر ولا البائع على هذا التقييم. الرد إجراء يخص المستأجر وغير متاح هنا."
+          "description": "لم يرد المتجر ولا البائع على هذا التقييم. الرد إجراء يخص المتجر وغير متاح هنا."
         }
       },
       "list": {
         "title": "التقييمات",
         "loading": "جارٍ تحميل التقييمات…",
-        "allTenants": "كل المستأجرين",
+        "allTenants": "كل المتاجر",
         "actionsFor": "إجراءات التقييم رقم {{id}}",
         "error": {
           "title": "تعذر تحميل التقييمات"
         },
         "empty": {
           "title": "لا توجد تقييمات بعد",
-          "description": "لم يقيّم أي متسوق منتجًا لدى أي مستأجر حتى الآن."
+          "description": "لم يقيّم أي متسوق منتجًا لدى أي متجر حتى الآن."
         },
         "filteredEmpty": {
           "title": "لا توجد تقييمات مطابقة",
-          "description": "لا يطابق أي تقييم عوامل التصفية الحالية.",
-          "action": "مسح عوامل التصفية"
+          "description": "لا يطابق أي تقييم الفلاتر الحالية.",
+          "action": "مسح الفلاتر"
         }
       },
       "detail": {
         "title": "التقييم",
         "loading": "جارٍ تحميل التقييم…",
         "content": "التقييم",
-        "hiddenNotice": "هذا التقييم مخفي عن جميع المتاجر. لا يوجد إجراء على مستوى المنصة لاسترجاعه — المستأجر المالك وحده يستطيع إعادته من بوابته.",
+        "hiddenNotice": "هذا التقييم مخفي عن كل المتاجر. يمكن لصاحب المتجر المعني فقط إعادته من لوحة تحكم المتجر.",
         "notFound": {
           "title": "التقييم غير موجود",
           "description": "لم يعد هذا التقييم موجودًا، أو أن المعرّف في العنوان غير صحيح."

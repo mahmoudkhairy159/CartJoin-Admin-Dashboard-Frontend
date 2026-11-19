@@ -36,22 +36,22 @@
     "backToLogin": "Back to sign in",
     "login": {
       "attemptWarning": "One more failed attempt can block this account. Contact another administrator if you need help.",
-      "cooldown": "Try again in {{seconds}}s",
+      "cooldown": "Try again in {{seconds}} seconds",
       "errors": {
         "blocked": "This account is blocked. Contact another administrator to restore access.",
         "inactive": "This account is inactive. Contact another administrator.",
-        "invalid": "The identity or password is incorrect",
+        "invalid": "Your sign-in details or password are incorrect",
         "throttled": "Too many attempts. Wait for the countdown before trying again."
       },
       "forgotPassword": "Forgot password?",
-      "identity": "Phone number or email",
+      "identity": "Email, username or phone number",
       "password": "Password",
       "placeholders": {
         "identity": "+201012345678",
         "password": "Enter your password"
       },
       "submit": "Sign in",
-      "subtitle": "Use your email, username or phone to access the platform admin",
+      "subtitle": "Sign in to the admin dashboard with your email, username or phone number",
       "title": "Admin sign in",
       "resetDone": "Password reset. Sign in with your new password.",
       "submitting": "Signing in"
@@ -65,7 +65,7 @@
         "email": "+201012345678"
       },
       "request": {
-        "copy": "Enter your account phone number. A verification code is sent by SMS when the account is eligible. Legacy email-only accounts can still use email.",
+        "copy": "Enter the phone number on your account. If SMS verification is available, we’ll text you a code. If your account has only an email address, use that instead.",
         "submit": "Send code",
         "title": "Recover password"
       },
@@ -84,22 +84,22 @@
         "title": "Set new password",
         "submitting": "Resetting password"
       },
-      "throttled": "Too many attempts. Try again in {{seconds}}s",
+      "throttled": "Too many attempts. Try again in {{seconds}} seconds.",
       "verify": {
         "codeFormat": "Enter the code exactly as it was sent",
         "copy": "Enter the code you received",
         "invalid": "The code is invalid or expired",
         "resend": "Resend code",
-        "resent": "A new code was requested if the account is eligible.",
-        "submit": "Verify",
+        "resent": "If your account can receive a code, we’ve requested a new one.",
+        "submit": "Verify code",
         "title": "Verify code",
         "submitting": "Verifying"
       }
     },
-    "signedOutCopy": "You have been signed out. Sign in again to return to the dashboard.",
+    "signedOutCopy": "Sign in again to return to the dashboard.",
     "signingOut": "Signing out",
     "signedOut": "You are signed out",
-    "signingOutCopy": "Signing you out securely. You can return to sign in if this takes too long."
+    "signingOutCopy": "If this takes too long, you can go back to sign in."
   },
   "dialog": {
     "cancel": "Cancel",
@@ -115,7 +115,7 @@
   "errors": {
     "forbidden": {
       "message": "You do not have permission to view this page",
-      "title": "Not permitted",
+      "title": "Access denied",
       "toast": "You do not have permission to do that"
     },
     "generic": "Something went wrong",
@@ -137,12 +137,12 @@
     "administration": "Administration",
     "roles": "Roles",
     "admins": "Admins",
-    "tenancy": "Tenancy",
-    "tenants": "Tenants",
+    "tenancy": "Store management",
+    "tenants": "Stores",
     "branches": "Branches",
-    "tenantAdministration": "Tenant administration",
-    "tenantRoles": "Tenant roles",
-    "tenantAdmins": "Tenant admins",
+    "tenantAdministration": "Store admin management",
+    "tenantRoles": "Store roles",
+    "tenantAdmins": "Store admins",
     "footer": "CartJoin admin",
     "language": "Language",
     "search": "Search",
@@ -185,7 +185,7 @@
     "brands": "Brands",
     "products": "Products",
     "vendors": "Vendors",
-    "tenantVendors": "Tenant vendors",
+    "tenantVendors": "Store vendors",
     "vendorRoles": "Vendor roles",
     "vendorAdmins": "Vendor admins",
     "platformSettings": "Platform settings",
@@ -224,7 +224,7 @@
     "reports": "Reports",
     "jobCenter": "Job center",
     "webhooks": "Webhooks",
-    "webhookDeliveries": "Webhook deliveries",
+    "webhookDeliveries": "Webhook delivery attempts",
     "searchQueryLog": "Search query log",
     "supportTickets": "Support tickets",
     "cmsModeration": "CMS moderation",
@@ -234,13 +234,13 @@
     "reviews": "Reviews",
     "seo": "SEO",
     "seoRedirects": "Redirects",
-    "seoMeta": "Meta overrides",
+    "seoMeta": "Custom SEO metadata",
     "storefrontSettings": "Storefront settings",
     "allOrders": "All orders",
     "billing": "Billing",
     "categoryTree": "Category tree",
     "customers": "Customers",
-    "fulfilment": "Fulfilment",
+    "fulfilment": "Fulfilment and shipping",
     "giftCards": "Gift cards",
     "loyalty": "Loyalty",
     "merchandising": "Merchandising",
@@ -281,7 +281,7 @@
         "metrics": {
           "revenue": "Revenue",
           "orders": "Orders",
-          "tenants": "Tenants",
+          "tenants": "Stores",
           "vendors": "Vendors",
           "failed_payments": "Failed payments",
           "pending_vendor_approvals": "Pending vendor approvals",
@@ -296,7 +296,7 @@
       "header": {
         "greeting": "Good to see you, {{name}}",
         "generatedAt": "Figures generated {{timestamp}} · cached for five minutes",
-        "scopedTo": "Scoped to {{tenant}}"
+        "scopedTo": "Store: {{tenant}}"
       },
       "jump": {
         "title": "Jump to"
@@ -323,12 +323,12 @@
       },
       "recentOrders": {
         "title": "Recent orders",
-        "subtitle": "The eight newest orders across every tenant",
+        "subtitle": "The latest eight orders from all stores",
         "viewAll": "View all orders",
         "empty": "No orders have been placed yet",
         "columns": {
           "order": "Order",
-          "tenant": "Tenant",
+          "tenant": "Store",
           "customer": "Customer",
           "status": "Status",
           "payment": "Payment",
@@ -343,7 +343,7 @@
         "pendingReviews": "Reviews awaiting moderation"
       },
       "top": {
-        "tenantsTitle": "Top tenants",
+        "tenantsTitle": "Top stores",
         "vendorsTitle": "Top vendors",
         "byPaidRevenue": "By paid revenue in the period",
         "byPaidOrders": "By paid order value in the period",
@@ -352,7 +352,7 @@
       },
       "marketplace": {
         "title": "Marketplace",
-        "activeTenants": "Active tenants",
+        "activeTenants": "Active stores",
         "activeVendors": "Active vendors",
         "approvedLinks": "Approved vendor links",
         "activeProducts": "Active / all products",
@@ -696,22 +696,22 @@
   },
   "tenants": {
     "actions": {
-      "backToList": "Back to tenants",
+      "backToList": "Back to stores",
       "cancel": "Cancel",
-      "create": "Create tenant",
+      "create": "Create store",
       "delete": "Delete",
       "edit": "Edit",
       "owners": "Owners",
-      "save": "Save tenant",
+      "save": "Save store",
       "toggleActive": "Active state",
-      "update": "Update tenant",
+      "update": "Update store",
       "view": "View",
       "workingHours": "Trading hours"
     },
     "delete": {
-      "prompt": "This deletion is irreversible, and no safeguard applies to this tenant's users, branches or administrators. Type the tenant's name to confirm.",
-      "success": "Tenant deleted",
-      "title": "Delete tenant?"
+      "prompt": "This deletion is irreversible, and no safeguard applies to this store's users, branches or administrators. Type the store's name to confirm.",
+      "success": "Store deleted",
+      "title": "Delete store?"
     },
     "detail": {
       "classification": "Classification",
@@ -719,7 +719,7 @@
       "emptyCode": "No code",
       "emptyValue": "Not recorded",
       "error": {
-        "title": "Unable to load tenant"
+        "title": "Unable to load store"
       },
       "fields": {
         "code": "Code",
@@ -732,13 +732,13 @@
         "updatedAt": "Updated at",
         "usersCount": "Users"
       },
-      "loading": "Loading tenant",
+      "loading": "Loading store",
       "names": "Names by language",
       "notFound": {
-        "description": "This tenant no longer exists or the address is incorrect",
-        "title": "Tenant not found"
+        "description": "This store no longer exists or the address is incorrect",
+        "title": "Store not found"
       },
-      "title": "Tenant details"
+      "title": "Store details"
     },
     "filters": {
       "active": "Active state",
@@ -747,11 +747,11 @@
       "searchTooltip": "Search also matches email and phone"
     },
     "form": {
-      "created": "Tenant created",
-      "createTitle": "Create tenant",
-      "editTitle": "Edit tenant",
+      "created": "Store created",
+      "createTitle": "Create store",
+      "editTitle": "Edit store",
       "error": {
-        "title": "Unable to load tenant form"
+        "title": "Unable to load store form"
       },
       "fields": {
         "active": "Active",
@@ -761,7 +761,7 @@
         "phone": "Phone",
         "type": "Type"
       },
-      "loading": "Loading tenant form",
+      "loading": "Loading store form",
       "locales": {
         "ar": "Arabic",
         "en": "English"
@@ -771,38 +771,38 @@
         "phone": "Enter phone with country code"
       },
       "submitting": "Saving",
-      "updated": "Tenant updated"
+      "updated": "Store updated"
     },
     "import": {
-      "overrideLabel": "Update existing tenants",
-      "title": "Import tenants"
+      "overrideLabel": "Update existing stores",
+      "title": "Import stores"
     },
     "list": {
-      "actions": "Tenant actions",
+      "actions": "Store actions",
       "actionsFor": "Actions for {{name}}",
       "columns": {
         "active": "Active",
         "code": "Code",
         "createdAt": "Created at",
-        "identity": "Tenant",
+        "identity": "Store",
         "type": "Type",
         "usersCount": "Users",
         "contact": "Contact"
       },
       "empty": {
-        "description": "Create the first tenant to start onboarding storefronts",
-        "title": "No tenants yet"
+        "description": "Add the first store to the platform",
+        "title": "No stores yet"
       },
       "error": {
-        "title": "Unable to load tenants"
+        "title": "Unable to load stores"
       },
       "filteredEmpty": {
         "action": "Clear filters",
-        "description": "No tenant matches the current filters",
-        "title": "No matching tenants"
+        "description": "No store matches the current filters",
+        "title": "No matching stores"
       },
-      "loading": "Loading tenants",
-      "title": "Tenants"
+      "loading": "Loading stores",
+      "title": "Stores"
     },
     "logo": {
       "hint": "JPG, PNG or SVG, up to 15 MB",
@@ -816,11 +816,11 @@
     "statusActions": {
       "toggle": {
         "body": "{{name}} will become {{state}} if the platform allows it",
-        "success": "Tenant active state updated",
+        "success": "Store active state updated",
         "title": "Change active state?"
       }
     },
-    "title": "Tenants",
+    "title": "Stores",
     "type": {
       "DROPSHIPPER": "Dropshipper",
       "FRANCHISE": "Franchise",
@@ -840,11 +840,11 @@
       "replaceNotice": "Saving replaces the entire trading week with the values shown here",
       "notConfigured": {
         "title": "No trading hours configured",
-        "description": "All seven days are shown as closed. Open the days this tenant trades before saving."
+        "description": "All seven days are shown as closed. Open the days this store trades before saving."
       },
       "confirmSave": {
         "title": "Replace trading hours?",
-        "body": "This overwrites the tenant's full seven-day schedule. Continue?"
+        "body": "This overwrites the store's full seven-day schedule. Continue?"
       },
       "actions": {
         "save": "Save trading hours",
@@ -867,19 +867,19 @@
       }
     },
     "owners": {
-      "title": "Tenant owners",
+      "title": "Store owners",
       "replaceNotice": "Saving replaces the entire owner set with the people selected here",
       "noneAssigned": {
         "title": "No owners assigned",
-        "description": "Choose an administrator below to add the first owner. Every tenant must have at least one."
+        "description": "Choose an administrator below to add the first owner. Every store must have at least one."
       },
       "selectedLabel": "Selected owners",
       "removeOwner": "Remove {{name}}",
-      "noAdmins": "This tenant has no administrators to assign as owners",
-      "cannotViewAdmins": "You do not have permission to view this tenant's administrators, so owners cannot be assigned here",
+      "noAdmins": "This store has no admins to assign as owners",
+      "cannotViewAdmins": "You need permission to view this store’s admins before you can assign an owner",
       "confirmSave": {
         "title": "Replace owners?",
-        "body": "This overwrites the tenant's owner set. Continue?"
+        "body": "This overwrites the store's owner set. Continue?"
       },
       "actions": {
         "save": "Save owners",
@@ -887,17 +887,17 @@
       },
       "saved": "Owners updated",
       "placeholder": "Search",
-      "lastOwnerRequired": "Every tenant must keep at least one owner. Select someone before saving."
+      "lastOwnerRequired": "Every store must keep at least one owner. Select someone before saving."
     },
     "select": {
-      "label": "Tenant",
-      "placeholder": "Select a tenant"
+      "label": "Store",
+      "placeholder": "Select a store"
     }
   },
   "tenantRoles": {
-    "title": "Tenant roles",
+    "title": "Store roles",
     "actions": {
-      "backToList": "Back to tenant roles",
+      "backToList": "Back to store roles",
       "cancel": "Cancel",
       "create": "Create role",
       "delete": "Delete",
@@ -907,17 +907,17 @@
       "view": "View"
     },
     "delete": {
-      "title": "Delete tenant role?",
+      "title": "Delete store role?",
       "prompt": "Delete {{name}}? {{count}} administrators currently hold this role. This cannot be undone.",
       "promptWithoutCount": "Delete {{name}}? This cannot be undone",
-      "success": "Tenant role deleted"
+      "success": "Store role deleted"
     },
     "filters": {
-      "tenant": "Tenant"
+      "tenant": "Store"
     },
     "list": {
-      "title": "Tenant roles",
-      "subtitle": "Manage the roles available to a tenant's administrators",
+      "title": "Store roles",
+      "subtitle": "Manage the roles available to a store's administrators",
       "selectedTenant": "Roles for {{tenant}}",
       "actions": "Role actions",
       "actionsFor": "Actions for {{name}}",
@@ -931,8 +931,8 @@
         "updatedAt": "Updated"
       },
       "chooseTenant": {
-        "title": "Choose a tenant",
-        "description": "Select a tenant to view and manage its roles"
+        "title": "Choose a store",
+        "description": "Select a store to view and manage its roles"
       },
       "noDescription": "No description",
       "sort": {
@@ -945,10 +945,10 @@
         "asc": "Oldest first",
         "desc": "Newest first"
       },
-      "loading": "Loading tenant roles",
+      "loading": "Loading store roles",
       "empty": {
         "title": "No roles yet",
-        "description": "Create the first role for this tenant"
+        "description": "Create the first role for this store"
       },
       "filteredEmpty": {
         "title": "No matching roles",
@@ -956,18 +956,18 @@
         "action": "Clear filters"
       },
       "error": {
-        "title": "Unable to load tenant roles"
+        "title": "Unable to load store roles"
       }
     },
     "detail": {
-      "title": "Tenant role details",
-      "loading": "Loading tenant role",
+      "title": "Store role details",
+      "loading": "Loading store role",
       "emptyValue": "Not recorded",
       "error": {
-        "title": "Unable to load tenant role"
+        "title": "Unable to load store role"
       },
       "notFound": {
-        "title": "Tenant role not found",
+        "title": "Store role not found",
         "description": "This role no longer exists or the address is incorrect"
       },
       "fields": {
@@ -980,24 +980,24 @@
       },
       "permissions": {
         "title": "Granted permissions",
-        "all": "All tenant permissions are granted",
+        "all": "All store permissions are granted",
         "empty": "No permissions are granted",
         "catalogueFailed": "The permission catalogue could not be loaded"
       }
     },
     "form": {
-      "createTitle": "Create tenant role",
-      "editTitle": "Edit tenant role",
-      "subtitle": "Define the role in both languages and choose its tenant permissions",
-      "loading": "Loading tenant role form",
+      "createTitle": "Create store role",
+      "editTitle": "Edit store role",
+      "subtitle": "Define the role in both languages and choose its store permissions",
+      "loading": "Loading store role form",
       "submitting": "Saving",
-      "created": "Tenant role created",
-      "updated": "Tenant role updated",
+      "created": "Store role created",
+      "updated": "Store role updated",
       "error": {
-        "title": "Unable to load tenant role form"
+        "title": "Unable to load store role form"
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "name": "Name",
         "description": "Description",
         "permissionType": "Permission grant"
@@ -1011,11 +1011,11 @@
         "custom": "Choose permissions"
       },
       "permissions": {
-        "title": "Tenant permissions",
+        "title": "Store permissions",
         "description": "Choose at least one permission for a custom grant",
         "selectAll": "Select all",
         "unknownGroup": "Other permissions",
-        "allGrantNote": "The role receives the complete tenant permission catalogue"
+        "allGrantNote": "The role receives the complete store permission catalogue"
       }
     },
     "states": {
@@ -1023,9 +1023,9 @@
     }
   },
   "tenantAdmins": {
-    "title": "Tenant administrators",
+    "title": "Store admins",
     "actions": {
-      "backToList": "Back to tenant administrators",
+      "backToList": "Back to store admins",
       "activate": "Activate",
       "cancel": "Cancel",
       "create": "Create administrator",
@@ -1038,20 +1038,20 @@
       "view": "View"
     },
     "delete": {
-      "title": "Delete tenant administrator?",
+      "title": "Delete store admin?",
       "prompt": "Delete {{name}}? This cannot be undone",
-      "success": "Tenant administrator deleted"
+      "success": "Store admin deleted"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "role": "Role",
       "active": "Active state",
       "blocked": "Blocked state",
       "selfDeleted": "Self-deleted state"
     },
     "list": {
-      "title": "Tenant administrators",
-      "subtitle": "Browse and manage tenant staff across the platform",
+      "title": "Store admins",
+      "subtitle": "View and manage store admins across the platform",
       "actions": "Administrator actions",
       "actionsFor": "Actions for {{name}}",
       "columns": {
@@ -1059,13 +1059,13 @@
         "identity": "Administrator",
         "email": "Email",
         "role": "Role",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "active": "Active",
         "blocked": "Blocked",
         "createdAt": "Created",
         "updatedAt": "Updated"
       },
-      "loading": "Loading tenant administrators",
+      "loading": "Loading store admins",
       "sort": {
         "field": "Sort by",
         "direction": "Direction",
@@ -1077,8 +1077,8 @@
         "desc": "Newest first"
       },
       "empty": {
-        "title": "No tenant administrators yet",
-        "description": "Create the first administrator to give a tenant access"
+        "title": "No store admins yet",
+        "description": "Add an admin to give a store access to its dashboard"
       },
       "filteredEmpty": {
         "title": "No matching administrators",
@@ -1086,12 +1086,12 @@
         "action": "Clear filters"
       },
       "error": {
-        "title": "Unable to load tenant administrators"
+        "title": "Unable to load store admins"
       }
     },
     "detail": {
-      "title": "Tenant administrator details",
-      "loading": "Loading tenant administrator",
+      "title": "Store admin details",
+      "loading": "Loading store admin",
       "emptyValue": "Not recorded",
       "personalInfo": "Personal information",
       "access": "Access",
@@ -1099,14 +1099,14 @@
       "audit": "Audit",
       "signIn": "Sign-in history",
       "error": {
-        "title": "Unable to load tenant administrator"
+        "title": "Unable to load store admin"
       },
       "notFound": {
-        "title": "Tenant administrator not found",
+        "title": "Store admin not found",
         "description": "This administrator no longer exists or the address is incorrect"
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "name": "Name",
         "email": "Email",
         "phone": "Phone",
@@ -1134,18 +1134,18 @@
       }
     },
     "form": {
-      "createTitle": "Create tenant administrator",
-      "editTitle": "Edit tenant administrator",
-      "subtitle": "Assign the administrator to a tenant and one of that tenant's roles",
-      "loading": "Loading tenant administrator form",
+      "createTitle": "Add a store admin",
+      "editTitle": "Edit store admin",
+      "subtitle": "Choose the admin’s store and a role in that store",
+      "loading": "Loading store admin form",
       "submitting": "Saving",
-      "created": "Tenant administrator created",
-      "updated": "Tenant administrator updated",
+      "created": "Store admin added",
+      "updated": "Store admin updated",
       "error": {
-        "title": "Unable to load tenant administrator form"
+        "title": "Unable to load store admin form"
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "role": "Role",
         "name": "Name",
         "email": "Email",
@@ -1163,11 +1163,11 @@
         "addressPhone": "Address phone",
         "postalCode": "Postal code"
       },
-      "roleNeedsTenant": "Choose a tenant before choosing a role",
-      "rolesLoading": "Loading tenant roles",
-      "noRoles": "This tenant has no roles. Create a role first.",
-      "createRoleFirst": "Create tenant role",
-      "roleUnavailable": "Roles could not be loaded. Viewing tenant roles is required to choose a role.",
+      "roleNeedsTenant": "Choose a store before choosing a role",
+      "rolesLoading": "Loading store roles",
+      "noRoles": "This store has no roles. Create a role first.",
+      "createRoleFirst": "Create store role",
+      "roleUnavailable": "Could not load roles. You need permission to view the store’s roles before you can choose one.",
       "passwordOptional": "Leave blank to keep the current password",
       "avatarHint": "JPG, PNG or SVG, up to 15 MB",
       "avatarInvalidType": "Choose a JPG, PNG or SVG image",
@@ -1186,27 +1186,27 @@
       "notBlocked": "Not blocked",
       "verified": "Verified",
       "unverified": "Unverified",
-      "owner": "Tenant owner",
+      "owner": "Store owner",
       "selfDeleted": "Self-deleted"
     },
     "lifecycle": {
       "activateTitle": "Activate administrator?",
       "activatePrompt": "Activate {{name}}? They will be able to sign in again",
-      "activateSuccess": "Tenant administrator activated",
+      "activateSuccess": "Store admin activated",
       "deactivateTitle": "Deactivate administrator?",
       "deactivatePrompt": "Deactivate {{name}}? They will no longer be able to sign in",
-      "deactivateSuccess": "Tenant administrator deactivated",
+      "deactivateSuccess": "Store admin deactivated",
       "restoreTitle": "Restore administrator account?",
       "restorePrompt": "Restore {{name}}'s self-deleted account?",
-      "restoreSuccess": "Tenant administrator account restored"
+      "restoreSuccess": "Store admin account restored"
     },
     "tab": {
       "title": "Admins",
-      "loading": "Loading tenant administrators",
+      "loading": "Loading store admins",
       "emptyTitle": "No administrators yet",
-      "emptyDescription": "Add the first administrator for this tenant",
+      "emptyDescription": "Add the first administrator for this store",
       "add": "Add administrator",
-      "error": "Unable to load tenant administrators"
+      "error": "Unable to load store admins"
     },
     "states": {
       "permissionDenied": "You do not have permission for this action"
@@ -1242,7 +1242,7 @@
         "createdBy": "Created by",
         "latitude": "Latitude",
         "longitude": "Longitude",
-        "owningTenant": "Owning tenant",
+        "owningTenant": "Owning store",
         "slug": "Slug",
         "updatedBy": "Updated by",
         "addressType": "Address type",
@@ -1256,13 +1256,13 @@
         "description": "This branch no longer exists or the address is incorrect",
         "title": "Branch not found"
       },
-      "owningTenant": "Owning tenant",
+      "owningTenant": "Owning store",
       "title": "Branch details",
       "noAddress": "No address recorded for this branch"
     },
     "filters": {
       "searchHint": "Also matches phone, email and address",
-      "tenant": "Owning tenant",
+      "tenant": "Owning store",
       "searchTooltip": "Search also matches phone, email and address even though phone and email are not shown as columns"
     },
     "form": {
@@ -1278,7 +1278,7 @@
         "latitude": "Latitude",
         "longitude": "Longitude",
         "name": "Name",
-        "owningTenant": "Owning tenant",
+        "owningTenant": "Owning store",
         "phone": "Phone",
         "addressType": "Address type",
         "addressPhone": "Address phone",
@@ -1316,7 +1316,7 @@
       "columns": {
         "address": "Address",
         "identity": "Branch",
-        "owningTenant": "Owning tenant"
+        "owningTenant": "Owning store"
       },
       "empty": {
         "description": "Create the first branch to start locating storefronts",
@@ -1385,7 +1385,7 @@
       "ascending": "Ascending",
       "descending": "Descending"
     },
-    "tenant": "Tenant",
+    "tenant": "Store",
     "status": "Status",
     "searchHelp": "Search help"
   },
@@ -1478,12 +1478,12 @@
     }
   },
   "validation": {
-    "moneyFormat": "Amount with up to two decimal places, e.g. 25.00.",
-    "moneySignedFormat": "Signed amount with up to two decimal places — negative debits the vendor, e.g. -25.00",
+    "moneyFormat": "Enter an amount with up to two decimal places, for example 25.00.",
+    "moneySignedFormat": "Enter an amount with up to two decimal places. A negative amount, such as -25.00, debits the vendor.",
     "moneyZero": "Enter a non-zero amount",
     "beforeToday": "Enter a date before today",
     "e164": "Use + followed by 10 to 15 digits",
-    "email": "Enter a valid email",
+    "email": "Enter a valid email address",
     "invalid": "Invalid value",
     "maxLength": "Use no more than the allowed number of characters",
     "minLength": "Use at least 6 characters",
@@ -1493,7 +1493,7 @@
     "min": "Value is below the allowed minimum",
     "max": "Value is above the allowed maximum",
     "latLngRange": "Coordinates are outside the valid range",
-    "timezone": "Enter a valid iana timezone"
+    "timezone": "Enter a valid IANA time zone"
   },
   "loading": {
     "skeleton": "Loading"
@@ -1688,7 +1688,7 @@
       "name": "Name",
       "rate": "Rate",
       "status": "Status",
-      "tenant": "Tenant"
+      "tenant": "Store"
     },
     "delete": {
       "prompt": "{{code}} will be permanently deleted if the platform allows it",
@@ -1716,7 +1716,7 @@
       "country": "Country",
       "searchHint": "Names and tax codes",
       "status": "Status",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "searchTooltip": "Search matches the translated name and tax code"
     },
     "form": {
@@ -1732,7 +1732,7 @@
         "isActive": "Active",
         "name": "Name",
         "rate": "Rate",
-        "tenant": "Tenant"
+        "tenant": "Store"
       },
       "hints": {
         "code": "The backend currently validates this code globally across the platform",
@@ -2107,7 +2107,7 @@
     "columns": {
       "question": "Question",
       "category": "Category",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "order": "Order",
       "status": "Status",
       "createdAt": "Created",
@@ -2115,7 +2115,7 @@
     },
     "filters": {
       "searchHint": "Questions, answers and categories",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "category": "Category",
       "status": "Status",
       "searchTooltip": "Searches questions, answers, and category names"
@@ -2152,7 +2152,7 @@
         "title": "Could not load this FAQ"
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "category": "Category",
         "question": "Question",
         "answer": "Answer",
@@ -2200,24 +2200,24 @@
     },
     "reorder": {
       "title": "Reorder FAQs",
-      "description": "Drag FAQs into the order this tenant should see. Save sends the full ordered list to the backend.",
+      "description": "Drag FAQs into the order this store should see. Save sends the full ordered list to the backend.",
       "save": "Save order",
       "saving": "Saving order",
       "success": "FAQ order updated",
       "loading": "Loading FAQs for reorder",
       "handle": "Drag to reorder",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "tenantPlaceholder": "Search",
       "category": "Category (optional)",
       "categoryPlaceholder": "All categories",
       "categoryScope": "These FAQs are reordered among the positions they already hold. FAQs in other categories keep their place.",
       "chooseTenant": {
-        "title": "Choose a tenant",
-        "description": "FAQ order is stored per tenant. Pick one to load its FAQs."
+        "title": "Choose a store",
+        "description": "FAQ order is stored per store. Pick one to load its FAQs."
       },
       "empty": {
         "title": "Nothing to reorder",
-        "description": "This tenant has no FAQs yet"
+        "description": "This store has no FAQs yet"
       },
       "error": {
         "title": "Could not load the reorder list"
@@ -2245,7 +2245,7 @@
     "columns": {
       "name": "Name",
       "slug": "Slug",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "faqCount": "FAQs",
       "order": "Order",
       "status": "Status",
@@ -2254,7 +2254,7 @@
     },
     "filters": {
       "searchHint": "Matches names and slugs",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "status": "Status",
       "searchTooltip": "Searches names and generated slugs in both languages"
     },
@@ -2263,7 +2263,7 @@
       "loading": "Loading FAQ categories",
       "empty": {
         "title": "No FAQ categories yet",
-        "description": "Create the first category to group tenant FAQs"
+        "description": "Create the first category to group store FAQs"
       },
       "filteredEmpty": {
         "title": "No matching FAQ categories",
@@ -2290,7 +2290,7 @@
         "title": "Could not load this FAQ category"
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "name": "Name",
         "slug": "Slug",
         "sortOrder": "Sort order",
@@ -2359,7 +2359,7 @@
       "restoreSuccess": "Account restored"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "blocked": "Blocked state",
       "verified": "Verification state"
     },
@@ -2376,7 +2376,7 @@
         "identity": "User",
         "email": "Email",
         "phone": "Phone",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "active": "Active",
         "blocked": "Blocked",
         "createdAt": "Created"
@@ -2410,7 +2410,7 @@
       "loading": "Loading user",
       "emptyValue": "Not recorded",
       "account": "Account",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "signIn": "Sign-in activity",
       "timeline": "Timeline",
       "error": {
@@ -2427,8 +2427,8 @@
         "phone": "Phone",
         "preferableLanguage": "Preferred language",
         "registeredFrom": "Registered from",
-        "tenant": "Tenant",
-        "tenantEmail": "Tenant email",
+        "tenant": "Store",
+        "tenantEmail": "Store email",
         "lastLoginAt": "Last sign-in",
         "lastFailedLoginAt": "Last failed sign-in",
         "loginAttempts": "Failed sign-in attempts",
@@ -2465,7 +2465,7 @@
         "title": "Unable to load user form"
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "name": "Name",
         "email": "Email",
         "phone": "Phone",
@@ -2500,7 +2500,7 @@
       "view": "View"
     },
     "delete": {
-      "prompt": "This deletion is irreversible, and no safeguard applies to this vendor's administrators or tenant approvals. Type the vendor's name to confirm.",
+      "prompt": "This deletion is irreversible, and no safeguard applies to this vendor's administrators or store approvals. Type the vendor's name to confirm.",
       "success": "Vendor deleted",
       "title": "Delete vendor?"
     },
@@ -2612,7 +2612,7 @@
       "overview": "Overview"
     },
     "tenantVendors": {
-      "title": "Tenant marketplaces",
+      "title": "Store partnerships",
       "commission": "Commission",
       "approvedAt": "Approved",
       "firstApprovedAt": "First approved",
@@ -2621,8 +2621,8 @@
       "openWorkflow": "Open workflow",
       "readOnlyHint": "Approvals are managed from the tenant-vendors screen",
       "empty": {
-        "title": "Not approved onto any tenant",
-        "description": "This vendor has no tenant approvals yet"
+        "title": "Not approved onto any store",
+        "description": "This vendor has no store approvals yet"
       },
       "status": {
         "PENDING": "Pending",
@@ -2873,7 +2873,7 @@
     },
     "filters": {
       "verified": "Verification",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "provider": "Provider"
     },
     "status": {
@@ -2887,7 +2887,7 @@
       "actionsFor": "Actions for payout account #{{id}}",
       "columns": {
         "id": "ID",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "provider": "Provider",
         "reference": "Reference",
         "verified": "Verified",
@@ -2934,7 +2934,7 @@
       "referenceHint": "Stored encrypted, and shown masked everywhere except this form"
     },
     "fields": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "provider": "Provider",
       "reference": "Account reference",
       "verified": "Verified"
@@ -2966,7 +2966,7 @@
         "id": "ID",
         "type": "Type",
         "address": "Address",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "phone": "Phone",
         "createdAt": "Created"
       },
@@ -3015,13 +3015,13 @@
     }
   },
   "tenantVendors": {
-    "title": "Tenant vendors",
+    "title": "Store vendors",
     "tab": {
-      "title": "Tenant vendors"
+      "title": "Store vendors"
     },
     "actions": {
       "approve": "Approve",
-      "backToList": "Back to tenant vendors",
+      "backToList": "Back to store vendors",
       "cancel": "Cancel",
       "create": "Onboard vendor",
       "pending": "Reset to pending",
@@ -3038,17 +3038,17 @@
     },
     "filters": {
       "status": "Status",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor"
     },
     "list": {
-      "title": "Tenant vendors",
+      "title": "Store vendors",
       "selectedTenant": "Vendors for {{tenant}}",
       "actions": "Association actions",
       "actionsFor": "Actions for association #{{id}}",
       "columns": {
         "id": "ID",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "vendor": "Vendor",
         "status": "Status",
         "commission": "Commission",
@@ -3064,26 +3064,26 @@
         "asc": "Oldest first",
         "desc": "Newest first"
       },
-      "loading": "Loading tenant vendors",
+      "loading": "Loading store vendors",
       "empty": {
         "title": "No vendor onboarding yet",
-        "description": "Onboard a vendor onto a tenant marketplace to begin approval"
+        "description": "Onboard a vendor onto a store marketplace to begin approval"
       },
       "filteredEmpty": {
-        "title": "No matching tenant vendors",
+        "title": "No matching store vendors",
         "description": "No association matches the current filters",
         "action": "Clear filters"
       },
       "error": {
-        "title": "Unable to load tenant vendors"
+        "title": "Unable to load store vendors"
       }
     },
     "form": {
-      "createTitle": "Onboard vendor onto tenant",
+      "createTitle": "Onboard vendor onto store",
       "submitting": "Saving",
       "created": "Vendor onboarding created",
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "vendor": "Vendor",
         "commission": "Commission percentage",
         "notes": "Notes"
@@ -3093,10 +3093,10 @@
       }
     },
     "detail": {
-      "title": "Tenant vendor details",
+      "title": "Store vendor details",
       "titleFor": "{{vendor}} on {{tenant}}",
       "subtitle": "Association #{{id}}",
-      "loading": "Loading tenant vendor",
+      "loading": "Loading store vendor",
       "emptyValue": "Not recorded",
       "cards": {
         "association": "Association",
@@ -3104,7 +3104,7 @@
         "notes": "Notes"
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "vendor": "Vendor",
         "status": "Status",
         "commission": "Commission",
@@ -3115,10 +3115,10 @@
         "notes": "Notes"
       },
       "error": {
-        "title": "Unable to load tenant vendor"
+        "title": "Unable to load store vendor"
       },
       "notFound": {
-        "title": "Tenant vendor not found",
+        "title": "Store vendor not found",
         "description": "This association no longer exists or the address is incorrect"
       },
       "on": "on",
@@ -3328,17 +3328,17 @@
     },
     "editor": {
       "placeholder": "Write and format terms, policy, or rich content",
-      "placeholderAr": "اكتب ونسّق المحتوى العربي"
+      "placeholderAr": "Write and format the Arabic content"
     }
   },
   "configs": {
     "title": "Platform configs",
     "subtitle": "Edit global values published by the core API",
     "descriptions": {
-      "general": "Set the platform name, slogan, and summary published by the core API. Each tenant manages its own storefront branding.",
+      "general": "Set the platform name, slogan, and summary published by the core API. Each store manages its own storefront branding.",
       "mobile_app": "Publish store links, current versions, and minimum versions through the customer mobile API. Version enforcement depends on the app.",
       "restrictions": "Review customer sign-in and notification settings. Each control takes effect through the feature that reads it.",
-      "terms_privacy": "Edit English and Arabic policies for tenant and customer API consumers. Storefront legal pages are managed in the tenant CMS."
+      "terms_privacy": "Edit English and Arabic policies for store and customer API consumers. Storefront legal pages are managed in the store CMS."
     },
     "hints": {
       "auth_user_otp_resend_cooldown_seconds": "Minimum time between codes. A valid code also prevents another from being issued.",
@@ -3359,7 +3359,7 @@
       "client_mobile": "Client mobile app",
       "credentials": "Credentials",
       "restrictions": "Restrictions",
-      "terms": "Tenant terms",
+      "terms": "Store terms",
       "client_terms": "Client terms",
       "terms_privacy": "Terms & privacy"
     },
@@ -3589,13 +3589,13 @@
     }
   },
   "tenantSettings": {
-    "title": "Tenant settings",
-    "subtitle": "Tenant #{{tenantId}} configuration",
+    "title": "Store settings",
+    "subtitle": "Store #{{tenantId}} configuration",
     "emptyValue": "Not set",
     "actions": {
       "open": "Settings",
       "save": "Save settings",
-      "backToTenant": "Back to tenant"
+      "backToTenant": "Back to store"
     },
     "fields": {
       "currency": "Currency",
@@ -3611,15 +3611,15 @@
       "currency": "Choose currency"
     },
     "form": {
-      "loading": "Loading tenant settings",
+      "loading": "Loading store settings",
       "saving": "Saving",
-      "saved": "Tenant settings updated",
+      "saved": "Store settings updated",
       "readOnly": "You can view these settings, but you do not have permission to change them",
       "validationSummary": "Check the highlighted settings and try again"
     },
     "export": {
       "title": "Export snapshot",
-      "ready": "Tenant settings snapshot is ready",
+      "ready": "Store settings snapshot is ready",
       "copied": "Snapshot copied",
       "exporting": "Generating",
       "actions": {
@@ -3627,29 +3627,29 @@
         "copy": "Copy JSON",
         "download": "Download JSON"
       },
-      "snapshotLabel": "Tenant settings export snapshot"
+      "snapshotLabel": "Store settings export snapshot"
     },
     "import": {
       "title": "Import or clone",
-      "success": "Tenant settings imported",
+      "success": "Store settings imported",
       "validationSummary": "Check the import payload and try again",
       "modes": {
-        "clone": "Clone another tenant",
+        "clone": "Clone another store",
         "snapshot": "Paste JSON snapshot"
       },
       "fields": {
-        "sourceTenant": "Source tenant",
+        "sourceTenant": "Source store",
         "snapshot": "Snapshot JSON"
       },
       "placeholders": {
-        "sourceTenant": "Choose source tenant"
+        "sourceTenant": "Choose source store"
       },
       "actions": {
         "import": "Import settings"
       },
       "confirm": {
-        "title": "Import tenant settings?",
-        "body": "This overwrites the current tenant settings with the selected source"
+        "title": "Import store settings?",
+        "body": "This overwrites the current store settings with the selected source"
       },
       "errors": {
         "invalidJson": "Snapshot JSON is invalid",
@@ -3661,18 +3661,18 @@
       "route": "Configuration editor"
     },
     "notFound": {
-      "title": "Tenant settings not found",
-      "description": "This tenant does not have a settings row yet"
+      "title": "Store settings not found",
+      "description": "This store does not have a settings row yet"
     },
     "error": {
-      "title": "Unable to load tenant settings"
+      "title": "Unable to load store settings"
     }
   },
   "platformSettings": {
     "title": "Platform settings",
-    "subtitle": "Manage platform policies and the starting values copied to new tenants",
+    "subtitle": "Manage platform policies and the starting values copied to new stores",
     "sections": {
-      "tenant_defaults": "Tenant defaults",
+      "tenant_defaults": "Default store settings",
       "payments": "Payments",
       "limits": "Limits",
       "general": "General"
@@ -3685,7 +3685,7 @@
       "default_vendor_product_auto_publish": "Default vendor product auto-publish",
       "payment_providers_enabled": "Enabled payment providers",
       "payment_provider_shared_secret": "Payment provider shared secret",
-      "max_vendors_per_tenant": "Max vendors per tenant",
+      "max_vendors_per_tenant": "Max vendors per store",
       "max_products_per_vendor": "Max products per vendor",
       "default_commission_percentage": "Default marketplace commission (%)"
     },
@@ -3699,31 +3699,31 @@
     },
     "descriptions": {
       "limits": "Review marketplace caps and the fallback commission rate",
-      "payments": "Choose which tenant gateways customers can use for new payments. Existing payments continue with their original gateway.",
-      "tenant_defaults": "These values are copied when tenant settings are first created. Existing tenant settings keep their own values."
+      "payments": "Choose which store gateways customers can use for new payments. Existing payments continue with their original gateway.",
+      "tenant_defaults": "These values are copied when store settings are first created. Existing store settings keep their own values."
     },
     "hints": {
-      "default_currency_id": "Optional. Saves a currency ID for new tenants. Checkout currently uses the cart currency configuration.",
-      "default_allow_guest_checkout": "Stored for new tenants. Checkout still requires a signed-in customer.",
-      "default_vendor_marketplace_enabled": "Stored for new tenants. This switch does not currently gate marketplace access.",
+      "default_currency_id": "Optional. Saves a currency ID for new stores. Checkout currently uses the cart currency configuration.",
+      "default_allow_guest_checkout": "Stored for new stores. Checkout still requires a signed-in customer.",
+      "default_vendor_marketplace_enabled": "Stored for new stores. This switch does not currently gate marketplace access.",
       "default_return_window_days": "Days after delivery during which a return can be requested",
-      "default_vendor_product_auto_publish": "Stored for new tenants. Vendor product publication does not currently read this switch.",
-      "payment_providers_enabled": "Enter cod, bank_transfer, or paymob, separated by commas. Leave blank to allow every active tenant gateway.",
-      "payment_provider_shared_secret": "Legacy setting, stored encrypted and masked. Webhooks use the tenant gateway secret.",
-      "max_vendors_per_tenant": "Counts approved vendor links in each tenant. 0 means unlimited.",
-      "max_products_per_vendor": "Counts active products for each vendor within a tenant. 0 means unlimited.",
+      "default_vendor_product_auto_publish": "Stored for new stores. Vendor product publication does not currently read this switch.",
+      "payment_providers_enabled": "Enter cod, bank_transfer, or paymob, separated by commas. Leave blank to allow every active store gateway.",
+      "payment_provider_shared_secret": "Legacy setting, stored encrypted and masked. Webhooks use the store gateway secret.",
+      "max_vendors_per_tenant": "Counts approved vendor links in each store. 0 means unlimited.",
+      "max_products_per_vendor": "Counts active products for each vendor within a store. 0 means unlimited.",
       "default_commission_percentage": "0–100%. Applies when no higher-priority commission rate is resolved."
     }
   },
   "featureFlags": {
     "title": "Feature flags",
-    "subtitle": "Roll out features platform-wide or per tenant",
+    "subtitle": "Roll out features platform-wide or per store",
     "loading": "Loading feature flags",
     "updated": "Feature flag updated",
-    "tenant": "Tenant #{{id}}",
+    "tenant": "Store #{{id}}",
     "scope": {
       "platform": "Platform",
-      "tenant": "Tenant"
+      "tenant": "Store"
     },
     "empty": {
       "title": "No feature flags set",
@@ -3736,7 +3736,7 @@
       "total": "Total flags",
       "enabled": "Enabled",
       "platform": "Platform scope",
-      "tenant": "Tenant scope",
+      "tenant": "Store scope",
       "summary": "Feature flag summary"
     },
     "keys": {
@@ -3766,7 +3766,7 @@
       "name": "Name",
       "slug": "Slug",
       "parent": "Parent",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "order": "Order",
       "status": "Status",
       "createdAt": "Created",
@@ -3774,7 +3774,7 @@
     },
     "filters": {
       "searchHint": "Names, slugs and parent names",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "parent": "Parent",
       "status": "Status",
       "searchTooltip": "Searches names, slugs, and parent names"
@@ -3788,7 +3788,7 @@
       },
       "empty": {
         "title": "No categories yet",
-        "description": "Create the first category to start organizing this tenant's catalog"
+        "description": "Create the first category to start organizing this store's catalog"
       },
       "filteredEmpty": {
         "title": "No matching categories",
@@ -3814,19 +3814,19 @@
         "metaTitle": "Meta title",
         "metaDescription": "Meta description",
         "description": "Description",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "parent": "Parent category",
         "sortOrder": "Sort order",
         "isActive": "Active"
       },
       "placeholders": {
-        "tenant": "Select a tenant",
+        "tenant": "Select a store",
         "parent": "No parent (root)"
       },
       "hints": {
-        "slug": "The slug is required per locale and unique within the tenant. It is derived from the name until you edit it.",
-        "tenantLocked": "The owning tenant cannot change after creation",
-        "parent": "Must belong to the same tenant; the edited category and its descendants are excluded",
+        "slug": "The slug is required per locale and unique within the store. It is derived from the name until you edit it.",
+        "tenantLocked": "The owning store cannot change after creation",
+        "parent": "Must belong to the same store; the edited category and its descendants are excluded",
         "image": "JPG, PNG, GIF, bmp or WebP up to 5 MB. SVG is rejected by the server.",
         "icon": "Same rules as the image",
         "sortOrder": "Siblings are ordered by this value (1 by default)"
@@ -3870,19 +3870,19 @@
     "tree": {
       "title": "Category tree",
       "breadcrumb": "Tree",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "loading": "Loading tree",
       "expand": "Expand {{name}}",
       "collapse": "Collapse {{name}}",
       "expandAll": "Expand all",
       "collapseAll": "Collapse all",
       "gate": {
-        "title": "Choose a tenant",
-        "description": "The category tree is scoped to one tenant. Select a tenant to load its hierarchy."
+        "title": "Choose a store",
+        "description": "The category tree is scoped to one store. Select a store to load its hierarchy."
       },
       "empty": {
         "title": "No categories",
-        "description": "This tenant has no categories yet"
+        "description": "This store has no categories yet"
       },
       "error": {
         "title": "Could not load the tree"
@@ -3918,7 +3918,7 @@
     "columns": {
       "name": "Name",
       "slug": "Slug",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "website": "Website",
       "order": "Order",
       "status": "Status",
@@ -3927,11 +3927,11 @@
     },
     "filters": {
       "searchHint": "Names, slugs and websites",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "status": "Status",
       "website": "Website",
       "websitePlaceholder": "Domain or URL fragment",
-      "searchTooltip": "Searches names, slugs, websites, and tenant names"
+      "searchTooltip": "Searches names, slugs, websites, and store names"
     },
     "list": {
       "title": "Brands",
@@ -3942,7 +3942,7 @@
       },
       "empty": {
         "title": "No brands yet",
-        "description": "Create the first brand to start labeling this tenant's products"
+        "description": "Create the first brand to start labeling this store's products"
       },
       "filteredEmpty": {
         "title": "No matching brands",
@@ -3967,18 +3967,18 @@
         "description": "Description",
         "slugEn": "Slug (English)",
         "slugAr": "Slug (Arabic)",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "website": "Website",
         "sortOrder": "Sort order",
         "isActive": "Active"
       },
       "placeholders": {
-        "tenant": "Select a tenant"
+        "tenant": "Select a store"
       },
       "hints": {
         "image": "JPG, PNG, GIF, bmp or WebP up to 5 MB. SVG is rejected by the server.",
         "slugFixed": "Slugs are generated at creation and never change — even after renaming",
-        "tenantLocked": "The owning tenant cannot change after creation",
+        "tenantLocked": "The owning store cannot change after creation",
         "website": "Must include the scheme, e.g. https://example.com. optional.",
         "sortOrder": "Display order among brands (1 by default)"
       },
@@ -4032,7 +4032,7 @@
     },
     "type": {
       "simple": "Simple",
-      "variable": "Variable"
+      "variable": "With options"
     },
     "weightUnit": {
       "g": "Grams",
@@ -4055,7 +4055,7 @@
     "columns": {
       "name": "Name",
       "sku": "SKU",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "brand": "Brand",
       "type": "Type",
       "status": "Status",
@@ -4065,25 +4065,25 @@
     },
     "filters": {
       "searchHint": "Names, SKUs and slugs",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "brand": "Brand",
       "category": "Category",
       "status": "Status",
       "type": "Type",
       "featured": "Featured",
-      "searchTooltip": "Searches names, SKUs, slugs, and tenant names"
+      "searchTooltip": "Searches names, SKUs, slugs, and store names"
     },
     "list": {
       "title": "Products",
       "loading": "Loading products",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "actionsFor": "Actions for {{name}}",
       "error": {
         "title": "Could not load products"
       },
       "empty": {
         "title": "No products yet",
-        "description": "No product exists on any tenant yet"
+        "description": "No product exists on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching products",
@@ -4096,7 +4096,7 @@
       "createTitle": "Create product",
       "editTitle": "Edit product",
       "loading": "Loading product",
-      "created": "Product created. A default variant with price 0 was added — set a price on the tenant surface before it becomes visible.",
+      "created": "Product created with a default option priced at 0. Set a price in the store dashboard before the product can appear in the storefront.",
       "updated": "Product updated",
       "submitting": "Saving",
       "locales": {
@@ -4107,7 +4107,7 @@
         "name": "Name",
         "localeSlug": "Slug (per locale)",
         "description": "Description",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "sku": "SKU",
         "slug": "URL slug",
         "type": "Type",
@@ -4117,12 +4117,12 @@
         "image": "Upload image"
       },
       "placeholders": {
-        "tenant": "Select a tenant",
+        "tenant": "Select a store",
         "categories": "Search"
       },
       "hints": {
-        "tenantLocked": "Locked to the tenant the product was created under",
-        "sku": "Must be unique within the tenant",
+        "tenantLocked": "Locked to the store the product was created under",
+        "sku": "Must be unique within the store",
         "slug": "Auto-suffixed on collision",
         "status": "Some transitions affect storefront visibility",
         "categories": "The first category becomes the primary",
@@ -4133,7 +4133,7 @@
         "title": "Could not load product"
       },
       "errors": {
-        "saveHint": "Save failed. Check that the name is filled for both locales and the SKU is not already used by this tenant, then retry.",
+        "saveHint": "Save failed. Check that the name is filled for both locales and the SKU is not already used by this store, then retry.",
         "imageInvalid": "That file is not a supported image or exceeds 5 MB",
         "tooManyImages": "You can attach up to 10 images per save"
       },
@@ -4172,8 +4172,8 @@
       },
       "gallery": "Gallery",
       "primaryImage": "Primary",
-      "variants": "Variants",
-      "noVariants": "No variants for this product"
+      "variants": "Product options",
+      "noVariants": "This product has no options"
     },
     "delete": {
       "title": "Remove product?",
@@ -4222,7 +4222,7 @@
     "columns": {
       "title": "Title",
       "placement": "Placement",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "link": "Link",
       "period": "Period",
       "order": "Order",
@@ -4232,7 +4232,7 @@
     },
     "filters": {
       "searchHint": "Titles and links",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "placement": "Placement",
       "status": "Status",
       "searchTooltip": "Searches banner titles and links"
@@ -4246,7 +4246,7 @@
       },
       "empty": {
         "title": "No banners yet",
-        "description": "No banner exists on any tenant yet"
+        "description": "No banner exists on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching banners",
@@ -4274,7 +4274,7 @@
         "title": "Title",
         "subtitle": "Subtitle",
         "description": "Description",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "placement": "Placement",
         "link": "Link URL",
         "linkTarget": "Opens in",
@@ -4286,12 +4286,12 @@
         "endsAtTime": "Ends at"
       },
       "placeholders": {
-        "tenant": "Select a tenant"
+        "tenant": "Select a store"
       },
       "hints": {
         "image": "Desktop banner image (JPG, PNG, GIF, bmp, WebP up to 5 MB)",
         "mobileImage": "Mobile banner image — same rules",
-        "tenantLocked": "The owning tenant cannot change after creation",
+        "tenantLocked": "The owning store cannot change after creation",
         "link": "Optional. Must include the scheme, e.g. https://example.com/promo.",
         "period": "Optional scheduling. Leave both empty for an always-on banner; end must not precede start."
       },
@@ -4365,7 +4365,7 @@
     },
     "columns": {
       "name": "Name",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "period": "Period",
       "products": "Products",
       "status": "Status",
@@ -4374,9 +4374,9 @@
     },
     "filters": {
       "searchHint": "Matches flash-sale names",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "status": "Status",
-      "searchTooltip": "Searches flash-sale names"
+      "searchTooltip": "Search by offer name"
     },
     "list": {
       "title": "Flash sales",
@@ -4387,7 +4387,7 @@
       },
       "empty": {
         "title": "No flash sales",
-        "description": "No flash sale exists on any tenant yet. Tenants create and run flash sales; the platform moderates them."
+        "description": "Stores create their own flash sales. The platform reviews them. No store has created a flash sale yet."
       },
       "filteredEmpty": {
         "title": "No matching flash sales",
@@ -4405,7 +4405,7 @@
         "ar": "Arabic"
       },
       "translations": {
-        "title": "Localized flash-sale content",
+        "title": "Offer content by language",
         "description": "Review and update the customer-facing name and description in every supported language"
       },
       "fields": {
@@ -4417,7 +4417,7 @@
       "hints": {
         "period": "The sale must end after it starts",
         "image": "JPG, PNG or WebP up to 5 MB",
-        "moderationOnly": "Products, prices and lifecycle are managed by the tenant — this form only adjusts the schedule, copy and image"
+        "moderationOnly": "Products, prices and lifecycle are managed by the store — this form only adjusts the schedule, copy and image"
       },
       "errors": {
         "period": "End date must be later than the start date"
@@ -4477,7 +4477,7 @@
     "columns": {
       "code": "Code",
       "name": "Name",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "type": "Type",
       "value": "Value",
       "usage": "Used / limit",
@@ -4501,7 +4501,7 @@
     },
     "filters": {
       "searchHint": "Coupon codes and names",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "type": "Type",
       "isActive": "Enabled",
       "active": "Live now",
@@ -4530,14 +4530,14 @@
     "list": {
       "title": "Coupons",
       "loading": "Loading coupons",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "actionsFor": "Actions for {{code}}",
       "error": {
         "title": "Could not load coupons"
       },
       "empty": {
         "title": "No coupons yet",
-        "description": "No coupon exists on any tenant yet"
+        "description": "No coupon exists on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching coupons",
@@ -4562,7 +4562,7 @@
       },
       "restrictions": {
         "title": "Product & category restrictions",
-        "description": "Optionally limit the coupon to specific products or categories of the owning tenant. Leave empty to apply to the whole store.",
+        "description": "Optionally limit the coupon to specific products or categories of the owning store. Leave empty to apply to the whole store.",
         "products": "Products",
         "categories": "Categories",
         "remove": "Remove {{name}}"
@@ -4574,7 +4574,7 @@
         "confirm": "Move coupon"
       },
       "fields": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "code": "Code",
         "type": "Type",
         "value": "Value",
@@ -4594,13 +4594,13 @@
         "currency": "Currency"
       },
       "placeholders": {
-        "tenant": "Select a tenant",
+        "tenant": "Select a store",
         "products": "Search",
         "categories": "Search",
         "currency": "Select currency"
       },
       "hints": {
-        "code": "Letters, numbers, hyphens and underscores; uppercased automatically. Unique per tenant.",
+        "code": "Letters, numbers, hyphens and underscores; uppercased automatically. Unique per store.",
         "valuePercentage": "Percentage between 0 and 100",
         "valueFixed": "Fixed discount amount",
         "usageLimitGlobal": "Total redemptions across all customers. Empty means unlimited.",
@@ -4742,14 +4742,14 @@
     },
     "actors": {
       "admin": "Platform admin",
-      "tenant_admin": "Tenant admin",
+      "tenant_admin": "Store admin",
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown actor"
     },
     "columns": {
       "orderNumber": "Order number",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor",
       "customer": "Customer",
       "status": "Status",
@@ -4769,7 +4769,7 @@
     },
     "filters": {
       "searchHint": "Orders and customer details",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "customer": "Customer",
       "vendor": "Vendor",
       "currency": "Currency",
@@ -4780,19 +4780,19 @@
       "dateRange": "Created date range",
       "rangePlaceholder": "From, to",
       "dateRangePlaceholder": "Yyyy-mm-dd, yyyy-mm-dd",
-      "searchTooltip": "Searches order numbers, coupon codes, customer name/email/phone and tenant name"
+      "searchTooltip": "Searches order numbers, coupon codes, customer name/email/phone and store name"
     },
     "list": {
       "title": "Orders",
       "loading": "Loading orders",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "viewOrder": "View order {{number}}",
       "error": {
         "title": "Could not load orders"
       },
       "empty": {
         "title": "No orders yet",
-        "description": "No order has been placed on any tenant yet"
+        "description": "No order has been placed on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching orders",
@@ -4810,7 +4810,7 @@
       "tender": "Payment tender",
       "tenderHint": "Gift card, wallet and external payment must add up to the payable total",
       "units": "Units",
-      "platformOwned": "Tenant / platform-owned",
+      "platformOwned": "Store / platform-owned",
       "paidAt": "Paid at",
       "refundedTotal": "Refunded total",
       "customerEmail": "Customer email",
@@ -4873,7 +4873,7 @@
     "children": "Child categories",
     "loading": "Loading related records",
     "empty": "No related records",
-    "variant": "Variant ID",
+    "variant": "Product option ID",
     "salePrice": "Sale price",
     "stockLimit": "Stock limit",
     "soldCount": "Sold",
@@ -4915,7 +4915,7 @@
     "invoiceLevelHint": "Charged against the checkout invoice, not a single order. The admin payment resource does not expose the invoice id, so it cannot be linked from here.",
     "columns": {
       "orderNumber": "Order number",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "provider": "Provider",
       "transaction": "Transaction reference",
       "amount": "Amount",
@@ -4930,7 +4930,7 @@
     },
     "filters": {
       "searchHint": "Providers and payment references",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "currency": "Currency",
       "status": "Status",
       "provider": "Provider",
@@ -4943,14 +4943,14 @@
     "list": {
       "title": "Payments",
       "loading": "Loading payments",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "viewPayment": "View payment for order {{order}}",
       "error": {
         "title": "Could not load payments"
       },
       "empty": {
         "title": "No payments yet",
-        "description": "No payment has been recorded on any tenant yet"
+        "description": "No payment has been recorded on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching payments",
@@ -4965,7 +4965,7 @@
       "amounts": "Amounts",
       "gateway": "Gateway & capture",
       "proof": "Payment proof",
-      "proofAttached": "Proof document attached (reviewed by the tenant)",
+      "proofAttached": "Proof document attached (reviewed by the store)",
       "notFound": {
         "title": "Payment not found",
         "description": "This payment does not exist, or it has been removed"
@@ -4984,8 +4984,8 @@
         "chargedHint": "Gross amount captured by the gateway",
         "netRetained": "Net retained",
         "netRetainedHint": "Charged minus refunded",
-        "refundCount": "Refunds",
-        "refundCountHint": "Refunds raised against this payment",
+        "refundCount": "Refund count",
+        "refundCountHint": "Refunds recorded for this payment",
         "refunded": "Refunded",
         "refundedHint": "Total returned to the customer"
       },
@@ -5043,7 +5043,7 @@
     },
     "columns": {
       "orderNumber": "Order number",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "amount": "Refund amount",
       "status": "Status",
       "destination": "Destination",
@@ -5059,24 +5059,24 @@
       "vendor": "Vendor"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "status": "Status"
     },
     "list": {
       "title": "Refunds",
       "loading": "Loading refunds",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "viewRefund": "View refund #{{id}}",
       "error": {
         "title": "Could not load refunds"
       },
       "empty": {
         "title": "No refunds yet",
-        "description": "No refund has been recorded on any tenant yet"
+        "description": "No store has recorded a refund yet"
       },
       "filteredEmpty": {
         "title": "No matching refunds",
-        "description": "No refund matches the current filters",
+        "description": "No refunds match the selected filters",
         "action": "Clear filters"
       }
     },
@@ -5124,7 +5124,7 @@
     },
     "actors": {
       "admin": "Platform admin",
-      "tenant_admin": "Tenant admin",
+      "tenant_admin": "Store admin",
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown actor"
@@ -5159,7 +5159,7 @@
     },
     "columns": {
       "returnNumber": "Return number",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "order": "Order",
       "customer": "Customer",
       "status": "Status",
@@ -5176,7 +5176,7 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "status": "Status",
       "refundMethod": "Refund method",
       "dateRange": "Date range",
@@ -5185,7 +5185,7 @@
     "list": {
       "title": "Returns",
       "loading": "Loading returns",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "viewReturn": "View return #{{id}}",
       "searchPlaceholder": "Search",
       "error": {
@@ -5193,7 +5193,7 @@
       },
       "empty": {
         "title": "No returns yet",
-        "description": "No return request has been recorded on any tenant yet"
+        "description": "No return request has been recorded on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching returns",
@@ -5252,7 +5252,7 @@
       "notes": {
         "customerNotes": "Customer's notes",
         "customerReason": "Customer's reason",
-        "tenantRejectionReason": "Tenant's rejection reason"
+        "tenantRejectionReason": "Store's rejection reason"
       },
       "orderSnapshot": {
         "grandTotal": "Order total",
@@ -5277,7 +5277,7 @@
       },
       "summaryFields": {
         "quantities": "Quantities (received / requested)",
-        "quantitiesHint": "Units only — this return records no monetary amount"
+        "quantitiesHint": "This return request records quantities only. It contains no refund amount."
       }
     },
     "actions": {
@@ -5285,7 +5285,7 @@
     },
     "actors": {
       "admin": "Platform admin",
-      "tenant_admin": "Tenant admin",
+      "tenant_admin": "Store admin",
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown actor"
@@ -5296,7 +5296,7 @@
     "emptyValue": "—",
     "status": {
       "pending": "Pending",
-      "picked": "Picked",
+      "picked": "Items picked",
       "packed": "Packed",
       "dispatched": "Dispatched",
       "inTransit": "In transit",
@@ -5313,7 +5313,7 @@
       "carrier": "Carrier",
       "trackingNumber": "Tracking number",
       "status": "Status",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "order": "Order",
       "vendor": "Vendor",
       "shippingMethod": "Shipping method",
@@ -5324,13 +5324,13 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "status": "Status"
     },
     "list": {
       "title": "Shipments",
       "loading": "Loading shipments",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "viewShipment": "View shipment #{{id}}",
       "searchPlaceholder": "Search",
       "error": {
@@ -5338,11 +5338,11 @@
       },
       "empty": {
         "title": "No shipments yet",
-        "description": "No shipment has been recorded on any tenant yet"
+        "description": "No stores have recorded a shipment yet"
       },
       "filteredEmpty": {
         "title": "No matching shipments",
-        "description": "No shipment matches the current filters",
+        "description": "No shipments match the selected filters",
         "action": "Clear filters"
       }
     },
@@ -5391,7 +5391,7 @@
       },
       "labels": {
         "document": "Label",
-        "empty": "No carrier label has been issued for this shipment",
+        "empty": "No shipping label has been issued for this shipment",
         "open": "Open label",
         "provider": "Provider"
       },
@@ -5513,18 +5513,18 @@
         "neverUsed": "Never used",
         "rateQuotes": "Rate quotes",
         "rateQuotesHint": "{{count}} still valid",
-        "tenants": "Tenants enabled",
+        "tenants": "Stores enabled",
         "tenantsHint": "{{count}} active"
       },
       "labels": {
         "createdAt": "Issued at",
         "empty": {
-          "description": "No tenant has issued a label through this provider",
+          "description": "No store has issued a label through this provider",
           "title": "No labels yet"
         },
         "hint": "The 10 most recent labels, newest first. This view is not paginated.",
         "shipment": "Shipment",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "title": "Recent labels",
         "trackingNumber": "Tracking number"
       },
@@ -5535,14 +5535,14 @@
         "amount": "Amount",
         "createdAt": "Quoted at",
         "empty": {
-          "description": "No tenant has requested a rate from this provider",
+          "description": "No store has requested a rate from this provider",
           "title": "No rate quotes yet"
         },
         "expiresAt": "Expires at",
         "hint": "The 10 most recent rate quotes, newest first. This view is not paginated.",
         "noExpiry": "No expiry",
         "shipment": "Shipment",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "title": "Recent rate quotes"
       },
       "rateQuotesRecorded": "Rate quotes recorded",
@@ -5551,14 +5551,14 @@
           "description": "No shipment has been labelled through this provider yet",
           "title": "No labelled shipments"
         },
-        "hint": "{{count}} shipment(s) reached through this provider's labels. Shipments moved without a label are not counted.",
+        "hint": "{{count}} shipment(s) with a label issued by this carrier. Shipments without a label are not counted.",
         "title": "Shipments labelled through this provider"
       },
       "tenantsActive": "Active activations",
-      "tenantsCredentialed": "Tenants with credentials",
-      "tenantsEnabled": "Tenants enabled",
+      "tenantsCredentialed": "Stores with credentials",
+      "tenantsEnabled": "Stores enabled",
       "usage": "Usage",
-      "vendorLabelPurchase": "Tenants allowing vendor label purchase",
+      "vendorLabelPurchase": "Stores allowing vendor label purchase",
       "webhookUrl": "Webhook endpoint",
       "webhookUrlNote": "Public post-only endpoint the carrier calls. Not a link.",
       "tabs": {
@@ -5609,14 +5609,14 @@
     },
     "tenants": {
       "empty": {
-        "description": "This carrier is in the registry but no tenant has activated it yet",
-        "title": "No tenant has enabled this provider"
+        "description": "This carrier is in the registry but no store has activated it yet",
+        "title": "No store has enabled this provider"
       },
       "enabledAt": "Enabled at",
-      "readOnlyHint": "Activation, credentials and the vendor purchase policy are managed on the tenant portal",
-      "tenantFallback": "Tenant #{{id}}",
-      "tenantId": "Tenant ID",
-      "title": "Tenant activations",
+      "readOnlyHint": "Manage activation, credentials and vendor purchase permissions in the store dashboard",
+      "tenantFallback": "Store #{{id}}",
+      "tenantId": "Store ID",
+      "title": "Stores using this carrier",
       "updatedAt": "Updated at"
     },
     "capabilities": {
@@ -5632,8 +5632,8 @@
       "inStock": "In stock"
     },
     "columns": {
-      "tenant": "Tenant",
-      "variant": "Variant",
+      "tenant": "Store",
+      "variant": "Product option",
       "location": "Location",
       "onHand": "On hand",
       "reserved": "Reserved",
@@ -5643,7 +5643,7 @@
       "createdAt": "Created"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "lowStock": "Stock level",
       "lowStockOnly": "Low stock only",
       "allStock": "All stock"
@@ -5651,13 +5651,13 @@
     "list": {
       "title": "Inventory balances",
       "loading": "Loading inventory balances",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "error": {
         "title": "Could not load inventory balances"
       },
       "empty": {
         "title": "No inventory balances yet",
-        "description": "No stock balance has been recorded on any tenant yet"
+        "description": "No stock balance has been recorded on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching balances",
@@ -5685,7 +5685,7 @@
     },
     "columns": {
       "invoiceNumber": "Invoice number",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "series": "Series",
       "customer": "Customer",
       "status": "Status",
@@ -5707,26 +5707,26 @@
       "status": "Status",
       "issuedAtRange": "Issued between",
       "issuedAtRangePlaceholder": "2026-01-01,2026-12-31",
-      "tenant": "Tenant"
+      "tenant": "Store"
     },
     "pdf": {
       "ready": "Ready",
       "pending": "Not rendered",
-      "hint": "A rendered PDF exists on the tenant’s storage. The platform-admin API exposes no download route for it.",
+      "hint": "A rendered PDF exists on the store’s storage. The platform-admin API exposes no download route for it.",
       "printToPdf": "Choose \"save as PDF\" in the print dialog to download the invoice"
     },
     "list": {
       "title": "Invoices",
       "loading": "Loading invoices",
-      "allTenants": "All tenants",
-      "noTenantFilter": "The invoices endpoint offers no tenant filter yet, so this list is always cross-tenant",
+      "allTenants": "All stores",
+      "noTenantFilter": "This list shows invoices from all stores. Filtering by store is unavailable.",
       "viewInvoice": "View invoice #{{id}}",
       "error": {
         "title": "Could not load invoices"
       },
       "empty": {
         "title": "No invoices yet",
-        "description": "No invoice has been issued on any tenant yet"
+        "description": "No invoice has been issued on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching invoices",
@@ -5740,7 +5740,7 @@
       "summary": "Invoice summary",
       "details": "References & dates",
       "customer": "Customer",
-      "readOnly": "Invoices are system-generated. This surface is read-only — issuing, cancelling and credit notes are tenant-guard operations.",
+      "readOnly": "Invoices are generated automatically. Use the store dashboard to issue or void invoices and create credit notes.",
       "tabs": {
         "items": "Lines",
         "orders": "Orders",
@@ -5772,7 +5772,7 @@
       "snapshots": {
         "billing": "Billing snapshot",
         "issuer": "Issuer snapshot",
-        "hint": "Frozen at issuance. Later changes to the tenant’s billing details never rewrite these.",
+        "hint": "Frozen at issuance. Later changes to the store’s billing details never rewrite these.",
         "empty": "No snapshot was recorded"
       },
       "notFound": {
@@ -5808,9 +5808,9 @@
       "heading": "Numbering integrity",
       "loading": "Loading numbering report",
       "description": "Compares each numbering sequence’s counter against the documents actually issued for that period. A gap means the counter and the issued documents disagree.",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "columns": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "series": "Series",
         "period": "Period",
         "lastNumber": "Counter",
@@ -5822,7 +5822,7 @@
         "gap": "Gap"
       },
       "filters": {
-        "tenant": "Tenant"
+        "tenant": "Store"
       },
       "summary": {
         "total": "{{count}} sequences",
@@ -5830,11 +5830,11 @@
       },
       "empty": {
         "title": "No numbering sequences",
-        "description": "No tenant has issued a numbered document yet"
+        "description": "No store has issued a numbered document yet"
       },
       "filteredEmpty": {
-        "title": "No sequences for this tenant",
-        "description": "This tenant has not issued a numbered document yet",
+        "title": "No sequences for this store",
+        "description": "This store has not issued a numbered document yet",
         "action": "Clear filter"
       },
       "error": {
@@ -5868,14 +5868,14 @@
       "productRule": "Product rule",
       "categoryRule": "Category rule",
       "vendorRule": "Vendor rule",
-      "tenantRule": "Tenant rule",
+      "tenantRule": "Store rule",
       "vendorContract": "Vendor contract",
       "platformDefault": "Platform default",
       "configDefault": "Configuration default"
     },
     "actors": {
       "admin": "Platform admin",
-      "tenant_admin": "Tenant admin",
+      "tenant_admin": "Store admin",
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "system": "System",
@@ -5887,7 +5887,7 @@
       "rate": "Rate"
     },
     "columns": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor",
       "order": "Order",
       "orderItem": "Order item",
@@ -5909,7 +5909,7 @@
       "createdAt": "Created at"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor",
       "currency": "Currency",
       "status": "Status",
@@ -5924,7 +5924,7 @@
     "list": {
       "title": "Commission ledger",
       "loading": "Loading commissions",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "viewCommission": "View commission #{{id}}",
       "error": {
         "title": "Could not load commissions"
@@ -5964,17 +5964,17 @@
       "loading": "Loading commission reports",
       "uncategorised": "Uncategorised",
       "clearRange": "Clear the dates",
-      "tenantRequired": "Choose a tenant to load commission reports",
-      "currencyCaveat": "These totals are not separated by currency: every figure sums all currencies together. For a tenant trading in more than one currency, treat them as indicative only.",
+      "tenantRequired": "Choose a store to load commission reports",
+      "currencyCaveat": "These totals are not separated by currency: every figure sums all currencies together. For a store trading in more than one currency, treat them as indicative only.",
       "rangeIncomplete": "Set both a start and an end date. A half-filled range is ignored by the server and would report all-time figures under your chosen period.",
       "filters": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "from": "From",
         "to": "To"
       },
       "tenantPrompt": {
-        "title": "Choose a tenant",
-        "description": "Commission reports are produced per tenant. Pick a tenant above to load its take rate, clawback ratio and per-vendor breakdown."
+        "title": "Choose a store",
+        "description": "Choose a store to see its commission reports, including the platform commission rate, clawback rate and breakdown by vendor."
       },
       "takeRate": {
         "rate": "Marketplace take rate",
@@ -5998,14 +5998,14 @@
         "title": "By vendor",
         "empty": {
           "title": "No vendor activity",
-          "description": "No commissions were captured for this tenant in the selected period"
+          "description": "No commissions were captured for this store in the selected period"
         }
       },
       "byCategory": {
         "title": "By category",
         "empty": {
           "title": "No category activity",
-          "description": "No commissions were captured for this tenant in the selected period"
+          "description": "No commissions were captured for this store in the selected period"
         }
       },
       "error": {
@@ -6019,13 +6019,13 @@
         "record": "Record adjustment"
       },
       "filters": {
-        "searchHint": "Reasons and tenant details",
-        "searchTooltip": "Searches the reason text and the owning tenant's name or code"
+        "searchHint": "Reasons and store details",
+        "searchTooltip": "Searches the reason text and the owning store's name or code"
       },
       "list": {
         "title": "Adjustment ledger",
         "loading": "Loading adjustments",
-        "allTenants": "All tenants",
+        "allTenants": "All stores",
         "error": {
           "title": "Could not load adjustments"
         },
@@ -6057,7 +6057,7 @@
           "metadataHint": "Optional key-value annotations stored with the ledger entry"
         },
         "fields": {
-          "tenant": "Tenant",
+          "tenant": "Store",
           "vendor": "Vendor",
           "currency": "Currency",
           "type": "Adjustment type",
@@ -6084,7 +6084,7 @@
           "commissionOverride": "Because a commission is linked, the server replaces the order and order item above with that commission's own. The saved entry may therefore differ from what you typed here.",
           "metadata": "Optional JSON object, for example {\"ticket\": \"sup-991\"}. Must be an object, not a list or a plain value.",
           "chooseOrderFirst": "Choose an order first to list its items",
-          "commissionScope": "Choose a tenant, a vendor and a currency first — only commissions matching all three can be linked",
+          "commissionScope": "Choose a store, a vendor and a currency first — only commissions matching all three can be linked",
           "orderFromCommission": "Taken from the linked commission"
         },
         "sign": {
@@ -6107,7 +6107,7 @@
           "body": "The connection failed before the server replied, so this adjustment may or may not have been saved. Submitting again could move the money a second time — check first.",
           "check": "Check whether it was recorded",
           "checking": "Checking",
-          "notFound": "No matching adjustment was found in the most recent entries for this tenant and vendor. It most likely was not saved, so submitting again should be safe.",
+          "notFound": "No matching adjustment was found in the most recent entries for this store and vendor. It most likely was not saved, so submitting again should be safe.",
           "checkFailed": "The check itself failed, so the outcome is still unknown. Try the check again, or open the adjustment ledger and look for this entry before resubmitting.",
           "retry": "It was not recorded — submit again",
           "leave": "Leave and check the ledger"
@@ -6124,12 +6124,12 @@
   "giftCards": {
     "title": "Gift cards",
     "emptyValue": "—",
-    "allTenants": "All tenants",
+    "allTenants": "All stores",
     "actions": {
       "refresh": "Refresh"
     },
     "columns": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "currency": "Currency",
       "cards": "Cards",
       "liability": "Outstanding liability",
@@ -6145,14 +6145,14 @@
     },
     "overview": {
       "title": "Gift card liability",
-      "heading": "Outstanding liability by tenant and currency",
-      "description": "Unspent balances by tenant and currency. Quarantined and closed cards are excluded",
+      "heading": "Outstanding liability by store and currency",
+      "description": "Unspent balances by store and currency. Quarantined and closed cards are excluded",
       "loading": "Loading gift card liability",
       "tiles": {
         "cards": "Outstanding cards",
         "cardsHint": "Cards still carrying a balance",
-        "tenants": "Tenants",
-        "tenantsHint": "Tenants with outstanding cards",
+        "tenants": "Stores",
+        "tenantsHint": "Stores with outstanding cards",
         "currencies": "Currencies",
         "currenciesHint": "Balances are never added across currencies"
       },
@@ -6161,19 +6161,19 @@
       },
       "empty": {
         "title": "No outstanding gift card liability",
-        "description": "No tenant currently holds a gift card with a remaining balance"
+        "description": "No store currently holds a gift card with a remaining balance"
       }
     },
     "reconciliation": {
       "title": "Gift card reconciliation",
       "heading": "Card-level reconciliation",
-      "description": "Gift card balances compared with their ledger by tenant and currency",
+      "description": "Gift card balances compared with their ledger by store and currency",
       "clientFilterNote": "The endpoint accepts no parameters, so the pickers below narrow the rows already loaded rather than asking the server for a smaller report",
       "loading": "Loading gift card reconciliation",
       "noDifferences": "None",
       "filters": {
-        "tenant": "Tenant (in this report)",
-        "allTenants": "All tenants",
+        "tenant": "Store (in this report)",
+        "allTenants": "All stores",
         "health": "State",
         "allHealth": "All cards"
       },
@@ -6196,11 +6196,11 @@
       },
       "empty": {
         "title": "Every gift card reconciles",
-        "description": "No card on any tenant shows a difference between its balance, its ledger and its order allocations"
+        "description": "No card on any store shows a difference between its balance, its ledger and its order allocations"
       },
       "filteredEmpty": {
         "title": "No matching cards",
-        "description": "No card in this report matches the selected tenant and state",
+        "description": "No card in this report matches the selected store and state",
         "action": "Clear filters"
       }
     },
@@ -6227,7 +6227,7 @@
         "quarantined": "Ask the platform engineering team to review the quarantined cards and complete the legacy migration. Quarantined cards are excluded from the liability report, so the outstanding figure understates them.",
         "rawCode": "Schedule the cleanup migration that drops the legacy plaintext code column. Until it runs, gift card codes exist in the database in a readable form."
       },
-      "readOnly": "This screen is read-only. Issuing, suspending and adjusting gift cards are tenant-side operations, and card codes are never revealed on the platform admin surface.",
+      "readOnly": "This page is read-only. Use the store dashboard to issue, suspend or adjust gift cards. The platform dashboard never shows card codes.",
       "error": {
         "title": "Could not load gift card security signals"
       }
@@ -6236,15 +6236,15 @@
   "loyalty": {
     "title": "Loyalty",
     "emptyValue": "—",
-    "allTenants": "All tenants",
+    "allTenants": "All stores",
     "overview": {
       "title": "Loyalty liability",
-      "heading": "Points liability by tenant",
-      "description": "Outstanding loyalty points held across every tenant that runs a loyalty program. These are point counts, not money — the platform API exposes no points-to-currency rate.",
+      "heading": "Points liability by store",
+      "description": "Outstanding loyalty points held across every store that runs a loyalty program. These are point counts, not money — the platform API exposes no points-to-currency rate.",
       "loading": "Loading the points liability",
-      "footnote": "One row per tenant that owns at least one loyalty program. This report cannot be filtered or paged.",
+      "footnote": "One row per store that owns at least one loyalty program. This report cannot be filtered or paged.",
       "columns": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "outstanding": "Outstanding",
         "reserved": "Reserved",
         "available": "Available",
@@ -6258,13 +6258,13 @@
         "available": "Available points",
         "availableHint": "Outstanding minus reserved, floored at zero by the server",
         "negative": "Negative balances",
-        "negativeHint": "{{count}} tenant(s) hold at least one account below zero",
+        "negativeHint": "{{count}} store(s) hold at least one account below zero",
         "negativeNone": "No account is below zero"
       },
-      "clampedHint": "The server floors available points at zero. Outstanding minus reserved is actually {{raw}} for this tenant — a reservation overhang worth investigating.",
+      "clampedHint": "The server floors available points at zero. Outstanding minus reserved is actually {{raw}} for this store — a reservation overhang worth investigating.",
       "empty": {
         "title": "No loyalty programs yet",
-        "description": "No tenant has created a loyalty program, so there is no points liability to report"
+        "description": "No store has created a loyalty program, so there is no points liability to report"
       },
       "error": {
         "title": "Could not load the points liability"
@@ -6276,17 +6276,17 @@
       "resultsHeading": "Per-tenant results",
       "notice": {
         "title": "This starts a queued job",
-        "body": "Reconciliation queues one background job per tenant in scope. Each job recomputes every loyalty account, opens or updates a risk alert for accounts that have drifted, and resolves alerts for accounts that now balance. Results appear in the risk-alert queue; nothing runs until you start it."
+        "body": "When you start reconciliation, one background job runs for each selected store. The job recalculates every loyalty account, flags accounts with mismatched balances and clears alerts once the balances match. Check the risk alerts for the results."
       },
       "scope": {
-        "tenant": "Tenant",
-        "tenantPlaceholder": "Choose a tenant",
-        "acknowledgeAll": "I understand, run for every tenant",
+        "tenant": "Store",
+        "tenantPlaceholder": "Choose a store",
+        "acknowledgeAll": "I understand, run for every store",
         "label": "Scope",
-        "one": "One tenant",
-        "every": "Every tenant",
+        "one": "One store",
+        "every": "Every store",
         "caution": "Touches every loyalty account on the platform and can take several minutes",
-        "chooseHint": "Choose a tenant to continue",
+        "chooseHint": "Choose a store to continue",
         "confirmHint": "Confirm the platform-wide scope to continue"
       },
       "actions": {
@@ -6297,7 +6297,7 @@
       },
       "idle": {
         "title": "No run in this session",
-        "description": "Choose a tenant, or confirm a platform-wide run, then start reconciliation. Nothing is requested until you do."
+        "description": "Choose a store, or confirm a platform-wide run, then start reconciliation. Nothing is requested until you do."
       },
       "running": {
         "title": "Queueing reconciliation",
@@ -6305,10 +6305,10 @@
         "leaveWarning": "Leaving this page will not stop the run, but the report is not saved anywhere and cannot be retrieved afterwards"
       },
       "confirm": {
-        "tenantTitle": "Run reconciliation for this tenant?",
+        "tenantTitle": "Run reconciliation for this store?",
         "tenantBody": "This recomputes every loyalty account for {{tenant}} and writes risk alerts: drifted accounts get an open alert, balanced accounts have their open alerts marked resolved. It may take several minutes.",
-        "allTitle": "Run reconciliation for every tenant?",
-        "allBody": "This touches every loyalty account of every tenant that owns a loyalty program. It recomputes all of them and writes risk alerts: drifted accounts get an open alert, balanced accounts have their open alerts marked resolved — including alerts someone is currently investigating. It can take several minutes and cannot be cancelled.",
+        "allTitle": "Reconcile loyalty accounts for all stores?",
+        "allBody": "This touches every loyalty account of every store that owns a loyalty program. It recomputes all of them and writes risk alerts: drifted accounts get an open alert, balanced accounts have their open alerts marked resolved — including alerts someone is currently investigating. It can take several minutes and cannot be cancelled.",
         "action": "Start the run"
       },
       "leave": {
@@ -6318,21 +6318,21 @@
         "stay": "Stay on this page"
       },
       "kpis": {
-        "tenantsChecked": "Tenants checked",
-        "tenantsCheckedHint": "Tenants processed by this run",
+        "tenantsChecked": "Stores checked",
+        "tenantsCheckedHint": "Number of stores checked in this run",
         "mismatches": "Mismatches found",
         "mismatchesHint": "Accounts whose cached balance, ledger, lots or reservations disagree",
-        "tenantsQueued": "Tenants queued",
-        "tenantsQueuedHint": "One background job per tenant"
+        "tenantsQueued": "Stores queued",
+        "tenantsQueuedHint": "One background job per store"
       },
       "columns": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "mismatches": "Mismatches",
         "job": "Job id"
       },
       "clean": "Every account in scope balances. No new alerts were created.",
       "followupHint": "This response carries no findings — the alerts queue is where the drifted balances are listed once the jobs finish",
-      "noTenants": "No tenant in scope owns a loyalty program, so nothing was queued",
+      "noTenants": "No store in scope owns a loyalty program, so nothing was queued",
       "error": {
         "title": "The reconciliation run failed",
         "note": "The run may already have written some alerts before failing. Nothing is retried automatically — start a new run above when you are ready."
@@ -6350,7 +6350,7 @@
       "description": "Accounts whose ledger and balance disagree after reconciliation",
       "loading": "Loading risk alerts",
       "columns": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "reference": "Reference",
         "account": "Account",
         "type": "Type",
@@ -6361,7 +6361,7 @@
         "drift": "Drift"
       },
       "filters": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "status": "Status"
       },
       "status": {
@@ -6393,7 +6393,7 @@
       },
       "actors": {
         "admin": "Platform admin",
-        "tenant_admin": "Tenant admin",
+        "tenant_admin": "Store admin",
         "vendor_admin": "Vendor admin",
         "user": "Customer",
         "unknown": "Unknown actor"
@@ -6436,7 +6436,7 @@
     },
     "columns": {
       "name": "Name",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "userGroup": "User group",
       "currency": "Currency",
       "status": "Status",
@@ -6447,24 +6447,24 @@
       "updatedAt": "Updated"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "userGroup": "User group",
       "currency": "Currency",
       "status": "Status",
       "dateRange": "Created between",
       "dateRangePlaceholder": "2026-01-01,2026-06-30",
-      "searchHint": "List names and tenant details",
-      "searchTooltip": "Searches the price list name and the owning tenant's name or code"
+      "searchHint": "List names and store details",
+      "searchTooltip": "Searches the price list name and the owning store's name or code"
     },
     "items": {
-      "variant": "Variant",
+      "variant": "Product option",
       "price": "Price",
       "minQuantity": "Minimum quantity"
     },
     "list": {
       "title": "Price lists",
       "searchPlaceholder": "Search",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "loading": "Loading price lists",
       "viewPriceList": "View price list {{name}}",
       "error": {
@@ -6472,11 +6472,11 @@
       },
       "empty": {
         "title": "No price lists yet",
-        "description": "Tenants create price lists in their own portal. None exist on the platform yet."
+        "description": "Stores create price lists from their dashboards. No store has created one yet."
       },
       "filteredEmpty": {
         "title": "No price lists match these filters",
-        "description": "Try a different tenant, user group, currency, status or date range",
+        "description": "Try a different store, user group, currency, status or date range",
         "action": "Clear filters"
       }
     },
@@ -6490,7 +6490,7 @@
       "items": {
         "empty": {
           "title": "No items on this price list",
-          "description": "This price list carries no variant prices, so it overrides nothing"
+          "description": "This list contains no product option prices, so it does not change any prices."
         }
       },
       "notFound": {
@@ -6510,7 +6510,7 @@
     },
     "columns": {
       "name": "Name",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "isDefault": "Default",
       "memberCount": "Members",
       "description": "Description",
@@ -6522,17 +6522,17 @@
       "no": "Standard group"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "isDefault": "Default",
       "dateRange": "Created between",
       "dateRangePlaceholder": "2026-01-01,2026-06-30",
-      "searchHint": "Groups and tenant details",
-      "searchTooltip": "Searches the group name and description, and the owning tenant's name or code"
+      "searchHint": "Groups and store details",
+      "searchTooltip": "Searches the group name and description, and the owning store's name or code"
     },
     "list": {
       "title": "User groups",
       "searchPlaceholder": "Search",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "loading": "Loading user groups",
       "viewGroup": "View user group {{name}}",
       "error": {
@@ -6540,11 +6540,11 @@
       },
       "empty": {
         "title": "No user groups yet",
-        "description": "Tenants create user groups in their own portal. None exist on the platform yet."
+        "description": "Stores create user groups from their dashboards. No store has created one yet."
       },
       "filteredEmpty": {
         "title": "No user groups match these filters",
-        "description": "Try a different tenant, default state or date range",
+        "description": "Try a different store, default state or date range",
         "action": "Clear filters"
       }
     },
@@ -6552,7 +6552,7 @@
       "title": "User group",
       "summary": "User group details",
       "loading": "Loading user group",
-      "memberCountHint": "Total members. The member list is managed in the tenant portal.",
+      "memberCountHint": "Total members. The member list is managed in the store portal.",
       "notFound": {
         "title": "User group not found",
         "description": "This user group does not exist, or it has been removed"
@@ -6570,7 +6570,7 @@
     },
     "columns": {
       "settlementNumber": "Settlement",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor",
       "period": "Period",
       "grossAmount": "Gross",
@@ -6591,7 +6591,7 @@
     },
     "list": {
       "title": "Settlements",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "loading": "Loading settlements",
       "viewSettlement": "View settlement {{number}}",
       "error": {
@@ -6599,16 +6599,16 @@
       },
       "empty": {
         "title": "No settlements yet",
-        "description": "Settlements are generated on each tenant's own schedule. None has been produced yet, so there is nothing to reconcile."
+        "description": "Settlements are generated on each store's own schedule. None has been produced yet, so there is nothing to reconcile."
       },
       "filteredEmpty": {
         "title": "No settlement matches these filters",
-        "description": "Try a wider period, a different tenant, or a different status",
+        "description": "Try a wider period, a different store, or a different status",
         "action": "Clear all filters"
       }
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor",
       "currency": "Currency",
       "status": "Status",
@@ -6619,8 +6619,8 @@
       "datePlaceholder": "e.g. Yyyy-mm-dd",
       "dateRange": "Created between",
       "dateRangePlaceholder": "e.g. Yyyy-mm-dd, yyyy-mm-dd",
-      "searchHint": "Tenant names and codes",
-      "searchTooltip": "Searches the owning tenant's name and code"
+      "searchHint": "Search by store name or code",
+      "searchTooltip": "Searches the owning store's name and code"
     },
     "fields": {
       "calculationHash": "Calculation hash",
@@ -6652,7 +6652,7 @@
       "description": "Description",
       "amount": "Amount",
       "empty": "No statement lines",
-      "error": "Unable to load statement data",
+      "error": "Could not load the statement",
       "notFound": "Settlement not found",
       "types": {
         "Sale": "Sale",
@@ -6676,7 +6676,7 @@
     },
     "columns": {
       "payoutNumber": "Payout",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor",
       "settlement": "Settlement",
       "amount": "Amount",
@@ -6696,7 +6696,7 @@
     },
     "list": {
       "title": "Payouts",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "loading": "Loading payouts",
       "viewPayout": "View payout {{number}}",
       "holdPayout": "Hold payout {{number}}",
@@ -6706,11 +6706,11 @@
       },
       "empty": {
         "title": "No payouts yet",
-        "description": "Payouts are created when a tenant approves a settlement. None exists yet, so there is nothing to reconcile."
+        "description": "Payouts are created when a store approves a settlement. None exists yet, so there is nothing to reconcile."
       },
       "filteredEmpty": {
         "title": "No payout matches these filters",
-        "description": "Try a wider date range, a different tenant, or turn off the data-quality presets",
+        "description": "Try a wider date range, a different store, or turn off the data-quality presets",
         "action": "Clear all filters"
       }
     },
@@ -6726,7 +6726,7 @@
       "clearSettlement": "Show payouts from every settlement"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor",
       "currency": "Currency",
       "status": "Status",
@@ -6739,7 +6739,7 @@
       "dateRange": "Created between",
       "dateRangePlaceholder": "e.g. Yyyy-mm-dd, yyyy-mm-dd",
       "searchHint": "Payout and settlement references",
-      "searchTooltip": "Searches the payout number, provider, transfer reference, notes, hold and failure reasons, the settlement number and the owning tenant"
+      "searchTooltip": "Searches the payout number, provider, transfer reference, notes, hold and failure reasons, the settlement number and the owning store"
     },
     "fields": {
       "processingAt": "Processing since",
@@ -6772,12 +6772,12 @@
       "timeline": "Timeline",
       "notes": "Notes",
       "destination": "Payout destination",
-      "destinationMasked": "Masked by the server ? full account details are never stored on the payout",
+      "destinationMasked": "Account details are masked. Full account details are never stored with the payout.",
       "filterBySettlement": "Show every payout of this settlement"
     },
     "hold": {
       "title": "Hold this payout",
-      "prompt": "Holding pauses this payout until someone releases it. Check the tenant and the amount below before you continue.",
+      "prompt": "Holding pauses this payout until someone releases it. Check the store and the amount below before you continue.",
       "reasonLabel": "Reason for the hold",
       "reasonHint": "Recorded on the payout's audit trail. Between {{min}} and {{max}} characters.",
       "holding": "Holding",
@@ -6801,14 +6801,14 @@
   "wallet": {
     "title": "Wallet",
     "emptyValue": "—",
-    "allTenants": "All tenants",
+    "allTenants": "All stores",
     "actions": {
       "refresh": "Refresh",
       "backToCases": "Back to the queue"
     },
     "actors": {
       "admin": "Platform admin",
-      "tenant_admin": "Tenant admin",
+      "tenant_admin": "Store admin",
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown actor"
@@ -6816,12 +6816,12 @@
     "overview": {
       "title": "Wallet liability",
       "heading": "Platform wallet liability",
-      "description": "Money the platform currently owes wallet holders, across every tenant. Narrow the figures to a single tenant or currency using the pickers above; the scope is kept in the address bar, so a narrowed view can be shared or reloaded.",
+      "description": "Amounts currently owed to wallet holders across all stores. Use the filters above to narrow the report to one store or currency. The selection stays in the URL, so you can share or reload the same view.",
       "loading": "Loading the wallet liability",
       "asOf": "Computed at {{timestamp}}",
       "viewCases": "Review the {{count}} open reconciliation case(s)",
       "filters": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "currency": "Currency"
       },
       "tiles": {
@@ -6850,7 +6850,7 @@
       },
       "filteredEmpty": {
         "title": "Nothing in this scope",
-        "description": "No wallet account matches the tenant and currency you selected",
+        "description": "No wallet account matches the store and currency you selected",
         "action": "Clear the scope"
       },
       "error": {
@@ -6897,7 +6897,7 @@
       },
       "recentCases": {
         "empty": "The reconciliation queue is clear",
-        "subtitle": "Cross-tenant: this queue takes no tenant filter",
+        "subtitle": "Recent cases across all stores. Store filtering is unavailable for this list.",
         "title": "Latest open cases",
         "viewAll": "View the queue"
       },
@@ -6915,7 +6915,7 @@
           "currency": "Currency",
           "held": "Held",
           "status": "Status",
-          "tenant": "Tenant"
+          "tenant": "Store"
         },
         "empty": "No wallet balances to rank",
         "subtitle": "Concentration risk — accounts holding the most, by public ID",
@@ -6929,7 +6929,7 @@
       "loading": "Loading the reconciliation queue",
       "columns": {
         "reference": "Case",
-        "tenant": "Tenant",
+        "tenant": "Store",
         "account": "Wallet account",
         "type": "Type",
         "severity": "Severity",
@@ -6965,7 +6965,7 @@
         "captureMismatch": "Capture mismatch",
         "orderAllocationMismatch": "Order allocation mismatch",
         "refundRestorationMismatch": "Refund restoration mismatch",
-        "tenantCurrencyMismatch": "Tenant currency mismatch",
+        "tenantCurrencyMismatch": "Store currency mismatch",
         "idempotencyConflict": "Idempotency conflict",
         "negativeRecovery": "Negative balance recovery",
         "integrationFailure": "Integration failure"
@@ -7031,8 +7031,8 @@
         "accountPlaceholder": "00000000-0000-0000-0000-000000000000",
         "accountHelp": "The account's public UUID. There is no account search on this dashboard, so paste the ID from the case evidence, a ledger export, or the support ticket.",
         "accountInvalid": "Enter the account's public UUID, not its internal number",
-        "tenant": "Tenant",
-        "tenantHelp": "The account is looked up inside this tenant. If the pair does not match, the request comes back as \"not found\".",
+        "tenant": "Store",
+        "tenantHelp": "The account is looked up inside this store. If the pair does not match, the request comes back as \"not found\".",
         "reasonCode": "Reason code",
         "reasonCodePlaceholder": "e.g. AML_REVIEW",
         "reasonCodeHelp": "A short code recorded on the audit trail, up to 64 characters",
@@ -7063,17 +7063,17 @@
       "subject": "Subject",
       "causer": "Performed by",
       "logName": "Log channel",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "batch": "Batch",
       "updatedAt": "Updated"
     },
     "entityTypes": {
       "none": "Not recorded",
       "admin": "Platform admin",
-      "tenant_admin": "Tenant admin",
+      "tenant_admin": "Store admin",
       "vendor_admin": "Vendor admin",
       "user": "Customer",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "vendor": "Vendor",
       "product": "Product",
       "order": "Order",
@@ -7103,7 +7103,7 @@
     "list": {
       "title": "Audit logs",
       "loading": "Loading audit entries",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "viewEntry": "View audit entry #{{id}}",
       "error": {
         "title": "Could not load audit entries"
@@ -7152,8 +7152,8 @@
       "force_deleted": "Permanently deleted",
       "tenancy_central_access_started": "Central access started",
       "tenancy_central_access_ended": "Central access ended",
-      "tenancy_act_as_started": "Tenant session started",
-      "tenancy_act_as_ended": "Tenant session ended"
+      "tenancy_act_as_started": "Store session started",
+      "tenancy_act_as_ended": "Store session ended"
     }
   },
   "jobs": {
@@ -7196,9 +7196,9 @@
     "resources": {
       "admins": "Administrators",
       "users": "Users",
-      "tenants": "Tenants",
-      "tenantBranches": "Tenant branches",
-      "tenantAdmins": "Tenant administrators",
+      "tenants": "Stores",
+      "tenantBranches": "Store branches",
+      "tenantAdmins": "Store admins",
       "vendors": "Vendors",
       "reports": {
         "revenue": "Revenue report",
@@ -7284,8 +7284,8 @@
       "customerUpdated": "Customer updated",
       "customerActivated": "Customer activated",
       "customerDeactivated": "Customer deactivated",
-      "tenantCreated": "Tenant created",
-      "tenantUpdated": "Tenant updated",
+      "tenantCreated": "Store created",
+      "tenantUpdated": "Store updated",
       "paymentReceived": "Payment received",
       "paymentFailed": "Payment failed",
       "newPolicyUpdate": "Policy update",
@@ -7294,9 +7294,9 @@
     },
     "target": {
       "allCustomers": "All customers",
-      "allTenantAdmins": "All tenant admins",
+      "allTenantAdmins": "All store admins",
       "specificCustomers": "Selected customers",
-      "specificTenantAdmins": "Selected tenant admins",
+      "specificTenantAdmins": "Selected store admins",
       "allAdmins": "All platform admins",
       "specificAdmins": "Selected platform admins",
       "allVendorAdmins": "All vendor admins",
@@ -7304,7 +7304,7 @@
     },
     "userType": {
       "customer": "Customer",
-      "tenantAdmin": "Tenant admin",
+      "tenantAdmin": "Store admin",
       "admin": "Platform admin",
       "vendorAdmin": "Vendor admin"
     },
@@ -7339,7 +7339,7 @@
       "loading": "Loading notification",
       "summary": "Summary",
       "recipient": "Recipient",
-      "owningTenant": "Owning tenant",
+      "owningTenant": "Owning store",
       "topic": "Topic",
       "recipientsCount": "Reported recipients",
       "recipientsCountCaveat": "Known to be unreliable: the API reports this figure from a field it never fills, so it often reads 0 for a broadcast that did reach people. Use the recipients tab instead.",
@@ -7561,7 +7561,7 @@
       "discount_total": "Discount granted",
       "shipment_count": "Shipments",
       "new_users": "New users",
-      "refund_count": "Refunds",
+      "refund_count": "Refund count",
       "pending_total": "Pending refunds",
       "credit_note_count": "Credit notes",
       "credit_note_total": "Credit note total",
@@ -7624,10 +7624,10 @@
       "query": "Query",
       "resultCount": "Results",
       "filters": "Applied filters",
-      "tenant": "Tenant"
+      "tenant": "Store"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "dateRange": "Searched between",
       "dateRangePlaceholder": "2026-08-01,2026-08-31",
       "searchPlaceholder": "Search"
@@ -7648,13 +7648,13 @@
     "list": {
       "title": "Search query log",
       "loading": "Loading search queries",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "error": {
         "title": "Could not load search queries"
       },
       "empty": {
         "title": "No searches recorded yet",
-        "description": "No storefront search has been logged on any tenant yet"
+        "description": "No storefront search has been logged on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching searches",
@@ -7669,19 +7669,19 @@
     "list": {
       "title": "Support tickets",
       "loading": "Loading support tickets",
-      "allTenants": "All tenants",
-      "tenantFilterNote": "Filtering by tenant hides platform-level tickets, which have no owning tenant. Clear the tenant filter to see them.",
+      "allTenants": "All stores",
+      "tenantFilterNote": "Filtering by store hides platform-level tickets, which have no owning store. Clear the store filter to see them.",
       "viewTicket": "View support ticket #{{id}}",
       "error": {
         "title": "Support tickets could not be loaded"
       },
       "empty": {
         "title": "No support tickets yet",
-        "description": "Tickets raised by customers on tenant storefronts will appear here"
+        "description": "Support tickets submitted by customers will appear here"
       },
       "filteredEmpty": {
         "title": "No tickets match these filters",
-        "description": "Try a different status, priority or tenant",
+        "description": "Try a different status, priority or store",
         "action": "Clear all filters"
       }
     },
@@ -7709,7 +7709,7 @@
       "backToList": "Back to support tickets"
     },
     "columns": {
-      "tenant": "Owning tenant",
+      "tenant": "Owning store",
       "subject": "Subject",
       "creator": "Raised by",
       "status": "Status",
@@ -7720,7 +7720,7 @@
     },
     "filters": {
       "searchPlaceholder": "Search",
-      "tenant": "Owning tenant",
+      "tenant": "Owning store",
       "tenantHint": "Platform-level tickets are excluded",
       "status": "Status",
       "priority": "Priority",
@@ -7756,7 +7756,7 @@
     },
     "actors": {
       "admin": "Platform admin",
-      "tenant-admin": "Tenant admin",
+      "tenant-admin": "Store admin",
       "vendor-admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown account"
@@ -7792,7 +7792,7 @@
       "copiedToast": "Webhook URL copied to the clipboard"
     },
     "columns": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "url": "Endpoint",
       "events": "Events",
       "state": "State",
@@ -7807,7 +7807,7 @@
       "autoDisabled": "Auto-disabled"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "isActive": "Active",
       "blocked": "Blocked by platform",
       "disabled": "Auto-disabled",
@@ -7821,14 +7821,14 @@
     "list": {
       "title": "Webhook registrations",
       "loading": "Loading webhook registrations",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "searchPlaceholder": "Search",
-      "searchHint": "Endpoint URLs and tenants",
+      "searchHint": "Search by endpoint URL or store",
       "viewDeliveries": "Delivery queue",
       "viewWebhookDeliveries": "Deliveries for this webhook",
       "empty": {
         "title": "No webhooks registered yet",
-        "description": "Tenants create their own outbound webhooks. Registrations appear here as soon as they do."
+        "description": "Outbound webhooks appear here when a store creates them."
       },
       "filteredEmpty": {
         "title": "No webhook matches these filters",
@@ -7838,13 +7838,13 @@
       "error": {
         "title": "Webhook registrations could not be loaded"
       },
-      "searchTooltip": "Matches the endpoint URL, and the tenant name or code"
+      "searchTooltip": "Matches the endpoint URL, and the store name or code"
     },
     "block": {
       "action": "Block",
       "actionFor": "Block webhook #{{id}}",
       "title": "Block this webhook",
-      "description": "Deliveries to {{tenant}} stop immediately. The tenant can see the block but cannot lift it.",
+      "description": "Deliveries to {{tenant}} stop immediately. The store can see the block but cannot lift it.",
       "hint": "Blocking also deactivates the webhook. It is a separate state from an automatic disablement, and unblocking later will not undo that one.",
       "submit": "Block webhook",
       "done": "Webhook blocked",
@@ -7858,8 +7858,8 @@
       "action": "Unblock",
       "actionFor": "Unblock webhook #{{id}}",
       "title": "Lift the platform block",
-      "body": "The block on {{url}} for {{tenant}} will be cleared. The webhook stays inactive until the tenant turns it back on.",
-      "bodyAutoDisabled": "The block on {{url}} for {{tenant}} will be cleared. This webhook was also disabled automatically after repeated failures — unblocking does not clear that, and the tenant still has to re-enable it.",
+      "body": "The block on {{url}} for {{tenant}} will be cleared. The webhook stays inactive until the store turns it back on.",
+      "bodyAutoDisabled": "The block on {{url}} for {{tenant}} will be cleared. This webhook was also disabled automatically after repeated failures — unblocking does not clear that, and the store still has to re-enable it.",
       "submit": "Unblock",
       "done": "Platform block lifted"
     },
@@ -7884,7 +7884,7 @@
         "status": "Status",
         "httpStatusCode": "HTTP status",
         "attemptCount": "Attempts",
-        "manualReplayCount": "Tenant retries",
+        "manualReplayCount": "Store retries",
         "nextRetryAt": "Next retry",
         "createdAt": "Queued"
       },
@@ -7906,15 +7906,15 @@
         "title": "Delivery queue",
         "loading": "Loading deliveries",
         "searchPlaceholder": "Search",
-        "searchHint": "Events, endpoints and tenants",
+        "searchHint": "Search by event, endpoint or store",
         "viewRegistrations": "Webhook registrations",
         "viewDelivery": "View delivery",
         "viewDeliveryFor": "View delivery {{id}}",
-        "scopedToWebhook": "Showing deliveries for webhook #{{id}} only",
-        "noReplayNote": "Tenants can retry deliveries from their dashboard.",
+        "scopedToWebhook": "Showing delivery attempts for webhook #{{id}}",
+        "noReplayNote": "Store admins can retry delivery from their dashboards.",
         "empty": {
           "title": "No deliveries yet",
-          "description": "Deliveries appear as soon as a tenant event matches a registered webhook"
+          "description": "Deliveries appear as soon as a store event matches a registered webhook"
         },
         "filteredEmpty": {
           "title": "No delivery matches these filters",
@@ -7924,7 +7924,7 @@
         "error": {
           "title": "Deliveries could not be loaded"
         },
-        "searchTooltip": "Matches the event type, the endpoint URL, and the tenant name or code",
+        "searchTooltip": "Matches the event type, the endpoint URL, and the store name or code",
         "webhookScope": "Webhook {{id}}"
       },
       "detail": {
@@ -7939,7 +7939,7 @@
         "deliveredAt": "Delivered",
         "exhaustedAt": "Exhausted",
         "lastError": "Last error",
-        "noReplayNote": "There is no resend action here. Redelivery is a tenant-side action, and this delivery has been retried {{count}} time(s) by the tenant.",
+        "noReplayNote": "There is no resend action here. Redelivery is a tenant-side action, and this delivery has been retried {{count}} time(s) by the store.",
         "tabs": {
           "attempts": "Attempts",
           "payload": "Payload"
@@ -7972,7 +7972,7 @@
     "notes": {
       "html": "Tenant-authored markup. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
       "text": "Plain text, shown exactly as stored",
-      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content.",
+      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over store content.",
       "sandbox": "Rendered in a sandbox with scripts disabled"
     },
     "modes": {
@@ -7987,12 +7987,12 @@
   "cms": {
     "title": "CMS moderation",
     "emptyValue": "—",
-    "allTenants": "All tenants",
+    "allTenants": "All stores",
     "actions": {
       "view": "View"
     },
     "columns": {
-      "tenant": "Owning tenant",
+      "tenant": "Owning store",
       "status": "Status",
       "createdAt": "Created",
       "updatedAt": "Updated"
@@ -8001,12 +8001,12 @@
       "timestamps": "Timestamps"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "status": "Status",
       "dateRange": "Created between",
       "dateRangePlaceholder": "2026-01-01,2026-12-31",
-      "searchHint": "Matches its fields and the tenant",
-      "searchTooltip": "Matches the record's own fields and the owning tenant's name or code"
+      "searchHint": "Search the record’s fields or the store’s name or code",
+      "searchTooltip": "Matches the record's own fields and the owning store's name or code"
     },
     "locales": {
       "en": "English",
@@ -8023,17 +8023,17 @@
         },
         "empty": {
           "title": "No CMS pages yet",
-          "description": "Tenants author their own pages. Nothing has been published on any tenant yet."
+          "description": "Stores create their pages from their dashboards. No store has published a page yet."
         },
         "filteredEmpty": {
           "title": "No pages match these filters",
-          "description": "Try a different tenant, status or date range",
+          "description": "Try a different store, status or date range",
           "action": "Clear all filters"
         }
       },
       "columns": {
         "title": "Title",
-        "slug": "Slug",
+        "slug": "URL slug",
         "status": "Status",
         "publishedAt": "Published",
         "order": "Order",
@@ -8055,7 +8055,7 @@
       },
       "moderate": {
         "title": "Archive this page?",
-        "prompt": "\"{{name}}\" will be archived immediately and will stop appearing on the storefront. This cannot be undone from the platform dashboard: there is no un-moderate action here, and only the owning tenant can restore the page from its own dashboard.",
+        "prompt": "\"{{name}}\" will be archived immediately and will stop appearing on the storefront. This cannot be undone from the platform dashboard: there is no un-moderate action here, and only the owning store can restore the page from its own dashboard.",
         "success": "CMS page archived by platform moderation",
         "notFound": "That page no longer exists. The list has been refreshed."
       },
@@ -8086,18 +8086,18 @@
         },
         "empty": {
           "title": "No navigation menus yet",
-          "description": "Tenants build their own menus. None has been created on any tenant yet."
+          "description": "Stores create their navigation menus from their dashboards. No store has created a menu yet."
         },
         "filteredEmpty": {
           "title": "No menus match these filters",
-          "description": "Try a different tenant, location or date range",
+          "description": "Try a different store, location or date range",
           "action": "Clear all filters"
         }
       },
       "columns": {
         "name": "Name",
         "location": "Location",
-        "slug": "Slug",
+        "slug": "URL slug",
         "items": "Items"
       },
       "filters": {
@@ -8117,7 +8117,7 @@
       },
       "moderate": {
         "title": "Deactivate this menu?",
-        "prompt": "\"{{name}}\" will be deactivated immediately and will stop rendering on the storefront. This cannot be undone from the platform dashboard: there is no reactivate action here, and only the owning tenant can switch it back on.",
+        "prompt": "\"{{name}}\" will be deactivated immediately and will stop rendering on the storefront. This cannot be undone from the platform dashboard: there is no reactivate action here, and only the owning store can switch it back on.",
         "success": "Navigation menu deactivated by platform moderation",
         "notFound": "That menu no longer exists. The list has been refreshed."
       },
@@ -8149,11 +8149,11 @@
         },
         "empty": {
           "title": "No content blocks yet",
-          "description": "Tenants author their own blocks. None has been created on any tenant yet."
+          "description": "Stores create content blocks from their dashboards. No store has created a block yet."
         },
         "filteredEmpty": {
           "title": "No blocks match these filters",
-          "description": "Try a different tenant, type or date range",
+          "description": "Try a different store, type or date range",
           "action": "Clear all filters"
         }
       },
@@ -8176,7 +8176,7 @@
       },
       "moderate": {
         "title": "Deactivate this block?",
-        "prompt": "\"{{name}}\" will be deactivated immediately and will stop rendering on the storefront. This cannot be undone from the platform dashboard: there is no reactivate action here, and only the owning tenant can switch it back on.",
+        "prompt": "\"{{name}}\" will be deactivated immediately and will stop rendering on the storefront. This cannot be undone from the platform dashboard: there is no reactivate action here, and only the owning store can switch it back on.",
         "success": "Content block deactivated by platform moderation",
         "notFound": "That block no longer exists. The list has been refreshed."
       },
@@ -8246,7 +8246,7 @@
       "hidden": "Hidden"
     },
     "statusActor": {
-      "tenant": "by the tenant",
+      "tenant": "by the store",
       "platform": "by the platform"
     },
     "verified": {
@@ -8257,7 +8257,7 @@
     },
     "actors": {
       "admin": "Platform admin",
-      "tenant_admin": "Tenant admin",
+      "tenant_admin": "Store admin",
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown responder"
@@ -8269,7 +8269,7 @@
     },
     "filters": {
       "status": "Status",
-      "tenant": "Tenant",
+      "tenant": "Store",
       "reviewer": "Reviewer",
       "product": "Product ID",
       "productPlaceholder": "e.g. 1420",
@@ -8282,7 +8282,7 @@
     },
     "hide": {
       "title": "Hide this review?",
-      "prompt": "Review #{{id}} will be hidden from every storefront immediately. The review is not deleted, but there is no platform action to bring it back — only the owning tenant can restore it from their own portal.",
+      "prompt": "Hide review #{{id}} from all stores? The review will stay on file. Only the owner of the original store can restore it from the store dashboard.",
       "success": "The review is now hidden from the storefront"
     },
     "tabs": {
@@ -8301,20 +8301,20 @@
     "responses": {
       "empty": {
         "title": "No replies",
-        "description": "Neither the tenant nor the vendor has replied to this review. Replying is a tenant-side action and is not available here."
+        "description": "Neither the store nor the vendor has replied to this review. Replying is a tenant-side action and is not available here."
       }
     },
     "list": {
       "title": "Reviews",
       "loading": "Loading reviews",
-      "allTenants": "All tenants",
+      "allTenants": "All stores",
       "actionsFor": "Actions for review {{id}}",
       "error": {
         "title": "Could not load reviews"
       },
       "empty": {
         "title": "No reviews yet",
-        "description": "No shopper has reviewed a product on any tenant yet"
+        "description": "No shopper has reviewed a product on any store yet"
       },
       "filteredEmpty": {
         "title": "No matching reviews",
@@ -8328,7 +8328,7 @@
       "content": "Review",
       "feedback": "Rating & feedback",
       "references": "References",
-      "hiddenNotice": "This review is hidden from every storefront. There is no platform action to restore it — only the owning tenant can bring it back from their own portal.",
+      "hiddenNotice": "This review is hidden from all stores. Only the owner of the original store can restore it from the store dashboard.",
       "notFound": {
         "title": "Review not found",
         "description": "This review no longer exists, or the id in the address is wrong"
@@ -8342,10 +8342,10 @@
     "title": "SEO",
     "emptyValue": "—",
     "list": {
-      "allTenants": "All tenants"
+      "allTenants": "All stores"
     },
     "columns": {
-      "tenant": "Owning tenant",
+      "tenant": "Owning store",
       "status": "Status",
       "createdAt": "Created",
       "updatedAt": "Updated"
@@ -8355,7 +8355,7 @@
       "inactive": "Inactive"
     },
     "filters": {
-      "tenant": "Tenant",
+      "tenant": "Store",
       "status": "Status",
       "dateRange": "Created between",
       "dateRangePlaceholder": "Yyyy-mm-dd,yyyy-mm-dd"
@@ -8399,11 +8399,11 @@
         },
         "empty": {
           "title": "No redirects yet",
-          "description": "Redirects are created by tenants in their own admin portal. This view is read-only."
+          "description": "Store admins set up redirects in their dashboards. This page is read-only."
         },
         "filteredEmpty": {
           "title": "No redirect matches these filters",
-          "description": "Widen the date range or clear the tenant and type filters",
+          "description": "Widen the date range or clear the store and type filters",
           "action": "Clear filters"
         }
       },
@@ -8416,12 +8416,12 @@
         },
         "notFound": {
           "title": "Redirect not found",
-          "description": "It may have been deleted by its tenant, or the identifier is wrong"
+          "description": "It may have been deleted by its store, or the identifier is wrong"
         }
       }
     },
     "meta": {
-      "title": "Meta overrides",
+      "title": "Custom SEO metadata",
       "columns": {
         "entityType": "Applies to",
         "entityId": "Record",
@@ -8441,18 +8441,18 @@
         "off": "Indexed"
       },
       "list": {
-        "title": "Meta overrides",
-        "loading": "Loading meta overrides",
+        "title": "Custom SEO metadata",
+        "loading": "Loading custom SEO metadata",
         "error": {
-          "title": "Meta overrides could not be loaded"
+          "title": "Custom SEO metadata could not be loaded"
         },
         "empty": {
-          "title": "No meta overrides yet",
-          "description": "Meta overrides are authored by tenants in their own admin portal. This view is read-only."
+          "title": "No custom SEO metadata yet",
+          "description": "Store admins set custom SEO metadata in their dashboards. This page is read-only."
         },
         "filteredEmpty": {
           "title": "No override matches these filters",
-          "description": "Widen the date range or clear the tenant and record filters",
+          "description": "Widen the date range or clear the store and record filters",
           "action": "Clear filters"
         },
         "beyondEnd": {
@@ -8474,27 +8474,27 @@
     "title": "Storefront settings",
     "emptyValue": "—",
     "viewer": {
-      "title": "Tenant storefront settings",
-      "description": "Review a tenant’s storefront configuration",
+      "title": "Store storefront settings",
+      "description": "Review the storefront settings for the selected store",
       "readOnly": "Read-only",
       "loading": "Loading storefront settings",
       "scope": "Showing the storefront settings of",
-      "upsertHint": "This record was last updated moments ago. It may be a default row the platform created when this page asked for it, rather than settings the tenant saved.",
+      "upsertHint": "This record was last updated moments ago. It may be a default row the platform created when this page asked for it, rather than settings the store saved.",
       "error": {
         "title": "Storefront settings could not be loaded"
       }
     },
     "tenant": {
-      "label": "Tenant",
+      "label": "Store",
       "placeholder": "Search",
-      "required": "Choose a tenant before loading storefront settings",
+      "required": "Choose a store before loading storefront settings",
       "prompt": {
-        "title": "Choose a tenant",
-        "description": "Storefront settings are held per tenant. Pick a tenant above to load its configuration."
+        "title": "Choose a store",
+        "description": "Choose a store to view its storefront settings."
       },
       "unresolved": {
-        "title": "That link's tenant is not in your list",
-        "description": "Tenant #{{id}} did not match any tenant you can select. Nothing was requested. Pick a tenant from the list above."
+        "title": "That link's store is not in your list",
+        "description": "Store #{{id}} did not match any store you can select. Nothing was requested. Pick a store from the list above."
       }
     },
     "sections": {
@@ -8527,23 +8527,23 @@
       "unavailable": "Image unavailable",
       "logo_url": {
         "label": "Logo",
-        "alt": "Tenant storefront logo",
+        "alt": "Store storefront logo",
         "empty": "No logo set"
       },
       "favicon_url": {
         "label": "Favicon",
-        "alt": "Tenant storefront favicon",
+        "alt": "Store storefront favicon",
         "empty": "No favicon set"
       },
       "og_default_image_url": {
         "label": "Default share image",
-        "alt": "Tenant default social sharing image",
+        "alt": "Store default social sharing image",
         "empty": "No share image set"
       }
     },
     "customCss": {
-      "note": "Shown as plain text only. This dashboard never applies tenant CSS and offers no storefront preview.",
-      "empty": "This tenant has no custom CSS"
+      "note": "Shown as plain text only. This dashboard never applies store CSS and offers no storefront preview.",
+      "empty": "This store has no custom CSS"
     },
     "layout": {
       "empty": "No custom sections",
@@ -8555,15 +8555,15 @@
   },
   "header": {
     "tenantScope": {
-      "label": "Tenant scope",
-      "all": "All tenants",
+      "label": "Filter by store",
+      "all": "All stores",
       "search": "Search",
-      "clear": "Clear tenant scope",
-      "empty": "No tenants match your search",
-      "loading": "Loading tenants",
-      "error": "Tenants could not be loaded",
-      "aria": "Tenant scope: {{tenant}}",
-      "scopedChip": "Tenant: {{tenant}}"
+      "clear": "Show all stores",
+      "empty": "No stores match your search",
+      "loading": "Loading stores",
+      "error": "Could not load the stores",
+      "aria": "Selected store: {{tenant}}",
+      "scopedChip": "Store: {{tenant}}"
     }
   },
   "detailPresentation": {
@@ -8697,7 +8697,7 @@
       "plan": "Source: current package version"
     },
     "audience": {
-      "tenant": "Tenant features",
+      "tenant": "Store features",
       "vendor": "Vendor features",
       "customer": "Customer features"
     },
@@ -8838,9 +8838,9 @@
     "owner": "Owner",
     "phone": "Owner contact phone",
     "openStore": "Open the provisioned store",
-    "ownerSetup": "Give the owner their store code and direct them to tenant password recovery. Never share a generated password or mark ownership verified without proof.",
+    "ownerSetup": "Give the owner their store code and direct them to store password recovery. Never share a generated password or mark ownership verified without proof.",
     "reviewNotes": "Review notes (at least 10 characters)",
-    "approvalHelp": "Approval creates one tenant, owner role, protected owner account and trial in one transaction. Verify the business details and selected package before continuing.",
+    "approvalHelp": "Approval creates one store, owner role, protected owner account and trial in one transaction. Verify the business details and selected package before continuing.",
     "approve": "Approve and provision store",
     "reject": "Reject application",
     "business": "Business",
@@ -9178,7 +9178,7 @@
   },
   "cohortReports": {
     "title": "Customer purchase cohorts",
-    "description": "Compare repeat buyers by the month of their earliest retained qualifying paid purchase. These are generated snapshots, not live customer lists.",
+    "description": "Compare repeat purchases by grouping customers by the month of their earliest recorded paid purchase that meets the report criteria. The figures come from saved reports.",
     "storeScope": "Registration-origin counts, store relationships and purchase cohorts describe different events. A customer's original registration store never limits where they can sign in.",
     "vendorScope": "Only your vendor's eligible purchases in the selected approved store workspace are included. Global registration origins, other sellers and customer identities are not shown.",
     "from": "First cohort month",
@@ -9280,7 +9280,7 @@
     "notAvailable": "Not available",
     "window": "Retained snapshot window",
     "title": "Retained shopping funnel",
-    "description": "Follow recorded product displays through real cart additions, validated checkout submission, committed purchase and qualifying funding. These snapshots count measured journeys, not people or revenue.",
+    "description": "Track recorded steps from product views to cart additions, checkout submissions that pass validation, completed purchases and payments that meet the report criteria. The report counts shopping journeys and excludes people counts and revenue.",
     "storeScope": "Only explicitly admitted optional measurement is included. Missing earlier stages are never inferred from purchases, and unmeasured shopping is not captured here.",
     "vendorScope": "Only your own frozen product and cart-line stage chains in this approved store workspace are included. No store-wide viewing denominator or other seller activity is exposed.",
     "from": "First journey-entry day",
@@ -9460,7 +9460,7 @@
       "test_excluded": "Known test orders excluded",
       "commitment_missing_projection": "Confirmations lacking commitment projection",
       "vendor": "Vendor initiated",
-      "tenant": "Tenant initiated",
+      "tenant": "Store initiated",
       "platform": "Platform initiated",
       "customer": "Customer initiated",
       "system": "Verified system initiated",
@@ -9508,12 +9508,12 @@
     "generate": "Request generation",
     "generated": "Snapshot generated",
     "generation": {
-      "queued": "Generation is durably queued. Automatic retry backoff may keep this state queued.",
-      "processing": "Generation is processing. The retained snapshot, if present, keeps its own cutoff.",
-      "ready": "The generation job is ready; read the snapshot's cutoff and coverage.",
-      "failed": "Generation needs operator attention. Its bounded automatic attempts are exhausted; requesting again does not reset this work. A new observation day can create new work."
+      "queued": "Report generation is in the queue. It may stay queued while an automatic retry is scheduled.",
+      "processing": "The report is being generated. Any previously saved report keeps its original cutoff date.",
+      "ready": "The report is ready. Check its cutoff date and coverage.",
+      "failed": "The automatic retries are complete and a platform admin needs to review this job. Requesting the same day again won’t restart it. A different observation day can create a new job."
     },
-    "generationError": "Unable to read or request generation. Refresh the status and check your permission; no new work is assumed.",
+    "generationError": "Could not request the report or read its status. Refresh the status and check your permissions to see whether a new job was created.",
     "notAvailable": "Not available",
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
@@ -9522,15 +9522,15 @@
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
     "title": "Recorded merchant progress",
-    "description": "Read application outcomes, store and seller-workspace milestones, commercial activity and subscription recovery as separate populations. Current setup checks are not retained lifecycle history.",
+    "description": "Review application outcomes, store and vendor milestones, commercial activity and subscription recovery as separate measures. The current setup checks describe the current state only.",
     "storeScope": "Only this authorized store scope is included. Applications, provisioned stores and first-approved seller workspaces are different units; do not combine them as one merchant total.",
-    "vendorScope": "Only your own currently approved workspace is included. Tenant applications, business-owner access, subscription recovery and store-wide totals are not applicable here, not zero.",
+    "vendorScope": "Only your own currently approved workspace is included. Store applications, business-owner access, subscription recovery and store-wide totals are not applicable here, not zero.",
     "from": "First selected UTC month",
     "to": "Last selected UTC month",
     "windowHint": "Choose up to 12 inclusive UTC months, including the current partial month. Default: the last 12 months including this month. Later achievements remain observed through the saved exclusive cutoff.",
     "rangeError": "Choose 1–12 consecutive valid months, ending no later than the current UTC month.",
     "loading": "Loading the saved merchant-progress snapshot…",
-    "error": "Unable to read a supported merchant-progress snapshot. Check the selected months and your access.",
+    "error": "Could not load the merchant progress report. Check the selected months and your access.",
     "missing": "No saved merchant-progress snapshot exists for these exact months yet. Missing does not mean zero businesses or activity.",
     "jump": "Jump to a report section",
     "notApplicable": "Not applicable to this scope. No zero population or missing achievement is implied.",
@@ -9580,7 +9580,7 @@
     "hints": {
       "applications": "Starts at retained submission, not page visits or unfinished forms. Provisioned, rejected, still open and unknown remain distinct as-of outcomes. No final drop-off probability is calculated.",
       "businesses": "One business per retained provisioned-tenant inception. Renewals and mode changes do not start another business.",
-      "workspaces": "One tenant/vendor pair per retained first approval. The same vendor in two stores has two workspaces; reapproval does not restart inception.",
+      "workspaces": "One store/vendor pair per retained first approval. The same vendor in two stores has two workspaces; reapproval does not restart inception.",
       "activation": "Business and workspace populations stay separate. Owner access means successful merchant-owner authentication, not customer login. Eligible offers, qualifying funding, complete dispatch, complete delivery and reconciled statements each need their own evidence.",
       "commercial_retention": "Twelve calendar-month offsets start at inception month zero. Each business/workspace counts at most once in a cell. Later refunds do not erase historical qualifying activity; unknown history is not churn.",
       "billing_recovery": "Episodes opened in selected months are separate from inception cohorts and event-date counts. Renewal gaps, initial payment failures and paid-but-unprovisioned exceptions are different categories. Positive linked payment and service restoration are separate; no-charge resolution is not cash recovery.",

@@ -3,16 +3,16 @@
     "nav": {
       "seo": "SEO",
       "seoRedirects": "Redirects",
-      "seoMeta": "Meta overrides"
+      "seoMeta": "Custom SEO metadata"
     },
     "seo": {
       "title": "SEO",
       "emptyValue": "—",
       "list": {
-        "allTenants": "All tenants"
+        "allTenants": "All stores"
       },
       "columns": {
-        "tenant": "Owning tenant",
+        "tenant": "Owning store",
         "status": "Status",
         "createdAt": "Created",
         "updatedAt": "Updated"
@@ -22,7 +22,7 @@
         "inactive": "Inactive"
       },
       "filters": {
-        "tenant": "Tenant",
+        "tenant": "Store",
         "status": "Status",
         "dateRange": "Created between",
         "dateRangePlaceholder": "YYYY-MM-DD,YYYY-MM-DD"
@@ -53,7 +53,7 @@
         },
         "filters": {
           "type": "Redirect type",
-          "searchPlaceholder": "Search a path or tenant"
+          "searchPlaceholder": "Search a path or store"
         },
         "actions": {
           "backToList": "Back to redirects"
@@ -66,11 +66,11 @@
           },
           "empty": {
             "title": "No redirects yet",
-            "description": "Redirects are created by tenants in their own admin portal. This view is read-only."
+            "description": "Store admins set up redirects in their dashboards. This page is read-only."
           },
           "filteredEmpty": {
             "title": "No redirect matches these filters",
-            "description": "Widen the date range or clear the tenant and type filters.",
+            "description": "Widen the date range or clear the store and type filters.",
             "action": "Clear filters"
           }
         },
@@ -83,12 +83,12 @@
           },
           "notFound": {
             "title": "Redirect not found",
-            "description": "It may have been deleted by its tenant, or the identifier is wrong."
+            "description": "It may have been deleted by its store, or the identifier is wrong."
           }
         }
       },
       "meta": {
-        "title": "Meta overrides",
+        "title": "Custom SEO metadata",
         "columns": {
           "entityType": "Applies to",
           "entityId": "Record",
@@ -101,25 +101,25 @@
           "entityId": "Record id",
           "entityIdPlaceholder": "e.g. 91",
           "noindex": "Indexing",
-          "searchPlaceholder": "Search a title, URL or tenant"
+          "searchPlaceholder": "Search a title, URL or store"
         },
         "noindex": {
           "on": "No index",
           "off": "Indexed"
         },
         "list": {
-          "title": "Meta overrides",
-          "loading": "Loading meta overrides…",
+          "title": "Custom SEO metadata",
+          "loading": "Loading custom SEO metadata…",
           "error": {
-            "title": "Meta overrides could not be loaded"
+            "title": "Custom SEO metadata could not be loaded"
           },
           "empty": {
-            "title": "No meta overrides yet",
-            "description": "Meta overrides are authored by tenants in their own admin portal. This view is read-only."
+            "title": "No custom SEO metadata yet",
+            "description": "Store admins set custom SEO metadata in their dashboards. This page is read-only."
           },
           "filteredEmpty": {
             "title": "No override matches these filters",
-            "description": "Widen the date range or clear the tenant and record filters.",
+            "description": "Widen the date range or clear the store and record filters.",
             "action": "Clear filters"
           },
           "beyondEnd": {
@@ -142,16 +142,16 @@
     "nav": {
       "seo": "تحسين محركات البحث",
       "seoRedirects": "إعادة التوجيه",
-      "seoMeta": "تجاوزات الوصف"
+      "seoMeta": "بيانات البحث المخصّصة"
     },
     "seo": {
       "title": "تحسين محركات البحث",
       "emptyValue": "—",
       "list": {
-        "allTenants": "كل المستأجرين"
+        "allTenants": "كل المتاجر"
       },
       "columns": {
-        "tenant": "المستأجر المالك",
+        "tenant": "المتجر المالك",
         "status": "الحالة",
         "createdAt": "تاريخ الإنشاء",
         "updatedAt": "تاريخ التحديث"
@@ -161,7 +161,7 @@
         "inactive": "غير مُفعّل"
       },
       "filters": {
-        "tenant": "المستأجر",
+        "tenant": "المتجر",
         "status": "الحالة",
         "dateRange": "أُنشئ بين",
         "dateRangePlaceholder": "سنة-شهر-يوم،سنة-شهر-يوم"
@@ -192,7 +192,7 @@
         },
         "filters": {
           "type": "نوع إعادة التوجيه",
-          "searchPlaceholder": "ابحث بمسار أو مستأجر"
+          "searchPlaceholder": "ابحث بمسار أو متجر"
         },
         "actions": {
           "backToList": "العودة إلى إعادة التوجيه"
@@ -205,12 +205,12 @@
           },
           "empty": {
             "title": "لا توجد عمليات إعادة توجيه بعد",
-            "description": "يُنشئ المستأجرون عمليات إعادة التوجيه من لوحاتهم الخاصة. هذه الشاشة للاطّلاع فقط."
+            "description": "يضيف مسؤولو المتاجر عمليات إعادة التوجيه من لوحات التحكم الخاصة بهم. هذه الصفحة للعرض فقط."
           },
           "filteredEmpty": {
-            "title": "لا توجد نتائج مطابقة لعوامل التصفية",
-            "description": "وسّع النطاق الزمني أو أزل تصفية المستأجر والنوع.",
-            "action": "مسح عوامل التصفية"
+            "title": "لا توجد نتائج مطابقة لالفلاتر",
+            "description": "وسّع النطاق الزمني أو أزل تصفية المتجر والنوع.",
+            "action": "مسح الفلاتر"
           }
         },
         "detail": {
@@ -222,12 +222,12 @@
           },
           "notFound": {
             "title": "إعادة التوجيه غير موجودة",
-            "description": "ربما حذفها المستأجر المالك، أو أن المعرّف غير صحيح."
+            "description": "ربما حذفها المتجر المالك، أو أن المعرّف غير صحيح."
           }
         }
       },
       "meta": {
-        "title": "تجاوزات الوصف",
+        "title": "بيانات البحث المخصّصة",
         "columns": {
           "entityType": "يُطبَّق على",
           "entityId": "السجل",
@@ -240,26 +240,26 @@
           "entityId": "معرّف السجل",
           "entityIdPlaceholder": "مثال: ٩١",
           "noindex": "الفهرسة",
-          "searchPlaceholder": "ابحث بعنوان أو رابط أو مستأجر"
+          "searchPlaceholder": "ابحث بعنوان أو رابط أو متجر"
         },
         "noindex": {
           "on": "بدون فهرسة",
           "off": "مفهرَس"
         },
         "list": {
-          "title": "تجاوزات الوصف",
-          "loading": "جارٍ تحميل تجاوزات الوصف…",
+          "title": "بيانات البحث المخصّصة",
+          "loading": "جارٍ تحميل بيانات البحث المخصّصة…",
           "error": {
-            "title": "تعذّر تحميل تجاوزات الوصف"
+            "title": "تعذّر تحميل بيانات البحث المخصّصة"
           },
           "empty": {
             "title": "لا توجد تجاوزات وصف بعد",
-            "description": "يكتب المستأجرون تجاوزات الوصف من لوحاتهم الخاصة. هذه الشاشة للاطّلاع فقط."
+            "description": "يضيف مسؤولو المتاجر بيانات البحث المخصّصة من لوحات التحكم الخاصة بهم. هذه الصفحة للعرض فقط."
           },
           "filteredEmpty": {
-            "title": "لا يوجد تجاوز مطابق لعوامل التصفية",
-            "description": "وسّع النطاق الزمني أو أزل تصفية المستأجر والسجل.",
-            "action": "مسح عوامل التصفية"
+            "title": "لا يوجد تجاوز مطابق لالفلاتر",
+            "description": "وسّع النطاق الزمني أو أزل تصفية المتجر والسجل.",
+            "action": "مسح الفلاتر"
           },
           "beyondEnd": {
             "title": "لقد تجاوزت آخر نتيجة",
@@ -268,7 +268,7 @@
           }
         },
         "pager": {
-          "label": "صفحات تجاوزات الوصف",
+          "label": "صفحات بيانات البحث المخصّصة",
           "previous": "السابق",
           "next": "التالي",
           "page": "صفحة {{page}}",
