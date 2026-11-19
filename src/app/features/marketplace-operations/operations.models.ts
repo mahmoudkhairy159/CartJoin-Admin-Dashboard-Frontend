@@ -77,6 +77,11 @@ export const OPERATIONS_FILTER_SPEC: FilterSpec<OperationsFilters> = {
 export type OperationsListQuery = ListQuery<OperationsFilters>;
 export const OPERATIONS_QUEUE_KEYS = [
   'late-dispatch',
+  'fulfillment-attention',
+  'delivery-attention',
+  'settlement-review',
+  'return-refund-attention',
+  'cod-reconciliation',
   'document-expiry',
   'required-evidence',
   'participation',

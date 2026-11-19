@@ -8988,6 +8988,11 @@
     },
     "queueLabels": {
       "late-dispatch": "تأخر الإرسال المسجّل",
+      "fulfillment-attention": "طلبات الشحن التي تحتاج إلى متابعة",
+      "delivery-attention": "استثناءات التوصيل لدى الناقل",
+      "settlement-review": "مراجعة تسوية المدفوعات",
+      "return-refund-attention": "استردادات المرتجعات التي تحتاج إلى متابعة",
+      "cod-reconciliation": "تحويلات الدفع عند الاستلام التي تحتاج إلى متابعة",
       "document-expiry": "مستندات منتهية أو قريبة الانتهاء",
       "required-evidence": "مستندات مطلوبة غير مكتملة",
       "participation": "مشاركات تحتاج إلى متابعة",

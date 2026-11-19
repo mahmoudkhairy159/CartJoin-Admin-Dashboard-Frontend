@@ -116,6 +116,18 @@
             @case ('late-dispatch') {
               <app-entity-link type="order" [id]="row.source_id" [name]="row.reference" />
             }
+            @case ('fulfillment-attention') {
+              <app-entity-link type="order" [id]="row.source_id" [name]="row.reference" />
+            }
+            @case ('delivery-attention') {
+              <app-entity-link type="order" [id]="row.source_id" [name]="row.reference" />
+            }
+            @case ('settlement-review') {
+              <app-entity-link type="order" [id]="row.source_id" [name]="row.reference" />
+            }
+            @case ('return-refund-attention') {
+              <app-entity-link type="return" [id]="row.source_id" [name]="row.reference" />
+            }
             @case ('offers-under-review') {
               <app-entity-link type="product" [id]="row.source_id" [name]="row.reference" />
             }
