@@ -3,6 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Subject, of, throwError } from 'rxjs';
 
 import { ExportJobDispatch, ExportJobStatusResponse } from '@domain/models/export-job.model';
+import { preserveBlobUrlMethods } from '../../../../testing/blob-url.stub';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { ExportButtonApi, ExportButtonComponent } from './export-button.component';
 
@@ -14,7 +15,10 @@ describe('ExportButtonComponent', () => {
   let revokeObjectURL: ReturnType<typeof vi.fn>;
   let anchorClick: ReturnType<typeof vi.fn>;
 
+  let restoreBlobUrls: (() => void) | undefined;
+
   beforeEach(async () => {
+    restoreBlobUrls = preserveBlobUrlMethods();
     vi.useFakeTimers();
     api = {
       start: vi.fn(() => of(dispatch())),
@@ -44,6 +48,7 @@ describe('ExportButtonComponent', () => {
   afterEach(() => {
     vi.useRealTimers();
     anchorClick.mockRestore();
+    restoreBlobUrls?.();
   });
 
   it('starts the export with the host filters when clicked', () => {

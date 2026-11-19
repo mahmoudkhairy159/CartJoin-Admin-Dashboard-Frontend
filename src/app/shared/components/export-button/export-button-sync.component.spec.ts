@@ -3,6 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Subject, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
+import { preserveBlobUrlMethods } from '../../../../testing/blob-url.stub';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { ExportButtonComponent, SyncExportButtonApi } from './export-button.component';
 
@@ -21,7 +22,10 @@ describe('ExportButtonComponent (sync mode)', () => {
   let api: SyncExportButtonApi;
   let anchorClick: ReturnType<typeof vi.fn>;
 
+  let restoreBlobUrls: (() => void) | undefined;
+
   beforeEach(async () => {
+    restoreBlobUrls = preserveBlobUrlMethods();
     api = { download: vi.fn(() => of(new Blob(['workbook']))) };
 
     Object.defineProperty(URL, 'createObjectURL', {
@@ -45,7 +49,10 @@ describe('ExportButtonComponent (sync mode)', () => {
     component = fixture.componentInstance;
   });
 
-  afterEach(() => anchorClick.mockRestore());
+  afterEach(() => {
+    anchorClick.mockRestore();
+    restoreBlobUrls?.();
+  });
 
   it('downloads the file in one request, with no job to poll', () => {
     fixture.detectChanges();

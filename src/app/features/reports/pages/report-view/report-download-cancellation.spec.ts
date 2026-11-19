@@ -54,7 +54,10 @@ describe('ReportViewComponent private download cancellation', () => {
       signInWith(['reports.show', 'reports.export']);
       fixture = TestBed.createComponent(ReportViewComponent);
       fixture.detectChanges();
-      const save = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:cancelled-report');
+      const save = vi
+        .spyOn(URL, 'createObjectURL')
+        .mockReturnValue('blob:cancelled-report')
+        .mockClear();
       vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
       const component = fixture.componentInstance;
       component.exportState.set({

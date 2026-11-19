@@ -8,6 +8,7 @@ import {
   SyncExportButtonApi,
 } from '@shared/components/export-button/export-button.component';
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
+import { preserveBlobUrlMethods } from '../../../../testing/blob-url.stub';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { SupportTicketListQuery } from '../models/support-ticket-filters.model';
 
@@ -31,7 +32,10 @@ describe('Support ticket export (sync)', () => {
   let anchorClick: ReturnType<typeof vi.fn>;
   let createObjectURL: ReturnType<typeof vi.fn>;
 
+  let restoreBlobUrls: (() => void) | undefined;
+
   beforeEach(async () => {
+    restoreBlobUrls = preserveBlobUrlMethods();
     createObjectURL = vi.fn(() => 'blob:support-tickets');
     Object.defineProperty(URL, 'createObjectURL', {
       configurable: true,
@@ -57,7 +61,10 @@ describe('Support ticket export (sync)', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => anchorClick.mockRestore());
+  afterEach(() => {
+    anchorClick.mockRestore();
+    restoreBlobUrls?.();
+  });
 
   it('saves the workbook on a successful export', () => {
     component.start();
