@@ -374,7 +374,6 @@ export class ReportViewComponent {
         to: this.toControl.value?.trim() || null,
       },
       queryParamsHandling: 'merge',
-      replaceUrl: true,
     });
   }
 
