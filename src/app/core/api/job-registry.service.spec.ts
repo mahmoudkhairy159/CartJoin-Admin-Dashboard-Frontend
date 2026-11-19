@@ -142,14 +142,14 @@ describe('JobRegistryService', () => {
         resourceKey: 'reports.profit',
         phase: 'ready',
         status: 'ready',
-        downloadUrl: '/storage/reports/report-job.json',
         expiresAt: '2026-09-06T10:00:00+00:00',
       });
 
       const entry = first() as ReportJobEntry;
       expect(entry.kind).toBe('report-export');
       expect(entry.status).toBe('ready');
-      expect(entry.downloadUrl).toBe('/storage/reports/report-job.json');
+      // The artifact is addressed by job id; no URL is ever stored.
+      expect('downloadUrl' in entry).toBe(false);
       expect(entry.expiresAt).toBe('2026-09-06T10:00:00+00:00');
     });
 

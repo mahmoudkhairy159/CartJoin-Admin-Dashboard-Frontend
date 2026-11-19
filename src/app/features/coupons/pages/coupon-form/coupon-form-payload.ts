@@ -40,8 +40,6 @@ export interface CouponFormValue {
 
 /** Options that drive the sparse-update decisions. */
 export interface CouponUpdateIntent {
-  /** True only after the operator explicitly confirmed a tenant reassignment. */
-  tenantReassigned: boolean;
   /**
    * Three-state restriction contract: `'preserve'` omits the key entirely,
    * `'clear'` sends `[]`, `'replace'` sends the selected ids.
@@ -272,9 +270,7 @@ export function toCouponCreatePayload(value: CouponFormValue): CouponCreatePaylo
 
 /**
  * Sparse PUT: only what the operator actually changed should travel, within
- * the restrictions of what the request rules make sendable. `tenant_id` rides
- * ONLY on a confirmed reassignment; restriction keys follow the three-state
- * contract from the intent.
+ * the API contract. Restriction keys preserve their three-state behavior.
  */
 export function toCouponUpdatePayload(
   value: CouponFormValue,
@@ -297,14 +293,6 @@ export function toCouponUpdatePayload(
   },
 ): CouponUpdatePayload {
   const payload: CouponUpdatePayload = {};
-
-  if (
-    intent.tenantReassigned &&
-    value.tenant_id !== null &&
-    value.tenant_id !== original.tenantId
-  ) {
-    payload.tenant_id = value.tenant_id;
-  }
 
   if (value.currency_id !== original.currencyId) {
     payload.currency_id = value.currency_id;

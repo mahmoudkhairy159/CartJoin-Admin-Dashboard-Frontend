@@ -277,6 +277,18 @@
         </app-entity-card>
       }
 
+      @for (table of couponTables(); track table.key) {
+        <app-entity-card [title]="table.label" [count]="table.rows.length">
+          <app-data-table
+            [attr.data-testid]="'report-table-' + table.key"
+            [rows]="table.rows"
+            [columns]="table.columns"
+            [compact]="true"
+            [tableLabel]="table.label"
+          />
+        </app-entity-card>
+      }
+
       @if (topProducts().length > 0) {
         <app-entity-card
           [title]="'reports.topProducts.title' | translate"

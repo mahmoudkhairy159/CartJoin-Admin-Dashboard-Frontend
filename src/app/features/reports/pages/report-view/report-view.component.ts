@@ -70,7 +70,10 @@ type ViewStatus = 'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' 
  *
  * - **The query surface is three parameters.** `period` (`daily|weekly|monthly`
  *   — hence a three-value segmented control and nothing more), `from` and `to`.
- *   The tenant scope interceptor applies the header tenant to snapshots and exports.
+ *   The tenant scope interceptor adds the platform-admin `?tenantId=` filter to
+ *   snapshot reads and the export enqueue only; that filter is frozen into the
+ *   job server-side, so any period/filter change here resets the export UI
+ *   rather than presenting an artifact built from the previous filters.
  * - **Unknown type and ungenerated report are the same 200.** The union is
  *   checked before any request, so `/reports/nonsense` renders not-found while
  *   `/reports/profit` with no snapshot renders "not generated yet".
@@ -110,6 +113,7 @@ export class ReportViewComponent {
 
   private readonly loadRequest = new Subject<void>();
   private exportSubscription: Subscription | undefined;
+  private downloadSubscription: Subscription | undefined;
 
   readonly exportPermission = REPORT_PERMISSIONS.export;
   /** Exactly three, from the controller's `in_array` check. */
@@ -143,6 +147,19 @@ export class ReportViewComponent {
   readonly topProducts = computed<readonly TopProductRow[]>(
     () => this.sections()?.topProducts ?? [],
   );
+  readonly couponTables = translatedComputed(() =>
+    (this.sections()?.couponTables ?? []).map(({ key, rows }) => ({
+      key,
+      rows,
+      label: this.metricLabel(key),
+      columns: Object.keys(rows[0] ?? {}).map(
+        (column): DataTableColumn<Record<string, unknown>> => ({
+          key: column,
+          header: this.metricLabel(column),
+        }),
+      ),
+    })),
+  );
 
   readonly topProductColumns = translatedComputed<readonly DataTableColumn<TopProductRow>[]>(() => [
     {
@@ -173,7 +190,8 @@ export class ReportViewComponent {
     () =>
       this.metrics().length === 0 &&
       this.breakdowns().length === 0 &&
-      this.topProducts().length === 0,
+      this.topProducts().length === 0 &&
+      this.couponTables().length === 0,
   );
 
   constructor() {
@@ -182,8 +200,7 @@ export class ReportViewComponent {
       this.reportType.set(isReportType(type) ? type : null);
       // A new report means the previous export job is irrelevant; leaving it on
       // screen would offer a download of a different report's data.
-      this.exportSubscription?.unsubscribe();
-      this.exportState.set(null);
+      this.resetExport();
       this.readQueryParams();
       this.request();
     });
@@ -212,6 +229,10 @@ export class ReportViewComponent {
       return;
     }
     this.period.set(period);
+    // The queued export froze the previous period at enqueue; keeping its
+    // ready state on screen would offer one period's file under another's
+    // controls. Reset instead of presenting a stale artifact.
+    this.resetExport();
     this.syncUrl();
     this.request();
   }
@@ -224,9 +245,7 @@ export class ReportViewComponent {
     this.fromControl.setValue(null, { emitEvent: false });
     this.toControl.setValue(null, { emitEvent: false });
     this.onRangeChange();
-  }
-
-  /** Human label for a metric key, falling back to a humanized key. */
+  } /** Human label for a metric key, falling back to a humanized key. */
   metricLabel(key: string): string {
     return this.translateOr(`reports.fields.${key}`, humanize(key));
   }
@@ -252,10 +271,10 @@ export class ReportViewComponent {
       return;
     }
 
-    this.exportSubscription?.unsubscribe();
+    this.resetExport();
     this.exportSubscription = this.exports
       .startAndPoll(type, this.query(), { destroyRef: this.destroyRef })
-      .subscribe((state) => this.exportState.set(state));
+      .subscribe((state) => this.handleExportState(state, type));
   }
 
   recheckExport(): void {
@@ -269,33 +288,41 @@ export class ReportViewComponent {
     this.exportSubscription?.unsubscribe();
     this.exportSubscription = this.exports
       .pollStatus(jobId, type, { destroyRef: this.destroyRef })
-      .subscribe((state) => this.exportState.set(state));
+      .subscribe((state) => this.handleExportState(state, type));
+  }
+
+  private handleExportState(state: ReportExportState, type: ReportType): void {
+    this.exportState.set(state);
+    if (state.phase === 'ready' && type === 'coupons') {
+      this.request();
+    }
   }
 
   /**
-   * The finished export is a JSON file behind an authenticated fetch, not a
-   * link: the URL sits outside `/api/admin/v1` so an `<a href>` would arrive
-   * without the bearer token.
+   * The finished export is a private JSON file behind an authenticated fetch,
+   * not a link: `GET /reports/exports/{jobId}/download` is served by the same
+   * guard/permission pair as the rest of the API, and the status payload never
+   * names a URL to follow. The path is composed here from the job id.
    */
   downloadExport(): void {
     const state = this.exportState();
-    const url = state?.downloadUrl;
-    if (!url || this.downloading()) {
+    const jobId = state?.jobId;
+    if (!jobId || this.downloading()) {
       return;
     }
 
     this.downloading.set(true);
-    this.api
-      .downloadExport(url)
+    this.downloadSubscription = this.api
+      .download(jobId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (blob) => {
           this.downloading.set(false);
-          this.saveBlob(blob, `${this.reportType() ?? 'report'}_${state?.jobId ?? 'export'}.json`);
+          this.saveBlob(blob, `${this.reportType() ?? 'report'}_${jobId}.json`);
         },
         error: (error: ApiError) => {
           this.downloading.set(false);
-          // A dead file is the same story as a dead cache key: re-run, never
+          // A dead file is the same story as a dead job row: re-run, never
           // retry the link.
           this.exportState.set({
             ...(state ?? {}),
@@ -315,6 +342,9 @@ export class ReportViewComponent {
   }
 
   private onRangeChange(): void {
+    // Same frozen-filter reasoning as the period switch: the in-flight or
+    // ready export was built from the previous from/to window.
+    this.resetExport();
     this.syncUrl();
     this.request();
   }
@@ -342,6 +372,16 @@ export class ReportViewComponent {
 
   private request(): void {
     this.loadRequest.next();
+  }
+
+  /** Cancels an in-flight export poll and drops any artifact from the screen. */
+  private resetExport(): void {
+    this.exportSubscription?.unsubscribe();
+    this.exportSubscription = undefined;
+    this.downloadSubscription?.unsubscribe();
+    this.downloadSubscription = undefined;
+    this.downloading.set(false);
+    this.exportState.set(null);
   }
 
   private fetch() {

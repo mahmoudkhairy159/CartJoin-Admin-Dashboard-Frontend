@@ -21,7 +21,7 @@ import { ExportJobPhase, ExportJobStatus } from '@domain/models/export-job.model
  * Entries are a **discriminated union** on `kind`. The two standard kinds keep
  * the §6.5-A uppercase `QUEUED|PROCESSING|COMPLETED|FAILED|EXPIRED` lifecycle;
  * `report-export` keeps the Reports module's own lowercase
- * `queued|processing|ready|failed` strings and its JSON download URL. The two
+ * `queued|processing|ready|failed` strings and downloads by job id. The two
  * are never coerced into one another — see `reports.md` "Export lifecycle".
  */
 
@@ -63,8 +63,12 @@ export interface ReportJobEntry extends JobRegistryEntryBase {
   readonly kind: 'report-export';
   readonly status?: ReportExportStatus;
   readonly phase: ReportExportPhase;
-  /** Absolute URL to a **JSON** file; fetched with the bearer token, never linked. */
-  readonly downloadUrl?: string;
+  /**
+   * When the private artifact stops being downloadable. The file itself is
+   * fetched by **job id** on the fixed authenticated path
+   * (`reports/exports/{jobId}/download`) — this entry never carries a URL,
+   * because the status payload has none to carry.
+   */
   readonly expiresAt?: string;
 }
 
@@ -84,7 +88,6 @@ export interface ReportJobRecord {
   resourceKey: string;
   phase: ReportExportPhase;
   status?: ReportExportStatus;
-  downloadUrl?: string;
   expiresAt?: string;
   message?: string;
 }
@@ -127,7 +130,6 @@ export class JobRegistryService {
         kind: 'report-export',
         status: record.status ?? previous?.status,
         phase: record.phase,
-        downloadUrl: record.downloadUrl ?? previous?.downloadUrl,
         expiresAt: record.expiresAt ?? previous?.expiresAt,
         message: record.message ?? existing?.message,
       };

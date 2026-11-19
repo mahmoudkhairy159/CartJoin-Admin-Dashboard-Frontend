@@ -46,11 +46,12 @@ import {
  *
  * Rows are a discriminated union on `kind`. `export`/`import` carry the §6.5-A
  * uppercase lifecycle; `report-export` carries the Reports module's lowercase
- * `queued|processing|ready|failed` and a JSON `download_url`. Only report jobs
- * can be re-driven from here, because only they expose a status route that does
- * not need a resource-specific API service — the standard six are re-driven
- * from their own list screen's export button, which owns the filters the file
- * was built from.
+ * `queued|processing|ready|failed` and downloads its private JSON artifact by
+ * job id on the fixed authenticated path. Only report jobs can be re-driven
+ * from here, because only they expose a status route that does not need a
+ * resource-specific API service — the standard six are re-driven from their
+ * own list screen's export button, which owns the filters the file was built
+ * from.
  */
 @Component({
   selector: 'app-job-center',
@@ -109,15 +110,6 @@ export class JobCenterComponent {
     return entry.kind === 'report-export';
   }
 
-  /**
-   * The union's `downloadUrl` lives on the report arm only, and Angular's
-   * template type-checker cannot narrow a union through a method call — so the
-   * narrowing happens here rather than being asserted away in the template.
-   */
-  downloadUrlOf(entry: JobRegistryEntry): string | undefined {
-    return entry.kind === 'report-export' ? entry.downloadUrl : undefined;
-  }
-
   hasAction(entry: JobRegistryEntry, action: JobRegistryAction): boolean {
     return this.actionsFor(entry).includes(action);
   }
@@ -163,13 +155,15 @@ export class JobCenterComponent {
   }
 
   download(entry: JobRegistryEntry): void {
-    if (entry.kind !== 'report-export' || !entry.downloadUrl || this.downloadingId() !== null) {
+    if (entry.kind !== 'report-export' || this.downloadingId() !== null) {
       return;
     }
 
     this.downloadingId.set(entry.id);
+    // Fixed authenticated path composed from the job id — the registry never
+    // stores a URL, so there is no server-named link to follow.
     this.reportsApi
-      .downloadExport(entry.downloadUrl)
+      .download(entry.jobId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (blob) => {
@@ -179,7 +173,7 @@ export class JobCenterComponent {
         error: (error: ApiError) => {
           this.downloadingId.set(null);
           // The file is gone; demote the row to expired so it stops offering a
-          // dead link and starts offering a re-run.
+          // dead download and starts offering a re-run.
           this.registry.recordReportExport({
             jobId: entry.jobId,
             resourceKey: entry.resourceKey,

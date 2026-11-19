@@ -208,21 +208,23 @@ export interface ReportSections {
   metrics: readonly ReportMetric[];
   breakdowns: readonly ReportBreakdown[];
   topProducts: readonly TopProductRow[];
+  couponTables: readonly { key: string; rows: readonly Record<string, unknown>[] }[];
 }
 
-/**
- * Splits a flat aggregate into the three things the screen can render.
- *
- * Unknown keys are **kept**, not dropped: the generators are plain SQL and a
- * new column would otherwise vanish silently. Scalars become metric tiles with
- * a humanized label; maps become breakdowns; `top_products` is the one list.
- */
 export function toReportSections(aggregate: ReportAggregate): ReportSections {
   const metrics: ReportMetric[] = [];
   const breakdowns: ReportBreakdown[] = [];
   let topProducts: readonly TopProductRow[] = [];
+  const couponTables: { key: string; rows: readonly Record<string, unknown>[] }[] = [];
 
   for (const [key, value] of Object.entries(aggregate)) {
+    if (key === 'campaigns' || key === 'campaign_vendors' || key === 'currency_totals' || key === 'batches' || key === 'batch_vendors') {
+      const rows = Array.isArray(value) ? value.filter(isRecord) : [];
+      if (rows.length > 0) {
+        couponTables.push({ key, rows });
+      }
+      continue;
+    }
     if (key === 'top_products') {
       topProducts = Array.isArray(value) ? value.map(toTopProductRow) : [];
       continue;
@@ -254,7 +256,7 @@ export function toReportSections(aggregate: ReportAggregate): ReportSections {
     });
   }
 
-  return { metrics, breakdowns, topProducts };
+  return { metrics, breakdowns, topProducts, couponTables };
 }
 
 function toTopProductRow(value: unknown): TopProductRow {

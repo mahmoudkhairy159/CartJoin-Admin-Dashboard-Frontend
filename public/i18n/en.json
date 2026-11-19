@@ -4546,6 +4546,7 @@
       }
     },
     "form": {
+      "batchStatusOnly": "You can activate or pause this code. The code and its campaign rules are fixed.",
       "createTitle": "Create coupon",
       "editTitle": "Edit coupon",
       "loading": "Loading coupon",
@@ -4566,12 +4567,6 @@
         "products": "Products",
         "categories": "Categories",
         "remove": "Remove {{name}}"
-      },
-      "reassign": {
-        "action": "Move to another tenant",
-        "title": "Move coupon to another tenant?",
-        "body": "Moving this coupon to another tenant clears its product and category restrictions, because they belong to the current tenant. This cannot be undone after saving.",
-        "confirm": "Move coupon"
       },
       "fields": {
         "tenant": "Store",
@@ -4604,23 +4599,17 @@
         "valuePercentage": "Percentage between 0 and 100",
         "valueFixed": "Fixed discount amount",
         "usageLimitGlobal": "Total redemptions across all customers. Empty means unlimited.",
-        "reassign": "The owning tenant can only change through an explicit move",
-        "currency": "Denomination of the fixed discount value. Leave empty to use the tenant default."
+        "tenant": "This coupon stays with its original store.",
+        "currency": "Currency for fixed savings, minimum spend and maximum savings. Leave empty to use the store checkout currency."
       },
       "errors": {
         "code": "Use letters, numbers, hyphens and underscores only (max 64)",
         "wholeNumber": "Enter a whole number of 1 or more",
         "period": "End must be strictly after the start",
-        "percentageOverflow": "A percentage value cannot exceed 100",
-        "reassignment": "Confirm the tenant move before saving"
+        "percentageOverflow": "A percentage value cannot exceed 100"
       },
       "error": {
         "title": "Could not load coupon"
-      },
-      "tenant": {
-        "reassignTitle": "Move this coupon to another tenant?",
-        "reassignBody": "Its product and category restrictions were cleared and can be picked again after the move",
-        "reassignConfirm": "Move coupon"
       },
       "sections": {
         "basics": "Coupon basics",
@@ -4667,16 +4656,18 @@
       "loading": "Loading redemptions",
       "noUser": "—",
       "noOrder": "—",
+      "invoiceReference": "Invoice #{{id}}",
+      "includesShipping": "Includes shipping",
       "status": {
         "pending": "Pending",
         "confirmed": "Confirmed",
         "released": "Released"
       },
       "columns": {
-        "createdAt": "Redeemed at",
+        "createdAt": "Reserved at",
         "user": "Customer",
-        "order": "Order",
-        "discountAmount": "Discount",
+        "purchase": "Purchase",
+        "discountAmount": "Total discount",
         "status": "Status",
         "confirmedAt": "Confirmed / released"
       },
@@ -4684,7 +4675,7 @@
         "searchHint": "Coupon codes and names",
         "status": "Status",
         "userId": "Customer ID",
-        "orderId": "Order ID",
+        "orderId": "Legacy order ID",
         "amountRange": "Discount amount range",
         "dateRange": "Created date range",
         "searchTooltip": "Searches coupon code and name"
@@ -7487,6 +7478,10 @@
     "export": {
       "gone": "This export is no longer available. Run it again for a fresh file.",
       "failed": "The export job failed",
+      "reason": {
+        "access_revoked": "Access to this export was revoked. Run it again for a fresh file.",
+        "definition_changed": "The profit calculation changed, so this export was discarded. Run it again for fresh numbers."
+      },
       "actions": {
         "export": "Export",
         "downloadJson": "Download JSON",
@@ -7557,6 +7552,24 @@
       "reserved": "Reserved",
       "low_stock": "Low stock",
       "out_of_stock": "Out of stock",
+      "campaigns": "Coupon performance by code",
+      "campaign_vendors": "Coupon performance by vendor",
+      "batches": "Coupon batch performance",
+      "batch_vendors": "Coupon batch performance by vendor",
+      "batch_id": "Batch ID",
+      "batch_name": "Batch name",
+      "coupon_code": "Coupon code",
+      "coupon_id": "Coupon ID",
+      "tenant_code": "Store code",
+      "tenant_id": "Store ID",
+      "vendor_slug": "Vendor",
+      "vendor_id": "Vendor ID",
+      "currency_totals": "Totals by currency",
+      "currency_code": "Currency",
+      "currency_id": "Currency ID",
+      "reserved_uses": "Reserved uses",
+      "confirmed_uses": "Confirmed uses",
+      "shipping_discount_total": "Shipping discounts",
       "redemption_count": "Redemptions",
       "discount_total": "Discount granted",
       "shipment_count": "Shipments",
@@ -9657,5 +9670,13 @@
     "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available.",
     "adminGlobalScope": "Across authorized stores. Applications, provisioned stores and first-approved seller workspaces are separate populations; never combine them into one merchant total.",
     "adminTenantScope": "Only the store selected in the header is included. Applications, provisioned businesses and first-approved seller workspaces remain separate populations."
+  },
+  "flashModeration": {
+    "title": "Emergency campaign controls",
+    "reason": "Reason for intervention",
+    "reasonRequired": "Enter a reason for this intervention.",
+    "end": "End live campaign",
+    "cancel": "Cancel campaign",
+    "success": "Campaign intervention recorded."
   }
 }

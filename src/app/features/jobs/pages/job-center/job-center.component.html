@@ -69,8 +69,11 @@
       <ng-template appDataTableCell="actions" let-row>
         <div class="job-center__actions">
           @if (canDrive(row)) {
-            @if (hasAction(row, 'download') && downloadUrlOf(row)) {
-              <!-- JSON, fetched with the bearer token — never an <a href>. -->
+            @if (hasAction(row, 'download')) {
+              <!--
+                Private JSON artifact fetched by job id on the fixed
+                authenticated path — never an <a href>, never a payload URL.
+              -->
               <app-action-button
                 variant="primary"
                 icon="ri-download-2-line"

@@ -122,6 +122,7 @@ export * from './recommendation-placement';
 export * from './recommendation-rail';
 export * from './refund-destination';
 export * from './refund-status';
+export * from './report-granularity';
 export * from './return-item-condition';
 export * from './return-refund-method';
 export * from './return-status';

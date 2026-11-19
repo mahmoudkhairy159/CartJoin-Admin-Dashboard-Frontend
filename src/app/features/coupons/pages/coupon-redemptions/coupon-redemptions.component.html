@@ -74,7 +74,13 @@
             </ng-template>
 
             <ng-template appDataTableCell="order_id" let-row>
-              @if (row.order; as order) {
+              @if (row.invoice_id; as invoiceId) {
+                <app-entity-link
+                  type="invoice"
+                  [id]="invoiceId"
+                  [name]="'coupons.redemptions.invoiceReference' | translate: { id: invoiceId }"
+                />
+              } @else if (row.order; as order) {
                 <app-entity-link type="order" [id]="order.id">
                   <bdi dir="ltr" class="app-order-reference">{{
                     order.order_number ?? '#' + order.id
@@ -93,7 +99,13 @@
             </ng-template>
 
             <ng-template appDataTableCell="discount_amount" let-row>
-              <bdi dir="ltr">{{ row.discount_amount }}</bdi>
+              <bdi dir="ltr">{{ row.discount_amount }} {{ row.currency_code }}</bdi>
+              @if (row.shipping_discount_amount && row.shipping_discount_amount !== '0.00') {
+                <div class="coupon-redemptions__sub">
+                  {{ 'coupons.redemptions.includesShipping' | translate }}
+                  <bdi dir="ltr">{{ row.shipping_discount_amount }} {{ row.currency_code }}</bdi>
+                </div>
+              }
             </ng-template>
 
             <ng-template appDataTableCell="status" let-row>
@@ -105,13 +117,13 @@
             </ng-template>
 
             <ng-template appDataTableCell="confirmed_at" let-row>
-              @if (row.confirmed_at; as confirmedAt) {
-                <bdi dir="ltr" [title]="confirmedAt | localDateTime">{{
-                  formatConfirmedAt(row)
-                }}</bdi>
-              } @else if (row.released_at; as releasedAt) {
+              @if (row.released_at; as releasedAt) {
                 <bdi dir="ltr" [title]="releasedAt | localDateTime">{{
                   formatReleasedAt(row)
+                }}</bdi>
+              } @else if (row.confirmed_at; as confirmedAt) {
+                <bdi dir="ltr" [title]="confirmedAt | localDateTime">{{
+                  formatConfirmedAt(row)
                 }}</bdi>
               } @else {
                 <bdi>—</bdi>

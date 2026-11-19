@@ -12,7 +12,6 @@ import { map } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -31,10 +30,6 @@ import { CategoriesApiService } from '@features/categories/services/categories-a
 import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { ProductsApiService } from '@features/products/services/products-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
-import {
-  ConfirmDialogComponent,
-  ConfirmDialogData,
-} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -74,16 +69,7 @@ import {
   toCouponUpdatePayload,
 } from './coupon-form-payload';
 
-/**
- * Coupon create/edit form. Update is a genuine sparse PUT: only changed
- * fields travel. The tenant picker stays enabled in edit mode — moving a
- * coupon to another tenant IS a supported update (`UpdateCouponRequest`
- * accepts `tenant_id`, and the service re-validates code uniqueness and the
- * product/category restrictions against the target tenant). Changing the
- * tenant clears the restriction picks (they are scoped to the old tenant and
- * would 422 stale ids) and marks a pending reassignment; submitting a pending
- * reassignment asks for one explicit confirmation before the payload is built.
- */
+/** Create sets the owning tenant. Edit sends only changed coupon terms. */
 @Component({
   selector: 'app-coupon-form',
   standalone: true,
@@ -121,11 +107,11 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
-  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
+  readonly isBatchCode = signal(false);
   readonly couponType = CouponType;
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -137,22 +123,10 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreateMode() ? 'coupons.form.createTitle' : 'coupons.form.editTitle',
   );
 
-  /** Edit-mode state for the sparse payload + tenant reassignment. */
   private original: OriginalSnapshot | null = null;
-  /** True while a tenant change awaits its submit-time confirmation. */
-  readonly tenantReassignmentPending = signal(false);
   readonly restrictionsDirty = signal(false);
   readonly productLabels = signal<Readonly<Record<number, string>>>({});
   readonly categoryLabels = signal<Readonly<Record<number, string>>>({});
-  /** True once edit-mode tenant diverges from the loaded coupon. */
-  readonly tenantDirty = computed(() => {
-    const original = this.original;
-    if (original === null) {
-      return false;
-    }
-    return this.form.controls.tenant_id.value !== original.tenantId;
-  });
-
   readonly tenantSource = (query: { search?: string }) =>
     this.tenantsApi.listDropdown(query.search);
 
@@ -233,9 +207,8 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
   // Reactive-form values are not signals. Reading them from `computed()` would
   // cache the initial value forever because Angular has no signal dependency to
-  // track. Keep these as direct accessors so tenant-scoped lookups, reassignment
-  // checks, and conditional value UI always see the current control value.
-  readonly selectedTenantId = () => this.form.controls.tenant_id.value;
+  // track. Keep these as direct accessors so tenant-scoped lookups and conditional value UI always see the current control value.
+  readonly selectedTenantId = () => this.original?.tenantId ?? this.form.controls.tenant_id.value;
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('coupons.form.locales.en'), dir: 'ltr' },
@@ -282,29 +255,6 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       .codes()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ next: (codes) => this.currencyCodes.set(codes), error: () => undefined });
-
-    // A tenant change on an EXISTING coupon is a reassignment: the restriction
-    // picks are cleared immediately (they are scoped to the old tenant
-    // server-side and would 422 stale ids) and the move is remembered as
-    // pending until its submit-time confirmation. Landing back on the original
-    // tenant drops the pending flag again — that is no reassignment.
-    this.form.controls.tenant_id.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((next) => {
-        if (this.original === null || this.isCreateMode()) {
-          return;
-        }
-        if (next === this.original.tenantId) {
-          this.tenantReassignmentPending.set(false);
-          return;
-        }
-        this.tenantReassignmentPending.set(true);
-        this.form.controls.product_ids.setValue([]);
-        this.form.controls.category_ids.setValue([]);
-        this.form.controls.product_ids.markAsDirty();
-        this.form.controls.category_ids.markAsDirty();
-        this.restrictionsDirty.set(true);
-      });
   }
 
   hasUnsavedChanges(): boolean {
@@ -319,7 +269,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
         emptyCouponFormValue(Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null),
       );
       this.original = null;
-      this.tenantReassignmentPending.set(false);
+      this.form.controls.tenant_id.enable({ emitEvent: false });
       this.restrictionsDirty.set(false);
       this.form.markAsPristine();
       this.status.set('ready');
@@ -350,35 +300,6 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       });
   }
 
-  /**
-   * The submit-time confirmation gate for a pending tenant reassignment.
-   * Cancelling aborts the save WITHOUT touching the form: the pending move and
-   * the cleared restriction picks stand exactly as the operator left them, so
-   * they can re-pick restrictions or think again. Confirming clears the
-   * pending flag and proceeds with the update.
-   */
-  private confirmReassignmentThenSave(id: number): void {
-    this.dialog
-      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
-        data: {
-          title: 'coupons.form.tenant.reassignTitle',
-          body: 'coupons.form.tenant.reassignBody',
-          confirmLabel: 'coupons.form.tenant.reassignConfirm',
-          destructive: false,
-        },
-      })
-      .afterClosed()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((confirmed) => {
-        if (confirmed !== true) {
-          this.submitState.finish();
-          return;
-        }
-        this.tenantReassignmentPending.set(false);
-        this.saveUpdate(id);
-      });
-  }
-
   submit(): void {
     this.submitState.setFormError(null);
 
@@ -404,12 +325,6 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
     const id = this.recordId();
 
-    // A pending reassignment is confirmed before any payload is built.
-    if (id !== null && this.original !== null && this.tenantReassignmentPending()) {
-      this.confirmReassignmentThenSave(id);
-      return;
-    }
-
     const value = this.form.getRawValue() as CouponFormValue;
     const writeOptions = formWriteOptions();
 
@@ -431,7 +346,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     const value = this.form.getRawValue() as CouponFormValue;
 
     this.api
-      .updateRecord(id, this.buildUpdatePayload(value), formWriteOptions())
+      .updateRecord(id, this.isBatchCode() ? { is_active: value.is_active ? 1 : 0 } : this.buildUpdatePayload(value), formWriteOptions())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.onSaved(id),
@@ -491,13 +406,6 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     return toCouponUpdatePayload(
       value,
       {
-        // Reached only after the submit-time confirm cleared the pending flag,
-        // so a differing tenant here is an operator-confirmed reassignment;
-        // `toCouponUpdatePayload` re-checks the difference before it rides.
-        tenantReassigned: value.tenant_id !== null && value.tenant_id !== original.tenantId,
-        // The restriction picks were reset by the reassignment, so sending the
-        // now-empty selection REPLACES with nothing — correct, because the old
-        // ids belong to the old tenant.
         productRestrictions: this.restrictionsDirty() ? 'replace' : 'preserve',
         categoryRestrictions: this.restrictionsDirty() ? 'replace' : 'preserve',
       },
@@ -541,6 +449,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Coupon): void {
+    this.isBatchCode.set(record.coupon_batch_id != null);
     this.productLabels.set(
       Object.fromEntries(
         (record.restricted_products ?? [])
@@ -559,7 +468,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
     this.original = originalSnapshotFromRecord(record);
 
-    this.tenantReassignmentPending.set(false);
+    this.form.controls.tenant_id.disable({ emitEvent: false });
     this.restrictionsDirty.set(false);
     this.form.markAsPristine();
   }

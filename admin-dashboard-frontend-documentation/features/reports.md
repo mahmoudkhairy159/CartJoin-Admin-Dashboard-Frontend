@@ -1,19 +1,21 @@
 # Reports — Ops (snapshot reads + queued JSON exports)
 
 Cross-tenant platform reports in ten fixed types. Reads are synchronous snapshots (fast, and
-**never 404** — an unavailable report says so in-band); exports are queued jobs with a UUID,
-a JSON download URL, and a 24-hour life. Verified against source 2026-09-04.
+**never 404** — an unavailable report says so in-band); exports are queued jobs with a UUID and
+a 24-hour life, downloaded as a private JSON artifact through the same authenticated API.
+Verified against source 2026-11-19 (private-export contract).
 
 ## Backend contract (verified against source)
 
-`Modules/Reports/routes/admin-api.php` — three routes; permissions in the controller
+`Modules/Reports/routes/admin-api.php` — four routes; permissions in the controller
 constructor per action:
 
-| Verb | Path                                    | Permission                    | Notes                            |
-| ---- | --------------------------------------- | ----------------------------- | -------------------------------- |
-| GET  | `/api/admin/v1/reports/{type}`          | `reports.show`                | Synchronous snapshot read        |
-| POST | `/api/admin/v1/reports/{type}/export`   | `reports.export`              | Queues a job, returns `{job_id}` |
-| GET  | `/api/admin/v1/reports/exports/{jobId}` | **auth only — no permission** | Job status/download              |
+| Verb | Path                                           | Permission                    | Notes                                 |
+| ---- | ---------------------------------------------- | ----------------------------- | ------------------------------------- |
+| GET  | `/api/admin/v1/reports/{type}`                 | `reports.show`                | Synchronous snapshot read             |
+| POST | `/api/admin/v1/reports/{type}/export`          | `reports.export`              | Queues a job, returns `{job_id}`      |
+| GET  | `/api/admin/v1/reports/exports/{jobId}`        | **auth only — no permission** | Job status (lowercase vocabulary)     |
+| GET  | `/api/admin/v1/reports/exports/{jobId}/download` | `reports.export`            | Streams the private JSON artifact     |
 
 - **The ten `{type}` values** (fixed map, `ReportsServiceProvider.php:50`): `revenue`, `orders`,
   `inventory`, `coupons`, `payments`, `shipping`, `products`, `users`, `refunds`, `profit`.
@@ -23,7 +25,9 @@ constructor per action:
   and a typo render identically — validate `type` client-side against the union first.
 - Query params (only these): `period` — `daily | weekly | monthly` (default granularity via
   `period()` validation; anything else → **422** via `abort`), `from` / `to` — `Y-m-d`,
-  `from <= to` enforced, else **422**; defaults: from = today 00:00, to = from.
+  `from <= to` enforced, else **422**; defaults: from = today 00:00, to = from. The platform
+  admin may add **`?tenantId=`** as an optional report query filter (validated 422 against
+  existing tenants); absent means platform-wide.
 
 ## Report payload
 
@@ -41,27 +45,39 @@ A **flat aggregate object** — no date bucketing, no row list, no pagination (e
 
 ## Export lifecycle (third export variant — plan §6.5)
 
-1. `POST /reports/{type}/export` (same `period`/`from`/`to` params) → **`{ "job_id": "<uuid>" }`**.
-2. Poll `GET /reports/exports/{jobId}` → cache-backed payload
+1. `POST /reports/{type}/export` (same `period`/`from`/`to` params) → **200 `{ "job_id": "<uuid>" }`**.
+2. Poll `GET /reports/exports/{jobId}` → the durable export row
    `{ status, actor_type, actor_id }` with `status ∈ queued | processing | ready | failed`
    (plain strings — **not** the §6.5-A `QUEUED|PROCESSING|…` names and **not** an enum).
-   When `ready` it adds **`download_url`** and **`expires_at`** (now + 24h).
-3. `download_url` points at a **JSON file** on the local disk (`reports/{jobId}.json`) — fetch it
-   as a file (bearer-authenticated download) and save it; there is no CSV/stream.
-4. **Actor-scoped**: the status endpoint 404s for a `jobId` requested by a _different_ admin, and
-   for missing/expired keys. Missing permission on the status endpoint is irrelevant — it is
-   auth-only by design; ownership is the security boundary.
-5. Job runs on the **`exports`** queue (`ExportReportJob`, `RunsWithoutTenancy`).
+   When `ready` it adds **`expires_at`** (dispatch + 24h). When `failed` it may add a server
+   **`reason`** (`definition_changed`, `access_revoked`). There is **no `download_url`** on
+   this contract.
+3. Download `GET /reports/exports/{jobId}/download` — same guard, `reports.export` permission,
+   `Cache-Control: private, no-store` JSON attachment. The client composes this **fixed path
+   from the job id**; it never follows a URL from a payload and never renders a public anchor.
+   (The same route also serves cohort exports through their dedicated contract — shared URL,
+   compatible by design.)
+4. **Actor-scoped**: the status and download endpoints **404** for a `jobId` requested by a
+   _different_ admin, for an expired artifact, or for a stored tenant filter that no longer
+   resolves; **403** means a missing `reports.export` permission; **401** is unauthenticated.
+   Status is auth-only by design; ownership is the security boundary.
+5. The `tenantId` filter is **frozen at enqueue**: the stored filter authorizes the artifact,
+   and status/download re-check only job + actor. A scope/period/filter change on screen
+   therefore resets the export UI rather than re-presenting an artifact built from previous
+   filters.
+6. Job runs on the **`exports`** queue (`ExportReportJob` / `ExportTenantReportJob`).
 
 ## Constraints
 
 1. `<app-export-button mode="async">` fits, but with custom polling: status names differ from
-   §6.5-A, the payload is cache-backed, and `EXPIRED` never appears — expiry just 404s. Handle
-   the 404 as "expired — run it again".
-2. Reports are cross-tenant platform-wide; there is no `?tenantId=` on any of the three routes.
+   §6.5-A, the payload is the durable export row, and `EXPIRED` never appears — expiry just
+   404s. Handle the 404 as "expired — run it again".
+2. Reports are cross-tenant platform-wide reads; `?tenantId=` is an optional **query filter**
+   supplied by the tenant-scope interceptor on snapshot reads and the export enqueue only —
+   never `X-Tenant-ID`, and never re-attached to status/download (job + actor decide there).
 3. Flat aggregates → KPI-card layouts (`commissions.md`/`loyalty.md` pattern), not data-tables
    (except `top_products`).
-4. `documentation/modules/reports.md` agrees on all three routes, the ten types, the
+4. `documentation/modules/reports.md` agrees on the routes, the ten types, the
    `not_yet_available` semantics, the `exports` queue and 24h availability — no drift.
 
 ---
@@ -83,7 +99,10 @@ A **flat aggregate object** — no date bucketing, no row list, no pagination (e
 ### Routes consumed
 
 `GET /reports/{type}` (`reports.show`), `POST /reports/{type}/export` (`reports.export`),
-`GET /reports/exports/{jobId}` (auth only). No `?tenantId=`, no `X-Tenant-ID`, no pagination.
+`GET /reports/exports/{jobId}` (auth middleware; service checks current export access),
+`GET /reports/exports/{jobId}/download`
+(`reports.export`). `?tenantId=` is a query filter on reads and enqueue only; no `X-Tenant-ID`;
+no pagination.
 
 ### Decisions
 
@@ -112,22 +131,23 @@ A **flat aggregate object** — no date bucketing, no row list, no pagination (e
 
 `ReportExportAdapter` deliberately does not reuse `ExportJobService`:
 
-|           | §6.5-A (Admins, Users, …)                    | Reports                              |
-| --------- | -------------------------------------------- | ------------------------------------ |
-| statuses  | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`     |
-| expiry    | explicit `EXPIRED` status                    | a **404** on the status route        |
-| download  | `GET …/export/{job}/download`, a spreadsheet | `download_url` to a **JSON** file    |
-| ownership | permission-gated                             | auth only; `actor_id` mismatch ⇒ 404 |
+|           | §6.5-A (Admins, Users, …)                    | Reports                                        |
+| --------- | -------------------------------------------- | ---------------------------------------------- |
+| statuses  | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`               |
+| expiry    | explicit `EXPIRED` status                    | a **404** on the status route                  |
+| download  | `GET …/export/{job}/download`, a spreadsheet | `GET reports/exports/{jobId}/download`, private JSON |
+| ownership | permission-gated                             | current export access + actor; mismatch ⇒ 404 |
 
 `parseExportJobStatus` would throw on the first poll, and the `EXPIRED` branch would never
 fire. The adapter keeps lowercase statuses end to end and maps **any** 404 (expired, unknown,
 another admin's) to `phase: 'expired'` with a re-run action and **no download link**.
 
-`download_url` is root-relative (`/storage/reports/{jobId}.json`) and sits **outside**
-`/api/admin/v1`, so `isApiRequest` does not match it and the auth interceptor does not stamp
-the bearer token. `ReportsApiService.downloadExport` resolves the path against the API origin
-and attaches the credential itself — **only** when the resolved URL is same-origin with the
-API, so a payload naming a foreign host can never receive the token.
+The artifact is fetched by **job id** on the fixed authenticated path
+(`reports/exports/{jobId}/download`) through the ordinary `ApiClient`/interceptor pair — the
+status payload has no URL to follow, and none is ever rendered as an anchor. A period, date
+range, report-type or (page-reload) scope change resets the export UI so a stale artifact can
+never be presented under new filters; a failed export surfaces the server `reason` via
+`reports.export.reason.*` copy with a generic fallback.
 
 ### Tagus references
 
@@ -185,7 +205,7 @@ and the hub tiles.
   `daily` — if only `daily`, the weekly and monthly segments will always report
   `not_yet_available`. Not answerable from `GenerateReportsSnapshotsJob` alone at the level
   read here.
-- **`download_url` host.** `Storage::disk('local')->url()` depends on deployment config; the
-  frontend resolves a relative path against the API origin and passes an absolute one through
-  untouched. If a deployment serves it from a CDN on another origin, the bearer token will
-  (correctly) be withheld and the download will need a signed URL instead.
+- **Downloads are addressed, never linked.** The status payload carries `expires_at` (ready)
+  and `reason` (failed) but no URL of any kind; the fixed download path is composed from the
+  job id and served under the same auth + `reports.export` middleware with
+  `Cache-Control: private, no-store`.

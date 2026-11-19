@@ -5,10 +5,8 @@ import { ApiClient } from '@core/api/api-client.service';
 import { backgroundPollContext } from '@core/api/crud-api.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { ReportExportStatus } from '@core/api/job-registry.service';
-import { SessionStore } from '@core/auth/session.store';
-import { TokenStorage } from '@core/auth/token.storage';
 import { ApiError } from '@core/models/api-error.model';
-import { environment } from '../../../../environments/environment';
+import { validJobId } from '../cohorts/cohort.model';
 import {
   ReportQuery,
   ReportResponse,
@@ -24,22 +22,28 @@ export interface ReportExportDispatch {
 }
 
 /**
- * `GET /reports/exports/{jobId}` — the cache entry, verbatim.
+ * `GET /reports/exports/{jobId}` — the durable export row, verbatim.
  *
  * `status` is a **lowercase plain string**, deliberately not
  * {@link import('@domain/models/export-job.model').ExportJobStatus}: the two
  * lifecycles share no vocabulary (`ready` vs `COMPLETED`) and the report one has
  * no `EXPIRED` at all. Coercing them would make `parseExportJobStatus` throw on
  * every poll.
+ *
+ * There is **no `download_url`** on this contract. The durable export is a
+ * private artifact served through `GET reports/exports/{jobId}/download` under
+ * the same authenticated API (`auth:admin-api` + `permission:reports.export`),
+ * so the client composes that fixed path from the job id — it never follows a
+ * URL the payload names.
  */
 export interface ReportExportStatusResponse {
   status: ReportExportStatus;
   actor_type: string;
   actor_id: number;
-  /** Present only when `ready`. Points at a **JSON** file, never a spreadsheet. */
-  download_url?: string;
-  /** Present only when `ready`; the job dies 24h after dispatch. */
+  /** Present only when `ready`; the artifact dies 24h after dispatch. */
   expires_at?: string;
+  /** Present only when `failed` — a server reason (`definition_changed`, `access_revoked`). */
+  reason?: string;
 }
 
 /**
@@ -64,14 +68,15 @@ export const REPORT_EXPORT_GONE = 'reports.export.gone';
  * `startExport`/`exportStatus`/`downloadExport` from the base class would all
  * point at endpoints that do not exist here.
  *
- * The tenant scope interceptor supplies `tenantId` to report snapshots and
- * export requests. The export status lookup uses its job ID.
+ * The tenant scope interceptor supplies the platform-admin `?tenantId=` query
+ * filter to report snapshot reads and export enqueue only. Status and download
+ * are actor-scoped by job id: the filter frozen at enqueue authorizes the
+ * artifact server-side, so the current scope is never re-attached to those
+ * requests and must reset this screen's UI instead.
  */
 @Injectable({ providedIn: 'root' })
 export class ReportsApiService {
   private readonly api = inject(ApiClient);
-  private readonly session = inject(SessionStore);
-  private readonly storage = inject(TokenStorage);
 
   /**
    * `GET /reports/{type}` — a synchronous snapshot read.
@@ -118,31 +123,30 @@ export class ReportsApiService {
   }
 
   /**
-   * Fetches the finished export. It is a **JSON** file written to the local
-   * disk (`reports/{jobId}.json`), served from the API host but *outside*
-   * `/api/admin/v1` — so the auth interceptor's `isApiRequest` gate does not
-   * match it and the bearer token has to be attached here.
+   * `GET /reports/exports/{jobId}/download` — the private artifact.
    *
-   * The credential is attached **only** when `download_url` resolves to the
-   * configured API origin. The URL comes from our own API today, but a blind
-   * `Authorization` on whatever host a payload names is exactly the leak
-   * `isApiRequest` exists to prevent; this keeps that property.
+   * The download route lives **inside** `/api/admin/v1`, guarded by
+   * `auth:admin-api` + `permission:reports.export`, and streams a private
+   * `Cache-Control: no-store` JSON attachment. Because the path is fixed and
+   * composed here from the job id, the request goes out through the ordinary
+   * client/interceptor pair: same-origin guard, bearer token, no server-named
+   * URL is ever fetched, and no public anchor is ever rendered. Expiry,
+   * another actor's job, or a deleted tenant scope all answer **404**; a
+   * missing permission answers **403**.
    *
-   * The credential is read exactly the way `authTokenInterceptor` reads it —
-   * the in-memory session first, then `TokenStorage`. The store's signal is
-   * empty until the session hydrates, so reading it alone would send an
-   * unauthenticated download (and take a 401) whenever an operator restored a
-   * ready export straight after a reload.
+   * A non-UUID job id can only be a client bug or tampering, so it is rejected
+   * before a request is issued — the same boundary `CohortApiService` draws
+   * (the backend `whereUuid` would 404 it anyway).
    */
-  downloadExport(downloadUrl: string): Observable<Blob> {
-    const resolved = resolveDownloadUrl(downloadUrl);
-    const credential = this.session.credential() ?? this.storage.read();
-    const headers =
-      credential && isSameOriginAsApi(resolved)
-        ? { Authorization: `Bearer ${credential.token}` }
-        : undefined;
+  download(jobId: string): Observable<Blob> {
+    return this.api.getBlob(`reports/exports/${this.id(jobId)}/download`);
+  }
 
-    return this.api.getBlob(resolved, { headers });
+  private id(value: string): string {
+    if (!validJobId(value)) {
+      throw new Error('Invalid report export job reference');
+    }
+    return encodeURIComponent(value);
   }
 
   /**
@@ -189,8 +193,8 @@ function parseReportExportStatus(value: unknown): ReportExportStatusResponse {
     status: parseReportExportStatusValue(value['status']),
     actor_type: typeof value['actor_type'] === 'string' ? value['actor_type'] : '',
     actor_id: typeof value['actor_id'] === 'number' ? value['actor_id'] : 0,
-    download_url: typeof value['download_url'] === 'string' ? value['download_url'] : undefined,
     expires_at: typeof value['expires_at'] === 'string' ? value['expires_at'] : undefined,
+    reason: typeof value['reason'] === 'string' ? value['reason'] : undefined,
   };
 }
 
@@ -212,50 +216,6 @@ function invalidRangeError(): ApiError {
     message: 'reports.errors.invalidRange',
     errors: { from: ['reports.errors.invalidRange'] },
   };
-}
-
-/**
- * `Storage::disk('local')->url()` yields a **root-relative** path
- * (`/storage/reports/{jobId}.json`). Handing that to `ApiClient` unchanged would
- * see it prefixed with the API root and fetched from
- * `/api/admin/v1/storage/reports/…`, which does not exist — the file is served
- * from the API *host*, not from under the versioned API path. So a relative URL
- * is resolved against the API origin here, and an already-absolute one is left
- * exactly as the payload gave it.
- */
-function resolveDownloadUrl(url: string): string {
-  if (/^https?:\/\//i.test(url)) {
-    return url;
-  }
-
-  const origin = apiOrigin();
-  return origin ? new URL(url, origin).toString() : url;
-}
-
-function isSameOriginAsApi(url: string): boolean {
-  const origin = apiOrigin();
-  if (!origin) {
-    return false;
-  }
-  try {
-    return new URL(url, origin).origin === origin;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * The configured API origin. `apiBaseUrl` is relative in production (same
- * origin as the app) and absolute in development (a different port), so it is
- * resolved the same way `core/interceptors/api-request.ts` resolves it.
- */
-function apiOrigin(): string | null {
-  const base = typeof location === 'undefined' ? 'https://localhost' : location.origin;
-  try {
-    return new URL(environment.apiBaseUrl, base).origin;
-  } catch {
-    return null;
-  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

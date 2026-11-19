@@ -11,10 +11,8 @@ This is the most feature-complete of the four Catalog surfaces documented here �
 with an export, the only one with a nested sub-resource, and the only one that returns a real
 domain-rule refusal (`422` on deleting a redeemed coupon, `CouponController.php:129-147`).
 
-`tenant_id` is a **required create-body field** and, unusually, is **also mutable on update** — the
-admin may reassign a coupon to another tenant (`UpdateCouponRequest.php:28`;
-`CouponService.php:74-82`). That is stricter-than-usual behaviour to expose in a UI; see
-Constraint 4. **`X-Tenant-ID` is never sent** (`frontend-implementation-plan.md:442`).
+`tenant_id` is required on creation. The edit form shows the existing tenant read-only and
+omits the field from updates. **`X-Tenant-ID` is never sent** (`frontend-implementation-plan.md:442`).
 
 Two things to internalise before writing any code: **`CouponType` and `CouponRedemptionStatus` are
 STRING-backed enums**, not int-backed like almost everything else in the platform (C3,
@@ -176,9 +174,8 @@ from `name` + `id` by `eloquent-sluggable` (`CouponTranslation.php:27-35`;
 
 ### Update
 
-Same shape, all fields `sometimes` (`UpdateCouponRequest.php:18-47`) — this **is** a true partial
-patch, unlike Banners (`banners.md`, Constraint 1). `tenant_id` is accepted and **reassigns the
-coupon to another tenant** (`:28`; `CouponService.php:74-82`) — see Constraint 4.
+Send only the changed terms. Tenant ownership is fixed at creation and the update request
+rejects a submitted `tenant_id`.
 
 Omitting `product_ids` / `category_ids` **leaves the existing restrictions untouched**; sending
 `[]` **clears them** (`CouponService.php:87-97`, `:194-212` region — the service distinguishes
@@ -265,15 +262,24 @@ Constraint 5.
   "id": 3001,
   "coupon_id": 55,
   "tenant_id": 7,
-  "user_id": 402, // nullable — ID ONLY, no user object (Constraint 10)
-  "order_id": 9100, // nullable — ID ONLY, no order object
-  "discount_amount": "50.00", // string decimal
+  "user_id": 402,
+  "invoice_id": 9100,
+  "order_id": null,
+  "coupon_code": "EID-50",
+  "currency_id": 1,
+  "currency_code": "EGP",
+  "discount_amount": "50.00",
+  "shipping_discount_amount": "15.00",
   "status": "confirmed", // STRING enum
   "status_label": "Confirmed",
   "created_at": "2026-09-02T14:20:00+00:00",
-  // no updated_at — the table has none (Constraint 10)
+  "confirmed_at": "2026-09-02T14:21:00+00:00",
+  "released_at": null
 }
 ```
+
+Invoice redemptions link to the invoice detail. Historical rows can link to a legacy order.
+The total discount includes shipping savings, which appear as a breakdown of that amount.
 
 Envelopes: both collections emit the standard `{ data: [...], pagination: {...} }`
 (`CouponCollection.php:11-21` region, `CouponRedemptionCollection.php:11-21` region) inside
@@ -286,7 +292,7 @@ Mirrors `StoreCouponRequest` (`:22-53`) / `UpdateCouponRequest` (`:18-47`).
 
 | Field                  | Create                                                                          | Update                               | Notes                                                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `tenant_id`            | **required**, integer, `exists:tenants,id` (`Store…:32`)                        | `sometimes                           | required`, same (`Update…:28`)                                                                             | `<app-tenant-select>`; **mutable on update** — Constraint 4                                                                                                                                                                                    |
+| `tenant_id`            | **required**, integer, `exists:tenants,id`                                      | Prohibited in updates               | Select when creating the coupon. The field is read-only in edit mode. |
 | `code`                 | **required**, string, max 64, `regex:/^[A-Za-z0-9_-]+$/` (`Store…:33`)          | `sometimes                           | required`, same (`Update…:29`)                                                                             | uppercased + trimmed in `prepareForValidation()` (`Store…:95-100`) **and** again in the service (`CouponService.php:167-175` region); uniqueness checked per tenant in `withValidator()` → **422 on `code`** (`Store…:68-93`, `Update…:64-89`) |
 | `type`                 | **required**, `Rule::in(CouponType::getValues())` (`Store…:34`)                 | `sometimes                           | required`, same (`Update…:30`)                                                                             | **string** values                                                                                                                                                                                                                              |
 | `value`                | **required**, numeric, `min:0` (`Store…:35`)                                    | `sometimes                           | required`, same (`Update…:31`)                                                                             | plus a percentage cap → 422 on `value` (Constraint 2)                                                                                                                                                                                          |
@@ -327,22 +333,11 @@ indexed (`product_ids.0`) — the mapper must handle both.
    `value <= 100` client-side when `type === 'percentage'` regardless.
 3. **Product and category restrictions are validated against the coupon's tenant, not globally.**
    `tenantScopedExists()` builds `Rule::exists(table,'id')->where('tenant_id', …)`
-   (`StoreCouponRequest.php:59-66`, `UpdateCouponRequest.php:55-62` region). On update the tenant is
-   the body's `tenant_id` **if present**, otherwise the coupon's current owner
-   (`UpdateCouponRequest.php:56-57`). Consequences for the form: the product/category pickers must
-   be **filtered by the selected `tenant_id`** (`?tenantId=` on the respective list endpoints), and
-   **changing the tenant must clear both selections** — otherwise every previously chosen id 422s
-   as `product_ids.N` / `category_ids.N`. This is the reason a naive "reassign tenant" edit fails.
-4. **`tenant_id` is mutable on update — the admin can move a coupon between tenants.**
-   `UpdateCouponRequest.php:28` accepts it and `CouponService::updateOne()` explicitly preserves it
-   for the admin guard (`CouponService.php:74-82`, "Admin may reassign it for cross-tenant
-   management"). This is unlike Banners, where update omits it entirely
-   (`banners.md`, Endpoints/Validation), and unlike Products, where it is dropped
-   (`products.md`, Payload). Reassignment silently invalidates existing restrictions
-   (Constraint 3) and orphans the coupon from its redemption history's `tenant_id`
-   (`coupon_redemptions.tenant_id` is stamped at redemption time and is **not** rewritten). **Put
-   the tenant control behind an explicit "move to another tenant" affordance with a confirm dialog
-   that states both consequences** — do not leave it as an ordinary editable select.
+   On creation, scope the product and category pickers to the selected tenant and clear both
+   selections if that tenant changes. On update, scope the pickers to the coupon's existing tenant.
+4. **Tenant ownership is fixed at creation.** This keeps the coupon's usage counter, catalog
+   restrictions and redemption history in the same store. Create a new coupon to offer equivalent
+   terms in another tenant.
 5. **The admin Resource never returns the tenant object** — only `tenant_id`
    (`CouponResource.php:14`) — despite `indexWith()`/`showWith()` eager-loading `'tenant'`
    (`CouponController.php:74-87`). §5.2 requires an owning-tenant column on a cross-tenant list
@@ -385,16 +380,9 @@ indexed (`product_ids.0`) — the mapper must handle both.
    filtering and no warning (same failure mode as `vendor-documents.md:172-181`). **Do not build an
    "expired" or "stackable" list filter**, and make the export button send **only the eight
    list-whitelisted filters** so its output always matches what is on screen.
-10. **Redemption rows are ids only, and have no `updated_at`.**
-    `CouponService::getRedemptions()` eager-loads `['user','order']`
-    (`CouponService.php:151-157` region) but `CouponRedemptionResource` renders **neither** — only
-    `user_id` and `order_id` (`CouponRedemptionResource.php:12-24`). To show a customer name or an
-    order number the frontend needs a second lookup, or must link out to `/users/:id` and
-    `/orders/:id` by id alone. The table also has **no `updated_at`**
-    (`CouponRedemption::UPDATED_AT = null`, `CouponRedemption.php:25`;
-    `…create_coupon_redemptions_table.php:116` region declares only `created_at`), and
-    `confirmed_at` / `released_at` exist in the DB (`:113-114` region) but are **not serialized** —
-    so the history shows _when a redemption was created_, never when it was confirmed or released.
+10. **The purchase reference identifies the invoice or historical order.** Links use the existing
+    entity component and its destination permission. The history shows when usage was reserved
+    and when it was confirmed or released.
 11. **Deleting a redeemed coupon is a 422 with a domain message — the one real business refusal in
     these four features.** `CouponController::destroy()` pre-checks
     `$coupon->redemptions()->exists()` and returns
@@ -488,9 +476,8 @@ entity after a write.
 - **Money formatting is display-only.** `value`, `min_order_amount`, `max_discount_amount` and
   `discount_amount` are `DECIMAL(10,2)` strings — format with the shared `money` component and never
   `parseFloat` for arithmetic (`frontend-implementation-plan.md:556`, `:811`). A percentage-type
-  coupon's `value` is a percentage, not a currency amount — the display component must branch on
-  `type`, and there is **no currency field on the coupon at all**, so the tenant's currency has to
-  come from elsewhere (see Known Limitations).
+  coupon's `value` is a percentage. Fixed values, minimums and caps follow the configured coupon
+  currency. Redemption amounts use the currency captured at purchase.
 - `name`/`description` in the response are **active-locale** values resolved by Astrotomic from the
   `Accept-Language` header (`frontend-implementation-plan.md:407`), so the list must refetch on a
   locale switch rather than re-render cached rows.
@@ -503,8 +490,7 @@ entity after a write.
 ## Shared Building Blocks
 
 Consumes `data-table`, `filter-bar`, `status-chip` (type + active + redemption status),
-`translatable-input`, **`tenant-select`** (the `?tenantId=` filter, the create form's `tenant_id`,
-the guarded reassignment control, **and** the client-side tenant-name join of Constraint 5),
+`translatable-input`, **`tenant-select`** (the `?tenantId=` filter and create form),
 `entity-select` (the tenant-filtered product and category multi-selects of Constraint 3),
 `date-range-picker` (`dateRange`, `valueRange`, `amountRange` — all **two-element arrays**),
 **`money`** (the only feature of these four that uses it), `confirm-dialog`, `empty-state`,
@@ -532,8 +518,8 @@ the async `ExportJobService`.
   eight list-whitelisted filters (Constraint 9); `type` and redemption `status` serialize as
   **strings** and never ints (C3, `frontend-implementation-plan.md:1118`); `is_active` serializes as
   `1`/`0` and never `true`/`false`; `code` is uppercased before submit (Constraint 1); `slug` is
-  never sent (Validation); `tenant_id` is present on create and only present on update when the
-  reassignment path was explicitly confirmed (Constraint 4); omitting `product_ids` and sending
+  never sent (Validation); `tenant_id` is present on create and omitted from updates (Constraint 4);
+  omitting `product_ids` and sending
   `product_ids: []` produce different request bodies (Payload → Update); `valueRange`,
   `amountRange` and `dateRange` serialize as two-element arrays; `sortBy` is only ever
   `id`/`created_at`/`updated_at`; `per_page` defaults to 10 on both the coupon list and the
@@ -547,13 +533,11 @@ the async `ExportJobService`.
   link by `coupons.redemptions.show` alone; non-whitelisted headers are inert; no request carries
   `X-Tenant-ID` (`frontend-implementation-plan.md:1141`).
 - `coupon-form.component.spec.ts` — `value > 100` with `type: 'percentage'` is rejected before any
-  request and the server's 422 maps onto `value` (Constraint 2); changing `tenant_id` clears both
-  restriction selections and re-scopes both pickers (Constraint 3); the reassignment confirm dialog
-  is required before `tenant_id` is included in an update payload (Constraint 4); a duplicate code
+  request and the server's 422 maps onto `value` (Constraint 2); changing `tenant_id` during creation
+  clears both restriction selections and re-scopes both pickers (Constraint 3); the tenant is
+  read-only on edit (Constraint 4); a duplicate code
   422 maps onto `code`; indexed 422 keys (`product_ids.0`) map onto the right chip; `ends_at` before
-  `starts_at` is rejected client-side; **cancelling** the reassignment confirm reverts `tenant_id`
-  _and_ restores the restriction picks the pending change had cleared, so the next save sends
-  neither `tenant_id` nor `product_ids`/`category_ids`; `first_order_only` hydrates from the JSON
+  `starts_at` is rejected client-side; `first_order_only` hydrates from the JSON
   boolean the model cast produces (`Coupon.php:71`), not from `1`.
 - `coupon-form-payload.spec.ts` — the sparse diff compares `starts_at`/`ends_at` **as instants**.
   The API serializes with `toISO8601String()` (`+00:00`) while the form emits `toISOString()`
@@ -629,11 +613,11 @@ Implemented on the current architecture (Angular 22 standalone, zoneless, signal
 - `pages/coupon-form/` + `components/entity-multi-picker/` — tenant select, uppercase code,
   generated type select, decimal-string money fields, `app-date-field` + `app-time-field` pairs
   serialized to ISO, EN/AR translatable input, product/category multi-pickers fed by real list
-  endpoints (products: `listRecords` adapted; categories: `dropdown`), explicit confirm before
-  tenant reassignment (which clears the restriction picks), sparse update diffing.
+  endpoints (products: `listRecords` adapted; categories: `dropdown`), read-only tenant ownership
+  in edit mode, sparse update diffing.
 - `pages/coupon-detail/`, `pages/coupon-redemptions/` — shared detail primitives, entity-detail
-  composition, restriction chips, redemption table (string status chips, nullable user/order ids,
-  newest-first, no sorting).
+  composition, restriction chips, redemption table with invoice or order links, discount currency
+  and shipping savings, newest-first.
 - Shared enhancement: `export-button.component.ts` gained a real 429 cooldown phase for sync
   mode — reads `ApiError.retryAfter` (interceptor-parsed `Retry-After`), disables repeat attempts,
   shows a localized countdown, re-enables on expiry, and clears its timer on destroy. Async mode

@@ -36,6 +36,7 @@ interface CouponCurrencySummary {
 export interface Coupon {
   id: number;
   tenant_id: number;
+  coupon_batch_id?: number | null;
   /** `whenLoaded('tenant')` — present on index and show. */
   tenant?: CouponTenantSummary | null;
   currency_id?: number | null;
@@ -122,12 +123,11 @@ export interface CouponCreatePayload {
 
 /**
  * Update payload — PUT with genuine sparse semantics. Every field is
- * `sometimes`; `tenant_id` appears ONLY on an explicitly confirmed
- * reassignment. `product_ids`/`category_ids` keep the backend's three-state
+ * optional. Product and category restrictions keep the three-state
  * contract: key omitted = preserve, `[]` = clear, non-empty = replace.
  */
 export type CouponUpdatePayload = Partial<
-  Omit<CouponCreatePayload, 'product_ids' | 'category_ids'>
+  Omit<CouponCreatePayload, 'tenant_id' | 'product_ids' | 'category_ids'>
 > & {
   product_ids?: readonly number[];
   category_ids?: readonly number[];
@@ -140,8 +140,11 @@ export interface CouponRedemption {
   tenant_id: number;
   user_id: number | null;
   order_id: number | null;
+  invoice_id?: number | null;
+  currency_code?: string | null;
   /** DECIMAL string end-to-end. */
   discount_amount: string;
+  shipping_discount_amount?: string | null;
   status: CouponRedemptionStatus;
   status_label?: string;
   created_at: string | null;

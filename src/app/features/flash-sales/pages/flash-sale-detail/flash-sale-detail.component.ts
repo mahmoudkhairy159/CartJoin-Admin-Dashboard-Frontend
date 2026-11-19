@@ -14,7 +14,11 @@ import {
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { FlashSaleStatus } from '@domain/enums/flash-sale-status';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -78,7 +82,34 @@ export class FlashSaleDetailComponent {
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
 
+  private readonly destroyRef = inject(DestroyRef);
   readonly permissions = FLASH_SALE_PERMISSIONS;
+  readonly moderationPermission = 'flash-sales.moderate' as PermissionKey;
+  readonly moderating = signal(false);
+  readonly moderationMessage = signal<string | null>(null);
+  readonly activeStatus = FlashSaleStatus.ACTIVE;
+  readonly draftStatus = FlashSaleStatus.DRAFT;
+
+  moderate(record: FlashSale, action: 'end' | 'cancel', reason: string): void {
+    if (this.moderating() || !this.permissionService.has(this.session.admin()?.role, this.moderationPermission)) return;
+    const explanation = reason.trim();
+    if (!explanation) {
+      this.moderationMessage.set('flashModeration.reasonRequired');
+      return;
+    }
+    this.moderating.set(true);
+    this.moderationMessage.set(null);
+    this.api.moderate(record.id, action, explanation).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.moderating.set(false)),
+    ).subscribe({
+      next: () => {
+        this.moderationMessage.set('flashModeration.success');
+        this.reload();
+      },
+      error: (error) => this.moderationMessage.set(error.message || 'errors.generic'),
+    });
+  }
 
   private readonly detail = createDetailPage<FlashSale>({
     route: this.route,

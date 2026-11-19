@@ -208,7 +208,7 @@ export class CouponRedemptionsComponent implements OnInit {
     },
     {
       key: 'order_id',
-      header: this.i18n.instant('coupons.redemptions.columns.order'),
+      header: this.i18n.instant('coupons.redemptions.columns.purchase'),
     },
     {
       key: 'discount_amount',

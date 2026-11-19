@@ -4,17 +4,17 @@ import { TestBed } from '@angular/core/testing';
 
 import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { ApiError } from '@core/models/api-error.model';
-import { SessionStore } from '@core/auth/session.store';
 import { apiUrl } from '../../../../testing/api-url';
 import { ReportsApiService } from './reports-api.service';
 
 /**
- * Pinned against `Modules/Reports/routes/admin-api.php` — three routes, no more:
+ * Pinned against `Modules/Reports/routes/admin-api.php` — four routes, no more:
  *
  * ```php
- * Route::get ('reports/{type}',          'show');
- * Route::post('reports/{type}/export',   'export');
- * Route::get ('reports/exports/{jobId}', 'exportStatus');
+ * Route::get ('reports/{type}',                     'show');
+ * Route::post('reports/{type}/export',              'export');
+ * Route::get ('reports/exports/{jobId}',            'exportStatus');
+ * Route::get ('reports/exports/{jobId}/download',   'download');
  * ```
  */
 describe('ReportsApiService', () => {
@@ -164,8 +164,8 @@ describe('ReportsApiService', () => {
         status: 'processing',
         actor_type: 'admin-api',
         actor_id: 7,
-        download_url: undefined,
         expires_at: undefined,
+        reason: undefined,
       });
     });
 
@@ -176,8 +176,8 @@ describe('ReportsApiService', () => {
       request.flush(envelope({ status: 'queued', actor_type: 'admin-api', actor_id: 7 }));
     });
 
-    it('reads download_url and expires_at only when ready', () => {
-      let status: { download_url?: string; expires_at?: string } | undefined;
+    it('reads expires_at when ready and never a download_url', () => {
+      let status: { expires_at?: string; reason?: string } | undefined;
       service.exportStatus('ready-job').subscribe((value) => (status = value));
 
       http.expectOne(apiUrl('/reports/exports/ready-job')).flush(
@@ -185,13 +185,30 @@ describe('ReportsApiService', () => {
           status: 'ready',
           actor_type: 'admin-api',
           actor_id: 7,
-          download_url: '/storage/reports/ready-job.json',
           expires_at: '2026-09-06T10:00:00+00:00',
         }),
       );
 
-      expect(status?.download_url).toBe('/storage/reports/ready-job.json');
       expect(status?.expires_at).toBe('2026-09-06T10:00:00+00:00');
+      // The durable contract has no download_url: the artifact is fetched by
+      // job id on the fixed download path, so nothing URL-shaped is parsed.
+      expect(status && 'download_url' in status).toBe(false);
+    });
+
+    it('parses a failure reason when the export failed', () => {
+      let status: { reason?: string } | undefined;
+      service.exportStatus('broken-job').subscribe((value) => (status = value));
+
+      http.expectOne(apiUrl('/reports/exports/broken-job')).flush(
+        envelope({
+          status: 'failed',
+          actor_type: 'admin-api',
+          actor_id: 7,
+          reason: 'definition_changed',
+        }),
+      );
+
+      expect(status?.reason).toBe('definition_changed');
     });
 
     it('rejects an uppercase §6.5-A status rather than coercing it', () => {
@@ -224,44 +241,26 @@ describe('ReportsApiService', () => {
       expect(status).toBe(404);
     });
 
-    it('downloads the JSON file with the bearer credential attached', () => {
-      TestBed.inject(SessionStore).setCredential({
-        token: 'jwt-token',
-        expiresAt: Date.now() + 60_000,
-        refreshableUntil: Date.now() + 600_000,
-      });
-
+    it('downloads the private artifact on the fixed authenticated path, by job id only', () => {
       let blob: Blob | undefined;
-      service
-        .downloadExport('/storage/reports/ready-job.json')
-        .subscribe((value) => (blob = value));
+      const jobId = '11111111-1111-4111-8111-111111111111';
+      service.download(jobId).subscribe((value) => (blob = value));
 
-      // The root-relative path resolves against the API *host*, not under the
-      // versioned API path — `/api/admin/v1/storage/...` does not exist.
-      const request = http.expectOne(
-        (candidate) =>
-          candidate.url.endsWith('/storage/reports/ready-job.json') &&
-          !candidate.url.includes('/api/admin/v1/storage'),
-      );
+      // The path lives under the versioned API root, guarded by the same
+      // auth + `reports.export` middleware — not a storage URL off the API host.
+      const request = http.expectOne(apiUrl(`/reports/exports/${jobId}/download`));
       expect(request.request.method).toBe('GET');
       expect(request.request.responseType).toBe('blob');
-      expect(request.request.headers.get('Authorization')).toBe('Bearer jwt-token');
       request.flush(new Blob(['{}'], { type: 'application/json' }));
 
       expect(blob).toBeInstanceOf(Blob);
     });
 
-    it('never attaches the credential to a foreign origin', () => {
-      TestBed.inject(SessionStore).setCredential({
-        token: 'jwt-token',
-        expiresAt: Date.now() + 60_000,
-        refreshableUntil: Date.now() + 600_000,
-      });
-
-      service.downloadExport('https://evil.example/reports/ready-job.json').subscribe();
-      const request = http.expectOne('https://evil.example/reports/ready-job.json');
-      expect(request.request.headers.has('Authorization')).toBe(false);
-      request.flush(new Blob(['{}']));
+    it('rejects a non-UUID or foreign-URL job reference before issuing any request', () => {
+      expect(() => service.download('../../storage/reports/leak.json')).toThrow();
+      expect(() => service.download('https://evil.example/reports/x.json')).toThrow();
+      expect(() => service.download('')).toThrow();
+      http.expectNone(() => true);
     });
   });
 });

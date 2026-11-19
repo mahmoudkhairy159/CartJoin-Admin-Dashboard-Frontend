@@ -28,6 +28,12 @@
           }}</app-alert>
         }
 
+        @if (isBatchCode()) {
+          <p>{{ 'coupons.form.batchStatusOnly' | translate }}</p>
+          <mat-slide-toggle formControlName="is_active">
+            {{ 'coupons.form.fields.isActive' | translate }}
+          </mat-slide-toggle>
+        } @else {
         <!--
           The form is five bordered sections on one rhythm (the same grammar as
           the translations and restrictions cards below). Fields live in CSS
@@ -51,11 +57,6 @@
                  second row exactly — for the fixed-type case — without a
                  trailing hole. -->
             <div class="coupon-form__grid coupon-form__grid--basics">
-              <!--
-                Enabled in EDIT mode too: moving a coupon to another tenant is a
-                supported update. Changing it clears the restriction picks and a
-                confirm dialog runs at submit time (see submit()).
-              -->
               <div class="coupon-form__cell coupon-form__cell--wide">
                 <app-entity-select
                   formControlName="tenant_id"
@@ -64,6 +65,9 @@
                   [source]="tenantSource"
                   [required]="true"
                 />
+                @if (!isCreateMode()) {
+                  <p class="coupon-form__hint">{{ 'coupons.form.hints.tenant' | translate }}</p>
+                }
                 @if (controlError('tenant_id'); as error) {
                   <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
                 }
@@ -143,17 +147,15 @@
                 </div>
               }
 
-              @if (!isPercentage()) {
-                <div class="coupon-form__cell">
-                  <app-entity-select
-                    formControlName="currency_id"
-                    [label]="'coupons.form.fields.currency' | translate"
-                    [placeholder]="'coupons.form.placeholders.currency' | translate"
-                    [source]="currencySource"
-                  />
-                  <p class="coupon-form__hint">{{ 'coupons.form.hints.currency' | translate }}</p>
-                </div>
-              }
+              <div class="coupon-form__cell">
+                <app-entity-select
+                  formControlName="currency_id"
+                  [label]="'coupons.form.fields.currency' | translate"
+                  [placeholder]="'coupons.form.placeholders.currency' | translate"
+                  [source]="currencySource"
+                />
+                <p class="coupon-form__hint">{{ 'coupons.form.hints.currency' | translate }}</p>
+              </div>
             </div>
           </div>
         </section>
@@ -374,6 +376,8 @@
             {{ 'coupons.form.fields.firstOrderOnly' | translate }}
           </mat-slide-toggle>
         </div>
+
+        }
 
         <div class="coupon-form__actions d-flex flex-wrap">
           <button

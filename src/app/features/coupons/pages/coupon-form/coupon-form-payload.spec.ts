@@ -95,7 +95,6 @@ describe('coupon-form-payload', () => {
     const payload = toCouponUpdatePayload(
       baseForm,
       {
-        tenantReassigned: false,
         productRestrictions: 'preserve',
         categoryRestrictions: 'preserve',
       },
@@ -105,30 +104,14 @@ describe('coupon-form-payload', () => {
     expect(Object.keys(payload)).toEqual([]);
   });
 
-  it('tenant_id rides only a confirmed reassignment', () => {
-    const moved = { ...baseForm, tenant_id: 9 };
-
-    const unconfirmed = toCouponUpdatePayload(
-      moved,
-      {
-        tenantReassigned: false,
-        productRestrictions: 'replace',
-        categoryRestrictions: 'replace',
-      },
+  it('never sends tenant_id on updates', () => {
+    const payload = toCouponUpdatePayload(
+      { ...baseForm, tenant_id: 9 },
+      { productRestrictions: 'preserve', categoryRestrictions: 'preserve' },
       original,
     );
-    expect('tenant_id' in unconfirmed).toBe(false);
 
-    const confirmed = toCouponUpdatePayload(
-      moved,
-      {
-        tenantReassigned: true,
-        productRestrictions: 'replace',
-        categoryRestrictions: 'replace',
-      },
-      original,
-    );
-    expect(confirmed.tenant_id).toBe(9);
+    expect('tenant_id' in payload).toBe(false);
   });
 
   it('restriction keys keep the omitted vs cleared vs replaced contract', () => {
@@ -137,7 +120,6 @@ describe('coupon-form-payload', () => {
     const preserved = toCouponUpdatePayload(
       baseForm,
       {
-        tenantReassigned: false,
         productRestrictions: 'preserve',
         categoryRestrictions: 'preserve',
       },
@@ -149,7 +131,6 @@ describe('coupon-form-payload', () => {
     const emptied = toCouponUpdatePayload(
       cleared,
       {
-        tenantReassigned: false,
         productRestrictions: 'clear',
         categoryRestrictions: 'clear',
       },
@@ -161,7 +142,6 @@ describe('coupon-form-payload', () => {
     const replaced = toCouponUpdatePayload(
       baseForm,
       {
-        tenantReassigned: false,
         productRestrictions: 'replace',
         categoryRestrictions: 'replace',
       },
@@ -181,7 +161,6 @@ describe('coupon-form-payload', () => {
     const payload = toCouponUpdatePayload(
       edited,
       {
-        tenantReassigned: false,
         productRestrictions: 'preserve',
         categoryRestrictions: 'preserve',
       },
@@ -217,7 +196,6 @@ describe('coupon-form-payload', () => {
     const payload = toCouponUpdatePayload(
       baseForm,
       {
-        tenantReassigned: false,
         productRestrictions: 'preserve',
         categoryRestrictions: 'preserve',
       },
@@ -232,7 +210,6 @@ describe('coupon-form-payload', () => {
     const payload = toCouponUpdatePayload(
       { ...baseForm, ends_at_time: '18:30' },
       {
-        tenantReassigned: false,
         productRestrictions: 'preserve',
         categoryRestrictions: 'preserve',
       },
@@ -247,7 +224,6 @@ describe('coupon-form-payload', () => {
     const payload = toCouponUpdatePayload(
       { ...baseForm, ends_at_date: '', ends_at_time: '' },
       {
-        tenantReassigned: false,
         productRestrictions: 'preserve',
         categoryRestrictions: 'preserve',
       },

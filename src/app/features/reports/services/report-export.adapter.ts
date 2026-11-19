@@ -2,15 +2,19 @@ import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   Observable,
+  TimeoutError,
   catchError,
   concat,
   defer,
+  exhaustMap,
   map,
+  merge,
   of,
   switchMap,
   take,
   takeWhile,
   tap,
+  timeout,
   timer,
 } from 'rxjs';
 
@@ -29,6 +33,7 @@ import {
 
 export const REPORT_EXPORT_POLL_INTERVAL_MS = 3_000;
 export const REPORT_EXPORT_MAX_POLLS = 40;
+export const REPORT_EXPORT_REQUEST_TIMEOUT_MS = 15_000;
 
 /**
  * The Reports module's own export lifecycle — the plan's **third** export
@@ -40,22 +45,22 @@ export const REPORT_EXPORT_MAX_POLLS = 40;
  * | | §6.5-A (Admins, Users, …) | Reports |
  * |---|---|---|
  * | status values | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed` |
- * | expiry | an explicit `EXPIRED` status | a **404** — the cache key is simply gone |
- * | download | `GET …/export/{job}/download`, a spreadsheet | a `download_url` to a **JSON** file |
+ * | expiry | an explicit `EXPIRED` status | a **404** — the row is simply gone |
+ * | download | `GET …/export/{job}/download`, a spreadsheet | `GET reports/exports/{jobId}/download`, a private JSON file |
  * | ownership | permission-gated | the status route is auth-only; `actor_id` mismatch ⇒ 404 |
  *
  * So `parseExportJobStatus` would throw on the very first poll, and
  * `ExportJobService`'s `EXPIRED` branch would never fire. This adapter keeps the
  * report shape end to end and mirrors each state into the Job Center as a
  * `report-export` entry — a distinct arm of the registry's discriminated union,
- * never coerced into the standard one.
+ * never coerced into the standard one. The download is addressed by **job id**
+ * on the fixed authenticated path; the status payload carries no URL to follow.
  */
 export interface ReportExportState {
   phase: ReportExportPhase;
   jobId?: string;
   status?: ReportExportStatus;
   response?: ReportExportStatusResponse;
-  downloadUrl?: string;
   expiresAt?: string;
   pollCount?: number;
   /** An i18n key or a server message; never a fabricated sentence. */
@@ -106,8 +111,7 @@ export class ReportExportAdapter {
    * A 404 mid-poll is **not** a transport failure: it is how expiry, a wrong
    * owner and an unknown id all present. It terminates the stream as `expired`
    * with a re-run action, and never as a retryable error.
-   */
-  pollStatus(
+   */ pollStatus(
     jobId: string,
     type: ReportType,
     options: ReportExportOptions = {},
@@ -115,14 +119,27 @@ export class ReportExportAdapter {
     const intervalMs = options.intervalMs ?? REPORT_EXPORT_POLL_INTERVAL_MS;
     const maxPolls = options.maxPolls ?? REPORT_EXPORT_MAX_POLLS;
 
-    return timer(0, intervalMs).pipe(
+    const polls = timer(0, intervalMs).pipe(
       take(maxPolls),
-      switchMap((_, index) =>
+      exhaustMap((_, index) =>
         this.api.exportStatus(jobId).pipe(
+          timeout(REPORT_EXPORT_REQUEST_TIMEOUT_MS),
           map((response) => toStatusState(jobId, response, index + 1, maxPolls)),
           catchError((error: unknown) => of(this.toErrorState(error, jobId, index + 1))),
         ),
       ),
+    );
+    // Keep a finite deadline even when slow requests make exhaustMap skip
+    // timer ticks and the final response still says "processing".
+    const deadline = timer(intervalMs * maxPolls + REPORT_EXPORT_REQUEST_TIMEOUT_MS).pipe(
+      map((): ReportExportState => ({
+        phase: 'timeout',
+        jobId,
+        message: 'reports.export.phase.timeout',
+      })),
+    );
+
+    return merge(polls, deadline).pipe(
       takeWhile((state) => state.phase === 'polling', true),
       this.register(type),
       takeUntilDestroyed(options.destroyRef ?? this.destroyRef),
@@ -144,7 +161,6 @@ export class ReportExportAdapter {
             resourceKey: `reports.${type}`,
             phase: state.phase,
             status: state.status,
-            downloadUrl: state.downloadUrl,
             expiresAt: state.expiresAt,
             message: state.message,
           });
@@ -153,6 +169,9 @@ export class ReportExportAdapter {
   }
 
   private toErrorState(error: unknown, jobId?: string, pollCount?: number): ReportExportState {
+    if (error instanceof TimeoutError) {
+      return { phase: 'timeout', jobId, pollCount, message: 'reports.export.phase.timeout' };
+    }
     const apiError = toApiError(error);
 
     // 404 is the module's expiry/ownership signal, whether it arrives on the
@@ -189,7 +208,6 @@ function toStatusState(
       jobId,
       status: response.status,
       response,
-      downloadUrl: response.download_url,
       expiresAt: response.expires_at,
       pollCount,
     };
@@ -202,7 +220,11 @@ function toStatusState(
       status: response.status,
       response,
       pollCount,
-      message: 'reports.export.failed',
+      // A server `reason` gets its own key (`definition_changed`,
+      // `access_revoked`); anything else falls back to the generic copy.
+      message: response.reason
+        ? `reports.export.reason.${response.reason}`
+        : 'reports.export.failed',
     };
   }
 

@@ -21,7 +21,7 @@ describe('JobCenterComponent', () => {
         provideRouter([]),
         provideNoopAnimations(),
         provideTranslateStub(),
-        { provide: ReportsApiService, useValue: { downloadExport: () => of(new Blob()) } },
+        { provide: ReportsApiService, useValue: { download: () => of(new Blob()) } },
         { provide: ReportExportAdapter, useValue: { pollStatus: () => of() } },
       ],
     }).compileComponents();
@@ -90,18 +90,21 @@ describe('JobCenterComponent', () => {
   it('reads a report job from the lowercase namespace and offers the JSON download', async () => {
     await configure();
     registry.recordReportExport({
-      jobId: 'r1',
+      jobId: '11111111-1111-4111-8111-111111111111',
       resourceKey: 'reports.revenue',
       phase: 'ready',
       status: 'ready',
-      downloadUrl: '/storage/reports/r1.json',
+      expiresAt: '2026-09-06T10:00:00+00:00',
     });
     fixture.detectChanges();
 
-    expect(testId('job-status-report-export:r1')?.textContent).toContain(
-      'reports.export.status.ready',
-    );
-    expect(testId('job-download-report-export:r1')).not.toBeNull();
+    expect(
+      testId('job-status-report-export:11111111-1111-4111-8111-111111111111')?.textContent,
+    ).toContain('reports.export.status.ready');
+    // The download is offered from the job id alone; the entry carries no URL.
+    expect(
+      testId('job-download-report-export:11111111-1111-4111-8111-111111111111'),
+    ).not.toBeNull();
   });
 
   it('never offers a download for an expired report job', async () => {
@@ -116,5 +119,24 @@ describe('JobCenterComponent', () => {
 
     expect(testId('job-download-report-export:r2')).toBeNull();
     expect(host().textContent).toContain('reports.export.gone');
+  });
+
+  it('downloads a ready report artifact by job id, never by a stored URL', async () => {
+    const download = vi.fn(() => of(new Blob()));
+    await configure();
+    (TestBed.inject(ReportsApiService) as { download: unknown }).download = download;
+    registry.recordReportExport({
+      jobId: '22222222-2222-4222-8222-222222222222',
+      resourceKey: 'reports.revenue',
+      phase: 'ready',
+      status: 'ready',
+    });
+    fixture.detectChanges();
+
+    (
+      testId('job-download-report-export:22222222-2222-4222-8222-222222222222') as HTMLButtonElement
+    ).click();
+
+    expect(download).toHaveBeenCalledWith('22222222-2222-4222-8222-222222222222');
   });
 });

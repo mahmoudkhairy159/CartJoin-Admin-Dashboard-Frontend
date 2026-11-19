@@ -23,12 +23,12 @@ import { ReportViewComponent } from './report-view.component';
  */
 describe('ReportViewComponent', () => {
   let fixture: ComponentFixture<ReportViewComponent>;
-  let api: { read: ReturnType<typeof vi.fn>; downloadExport: ReturnType<typeof vi.fn> };
+  let api: { read: ReturnType<typeof vi.fn>; download: ReturnType<typeof vi.fn> };
 
   async function configure(type: string, response: ReportResponse) {
     api = {
       read: vi.fn(() => of(response)),
-      downloadExport: vi.fn(() => of(new Blob())),
+      download: vi.fn(() => of(new Blob())),
     };
 
     await TestBed.configureTestingModule({
@@ -156,6 +156,51 @@ describe('ReportViewComponent', () => {
 
     expect(testId('report-unknown-type')).not.toBeNull();
     expect(api.read).not.toHaveBeenCalled();
+  });
+
+  it('drops a finished export when the period changes so no stale artifact is offered', async () => {
+    await configure('revenue', snapshot('revenue', { paid_total: '0.00' }));
+    TestBed.inject(ReportExportAdapter).startAndPoll = () =>
+      of({ phase: 'ready', jobId: '11111111-1111-4111-8111-111111111111' }) as never;
+
+    fixture.componentInstance.startExport();
+    fixture.detectChanges();
+    expect(testId('report-export-download')).not.toBeNull();
+
+    const periodButtons = testId('report-period-control')?.querySelectorAll('button') ?? [];
+    (periodButtons[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    // The queued job froze the old period; the ready artifact must vanish.
+    expect(testId('report-export-download')).toBeNull();
+    expect(testId('report-export-start')).not.toBeNull();
+  });
+
+  it('drops a finished export when the date range changes', async () => {
+    await configure('revenue', snapshot('revenue', { paid_total: '0.00' }));
+    TestBed.inject(ReportExportAdapter).startAndPoll = () =>
+      of({ phase: 'ready', jobId: '11111111-1111-4111-8111-111111111111' }) as never;
+
+    fixture.componentInstance.startExport();
+    fixture.detectChanges();
+    expect(testId('report-export-download')).not.toBeNull();
+
+    fixture.componentInstance.fromControl.setValue('2026-09-02');
+    fixture.detectChanges();
+
+    expect(testId('report-export-download')).toBeNull();
+  });
+
+  it('downloads the ready artifact by job id on the fixed authenticated path', async () => {
+    await configure('revenue', snapshot('revenue', { paid_total: '0.00' }));
+    TestBed.inject(ReportExportAdapter).startAndPoll = () =>
+      of({ phase: 'ready', jobId: '11111111-1111-4111-8111-111111111111' }) as never;
+
+    fixture.componentInstance.startExport();
+    fixture.detectChanges();
+    (testId('report-export-download') as HTMLButtonElement).click();
+
+    expect(api.download).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111');
   });
 });
 

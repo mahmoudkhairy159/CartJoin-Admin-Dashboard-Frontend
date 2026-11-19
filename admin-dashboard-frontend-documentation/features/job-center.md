@@ -44,7 +44,7 @@ type JobRegistryEntry = StandardJobEntry | ReportJobEntry;
 |              | `kind: 'export' \| 'import'`                 | `kind: 'report-export'`           |
 | ------------ | -------------------------------------------- | --------------------------------- |
 | status       | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`  |
-| extra fields | —                                            | `downloadUrl` (JSON), `expiresAt` |
+| extra fields | —                                            | `expiresAt` (no URL — downloads go by job id) |
 | status copy  | `export.status.*`                            | `reports.export.status.*`         |
 
 The two status vocabularies are kept in **separate i18n namespaces** deliberately: a shared map
@@ -119,7 +119,8 @@ server-side by the `actor_id` check.
 ## Actions
 
 - **Report jobs** can be driven from here: recheck (re-polls `GET /reports/exports/{jobId}`)
-  and download (authenticated fetch of the JSON file). A failed download demotes the row to
+  and download (`GET /reports/exports/{jobId}/download` — the fixed authenticated path composed
+  from the job id; the registry never stores a URL). A failed download demotes the row to
   `expired`.
 - **Standard exports cannot.** Their file is built from the originating list screen's live
   filters, which the registry deliberately does not copy; re-running here would silently
@@ -142,8 +143,8 @@ server-side by the `actor_id` check.
 - upserts a job in place across polls and stamps `completedAt` on a terminal phase;
 - keeps an export and an import with the same job id apart;
 - `clearFinished` keeps running jobs;
-- report entries keep lowercase status + `downloadUrl` + `expiresAt`; standard entries keep
-  uppercase status and carry no download url;
+- report entries keep lowercase status + `expiresAt` and carry **no URL** (downloads are
+  addressed by job id); standard entries keep uppercase status and carry no download url;
 - an expired job offers only re-run; a timeout offers recheck + re-run;
 - `ExportJobService` records **nothing** without opt-in;
 - with opt-in, the public phase sequence is unchanged (`starting → polling → ready`) and one

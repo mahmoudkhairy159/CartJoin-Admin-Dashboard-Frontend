@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
@@ -22,7 +21,6 @@ describe('CouponFormComponent', () => {
     createRecord: ReturnType<typeof vi.fn>;
     updateRecord: ReturnType<typeof vi.fn>;
   };
-  let dialog: { open: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
     const paramMap = convertToParamMap({});
@@ -31,7 +29,6 @@ describe('CouponFormComponent', () => {
       createRecord: vi.fn(() => of(undefined)),
       updateRecord: vi.fn(() => of(undefined)),
     };
-    dialog = { open: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [CouponFormComponent],
@@ -59,7 +56,6 @@ describe('CouponFormComponent', () => {
             codes: () => of(new Map<number, string>([[41, 'EGP']])),
           },
         },
-        { provide: MatDialog, useValue: dialog },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), info: vi.fn() } },
         {
           provide: ActivatedRoute,
@@ -178,99 +174,18 @@ describe('CouponFormComponent', () => {
     expect(payload['first_order_only']).toBe(1);
   });
 
-  /**
-   * A tenant change in edit mode is a reassignment. Submitting one opens the
-   * shared confirm dialog BEFORE any payload is built; the body copy explains
-   * the cleared restrictions.
-   */
-  it('submitting a pending reassignment opens the confirm dialog before the API call', async () => {
-    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+  it('keeps the owning tenant read-only and preserves its restrictions when editing', async () => {
     await enterEditMode();
     const component = fixture.componentInstance;
 
-    component.form.controls.tenant_id.setValue(9);
+    expect(component.form.controls.tenant_id.disabled).toBe(true);
+    expect(component.form.controls.tenant_id.value).toBe(7);
+
+    component.form.controls.code.setValue('UPDATED');
     component.submit();
-    await fixture.whenStable();
 
-    expect(dialog.open).toHaveBeenCalledTimes(1);
-    const config = dialog.open.mock.calls[0]![1] as { data: Record<string, unknown> };
-    expect(config.data['title']).toBe('coupons.form.tenant.reassignTitle');
-    expect(config.data['body']).toBe('coupons.form.tenant.reassignBody');
-    expect(config.data['confirmLabel']).toBe('coupons.form.tenant.reassignConfirm');
-    expect(config.data['destructive']).toBe(false);
-  });
-
-  it('cancelling the dialog aborts the save without touching the form', async () => {
-    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
-    await enterEditMode();
-    const component = fixture.componentInstance;
-
-    component.form.controls.tenant_id.setValue(9);
-    component.submit();
-    await fixture.whenStable();
-
-    expect(api.updateRecord).not.toHaveBeenCalled();
-    // Form state stands exactly as the operator left it: the move stays
-    // selected and the cleared restrictions stay cleared, ready to re-pick.
-    expect(component.form.controls.tenant_id.value).toBe(9);
-    expect(component.form.controls.product_ids.value).toEqual([]);
-    expect(component.tenantReassignmentPending()).toBe(true);
-  });
-
-  it('changing tenant clears the restriction selections', async () => {
-    await enterEditMode();
-    const component = fixture.componentInstance;
-
-    component.form.controls.product_ids.setValue([3, 4]);
-    component.form.controls.tenant_id.setValue(9);
-
-    expect(component.tenantReassignmentPending()).toBe(true);
-    expect(component.form.controls.product_ids.value).toEqual([]);
-    expect(component.form.controls.category_ids.value).toEqual([]);
-  });
-
-  it('a confirmed reassignment proceeds: tenant_id travels and the restrictions are replaced', async () => {
-    dialog.open.mockReturnValue({ afterClosed: () => of(true) });
-    await enterEditMode();
-    const component = fixture.componentInstance;
-
-    component.form.controls.tenant_id.setValue(9);
-    component.submit();
-    await fixture.whenStable();
-
-    expect(dialog.open).toHaveBeenCalledTimes(1);
     expect(api.updateRecord).toHaveBeenCalledTimes(1);
-    // Confirming cleared the pending flag before the payload was built.
-    expect(component.tenantReassignmentPending()).toBe(false);
-    const payload = api.updateRecord.mock.calls[0]![1] as Record<string, unknown>;
-    expect(payload['tenant_id']).toBe(9);
-    expect(payload['product_ids']).toEqual([]);
-    expect(payload['category_ids']).toEqual([]);
-  });
-
-  /**
-   * Landing back on the original tenant is not a reassignment: the pending
-   * flag drops and a later save runs with no dialog. The already-cleared
-   * restriction picks stand — they travel as an explicit empty replacement.
-   */
-  it('changing the tenant back to the original drops the pending reassignment', async () => {
-    await enterEditMode();
-    const component = fixture.componentInstance;
-
-    component.form.controls.tenant_id.setValue(9);
-    expect(component.tenantReassignmentPending()).toBe(true);
-
-    component.form.controls.tenant_id.setValue(7);
-    expect(component.tenantReassignmentPending()).toBe(false);
-
-    component.submit();
-    await fixture.whenStable();
-
-    expect(dialog.open).not.toHaveBeenCalled();
-    expect(api.updateRecord).toHaveBeenCalledTimes(1);
-    const payload = api.updateRecord.mock.calls[0]![1] as Record<string, unknown>;
-    expect('tenant_id' in payload).toBe(false);
-    expect(payload['product_ids']).toEqual([]);
+    expect(api.updateRecord.mock.calls[0]![1]).toEqual({ code: 'UPDATED' });
   });
 
   /**
@@ -289,13 +204,12 @@ describe('CouponFormComponent', () => {
     expect('first_order_only' in payload).toBe(false);
   });
 
-  it('an untouched edit sends an empty sparse payload and never opens the dialog', async () => {
+  it('an untouched edit sends an empty sparse payload', async () => {
     await enterEditMode();
 
     fixture.componentInstance.submit();
     await fixture.whenStable();
 
-    expect(dialog.open).not.toHaveBeenCalled();
     expect(api.updateRecord).toHaveBeenCalledTimes(1);
     const payload = api.updateRecord.mock.calls[0]![1] as Record<string, unknown>;
     expect(Object.keys(payload).length).toBe(0);
