@@ -27,6 +27,9 @@ const DASHBOARD_WIDGET_PATH = /^\/dashboard\/widgets\/[^/]+$/;
 const REPORT_PATH = /^\/reports\/[^/]+$/;
 /** Report exports read the same query filter as the report snapshot. */
 const REPORT_EXPORT_PATH = /^\/reports\/[^/]+\/export$/;
+const COHORT_GENERATE_PATH = '/reports/customer-cohorts/generate';
+const COHORT_GENERATION_PATH =
+  /^\/reports\/customer-cohorts\/generations\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const tenantScopeInterceptor: HttpInterceptorFn = (request, next) => {
   const path = apiPath(request);
@@ -50,7 +53,9 @@ export const tenantScopeInterceptor: HttpInterceptorFn = (request, next) => {
 
 function tenantParamFor(path: string, method: string): string | null {
   if (method === 'POST') {
-    return REPORT_EXPORT_PATH.test(path) ? TENANT_SCOPE_PARAM : null;
+    return REPORT_EXPORT_PATH.test(path) || path === COHORT_GENERATE_PATH
+      ? TENANT_SCOPE_PARAM
+      : null;
   }
 
   if (method !== 'GET') {
@@ -61,7 +66,10 @@ function tenantParamFor(path: string, method: string): string | null {
     return TENANT_ID_PARAM;
   }
 
-  return CAMEL_CASE_READS.has(path) || DASHBOARD_WIDGET_PATH.test(path) || REPORT_PATH.test(path)
+  return CAMEL_CASE_READS.has(path) ||
+    DASHBOARD_WIDGET_PATH.test(path) ||
+    REPORT_PATH.test(path) ||
+    COHORT_GENERATION_PATH.test(path)
     ? TENANT_SCOPE_PARAM
     : null;
 }

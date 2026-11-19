@@ -124,6 +124,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
     section: OVERVIEW_SECTION,
   },
 
+  {
+    id: 'customer-cohorts',
+    label: 'cohortReports.title',
+    icon: 'ri-bar-chart-box-line',
+    route: '/reports/customer-cohorts',
+    permission: REPORT_PERMISSIONS.show,
+    section: OVERVIEW_SECTION,
+  },
+
   // ── Commerce ───────────────────────────────────────────────────────────
   {
     id: 'catalog',
