@@ -107,6 +107,7 @@ describe('NAV_ITEMS information architecture', () => {
 
   it('links Vendor Roles from Marketplace behind its own generated key', () => {
     expect(childIds('marketplace')).toEqual([
+      'discovery',
       'marketplace-operations',
       'vendors',
       'vendor-admins',
@@ -117,6 +118,8 @@ describe('NAV_ITEMS information architecture', () => {
     expect(find('vendor-roles').permission).toBe(VENDOR_ROLE_PERMISSIONS.show);
     expect(find('marketplace-operations').route).toBe('/marketplace-operations');
     expect(find('marketplace-operations').permission).toBe(OPERATIONS_PERMISSIONS.show);
+    expect(find('discovery').route).toBe('/discovery');
+    expect(find('discovery').permission).toBe('discovery.review');
   });
 
   it('splits the order chain into Fulfilment and Billing at depth 3', () => {
