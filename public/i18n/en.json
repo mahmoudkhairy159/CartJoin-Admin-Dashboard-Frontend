@@ -7480,7 +7480,9 @@
       "failed": "The export job failed",
       "reason": {
         "access_revoked": "Access to this export was revoked. Run it again for a fresh file.",
-        "definition_changed": "The profit calculation changed, so this export was discarded. Run it again for fresh numbers."
+        "definition_changed": "The profit calculation changed, so this export was discarded. Run it again for fresh numbers.",
+        "not_generated": "No current report is available for this period. Choose a prepared period or try again after reports are generated.",
+        "execution_stalled": "The export stopped before completion. Request a new export."
       },
       "actions": {
         "export": "Export",
