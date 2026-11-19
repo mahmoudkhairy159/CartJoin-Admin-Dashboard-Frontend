@@ -1,0 +1,36 @@
+{
+  "en": {
+    "reports": {
+      "fields": {
+        "commission_adjustments": "Automatic commission fee reversals",
+        "net_commission": "Net platform commission",
+        "vendor_payable": "Period commerce subtotal for vendors",
+        "vendor_earnings": "Sales after commission fees",
+        "manual_vendor_adjustments": "Manual vendor balance adjustments",
+        "manual_vendor_adjustment_count": "Manual adjustment entries",
+        "commission_charged": "Net commission fees charged",
+        "platform_profit": "Recorded platform fees",
+        "tenant_profit": "Store contribution before costs",
+        "first_party_sales": "Store-owned sales net of refunds"
+      },
+      "profitBasis": "These are recorded transaction and commission totals, not a full profit-and-loss statement. Product costs and operating costs are not deducted. Period commerce subtotals are not a cash balance or payment instruction; manual vendor adjustments, opening/carry balances and transfers are separate. Positive manual adjustments credit the vendor; negative adjustments debit it."
+    }
+  },
+  "ar": {
+    "reports": {
+      "fields": {
+        "commission_adjustments": "عكس رسوم العمولة التلقائي",
+        "net_commission": "صافي عمولة المنصة",
+        "vendor_payable": "المجموع التجاري للفترة للموردين",
+        "vendor_earnings": "صافي المبيعات بعد رسوم العمولة",
+        "manual_vendor_adjustments": "تسويات رصيد المورد اليدوية",
+        "manual_vendor_adjustment_count": "عدد قيود التسوية اليدوية",
+        "commission_charged": "صافي رسوم العمولة المخصومة",
+        "platform_profit": "رسوم المنصة المسجلة",
+        "tenant_profit": "مساهمة المتجر قبل التكاليف",
+        "first_party_sales": "مبيعات المتجر بعد خصم المبالغ المستردة"
+      },
+      "profitBasis": "هذه مجاميع للمعاملات والعمولات المسجلة، وليست قائمة أرباح وخسائر كاملة. لا تُخصم منها تكلفة البضائع أو تكاليف التشغيل. هذه المجاميع التجارية للفترة ليست رصيدًا نقديًا أو أمرًا بالدفع؛ فالتسويات اليدوية والأرصدة السابقة والمبالغ المرحّلة والتحويلات منفصلة. التسوية الموجبة تضيف إلى رصيد المورد، والسالبة تخصم منه."
+    }
+  }
+}

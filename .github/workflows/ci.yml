@@ -100,7 +100,7 @@ jobs:
   deploy:
     name: Deploy admin dashboard to Dell
     needs: [verify, e2e]
-    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.ADMIN_WEB_ROOT != ''
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request' && vars.ADMIN_WEB_ROOT != '' && (github.event_name != 'push' || !contains(github.event.head_commit.message, '[skip deploy]'))
     runs-on: [self-hosted, linux, x64, cartjoin-admin-deploy]
     timeout-minutes: 10
     steps:

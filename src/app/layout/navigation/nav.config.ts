@@ -135,6 +135,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'order-operations', label: 'orderOperations.title', icon: 'ri-truck-line', route: '/reports/order-operations', permission: REPORT_PERMISSIONS.show, section: OVERVIEW_SECTION },
   {id:'shopping-funnel',label:'shoppingFunnel.title',icon:'ri-filter-line',route:'/reports/shopping-funnel',permission:REPORT_PERMISSIONS.show,section:OVERVIEW_SECTION},
 
+  { id: 'merchant-lifecycle', label: 'merchantLifecycle.title', icon: 'ri-store-2-line', route: '/reports/merchant-lifecycle', permission: REPORT_PERMISSIONS.show, section: OVERVIEW_SECTION },
+
   // ── Commerce ───────────────────────────────────────────────────────────
   {
     id: 'catalog',

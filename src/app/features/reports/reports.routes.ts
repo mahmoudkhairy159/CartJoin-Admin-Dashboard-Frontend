@@ -49,6 +49,12 @@ export const reportsRoutes: Routes = [
     data: { permission: REPORT_PERMISSIONS.show, title: 'orderOperations.title', breadcrumb: 'orderOperations.title' },
   },
   {
+    path: 'merchant-lifecycle',
+    loadComponent: () => import('./merchant-lifecycle/lifecycle-report.component').then(m => m.LifecycleReportComponent),
+    canMatch: [permissionGuard],
+    data: { permission: REPORT_PERMISSIONS.show, title: 'merchantLifecycle.title', breadcrumb: 'merchantLifecycle.title' },
+  },
+  {
     path: ':type',
     loadComponent: () =>
       import('./pages/report-view/report-view.component').then(

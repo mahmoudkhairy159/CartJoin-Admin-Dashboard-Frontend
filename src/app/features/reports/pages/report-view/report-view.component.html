@@ -227,6 +227,12 @@
         />
       }
 
+      @if (reportType() === 'profit') {
+        <p class="muted-color mb-15" data-testid="profit-basis">
+          {{ 'reports.profitBasis' | translate }}
+        </p>
+      }
+
       @if (metrics().length > 0) {
         <div class="row report-view__kpis" data-testid="report-metrics">
           @for (metric of metrics(); track metric.key) {
@@ -239,7 +245,9 @@
                 [label]="metricLabel(metric.key)"
                 [value]="metric.value"
                 [attr.data-testid]="'report-metric-' + metric.key"
-                [tone]="metric.money ? 'success' : 'neutral'"
+                [tone]="
+                  metric.money && metric.key !== 'manual_vendor_adjustments' ? 'success' : 'neutral'
+                "
                 [icon]="metric.money ? 'ri-money-dollar-circle-line' : 'ri-bar-chart-2-line'"
               />
             </div>

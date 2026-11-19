@@ -215,4 +215,48 @@ describe('tenantScopeInterceptor', () => {
     expect(request.request.params.has('tenantId')).toBe(false);
     request.flush({});
   });
+  it('keeps lifecycle snapshot, work and private export scope query-only through switch and clear', () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const selection = { from_month: '2026-01', to_month: '2026-11' };
+    const requests: readonly (readonly [string, string])[] = [
+      ['GET', '/reports/merchant-lifecycle'],
+      ['POST', '/reports/merchant-lifecycle/generate'],
+      ['GET', `/reports/merchant-lifecycle/generations/${id}`],
+      ['POST', '/reports/merchant-lifecycle/export'],
+      ['GET', `/reports/merchant-lifecycle/exports/${id}`],
+      ['GET', `/reports/merchant-lifecycle/exports/${id}/download`],
+    ];
+    for (const tenantId of [7, 9, null]) {
+      scope.set(tenantId === null ? null : { id: tenantId, name: `Store ${tenantId}` });
+      for (const [method, path] of requests) {
+        http
+          .request(method, apiUrl(path), { body: method === 'POST' ? selection : undefined })
+          .subscribe();
+        const request = controller.expectOne((r) => r.url === apiUrl(path));
+        expect(request.request.params.get('tenantId')).toBe(
+          tenantId === null ? null : String(tenantId),
+        );
+        expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+        if (method === 'POST') expect(request.request.body).toEqual(selection);
+        request.flush({});
+      }
+    }
+  });
+  it('does not widen lifecycle scoping to malformed IDs, nested suffixes or unsupported methods', () => {
+    scope.set({ id: 7, name: 'Store 7' });
+    for (const [method, path] of [
+      ['GET', '/reports/merchant-lifecycle/generations/not-a-uuid'],
+      [
+        'GET',
+        '/reports/merchant-lifecycle/exports/11111111-1111-4111-8111-111111111111/download/extra',
+      ],
+      ['POST', '/reports/merchant-lifecycle/generations/11111111-1111-4111-8111-111111111111'],
+      ['PUT', '/reports/merchant-lifecycle/generate'],
+    ] as const) {
+      http.request(method, apiUrl(path)).subscribe();
+      const request = controller.expectOne(apiUrl(path));
+      expect(request.request.params.has('tenantId')).toBe(false);
+      request.flush({});
+    }
+  });
 });

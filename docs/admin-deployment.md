@@ -2,6 +2,12 @@
 
 GitHub builds and checks the dashboard on each push to `master`. After the checks pass, the Dell runner downloads the `admin-browser` artifact and publishes it to the admin site's existing Caddy web root. Keep WSL running so the runner can receive jobs over its outbound GitHub connection.
 
+For a tested code-only push, include `[skip deploy]` in the pushed tip commit's
+message. Verification and end-to-end CI still run, but that push does not publish
+the dashboard. Normal pushes retain automatic publishing. A later explicit
+**Run workflow** on `master` can publish the checked build when deployment is
+authorized. The flag applies to push events, not an explicit manual release.
+
 ## 1. Prepare the Dell
 
 Run these commands in the Dell's Ubuntu WSL shell as its usual administrator:

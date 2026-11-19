@@ -172,6 +172,7 @@ export const REPORT_MONEY_FIELDS: ReadonlySet<string> = new Set([
   'commission_earned',
   'commission_reversed',
   'commission_adjustments',
+  'manual_vendor_adjustments',
   'commission_charged',
   'net_commission',
   'vendor_payable',
