@@ -6,7 +6,7 @@
   class CartJoinLoader extends HTMLElement {
     connectedCallback() {
       if (this.firstElementChild) return;
-      const choices = designs.filter(design => design !== previous);
+      const choices = designs.filter((design) => design !== previous);
       previous = choices[Math.floor(Math.random() * choices.length)];
       const icon = new Image(56, 56);
       icon.alt = document.documentElement.lang.startsWith('ar') ? 'جارٍ التحميل' : 'Loading page';

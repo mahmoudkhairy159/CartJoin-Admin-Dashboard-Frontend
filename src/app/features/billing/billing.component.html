@@ -26,7 +26,11 @@
         <h2>{{ 'billing.title' | translate }}</h2>
         @if (data.subscription; as subscription) {
           <p class="billing-status" role="status">
-            {{ data.service_access ? ('planAccess.state.' + data.service_access.state | translate) : subscription.status_label }}
+            {{
+              data.service_access
+                ? ('planAccess.state.' + data.service_access.state | translate)
+                : subscription.status_label
+            }}
           </p>
           <h3>
             {{ planName(subscription.plan) }} <small>v{{ subscription.plan.version }}</small>
@@ -44,9 +48,17 @@
             </div>
           </dl>
           @if (subscription.trial_ends_at && data.service_access?.state === 'trialing') {
-            <p>{{ 'planAccess.trialEnds' | translate }} {{ subscription.trial_ends_at | localDateTime }}</p>
+            <p>
+              {{ 'planAccess.trialEnds' | translate }}
+              {{ subscription.trial_ends_at | localDateTime }}
+            </p>
           }
-          @let graceDeadline = data.service_access ? (data.service_access.state === 'grace' ? data.service_access.grace_ends_at : null) : subscription.grace_ends_at;
+          @let graceDeadline =
+            data.service_access
+              ? data.service_access.state === 'grace'
+                ? data.service_access.grace_ends_at
+                : null
+              : subscription.grace_ends_at;
           @if (graceDeadline) {
             <p class="billing-warning">
               {{ 'billing.graceEnds' | translate }} {{ graceDeadline | localDateTime }}
@@ -157,7 +169,9 @@
             @if (quote.period_starts_on_settlement) {
               <p>{{ 'planAccess.startsOnPayment' | translate }}</p>
             } @else {
-              <p>{{ 'billing.effectiveAt' | translate }} {{ quote.period_start | localDateTime }}</p>
+              <p>
+                {{ 'billing.effectiveAt' | translate }} {{ quote.period_start | localDateTime }}
+              </p>
             }
             <p>{{ 'billing.quoteExpires' | translate }} {{ quote.expires_at | localDateTime }}</p>
             <p>
@@ -222,8 +236,10 @@
       <h2>{{ 'billingFeatures.accessTitle' | translate }}</h2>
       <p class="billing-caption">
         {{
-          (access.mode === 'enforce' ? 'billingFeatures.enforcedAccessHelp' : 'billingFeatures.accessHelp')
-            | translate
+          (access.mode === 'enforce'
+            ? 'billingFeatures.enforcedAccessHelp'
+            : 'billingFeatures.accessHelp'
+          ) | translate
         }}
       </p>
       <p>{{ 'billingFeatures.source.' + access.source | translate }}</p>

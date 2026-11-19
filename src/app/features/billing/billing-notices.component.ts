@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -26,7 +35,13 @@ interface BillingNotice {
 @Component({
   selector: 'app-billing-notices',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatCardModule, TranslatePipe, HasPermissionDirective, LocalDateTimePipe],
+  imports: [
+    MatButtonModule,
+    MatCardModule,
+    TranslatePipe,
+    HasPermissionDirective,
+    LocalDateTimePipe,
+  ],
   template: `
     <mat-card>
       <h2>{{ 'planNotices.title' | translate }}</h2>
@@ -39,18 +54,24 @@ interface BillingNotice {
       @if (error()) {
         <p role="alert">{{ 'planNotices.error' | translate }}</p>
       }
-      @if (retryState() === 'sent') { <p role="status">{{ 'planNotices.retryQueued' | translate }}</p> }
-      @if (retryState() === 'error') { <p role="alert">{{ 'planNotices.retryError' | translate }}</p> }
+      @if (retryState() === 'sent') {
+        <p role="status">{{ 'planNotices.retryQueued' | translate }}</p>
+      }
+      @if (retryState() === 'error') {
+        <p role="alert">{{ 'planNotices.retryError' | translate }}</p>
+      }
       @if (result(); as page) {
         @if (page.items.length) {
           <div class="notice-table">
             <table>
-              <thead><tr>
-                <th scope="col">{{ 'planNotices.event' | translate }}</th>
-                <th scope="col">{{ 'planNotices.created' | translate }}</th>
-                <th scope="col">{{ 'planNotices.deliveries' | translate }}</th>
-                <th scope="col">{{ 'billing.actions' | translate }}</th>
-              </tr></thead>
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'planNotices.event' | translate }}</th>
+                  <th scope="col">{{ 'planNotices.created' | translate }}</th>
+                  <th scope="col">{{ 'planNotices.deliveries' | translate }}</th>
+                  <th scope="col">{{ 'billing.actions' | translate }}</th>
+                </tr>
+              </thead>
               <tbody>
                 @for (notice of page.items; track notice.id) {
                   <tr>
@@ -65,9 +86,12 @@ interface BillingNotice {
                         <ul>
                           @for (delivery of notice.deliveries; track delivery.id) {
                             <li>
-                              {{ (delivery.channel === 1 ? 'planNotices.inApp' : 'planNotices.email') | translate }}
-                              · {{ ('planNotices.status.' + delivery.status) | translate }}
-                              · {{ 'planNotices.attempts' | translate: { count: delivery.attempts } }}
+                              {{
+                                (delivery.channel === 1 ? 'planNotices.inApp' : 'planNotices.email')
+                                  | translate
+                              }}
+                              · {{ 'planNotices.status.' + delivery.status | translate }} ·
+                              {{ 'planNotices.attempts' | translate: { count: delivery.attempts } }}
                             </li>
                           }
                         </ul>
@@ -80,8 +104,13 @@ interface BillingNotice {
                     </td>
                     <td>
                       @if (canRetry(notice)) {
-                        <button mat-stroked-button type="button" *appHasPermission="'subscriptions.manage'"
-                          [disabled]="retryState() === 'sending'" (click)="retry(notice.id)">
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          *appHasPermission="'subscriptions.manage'"
+                          [disabled]="retryState() === 'sending'"
+                          (click)="retry(notice.id)"
+                        >
                           {{ 'planNotices.retryDelivery' | translate }}
                         </button>
                       }
@@ -93,10 +122,22 @@ interface BillingNotice {
           </div>
           @if (page.pagination.last_page > 1) {
             <div>
-              <button mat-button type="button" [disabled]="page.pagination.current_page <= 1"
-                (click)="goToPage(page.pagination.current_page - 1)">{{ 'planNotices.previous' | translate }}</button>
-              <button mat-button type="button" [disabled]="page.pagination.current_page >= page.pagination.last_page"
-                (click)="goToPage(page.pagination.current_page + 1)">{{ 'planNotices.next' | translate }}</button>
+              <button
+                mat-button
+                type="button"
+                [disabled]="page.pagination.current_page <= 1"
+                (click)="goToPage(page.pagination.current_page - 1)"
+              >
+                {{ 'planNotices.previous' | translate }}
+              </button>
+              <button
+                mat-button
+                type="button"
+                [disabled]="page.pagination.current_page >= page.pagination.last_page"
+                (click)="goToPage(page.pagination.current_page + 1)"
+              >
+                {{ 'planNotices.next' | translate }}
+              </button>
             </div>
           }
         } @else {
@@ -106,12 +147,30 @@ interface BillingNotice {
     </mat-card>
   `,
   styles: `
-    :host { display: block; margin-block: 20px; }
-    mat-card { padding: 20px; }
-    .notice-table { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 12px; text-align: start; vertical-align: top; }
-    ul { margin-block: 0; padding-inline-start: 20px; }
+    :host {
+      display: block;
+      margin-block: 20px;
+    }
+    mat-card {
+      padding: 20px;
+    }
+    .notice-table {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th,
+    td {
+      padding: 12px;
+      text-align: start;
+      vertical-align: top;
+    }
+    ul {
+      margin-block: 0;
+      padding-inline-start: 20px;
+    }
   `,
 })
 export class BillingNoticesComponent {
@@ -120,14 +179,20 @@ export class BillingNoticesComponent {
   readonly tenantId = input.required<number>();
   private readonly cursor = signal<{ tenantId: number; page: number } | null>(null);
   private readonly revision = signal(0);
-  private readonly snapshots = signal<{ tenantId: number; result: Paginated<BillingNotice> } | null>(null);
+  private readonly snapshots = signal<{
+    tenantId: number;
+    result: Paginated<BillingNotice>;
+  } | null>(null);
   readonly result = computed(() => {
     const value = this.snapshots();
     return value?.tenantId === this.tenantId() ? value.result : null;
   });
   readonly loading = signal(false);
   readonly error = signal(false);
-  private readonly retryStatus = signal<{ tenantId: number; status: 'sending' | 'sent' | 'error' } | null>(null);
+  private readonly retryStatus = signal<{
+    tenantId: number;
+    status: 'sending' | 'sent' | 'error';
+  } | null>(null);
   readonly retryState = computed(() => {
     const value = this.retryStatus();
     return value?.tenantId === this.tenantId() ? value.status : null;
@@ -141,7 +206,8 @@ export class BillingNoticesComponent {
       this.revision();
       this.loading.set(true);
       this.error.set(false);
-      const request = this.api.get<Paginated<BillingNotice>>(this.path(tenantId), { params: { page } })
+      const request = this.api
+        .get<Paginated<BillingNotice>>(this.path(tenantId), { params: { page } })
         .subscribe({
           next: (result) => {
             if (tenantId !== this.tenantId()) return;
@@ -163,9 +229,13 @@ export class BillingNoticesComponent {
     return `tenants/${tenantId}/subscription/notices`;
   }
 
-  refresh(): void { this.revision.update((value) => value + 1); }
+  refresh(): void {
+    this.revision.update((value) => value + 1);
+  }
 
-  goToPage(page: number): void { this.cursor.set({ tenantId: this.tenantId(), page }); }
+  goToPage(page: number): void {
+    this.cursor.set({ tenantId: this.tenantId(), page });
+  }
 
   canRetry(notice: BillingNotice): boolean {
     return notice.can_retry ?? notice.deliveries.some(({ status }) => status === 'failed');
@@ -175,8 +245,10 @@ export class BillingNoticesComponent {
     const tenantId = this.tenantId();
     if (this.retryState() === 'sending') return;
     this.retryStatus.set({ tenantId, status: 'sending' });
-    this.api.post(`${this.path(tenantId)}/${id}/retry`, {})
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    this.api
+      .post(`${this.path(tenantId)}/${id}/retry`, {})
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
         next: () => {
           if (tenantId !== this.tenantId()) return;
           this.retryStatus.set({ tenantId, status: 'sent' });

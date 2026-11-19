@@ -41,18 +41,42 @@ export const reportsRoutes: Routes = [
       breadcrumb: 'cohortReports.title',
     },
   },
-  {path:'shopping-funnel',loadComponent:()=>import('./shopping-funnel/funnel-report.component').then(m=>m.FunnelReportComponent),canMatch:[permissionGuard],data:{permission:REPORT_PERMISSIONS.show,title:'shoppingFunnel.title',breadcrumb:'shoppingFunnel.title'}},
+  {
+    path: 'shopping-funnel',
+    loadComponent: () =>
+      import('./shopping-funnel/funnel-report.component').then((m) => m.FunnelReportComponent),
+    canMatch: [permissionGuard],
+    data: {
+      permission: REPORT_PERMISSIONS.show,
+      title: 'shoppingFunnel.title',
+      breadcrumb: 'shoppingFunnel.title',
+    },
+  },
   {
     path: 'order-operations',
-    loadComponent: () => import('./order-operations/operations-report.component').then(module => module.OperationsReportComponent),
+    loadComponent: () =>
+      import('./order-operations/operations-report.component').then(
+        (module) => module.OperationsReportComponent,
+      ),
     canMatch: [permissionGuard],
-    data: { permission: REPORT_PERMISSIONS.show, title: 'orderOperations.title', breadcrumb: 'orderOperations.title' },
+    data: {
+      permission: REPORT_PERMISSIONS.show,
+      title: 'orderOperations.title',
+      breadcrumb: 'orderOperations.title',
+    },
   },
   {
     path: 'merchant-lifecycle',
-    loadComponent: () => import('./merchant-lifecycle/lifecycle-report.component').then(m => m.LifecycleReportComponent),
+    loadComponent: () =>
+      import('./merchant-lifecycle/lifecycle-report.component').then(
+        (m) => m.LifecycleReportComponent,
+      ),
     canMatch: [permissionGuard],
-    data: { permission: REPORT_PERMISSIONS.show, title: 'merchantLifecycle.title', breadcrumb: 'merchantLifecycle.title' },
+    data: {
+      permission: REPORT_PERMISSIONS.show,
+      title: 'merchantLifecycle.title',
+      breadcrumb: 'merchantLifecycle.title',
+    },
   },
   {
     path: ':type',

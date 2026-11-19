@@ -75,7 +75,16 @@ export interface BillingOverview {
   test_payments_available: boolean;
   feature_access?: PackageFeatureAccess;
   service_access?: {
-    state: 'legacy' | 'trialing' | 'activation_required' | 'trial_expired' | 'active' | 'grace' | 'sales_restricted' | 'cancelled' | 'tenant_inactive';
+    state:
+      | 'legacy'
+      | 'trialing'
+      | 'activation_required'
+      | 'trial_expired'
+      | 'active'
+      | 'grace'
+      | 'sales_restricted'
+      | 'cancelled'
+      | 'tenant_inactive';
     access_ends_at: string | null;
     grace_ends_at: string | null;
     new_sales_allowed: boolean;
