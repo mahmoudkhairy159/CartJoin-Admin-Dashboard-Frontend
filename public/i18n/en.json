@@ -9657,5 +9657,13 @@
     "billingTermHint": "An episode records whether its bound subscription term was applied. Administrative suspension can still block access. The separate service-access event counts only an observed access change from unavailable to available.",
     "adminGlobalScope": "Across authorized stores. Applications, provisioned stores and first-approved seller workspaces are separate populations; never combine them into one merchant total.",
     "adminTenantScope": "Only the store selected in the header is included. Applications, provisioned businesses and first-approved seller workspaces remain separate populations."
+  },
+  "flashModeration": {
+    "title": "Emergency campaign controls",
+    "reason": "Reason for intervention",
+    "reasonRequired": "Enter a reason for this intervention.",
+    "end": "End live campaign",
+    "cancel": "Cancel campaign",
+    "success": "Campaign intervention recorded."
   }
 }

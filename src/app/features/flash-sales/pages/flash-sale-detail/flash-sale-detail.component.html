@@ -51,6 +51,20 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
+        <section *appHasPermission="moderationPermission" class="mb-25">
+          @if (current.status === activeStatus || current.status === draftStatus) {
+            <h2>{{ 'flashModeration.title' | translate }}</h2>
+            <label class="d-block" for="flash-moderation-reason">{{ 'flashModeration.reason' | translate }}</label>
+            <input id="flash-moderation-reason" class="input-control" type="text" maxlength="500" #reason />
+            @if (current.status === activeStatus) {
+              <button class="btn" type="button" [disabled]="moderating()" (click)="moderate(current, 'end', reason.value)">{{ 'flashModeration.end' | translate }}</button>
+            }
+            <button class="btn" type="button" [disabled]="moderating()" (click)="moderate(current, 'cancel', reason.value)">{{ 'flashModeration.cancel' | translate }}</button>
+          }
+          @if (moderationMessage(); as message) {
+            <p role="status">{{ message | translate }}</p>
+          }
+        </section>
         <app-summary-strip
           [recordId]="current.id"
           [label]="'detailPresentation.summary' | translate"

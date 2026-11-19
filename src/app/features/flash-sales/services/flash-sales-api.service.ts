@@ -26,6 +26,10 @@ export class FlashSalesApiService extends CrudApiService<FlashSale, number, Flas
     return this.list(flashSaleListParams(query));
   }
 
+  moderate(id: number, action: 'end' | 'cancel', reason: string): Observable<unknown> {
+    return this.api.post(`${this.resourcePath}/${id}/moderate`, { action, reason });
+  }
+
   updateRecord(
     id: number,
     payload: FlashSaleUpdatePayload,

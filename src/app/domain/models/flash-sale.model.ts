@@ -34,6 +34,7 @@ export interface FlashSale {
   slug?: string | null;
   description?: string | null;
   status: FlashSaleStatus;
+  phase?: 'draft' | 'scheduled' | 'active' | 'ended' | 'cancelled' | 'archived';
   status_label?: string;
   starts_at: string | null;
   ends_at: string | null;
