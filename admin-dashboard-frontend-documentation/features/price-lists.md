@@ -14,6 +14,8 @@ Platform staff inspect store pricing across tenants. Store staff manage lists an
 
 Price-list index filters are search, tenantId, userGroupId, currencyId, isActive, and dateRange. The enablement filter uses the stored is_active setting. The status chip displays the effective state calculated in the store timezone. Scheduled and expired prices may still be enabled.
 
+Platform staff need both `price_lists.show` and `tenants.cross-tenant` to read price lists.
+
 ## Inspect a price list
 
 1. Open Price lists and find the list by store, name, or customer group.
