@@ -43,7 +43,10 @@ export interface BillingPlan {
   is_test: boolean;
   is_active: boolean;
   is_published: boolean;
+  is_acquirable?: boolean;
+  package_key?: 'store' | 'marketplace' | null;
   feature_keys?: string[];
+  feature_details?: PackageFeature[];
   translations: Record<string, { name: string; description?: string }>;
 }
 export interface BillingSubscription {
@@ -71,12 +74,19 @@ export interface BillingOverview {
   downgrade_blockers: Record<string, number>;
   test_payments_available: boolean;
   feature_access?: PackageFeatureAccess;
+  service_access?: {
+    state: 'legacy' | 'trialing' | 'activation_required' | 'trial_expired' | 'active' | 'grace' | 'sales_restricted' | 'cancelled' | 'tenant_inactive';
+    access_ends_at: string | null;
+    grace_ends_at: string | null;
+    new_sales_allowed: boolean;
+  };
 }
 export interface BillingQuote {
   quote_id: string;
   expires_at: string;
   kind: 'activation' | 'upgrade' | 'scheduled';
   plan_id: number;
+  period_starts_on_settlement?: boolean;
   period_start: string;
   period_end: string;
   subtotal: string;

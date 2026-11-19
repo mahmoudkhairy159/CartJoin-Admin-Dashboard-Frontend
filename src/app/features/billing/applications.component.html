@@ -3,7 +3,10 @@
   <p class="billing-caption">{{ 'billingOps.applicationHelp' | translate }}</p></mat-card
 >
 @if (error()) {
-  <div class="billing-error" role="alert">{{ 'billingOps.error' | translate }}</div>
+  <div class="billing-error" role="alert">
+    {{ 'billingOps.error' | translate }}
+    <button mat-button type="button" (click)="load()">{{ 'actions.retry' | translate }}</button>
+  </div>
 }
 @if (selected(); as application) {
   <mat-card class="billing-card"
@@ -23,6 +26,41 @@
         <dt>{{ 'billing.status' | translate }}</dt>
         <dd>{{ application.status_label }}</dd>
       </div>
+      <div>
+        <dt>{{ 'billingOps.requestedOffer' | translate }}</dt>
+        <dd>
+          @if (requestedPlanId(application); as id) {
+            @if (findPlan(id); as plan) {
+              {{ plan.name }} · <bdi>v{{ plan.version }}</bdi>
+            } @else {
+              <bdi>#{{ id }}</bdi>
+            }
+          } @else {
+            {{
+              (application.requested_offer
+                ? 'billingOps.noRequestedOffer'
+                : 'billingOps.unknownRequestedOffer'
+              ) | translate
+            }}
+          }
+        </dd>
+      </div>
+      @if (
+        application.status === statuses.PROVISIONED || application.status === statuses.APPROVED
+      ) {
+        @if (application.plan_id; as approvedId) {
+          <div>
+            <dt>{{ 'billingOps.approvedOffer' | translate }}</dt>
+            <dd>
+              @if (findPlan(approvedId); as plan) {
+                {{ plan.name }} · <bdi>v{{ plan.version }}</bdi>
+              } @else {
+                <bdi>#{{ approvedId }}</bdi>
+              }
+            </dd>
+          </div>
+        }
+      }
     </dl>
     @if (application.tenant_id) {
       <a mat-stroked-button [routerLink]="['/tenants', application.tenant_id]">{{
@@ -30,28 +68,71 @@
       }}</a>
       <p class="billing-caption">{{ 'billingOps.ownerSetup' | translate }}</p>
     }
-    @if (application.status === 1 || application.status === 2 || application.status === 3) {
+    @if (canReview(application)) {
       <div *appHasPermission="'merchant-applications.manage'">
+        @if (catalogLoading()) {
+          <p role="status">{{ 'billingOps.loadingOffers' | translate }}</p>
+        } @else if (catalogError()) {
+          <p class="billing-error" role="alert">
+            {{ 'billingOps.offerLoadError' | translate }}
+            <button mat-button type="button" (click)="loadPlans()">
+              {{ 'actions.retry' | translate }}
+            </button>
+          </p>
+        } @else {
+          @if (requestedPlanId(application); as requestedId) {
+            @if (!requestIsEligible(requestedId)) {
+              <p class="billing-warning">{{ 'billingOps.replacementRequired' | translate }}</p>
+            }
+          }
+          @if (!eligiblePlans().length) {
+            <p class="billing-caption">{{ 'billingOps.noEligibleOffers' | translate }}</p>
+          }
+        }
+        @if (reviewErrors().length) {
+          <ul class="billing-error" role="alert">
+            @for (message of reviewErrors(); track $index) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        }
         <mat-form-field class="billing-plan-select"
           ><mat-label>{{ 'billing.plan' | translate }}</mat-label
-          ><mat-select [(ngModel)]="planId">
-            @for (plan of plans(); track plan.id) {
-              @if (application.requested_mode === 1 || plan.marketplace_enabled) {
-                <mat-option [value]="plan.id"
-                  >{{ plan.name }} · {{ plan.price }} {{ plan.currency_code }}</mat-option
-                >
-              }
+          ><mat-select
+            [(ngModel)]="planId"
+            [disabled]="busy() || catalogLoading() || catalogError()"
+          >
+            @for (plan of eligiblePlans(); track plan.id) {
+              <mat-option [value]="plan.id">
+                {{ plan.name }} · <bdi>v{{ plan.version }}</bdi> ·
+                <bdi>{{ plan.price }} {{ plan.currency_code }}</bdi> ·
+                {{
+                  (plan.billing_cycle === cycles.ANNUAL
+                    ? 'billingOps.annual'
+                    : 'billingOps.monthly'
+                  ) | translate
+                }}
+                @if (plan.is_test) {
+                  · {{ 'billing.test' | translate }}
+                }
+              </mat-option>
             }
           </mat-select></mat-form-field
         ><mat-form-field class="billing-plan-select"
           ><mat-label>{{ 'billingOps.reviewNotes' | translate }}</mat-label
-          ><textarea matInput [(ngModel)]="notes" minlength="10" maxlength="2000"></textarea>
+          ><textarea
+            matInput
+            [(ngModel)]="notes"
+            minlength="10"
+            maxlength="2000"
+            [disabled]="busy()"
+          ></textarea>
         </mat-form-field>
         <p class="billing-warning">{{ 'billingOps.approvalHelp' | translate }}</p>
         <div class="billing-actions">
           <button
             mat-flat-button
-            [disabled]="busy() || !planId || notes.trim().length < 10"
+            [disabled]="busy() || !canApprove() || notes.trim().length < 10"
             (click)="review(true)"
           >
             {{ 'billingOps.approve' | translate }}</button
@@ -86,13 +167,15 @@
             <td>{{ application.owner_name }}</td>
             <td>
               {{
-                (application.requested_mode === 2 ? 'billingOps.marketplace' : 'billingOps.store')
-                  | translate
+                (application.requested_mode === modes.MARKETPLACE
+                  ? 'billingOps.marketplace'
+                  : 'billingOps.store'
+                ) | translate
               }}
             </td>
             <td>{{ application.status_label }}</td>
             <td>
-              <button mat-button (click)="select(application)">
+              <button mat-button [disabled]="busy()" (click)="select(application)">
                 {{ 'billingOps.review' | translate }}
               </button>
             </td>

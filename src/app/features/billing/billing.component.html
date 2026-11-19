@@ -25,7 +25,9 @@
       <mat-card class="billing-card">
         <h2>{{ 'billing.title' | translate }}</h2>
         @if (data.subscription; as subscription) {
-          <p class="billing-status">{{ subscription.status_label }}</p>
+          <p class="billing-status" role="status">
+            {{ data.service_access ? ('planAccess.state.' + data.service_access.state | translate) : subscription.status_label }}
+          </p>
           <h3>
             {{ planName(subscription.plan) }} <small>v{{ subscription.plan.version }}</small>
           </h3>
@@ -41,9 +43,13 @@
               </dd>
             </div>
           </dl>
-          @if (subscription.grace_ends_at) {
+          @if (subscription.trial_ends_at && data.service_access?.state === 'trialing') {
+            <p>{{ 'planAccess.trialEnds' | translate }} {{ subscription.trial_ends_at | localDateTime }}</p>
+          }
+          @let graceDeadline = data.service_access ? (data.service_access.state === 'grace' ? data.service_access.grace_ends_at : null) : subscription.grace_ends_at;
+          @if (graceDeadline) {
             <p class="billing-warning">
-              {{ 'billing.graceEnds' | translate }} {{ subscription.grace_ends_at | localDateTime }}
+              {{ 'billing.graceEnds' | translate }} {{ graceDeadline | localDateTime }}
             </p>
           }
           @if (subscription.cancel_at_period_end) {
@@ -148,7 +154,11 @@
             <strong
               ><bdi>{{ quote.total }} {{ quote.currency_code }}</bdi></strong
             >
-            <p>{{ 'billing.effectiveAt' | translate }} {{ quote.period_start | localDateTime }}</p>
+            @if (quote.period_starts_on_settlement) {
+              <p>{{ 'planAccess.startsOnPayment' | translate }}</p>
+            } @else {
+              <p>{{ 'billing.effectiveAt' | translate }} {{ quote.period_start | localDateTime }}</p>
+            }
             <p>{{ 'billing.quoteExpires' | translate }} {{ quote.expires_at | localDateTime }}</p>
             <p>
               {{
@@ -369,4 +379,7 @@
       ><button mat-button (click)="voidTarget.set(null)">{{ 'actions.cancel' | translate }}</button>
     </div>
   </section>
+}
+@if (tenantId; as selectedTenant) {
+  <app-billing-notices [tenantId]="selectedTenant" />
 }

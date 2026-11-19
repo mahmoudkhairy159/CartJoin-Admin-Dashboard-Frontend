@@ -1,199 +1,356 @@
 <mat-card class="billing-card"
   ><h2>{{ 'billingOps.plansTitle' | translate }}</h2>
   <p class="billing-caption">{{ 'billingOps.planHelp' | translate }}</p>
-  <button mat-flat-button *appHasPermission="'subscriptions.manage'" (click)="newVersion()">
+  <button
+    mat-flat-button
+    *appHasPermission="'subscriptions.manage'"
+    [disabled]="busy() || !!preview()"
+    (click)="newVersion()"
+  >
     {{ 'billingOps.newPlan' | translate }}
   </button></mat-card
 >
 @if (error()) {
   <p class="billing-error" role="alert">{{ 'billingOps.error' | translate }}</p>
 }
+@if (plansLoading()) {
+  <p role="status">{{ 'billingOps.loadingOffers' | translate }}</p>
+} @else if (plansError()) {
+  <p class="billing-error" role="alert">
+    {{ 'billingOps.offerLoadError' | translate }}
+    <button mat-button type="button" (click)="load()">{{ 'actions.retry' | translate }}</button>
+  </p>
+}
 @if (editing()) {
-  <mat-card class="billing-card"
-    ><form (ngSubmit)="save()" #planForm="ngForm">
-      <h2>{{ 'billingOps.publishVersion' | translate }}</h2>
-      <p class="billing-warning" aria-live="polite">
-        {{ (draft.isTest ? 'billingOps.testOnly' : 'billingOps.commercialHelp') | translate }}
-      </p>
-      <div class="billing-details">
-        <mat-form-field>
-          <mat-label>{{ 'billingOps.packageMode' | translate }}</mat-label>
-          <mat-select [(ngModel)]="draft.isTest" name="is_test">
-            <mat-option [value]="true">{{ 'billing.test' | translate }}</mat-option>
-            <mat-option [value]="false">{{
-              'billingOps.commercialPackage' | translate
-            }}</mat-option>
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.nameEn' | translate }}</mat-label
-          ><input matInput type="text" [(ngModel)]="draft.nameEn" name="nameEn" required
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.nameAr' | translate }}</mat-label
-          ><input matInput type="text" [(ngModel)]="draft.nameAr" name="nameAr" required
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.code' | translate }}</mat-label
-          ><input
-            matInput
-            type="text"
-            [(ngModel)]="draft.slug"
-            name="slug"
-            required
-            pattern="[a-z0-9-]+"
-            maxlength="100"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.version' | translate }}</mat-label
-          ><input
-            matInput
-            type="number"
-            [(ngModel)]="draft.version"
-            name="version"
-            required
-            min="1"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.price' | translate }}</mat-label
-          ><input
-            matInput
-            type="text"
-            [(ngModel)]="draft.price"
-            name="price"
-            required
-            pattern="[0-9]{1,8}([.][0-9]{1,2})?"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.currency' | translate }}</mat-label
-          ><input
-            matInput
-            type="text"
-            [(ngModel)]="draft.currency"
-            name="currency"
-            required
-            minlength="3"
-            maxlength="3"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.trial' | translate }}</mat-label
-          ><input
-            matInput
-            type="number"
-            [(ngModel)]="draft.trial"
-            name="trial"
-            required
-            min="0"
-            max="90"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.grace' | translate }}</mat-label
-          ><input
-            matInput
-            type="number"
-            [(ngModel)]="draft.grace"
-            name="grace"
-            required
-            min="0"
-            max="30"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.products' | translate }}</mat-label
-          ><input matInput type="number" [(ngModel)]="draft.maxProducts" name="maxProducts" min="0"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.vendors' | translate }}</mat-label
-          ><input matInput type="number" [(ngModel)]="draft.maxVendors" name="maxVendors" min="0"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.staff' | translate }}</mat-label
-          ><input matInput type="number" [(ngModel)]="draft.maxStaff" name="maxStaff" min="0"
-        /></mat-form-field>
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.fields.cycle' | translate }}</mat-label
-          ><mat-select [(ngModel)]="draft.cycle" name="cycle"
-            ><mat-option [value]="1">{{ 'billingOps.monthly' | translate }}</mat-option
-            ><mat-option [value]="2">{{ 'billingOps.annual' | translate }}</mat-option></mat-select
-          ></mat-form-field
-        >
-      </div>
-      <mat-checkbox [(ngModel)]="draft.marketplace" name="marketplace">{{
-        'billingOps.marketplace' | translate
-      }}</mat-checkbox>
-      <div class="billing-details">
-        <mat-form-field
-          ><mat-label>{{ 'billingOps.descriptionEn' | translate }}</mat-label
-          ><textarea
-            matInput
-            [(ngModel)]="draft.descriptionEn"
-            name="description_en"
-          ></textarea></mat-form-field
-        ><mat-form-field
-          ><mat-label>{{ 'billingOps.descriptionAr' | translate }}</mat-label
-          ><textarea matInput [(ngModel)]="draft.descriptionAr" name="description_ar"></textarea>
-        </mat-form-field>
-      </div>
-      <h3>{{ 'billingFeatures.title' | translate }}</h3>
-      <p class="billing-caption">{{ 'billingFeatures.versionHelp' | translate }}</p>
-      @if (catalogError()) {
-        <p class="billing-error" role="alert">{{ 'billingFeatures.loadError' | translate }}</p>
-        <button mat-button type="button" (click)="loadFeatures()">
-          {{ 'actions.retry' | translate }}
-        </button>
-      } @else if (catalog() === null) {
-        <p class="billing-caption" role="status">{{ 'billing.loading' | translate }}</p>
-      } @else {
-        <div class="billing-details billing-feature-grid">
-          @for (audience of featureAudiences; track audience) {
-            <fieldset class="billing-feature-group" [attr.data-audience]="audience">
-              <legend>{{ 'billingFeatures.audience.' + audience | translate }}</legend>
-              @if (audience === 'vendor' && !draft.marketplace) {
-                <p class="billing-caption">
-                  {{ 'billingFeatures.reasons.marketplace_required' | translate }}
-                </p>
-              }
-              @for (feature of featuresFor(audience); track feature.key) {
-                @let labelKey = 'billingFeatures.labels.' + feature.key;
-                @let descriptionKey = 'billingFeatures.descriptions.' + feature.key;
-                @let label = labelKey | translate;
-                @let description = descriptionKey | translate;
-                <div class="billing-feature-option">
-                  <mat-checkbox
-                    [attr.data-feature-key]="feature.key"
-                    [checked]="
-                      (audience !== 'vendor' || draft.marketplace) &&
-                      !!draft.featureKeys?.includes(feature.key)
-                    "
-                    [disabled]="busy() || (audience === 'vendor' && !draft.marketplace)"
-                    [aria-describedby]="'feature-description-' + feature.key"
-                    (change)="toggleFeature(feature.key, $event.checked)"
-                  >
-                    {{ label === labelKey ? feature.label : label }}
-                  </mat-checkbox>
-                  <p class="billing-caption" [id]="'feature-description-' + feature.key">
-                    {{ description === descriptionKey ? feature.description : description }}
-                  </p>
-                </div>
-              }
-            </fieldset>
-          }
-        </div>
-      }
-      <div class="billing-actions">
-        <button
-          mat-flat-button
-          type="submit"
-          [disabled]="planForm.invalid || busy() || catalog() === null"
-        >
+  <mat-card class="billing-card">
+    @if (preview(); as review) {
+      <section class="billing-quote" aria-labelledby="publish-review-heading">
+        <h2 id="publish-review-heading">{{ 'billingOps.reviewPublication' | translate }}</h2>
+        <p>
+          {{ review.draft.nameEn }} · <bdi>{{ review.draft.nameAr }}</bdi> ·
+          <bdi>{{ review.draft.slug }} v{{ review.draft.version }}</bdi>
+        </p>
+        <p class="billing-warning">
           {{
-            (draft.isTest ? 'billingOps.publishTest' : 'billingOps.publishCommercial') | translate
-          }}</button
-        ><button mat-button type="button" (click)="editing.set(false)">
-          {{ 'actions.cancel' | translate }}
-        </button>
-      </div>
-    </form></mat-card
-  >
+            (review.draft.isTest ? 'billingOps.testOnly' : 'billingOps.commercialHelp') | translate
+          }}
+        </p>
+        <dl class="billing-details">
+          <div>
+            <dt>{{ 'billing.price' | translate }}</dt>
+            <dd>
+              <bdi>{{ review.draft.price }} {{ review.draft.currency }}</bdi>
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'billingOps.fields.cycle' | translate }}</dt>
+            <dd>
+              {{
+                (review.draft.cycle === cycles.ANNUAL ? 'billingOps.annual' : 'billingOps.monthly')
+                  | translate
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'billingOps.packageMode' | translate }}</dt>
+            <dd>
+              {{
+                (review.draft.isTest ? 'billing.test' : 'billingOps.commercialPackage') | translate
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'billingOps.mode' | translate }}</dt>
+            <dd>
+              {{
+                (review.draft.marketplace ? 'billingOps.marketplace' : 'billingOps.store')
+                  | translate
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'billingOps.fields.products' | translate }}</dt>
+            <dd>{{ review.draft.maxProducts ?? ('billing.unlimited' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'billingOps.fields.staff' | translate }}</dt>
+            <dd>{{ review.draft.maxStaff ?? ('billing.unlimited' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'billingOps.fields.vendors' | translate }}</dt>
+            <dd>{{ review.draft.maxVendors ?? ('billing.unlimited' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'billingOps.fields.trial' | translate }}</dt>
+            <dd>{{ review.draft.trial }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'billingOps.fields.grace' | translate }}</dt>
+            <dd>{{ review.draft.grace }}</dd>
+          </div>
+        </dl>
+        @if (review.previous; as previous) {
+          <p class="billing-caption">
+            {{ 'billingOps.replacesVersion' | translate: { version: previous.version } }}
+            <bdi>{{ previous.price }} {{ previous.currency_code }}</bdi> ·
+            {{
+              (previous.billing_cycle === cycles.ANNUAL
+                ? 'billingOps.annual'
+                : 'billingOps.monthly'
+              ) | translate
+            }}
+          </p>
+        }
+        @if (review.added.length || review.removed.length) {
+          <div class="billing-feature-grid">
+            <div>
+              <h3>{{ 'billingOps.addedGrants' | translate }}</h3>
+              <ul>
+                @for (feature of review.added; track feature.key) {
+                  @let labelKey = 'billingFeatures.labels.' + feature.key;
+                  @let label = labelKey | translate;
+                  <li>
+                    {{ 'billingFeatures.audience.' + feature.audience | translate }} ·
+                    {{ label === labelKey ? feature.label : label }}
+                  </li>
+                } @empty {
+                  <li>{{ 'billingFeatures.none' | translate }}</li>
+                }
+              </ul>
+            </div>
+            <div>
+              <h3>{{ 'billingOps.removedGrants' | translate }}</h3>
+              <ul>
+                @for (feature of review.removed; track feature.key) {
+                  @let labelKey = 'billingFeatures.labels.' + feature.key;
+                  @let label = labelKey | translate;
+                  <li>
+                    {{ 'billingFeatures.audience.' + feature.audience | translate }} ·
+                    {{ label === labelKey ? feature.label : label }}
+                  </li>
+                } @empty {
+                  <li>{{ 'billingFeatures.none' | translate }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+        } @else {
+          <p>{{ 'billingOps.noGrantChanges' | translate }}</p>
+        }
+        @if (publishErrors().length) {
+          <ul class="billing-error" role="alert">
+            @for (message of publishErrors(); track $index) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        }
+        <div class="billing-actions">
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="save()">
+            {{
+              (review.draft.isTest ? 'billingOps.publishTest' : 'billingOps.publishCommercial')
+                | translate
+            }}
+          </button>
+          <button mat-button type="button" [disabled]="busy()" (click)="preview.set(null)">
+            {{ 'billingOps.backToDraft' | translate }}
+          </button>
+        </div>
+      </section>
+    } @else {
+      <form (ngSubmit)="reviewPublication()" #planForm="ngForm">
+        <h2>{{ 'billingOps.publishVersion' | translate }}</h2>
+        <p class="billing-warning" aria-live="polite">
+          {{ (draft.isTest ? 'billingOps.testOnly' : 'billingOps.commercialHelp') | translate }}
+        </p>
+        <div class="billing-details">
+          <mat-form-field>
+            <mat-label>{{ 'billingOps.packageMode' | translate }}</mat-label>
+            <mat-select [(ngModel)]="draft.isTest" name="is_test">
+              <mat-option [value]="true">{{ 'billing.test' | translate }}</mat-option>
+              <mat-option [value]="false">{{
+                'billingOps.commercialPackage' | translate
+              }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.nameEn' | translate }}</mat-label
+            ><input matInput type="text" [(ngModel)]="draft.nameEn" name="nameEn" required
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.nameAr' | translate }}</mat-label
+            ><input matInput type="text" [(ngModel)]="draft.nameAr" name="nameAr" required
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.code' | translate }}</mat-label
+            ><input
+              matInput
+              type="text"
+              [(ngModel)]="draft.slug"
+              name="slug"
+              required
+              pattern="[a-z0-9-]+"
+              maxlength="100"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.version' | translate }}</mat-label
+            ><input
+              matInput
+              type="number"
+              [(ngModel)]="draft.version"
+              name="version"
+              required
+              min="1"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.price' | translate }}</mat-label
+            ><input
+              matInput
+              type="text"
+              [(ngModel)]="draft.price"
+              name="price"
+              required
+              pattern="[0-9]{1,8}([.][0-9]{1,2})?"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.currency' | translate }}</mat-label
+            ><input
+              matInput
+              type="text"
+              [(ngModel)]="draft.currency"
+              name="currency"
+              required
+              minlength="3"
+              maxlength="3"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.trial' | translate }}</mat-label
+            ><input
+              matInput
+              type="number"
+              [(ngModel)]="draft.trial"
+              name="trial"
+              required
+              min="0"
+              max="90"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.grace' | translate }}</mat-label
+            ><input
+              matInput
+              type="number"
+              [(ngModel)]="draft.grace"
+              name="grace"
+              required
+              min="0"
+              max="30"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.products' | translate }}</mat-label
+            ><input
+              matInput
+              type="number"
+              [(ngModel)]="draft.maxProducts"
+              name="maxProducts"
+              min="0"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.vendors' | translate }}</mat-label
+            ><input matInput type="number" [(ngModel)]="draft.maxVendors" name="maxVendors" min="0"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.staff' | translate }}</mat-label
+            ><input matInput type="number" [(ngModel)]="draft.maxStaff" name="maxStaff" min="0"
+          /></mat-form-field>
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.fields.cycle' | translate }}</mat-label
+            ><mat-select [(ngModel)]="draft.cycle" name="cycle"
+              ><mat-option [value]="cycles.MONTHLY">{{
+                'billingOps.monthly' | translate
+              }}</mat-option
+              ><mat-option [value]="cycles.ANNUAL">{{
+                'billingOps.annual' | translate
+              }}</mat-option></mat-select
+            ></mat-form-field
+          >
+        </div>
+        <mat-checkbox [(ngModel)]="draft.marketplace" name="marketplace">{{
+          'billingOps.marketplace' | translate
+        }}</mat-checkbox>
+        <div class="billing-details">
+          <mat-form-field
+            ><mat-label>{{ 'billingOps.descriptionEn' | translate }}</mat-label
+            ><textarea
+              matInput
+              [(ngModel)]="draft.descriptionEn"
+              name="description_en"
+            ></textarea></mat-form-field
+          ><mat-form-field
+            ><mat-label>{{ 'billingOps.descriptionAr' | translate }}</mat-label
+            ><textarea matInput [(ngModel)]="draft.descriptionAr" name="description_ar"></textarea>
+          </mat-form-field>
+        </div>
+        <h3>{{ 'billingFeatures.title' | translate }}</h3>
+        <p class="billing-caption">{{ 'billingFeatures.versionHelp' | translate }}</p>
+        @if (catalogError()) {
+          <p class="billing-error" role="alert">{{ 'billingFeatures.loadError' | translate }}</p>
+          <button mat-button type="button" (click)="loadFeatures()">
+            {{ 'actions.retry' | translate }}
+          </button>
+        } @else if (catalog() === null) {
+          <p class="billing-caption" role="status">{{ 'billing.loading' | translate }}</p>
+        } @else {
+          <div class="billing-details billing-feature-grid">
+            @for (audience of featureAudiences; track audience) {
+              <fieldset class="billing-feature-group" [attr.data-audience]="audience">
+                <legend>{{ 'billingFeatures.audience.' + audience | translate }}</legend>
+                @if (audience === 'vendor' && !draft.marketplace) {
+                  <p class="billing-caption">
+                    {{ 'billingFeatures.reasons.marketplace_required' | translate }}
+                  </p>
+                }
+                @for (feature of featuresFor(audience); track feature.key) {
+                  @let labelKey = 'billingFeatures.labels.' + feature.key;
+                  @let descriptionKey = 'billingFeatures.descriptions.' + feature.key;
+                  @let label = labelKey | translate;
+                  @let description = descriptionKey | translate;
+                  <div class="billing-feature-option">
+                    <mat-checkbox
+                      [attr.data-feature-key]="feature.key"
+                      [checked]="
+                        (audience !== 'vendor' || draft.marketplace) &&
+                        !!draft.featureKeys?.includes(feature.key)
+                      "
+                      [disabled]="busy() || (audience === 'vendor' && !draft.marketplace)"
+                      [aria-describedby]="'feature-description-' + feature.key"
+                      (change)="toggleFeature(feature.key, $event.checked)"
+                    >
+                      {{ label === labelKey ? feature.label : label }}
+                    </mat-checkbox>
+                    <p class="billing-caption" [id]="'feature-description-' + feature.key">
+                      {{ description === descriptionKey ? feature.description : description }}
+                    </p>
+                  </div>
+                }
+              </fieldset>
+            }
+          </div>
+        }
+        <div class="billing-actions">
+          <button
+            mat-flat-button
+            type="submit"
+            [disabled]="
+              planForm.invalid || busy() || plansLoading() || plansError() || catalog() === null
+            "
+          >
+            {{ 'billingOps.reviewPublication' | translate }}</button
+          ><button mat-button type="button" (click)="editing.set(false)">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card>
 }
 <mat-card class="billing-card"
   ><div class="billing-table-wrap">
@@ -239,26 +396,46 @@
             </td>
             <td>
               <bdi>{{ plan.price }} {{ plan.currency_code }}</bdi>
+              ·
+              {{
+                (plan.billing_cycle === cycles.ANNUAL ? 'billingOps.annual' : 'billingOps.monthly')
+                  | translate
+              }}
             </td>
             <td>{{ plan.version }}</td>
             <td>
-              {{ (plan.is_active ? 'billingOps.offered' : 'billingOps.retired') | translate }}
+              {{
+                (!plan.is_published
+                  ? 'billingOps.unpublished'
+                  : !plan.is_active
+                    ? 'billingOps.retired'
+                    : plan.is_acquirable === false
+                      ? 'billingOps.hiddenOffer'
+                      : 'billingOps.offered'
+                ) | translate
+              }}
               · {{ (plan.is_test ? 'billing.test' : 'billingOps.commercialPackage') | translate }}
             </td>
             <td>
               <ng-container *appHasPermission="'subscriptions.manage'"
-                ><button mat-button (click)="newVersion(plan)">
+                ><button mat-button [disabled]="busy() || !!preview()" (click)="newVersion(plan)">
                   {{ 'billingOps.createVersion' | translate }}</button
-                ><button mat-button [disabled]="!plan.is_active || busy()" (click)="retire(plan)">
+                ><button
+                  mat-button
+                  [disabled]="!plan.is_active || busy() || !!preview()"
+                  (click)="retire(plan)"
+                >
                   {{ 'billingOps.retire' | translate }}
                 </button></ng-container
               >
             </td>
           </tr>
         } @empty {
-          <tr>
-            <td colspan="5">{{ 'billingOps.noPlans' | translate }}</td>
-          </tr>
+          @if (!plansLoading() && !plansError()) {
+            <tr>
+              <td colspan="5">{{ 'billingOps.noPlans' | translate }}</td>
+            </tr>
+          }
         }
       </tbody>
     </table>

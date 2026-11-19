@@ -9,8 +9,17 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { ApiError } from '@core/models/api-error.model';
+import { BillingCycle } from '@domain/enums/billing-cycle';
 import { CommercialApiService, PlanDraft } from './commercial-api.service';
 import { BillingPlan, FEATURE_AUDIENCES, FeatureAudience, PackageFeature } from './billing.models';
+
+interface PublishPreview {
+  draft: PlanDraft;
+  previous?: BillingPlan;
+  added: PackageFeature[];
+  removed: PackageFeature[];
+}
 @Component({
   selector: 'app-subscription-plans',
   standalone: true,
@@ -33,12 +42,17 @@ export class PlansComponent {
   private readonly api = inject(CommercialApiService);
   private readonly destroyRef = inject(DestroyRef);
   readonly plans = signal<BillingPlan[]>([]);
+  readonly plansLoading = signal(false);
+  readonly plansError = signal(false);
   readonly error = signal(false);
   readonly busy = signal(false);
   readonly editing = signal(false);
   readonly featureAudiences = FEATURE_AUDIENCES;
   readonly catalog = signal<PackageFeature[] | null>(null);
   readonly catalogError = signal(false);
+  readonly preview = signal<PublishPreview | null>(null);
+  readonly publishErrors = signal<string[]>([]);
+  readonly cycles = BillingCycle;
   draft: PlanDraft = this.empty();
   constructor() {
     this.load();
@@ -54,7 +68,7 @@ export class PlansComponent {
       descriptionAr: '',
       price: '100.00',
       currency: 'EGP',
-      cycle: 1,
+      cycle: BillingCycle.MONTHLY,
       trial: 14,
       grace: 7,
       maxProducts: 100,
@@ -66,10 +80,21 @@ export class PlansComponent {
     };
   }
   load(): void {
+    this.plansLoading.set(true);
+    this.plansError.set(false);
     this.api
       .plans()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ next: (p) => this.plans.set(p ?? []), error: () => this.error.set(true) });
+      .subscribe({
+        next: (p) => {
+          this.plans.set(p ?? []);
+          this.plansLoading.set(false);
+        },
+        error: () => {
+          this.plansError.set(true);
+          this.plansLoading.set(false);
+        },
+      });
   }
 
   loadFeatures(): void {
@@ -96,6 +121,7 @@ export class PlansComponent {
   }
 
   newVersion(plan?: BillingPlan): void {
+    if (this.busy()) return;
     this.draft = plan
       ? {
           slug: plan.slug,
@@ -124,33 +150,70 @@ export class PlansComponent {
         }
       : this.empty();
     this.error.set(false);
+    this.publishErrors.set([]);
+    this.preview.set(null);
     this.editing.set(true);
   }
-  save(): void {
-    if (this.busy() || this.catalog() === null) return;
+  reviewPublication(): void {
+    if (this.busy() || this.plansLoading() || this.plansError() || this.catalog() === null) return;
     const vendorKeys = new Set(this.featuresFor('vendor').map(({ key }) => key));
-    const featureKeys = this.draft.featureKeys?.filter(
+    const featureKeys = (this.draft.featureKeys ?? []).filter(
       (key) => this.draft.marketplace || !vendorKeys.has(key),
     );
+    const draft = {
+      ...this.draft,
+      currency: this.draft.currency.toUpperCase(),
+      maxVendors: this.draft.marketplace ? this.draft.maxVendors : 0,
+      featureKeys,
+    };
+    const previous = this.plans().find(
+      (plan) =>
+        plan.slug === draft.slug &&
+        plan.is_test === draft.isTest &&
+        plan.is_active &&
+        plan.is_published,
+    );
+    const previousKeys = previous?.feature_keys ?? [];
+    const features = this.catalog() ?? [];
+    this.publishErrors.set([]);
+    this.preview.set({
+      draft,
+      previous,
+      added: features.filter(({ key }) => featureKeys.includes(key) && !previousKeys.includes(key)),
+      removed: features.filter(
+        ({ key }) => previousKeys.includes(key) && !featureKeys.includes(key),
+      ),
+    });
+  }
+  save(): void {
+    const reviewed = this.preview();
+    if (this.busy() || !reviewed) return;
     this.busy.set(true);
     this.error.set(false);
+    this.publishErrors.set([]);
     this.api
-      .createPlan({ ...this.draft, featureKeys })
+      .createPlan(reviewed.draft)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.busy.set(false);
           this.editing.set(false);
+          this.preview.set(null);
           this.load();
         },
-        error: () => {
+        error: (error: ApiError) => {
           this.busy.set(false);
-          this.error.set(true);
+          this.publishErrors.set(
+            Object.entries(error.errors ?? {})
+              .filter(([key]) => key !== 'code')
+              .flatMap(([, messages]) => messages),
+          );
+          if (this.publishErrors().length === 0) this.error.set(true);
         },
       });
   }
   retire(plan: BillingPlan): void {
-    if (this.busy()) return;
+    if (this.busy() || this.preview()) return;
     this.busy.set(true);
     this.api
       .retire(plan.id)

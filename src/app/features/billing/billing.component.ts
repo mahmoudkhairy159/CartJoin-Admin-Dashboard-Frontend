@@ -14,6 +14,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { BillingApiService } from './billing-api.service';
+import { BillingNoticesComponent } from './billing-notices.component';
 import {
   BillingOverview,
   BillingPlan,
@@ -44,6 +45,7 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
     HasPermissionDirective,
     LocalDateTimePipe,
     EntitySelectComponent,
+    BillingNoticesComponent,
   ],
   templateUrl: './billing.component.html',
   styleUrl: './billing.component.scss',

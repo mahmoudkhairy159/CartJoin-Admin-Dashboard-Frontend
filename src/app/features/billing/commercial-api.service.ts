@@ -10,6 +10,7 @@ export interface MerchantApplication {
   email: string | null;
   requested_mode: number;
   plan_id: number | null;
+  requested_offer?: { plan_id: number | null } | null;
   status: number;
   status_label: string;
   tenant_id: number | null;

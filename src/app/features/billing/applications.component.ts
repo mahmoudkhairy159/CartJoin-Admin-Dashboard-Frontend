@@ -1,4 +1,11 @@
-import { Component, ChangeDetectionStrategy, DestroyRef, inject, signal } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -9,6 +16,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { ApiError } from '@core/models/api-error.model';
+import { ApplicationStatus } from '@domain/enums/application-status';
+import { BillingCycle } from '@domain/enums/billing-cycle';
+import { CommerceMode } from '@domain/enums/commerce-mode';
 import { CommercialApiService, MerchantApplication } from './commercial-api.service';
 import { BillingPlan } from './billing.models';
 @Component({
@@ -35,20 +46,43 @@ export class ApplicationsComponent {
   readonly applications = signal<MerchantApplication[]>([]);
   readonly plans = signal<BillingPlan[]>([]);
   readonly error = signal(false);
+  readonly catalogLoading = signal(false);
+  readonly catalogError = signal(false);
+  readonly reviewErrors = signal<string[]>([]);
   readonly busy = signal(false);
   readonly selected = signal<MerchantApplication | null>(null);
+  readonly statuses = ApplicationStatus;
+  readonly modes = CommerceMode;
+  readonly cycles = BillingCycle;
+  readonly eligiblePlans = computed(() => {
+    const application = this.selected();
+    return application ? this.plans().filter((plan) => this.isEligible(application, plan)) : [];
+  });
   readonly page = signal(1);
   readonly lastPage = signal(1);
   planId: number | null = null;
   notes = '';
   constructor() {
     this.load();
+    this.loadPlans();
+  }
+  loadPlans(): void {
+    if (this.catalogLoading()) return;
+    this.catalogLoading.set(true);
+    this.catalogError.set(false);
     this.api
       .plans()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (p) => this.plans.set((p ?? []).filter((v) => v.is_active && v.is_published)),
-        error: () => this.error.set(true),
+        next: (p) => {
+          this.plans.set(p ?? []);
+          this.catalogLoading.set(false);
+          if (!this.eligiblePlans().some((plan) => plan.id === this.planId)) this.planId = null;
+        },
+        error: () => {
+          this.catalogError.set(true);
+          this.catalogLoading.set(false);
+        },
       });
   }
   load(): void {
@@ -64,34 +98,90 @@ export class ApplicationsComponent {
       });
   }
   select(application: MerchantApplication): void {
+    if (this.busy()) return;
     this.selected.set(application);
-    this.planId = application.plan_id;
+    const requestedId = this.requestedPlanId(application);
+    this.planId = this.eligiblePlans().some((plan) => plan.id === requestedId) ? requestedId : null;
     this.notes = '';
     this.error.set(false);
+    this.reviewErrors.set([]);
+  }
+  requestedPlanId(application: MerchantApplication): number | null {
+    if (application.requested_offer !== undefined) {
+      return application.requested_offer?.plan_id ?? null;
+    }
+    return application.status === ApplicationStatus.SUBMITTED ||
+      application.status === ApplicationStatus.UNDER_REVIEW ||
+      application.status === ApplicationStatus.REJECTED
+      ? application.plan_id
+      : null;
+  }
+  canReview(application: MerchantApplication): boolean {
+    return (
+      application.status === ApplicationStatus.SUBMITTED ||
+      application.status === ApplicationStatus.UNDER_REVIEW ||
+      application.status === ApplicationStatus.APPROVED
+    );
+  }
+  findPlan(id: number | null): BillingPlan | undefined {
+    return this.plans().find((plan) => plan.id === id);
+  }
+  requestIsEligible(id: number | null): boolean {
+    return this.eligiblePlans().some((plan) => plan.id === id);
+  }
+  canApprove(): boolean {
+    return !this.catalogLoading() && !this.catalogError() && this.requestIsEligible(this.planId);
   }
   review(approve: boolean): void {
     const application = this.selected();
-    if (!application || this.busy() || this.notes.trim().length < 10 || (approve && !this.planId))
+    const planId = this.planId;
+    const notes = this.notes.trim();
+    if (
+      !application ||
+      !this.canReview(application) ||
+      this.busy() ||
+      notes.length < 10 ||
+      notes.length > 2000 ||
+      (approve && (planId === null || !this.canApprove()))
+    )
       return;
     this.busy.set(true);
     this.error.set(false);
-    const operation = approve
-      ? this.api.approve(application.id, this.planId!, this.notes)
-      : this.api.reject(application.id, this.notes);
+    this.reviewErrors.set([]);
+    const operation =
+      approve && planId !== null
+        ? this.api.approve(application.id, planId, notes)
+        : this.api.reject(application.id, notes);
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (r) => {
         this.busy.set(false);
         this.selected.set(r ?? null);
         this.load();
       },
-      error: () => {
+      error: (error: ApiError) => {
         this.busy.set(false);
-        this.error.set(true);
+        const { code, ...fields } = error.errors ?? {};
+        const messages = Object.values(fields).flat();
+        this.reviewErrors.set(messages);
+        if (messages.length === 0) this.error.set(true);
+        if (
+          approve &&
+          (code?.includes('offer_unavailable') || fields['plan_id'] || error.statusCode === 404)
+        ) {
+          this.planId = null;
+          this.loadPlans();
+        }
       },
     });
   }
   changePage(delta: number): void {
     this.page.update((v) => Math.max(1, Math.min(this.lastPage(), v + delta)));
     this.load();
+  }
+  private isEligible(application: MerchantApplication, plan: BillingPlan): boolean {
+    return (
+      (plan.is_acquirable ?? (plan.is_active && plan.is_published && !plan.is_test)) &&
+      (application.requested_mode === CommerceMode.STORE || plan.marketplace_enabled)
+    );
   }
 }
