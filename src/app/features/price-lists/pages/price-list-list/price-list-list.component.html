@@ -78,12 +78,11 @@
             <bdi dir="ltr">{{ currencyLabel(row) }}</bdi>
           </ng-template>
 
-          <!-- Plain boolean, not an enum — this module declares none. -->
           <ng-template appDataTableCell="is_active" let-row>
             <app-status-chip
-              [value]="chipValue(row.is_active)"
-              [labelMap]="activeLabels()"
-              [variant]="activeVariant(row.is_active)"
+              [value]="stateFor(row)"
+              [labelMap]="stateLabels()"
+              [variant]="stateVariant(row)"
             />
           </ng-template>
 

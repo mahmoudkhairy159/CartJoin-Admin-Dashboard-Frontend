@@ -28,7 +28,11 @@ import { translationField } from '@shared/utils/translations';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { BANNER_PERMISSIONS } from '../../banners.permissions';
 import { BannersApiService } from '../../services/banners-api.service';
-import { bannerPlacementLabels, bannerStatusLabels } from '../banner-list-view';
+import {
+  bannerModerationFlag,
+  bannerPlacementLabels,
+  bannerStatusLabels,
+} from '../banner-list-view';
 
 @Component({
   selector: 'app-banner-detail',
@@ -82,6 +86,7 @@ export class BannerDetailComponent {
   readonly record = this.detail.record;
   readonly reload = this.detail.reload;
   readonly togglingId = this.actions.togglingId;
+  readonly moderationFlag = bannerModerationFlag;
   readonly statusLabels = translatedComputed(() => bannerStatusLabels(this.i18n));
   readonly placementLabels = translatedComputed(() => bannerPlacementLabels(this.i18n));
 
@@ -116,7 +121,7 @@ export class BannerDetailComponent {
     return {
       id: record.id,
       label: record.translations?.['en']?.title ?? record.translations?.['ar']?.title ?? null,
-      is_active: record.is_active,
+      is_active: this.moderationFlag(record),
     };
   }
 

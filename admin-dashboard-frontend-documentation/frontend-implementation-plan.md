@@ -1006,7 +1006,7 @@ Counts are Postman request counts.
 | Wallet                    | 5   | `/overview`, `/reconciliation-cases` (+ show), `/accounts/{id}/freeze`, `/unfreeze` |
 | Gift Cards                | 3   | `/gift-card-overview`, `/gift-card-reconciliation`, `/gift-card-security-alerts`    |
 | Loyalty                   | 3   | `/loyalty/overview`, `/reconciliation`, `/risk-alerts`                              |
-| Price Lists & User Groups | 4   | `/price-lists` (+ show), `/user-groups` (+ show)                                    |
+| Price Lists & User Groups | 5   | `/price-lists` (+ show, paged items), `/user-groups` (+ show)                        |
 
 ### Platform & reference data
 

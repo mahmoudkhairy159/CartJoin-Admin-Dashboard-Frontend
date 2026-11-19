@@ -51,27 +51,18 @@ import {
 } from '../../models/price-list-filters.model';
 import { PriceListsApiService } from '../../services/price-lists-api.service';
 import {
-  booleanChipValue,
-  priceListActiveLabels,
-  priceListActiveVariant,
   priceListColumns,
   priceListCurrencyLabel,
   priceListFilters,
   priceListSortDefinition,
+  priceListState,
+  priceListStateLabels,
+  priceListStateVariant,
   priceListTenantName,
 } from '../price-list-list-view';
 
 /**
- * Cross-tenant price-list oversight. **Read-only by contract** — the admin
- * route file exposes index + show only, and `config/acl.php` declares no
- * create/update/destroy key — so there is no create button, no row mutation
- * menu and no export control (no `/export` route exists on this surface).
- *
- * PL-OPEN-1: `PriceListResource` emits `tenant_id` without a tenant object, so
- * the owning-tenant column resolves through the session-cached `TenantLookup`
- * (the Payments treatment) rather than reading an embedded name the way this
- * module's own user groups do.
- *
+ * Cross-tenant, read-only price-list oversight.
  * Doubles as the embedded related-list for a user-group detail page (and for a
  * tenant or currency detail page) via `RELATED_LIST_SCOPE`: the scope keys ride
  * every fetch as `fixedFilters` and their filter controls are hidden.
@@ -157,7 +148,7 @@ export class PriceListListComponent implements OnInit {
     return this.list.isFiltered;
   }
 
-  readonly activeLabels = translatedComputed(() => priceListActiveLabels(this.i18n));
+  readonly stateLabels = translatedComputed(() => priceListStateLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => priceListSortDefinition(this.i18n));
   readonly columns = translatedComputed(() =>
     priceListColumns(this.i18n, this.locale, this.tenantLookup),
@@ -187,11 +178,11 @@ export class PriceListListComponent implements OnInit {
   /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
-  readonly chipValue = booleanChipValue;
-  readonly activeVariant = priceListActiveVariant;
+  readonly stateFor = priceListState;
+  readonly stateVariant = priceListStateVariant;
 
   tenantName(row: PriceList): string {
-    return priceListTenantName(row, this.tenantLookup.nameFor(row.tenant_id));
+    return priceListTenantName(row, () => this.tenantLookup.nameFor(row.tenant_id));
   }
 
   currencyLabel(row: PriceList): string {

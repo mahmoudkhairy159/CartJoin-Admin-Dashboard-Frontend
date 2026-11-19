@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { Paginated } from '@core/models/paginated.model';
-import { PriceList } from '@domain/models/price-list.model';
+import { PriceList, PriceListItem } from '@domain/models/price-list.model';
 import { apiUrl } from '../../../../testing/api-url';
 import { PRICE_LIST_SORTABLE_COLUMNS } from '../models/price-list-filters.model';
 import { PriceListsApiService } from './price-lists-api.service';
@@ -156,6 +156,28 @@ describe('PriceListsApiService', () => {
     // Raw model attribute — kept as the exact text the backend sent.
     expect(result?.items?.[0]?.price).toBe('129.99');
   });
+
+  it('requests the summary without embedding items and loads a scoped page separately', () => {
+    service.showSummary(31).subscribe();
+    const summary = http.expectOne(apiUrl('/price-lists/31?include_items=0'));
+    summary.flush({ success: true, statusCode: 200, data: priceListRow() });
+
+    let result: Paginated<PriceListItem> | undefined;
+    service.listItems(31, 21, 10).subscribe((page) => (result = page));
+    const items = http.expectOne(apiUrl('/price-lists/31/items?page=21&per_page=10'));
+    expect(items.request.method).toBe('GET');
+    expect(items.request.headers.has('X-Tenant-ID')).toBe(false);
+    items.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        data: priceListShowRow().items,
+        pagination: { total: 212, per_page: 10, current_page: 21, last_page: 22 },
+      },
+    });
+    expect(result?.pagination.current_page).toBe(21);
+    expect(result?.items[0]?.price).toBe('129.99');
+  });
 });
 
 function pageEnvelope(items: readonly PriceList[]) {
@@ -193,11 +215,9 @@ function priceListRow(): PriceList {
   };
 }
 
-/** `showWith()` adds `items`; `showWithCount()` is not overridden, so no count. */
 function priceListShowRow(): PriceList {
-  const { items_count: _itemsCount, ...rest } = priceListRow();
   return {
-    ...rest,
+    ...priceListRow(),
     items: [
       { id: 501, price_list_id: 31, variant_id: 900, price: '129.99', min_quantity: 1 },
       { id: 502, price_list_id: 31, variant_id: 901, price: '119.5000', min_quantity: 10 },

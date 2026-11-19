@@ -19,7 +19,18 @@
       icon="ri-advertisement-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+        <app-status-chip
+          [value]="current.schedule_state ?? current.is_active"
+          [labelMap]="statusLabels()"
+        />
+        @if (current.has_unpublished_changes && current.schedule_state !== 'draft') {
+          <app-status-chip
+            value="unpublished"
+            variant="warning"
+            [displayLabel]="'banners.scheduleStates.unpublishedChanges' | translate"
+            [outline]="true"
+          />
+        }
       </ng-container>
 
       <ng-container detailHeaderActions>
@@ -41,8 +52,10 @@
           (clicked)="toggleActive(current)"
         >
           {{
-            (current.is_active === 1 ? 'banners.actions.deactivate' : 'banners.actions.activate')
-              | translate
+            (moderationFlag(current) === 1
+              ? 'banners.actions.deactivate'
+              : 'banners.actions.activate'
+            ) | translate
           }}
         </app-action-button>
         <app-action-button
@@ -166,7 +179,9 @@
                           {{ 'banners.columns.link' | translate }}
                         </dt>
                         <dd>
-                          @if (current.link_url) {
+                          @if (current.link_url?.startsWith('/')) {
+                            <bdi dir="ltr">{{ current.link_url }}</bdi>
+                          } @else if (current.link_url) {
                             <a
                               [href]="current.link_url"
                               target="_blank"

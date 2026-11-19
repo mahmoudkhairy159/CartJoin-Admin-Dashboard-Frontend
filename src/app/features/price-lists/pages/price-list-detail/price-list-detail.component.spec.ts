@@ -1,8 +1,8 @@
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { ActivatedRoute, ParamMap, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { ApiError } from '@core/models/api-error.model';
@@ -14,7 +14,8 @@ import { PriceListDetailComponent } from './price-list-detail.component';
 
 describe('PriceListDetailComponent', () => {
   let fixture: ComponentFixture<PriceListDetailComponent>;
-  let api: { show: ReturnType<typeof vi.fn> };
+  let api: { showSummary: ReturnType<typeof vi.fn>; listItems: ReturnType<typeof vi.fn> };
+  let queries: BehaviorSubject<ParamMap>;
 
   function configure(
     id: string,
@@ -22,7 +23,14 @@ describe('PriceListDetailComponent', () => {
     permissions: readonly PermissionKey[] = ['price_lists.show', 'user_groups.show'],
     tab = 'overview',
   ) {
-    api = { show: vi.fn(() => response) };
+    queries = new BehaviorSubject(convertToParamMap({ tab }));
+    api = {
+      showSummary: vi.fn(() => response),
+      listItems: vi.fn((_id: number, page: number, perPage: number) => of({
+        items: priceListRow().items,
+        pagination: { total: 212, per_page: perPage, current_page: page, last_page: 22 },
+      })),
+    };
 
     TestBed.configureTestingModule({
       imports: [PriceListDetailComponent],
@@ -35,7 +43,7 @@ describe('PriceListDetailComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(convertToParamMap({ id })),
-            queryParamMap: of(convertToParamMap({ tab })),
+            queryParamMap: queries,
             snapshot: { paramMap: convertToParamMap({ id }), queryParamMap: convertToParamMap({}) },
           },
         },
@@ -76,7 +84,7 @@ describe('PriceListDetailComponent', () => {
   it('renders not-found for a non-numeric id without calling the endpoint', () => {
     configure('abc', of(priceListRow()));
     expect(fixture.componentInstance.status()).toBe('not-found');
-    expect(api.show).not.toHaveBeenCalled();
+    expect(api.showSummary).not.toHaveBeenCalled();
   });
 
   it('renders the error state for any other failure', async () => {
@@ -100,18 +108,32 @@ describe('PriceListDetailComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/price-lists']);
   });
 
-  /**
-   * The items relation is serialized whole; there is no `/price-list-items`
-   * route on this guard, so the embedded set is one page, never a partial one.
-   */
-  it('presents the complete embedded items set as a single non-paginated page', () => {
+  it('loads items only on the Items tab and passes through the requested server page', async () => {
     configure('31', of(priceListRow()));
-    const items = fixture.componentInstance.items();
+    await fixture.whenStable();
+    expect(api.listItems).not.toHaveBeenCalled();
 
-    expect(items.items).toHaveLength(2);
-    expect(items.pagination.total).toBe(2);
-    expect(items.pagination.last_page).toBe(1);
-    expect(items.pagination.per_page).toBe(2);
+    queries.next(convertToParamMap({ tab: 'items', page: 21, per_page: 10 }));
+    await fixture.whenStable();
+
+    expect(api.listItems).toHaveBeenCalledWith(31, 21, 10);
+    expect(fixture.componentInstance.itemPageState()).toMatchObject({
+      status: 'ready',
+      page: { pagination: { current_page: 21, total: 212 } },
+    });
+  });
+
+  it('returns an out-of-range item page to the last available server page', async () => {
+    configure('31', of(priceListRow()));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    queries.next(convertToParamMap({ tab: 'items', page: 23 }));
+    await fixture.whenStable();
+
+    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({
+      queryParams: { page: 22, per_page: 10 },
+      replaceUrl: true,
+    }));
   });
 
   /** Raw model attribute — rendered verbatim, never parsed or reformatted. */
@@ -125,10 +147,19 @@ describe('PriceListDetailComponent', () => {
     expect(column.cell!(priceListRow().items![1]!)).toBe('119.5000');
   });
 
-  it('declares an items tab counted from the embedded set, and no lazy related tab', () => {
-    configure('31', of(priceListRow()));
+  it('shows the percentage adjustment label for an item with a null price', async () => {
+    configure('31', of(priceListRow()), ['price_lists.show'], 'items');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('priceLists.items.percentageAdjustment');
+  });
+
+  it('shows the item count and effective state from the summary', () => {
+    configure('31', of({ ...priceListRow(), items: undefined, items_count: 212, effective_state: 'scheduled' }));
     expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual(['overview', 'items']);
-    expect(fixture.componentInstance.tabs()[1]!.count).toBe(2);
+    expect(fixture.componentInstance.tabs()[1]!.count).toBe(212);
+    expect(fixture.nativeElement.textContent).toContain('priceLists.states.scheduled');
   });
 
   /**
@@ -247,6 +278,14 @@ function priceListRow(): PriceList {
         variant_sku: 'RUG-L-IND',
         price: '119.5000',
         min_quantity: 10,
+      },
+      {
+        id: 503,
+        price_list_id: 31,
+        variant_id: 902,
+        variant_sku: 'HAT-ONE',
+        price: null,
+        min_quantity: 1,
       },
     ],
   };

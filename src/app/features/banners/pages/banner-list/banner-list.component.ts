@@ -53,6 +53,7 @@ import { BannersApiService } from '../../services/banners-api.service';
 import {
   bannerColumns,
   bannerFilters,
+  bannerModerationFlag,
   bannerPlacementLabels,
   bannerSortDefinition,
   bannerStatusLabels,
@@ -131,6 +132,7 @@ export class BannerListComponent implements OnInit {
   }
 
   readonly togglingId = this.actions.togglingId;
+  readonly moderationFlag = bannerModerationFlag;
   readonly statusLabels = translatedComputed(() => bannerStatusLabels(this.i18n));
   readonly placementLabels = translatedComputed(() => bannerPlacementLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => bannerSortDefinition(this.i18n));
@@ -208,7 +210,7 @@ export class BannerListComponent implements OnInit {
 
   /** Banner rows carry no top-level `title` (translations only) — the prompt renders `#id`. */
   private actionTarget(row: Banner) {
-    return { id: row.id, label: null, is_active: row.is_active };
+    return { id: row.id, label: null, is_active: this.moderationFlag(row) };
   }
 
   confirmDelete(row: Banner): void {

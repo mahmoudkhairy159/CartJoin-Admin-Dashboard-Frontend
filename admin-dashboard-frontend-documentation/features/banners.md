@@ -217,11 +217,11 @@ identical except that `tenant_id` exists only on create.
 | `tenant_id`            | **required**, `exists:tenants,id` (`Store…:40`)                            | **not accepted**                   | `<app-tenant-select>` from `GET /tenants/list-dropdown` (`frontend-implementation-plan.md:447-448`)                                            |
 | `{locale}.title`       | **required**, string, max 255 (`Store…:35`)                                | **required** (`Update…:29` region) | required for **every** supported locale — `en` **and** `ar` (Constraint 1)                                                                     |
 | `{locale}.subtitle`    | `nullable`, string, max 255                                                | same                               |                                                                                                                                                |
-| `{locale}.description` | `nullable`, string                                                         | same                               | plain `string`, and the DB column is a `string`, not `text` (`…create_banner_translations_table.php:21` region) — keep it short, not rich text |
+| `{locale}.description` | `nullable`, string, max 255                                                | same                               | Plain text. |
 | `{locale}.slug`        | **not accepted**                                                           | **not accepted**                   | server-generated from `title` (Constraint 2)                                                                                                   |
 | `image`                | `nullable`, `image` (`Store…:41`)                                          | same (`Update…:31` region)         | **no `mimes` and no `max`** — Constraint 5                                                                                                     |
 | `mobile_image`         | `nullable`, `image`                                                        | same                               | same caveat                                                                                                                                    |
-| `link_url`             | `nullable`, `url`, max 255                                                 | same                               | Laravel's `url` rule requires a scheme — a bare `acme.example` is a 422                                                                        |
+| `link_url`             | `nullable`, HTTP(S) URL or store-relative path, max 255                    | same                               | A path such as `/shop` is valid. A bare host such as `acme.example` returns 422. |
 | `link_target`          | `nullable`, `in:_self,_blank,_parent,_top`                                 | same                               | **string** values, not an enum; DB default `_self` (`…create_banners_table.php:44`)                                                            |
 | `placement`            | **required**, integer, `Rule::in(BannerPlacement::values())` (`Store…:45`) | **required** (`Update…:41`)        | select bound to the generated enum                                                                                                             |
 | `sort_order`           | `nullable`, integer, **`min:1`**                                           | same                               | `0` is a 422; DB default is `1` (`…create_banners_table.php:47`)                                                                               |
@@ -444,7 +444,7 @@ Introduces two concerns not yet exercised elsewhere in this folder:
   hydrates from `translations[]` on edit; a single-field edit still submits `placement`,
   `is_active` and both titles (Constraint 1); oversized / disallowed images are rejected before any
   request (Constraint 5); 422 dotted keys (`en.title`) map onto the right nested control; a bare
-  hostname in `link_url` is rejected client-side before the server's `url` rule fires.
+  hostname in `link_url` is rejected client-side before server validation.
 
 ## Known Limitations and Open Questions
 

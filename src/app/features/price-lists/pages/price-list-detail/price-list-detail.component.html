@@ -19,21 +19,14 @@
       icon="ri-price-tag-3-line"
     >
       <ng-container detailHeaderChips>
-        <!-- Plain boolean, not an enum — this module declares none. -->
         <app-status-chip
-          [value]="chipValue(current.is_active)"
-          [labelMap]="activeLabels()"
-          [variant]="activeVariant(current.is_active)"
+          [value]="stateFor(current)"
+          [labelMap]="stateLabels()"
+          [variant]="stateVariant(current)"
         />
       </ng-container>
 
       <ng-container detailHeaderActions>
-        <!--
-          Navigation only. `routes/admin-api.php` publishes index + show and
-          nothing else, and `config/acl.php` declares no create/update/destroy
-          key, so there is no edit, no delete, no toggle and no export control
-          anywhere on this screen.
-        -->
         <app-action-button
           variant="secondary"
           icon="ri-arrow-go-back-line"
@@ -93,11 +86,6 @@
 
                 <div>
                   <dt>{{ 'priceLists.columns.tenant' | translate }}</dt>
-                  <!--
-                    PL-OPEN-1: the resource emits `tenant_id` only, so the name
-                    comes from the session-cached lookup. The link itself is a
-                    registered `tenant` destination, gated by `app-entity-link`.
-                  -->
                   <dd>
                     <app-entity-link
                       type="tenant"
@@ -109,13 +97,6 @@
 
                 <div>
                   <dt>{{ 'priceLists.columns.userGroup' | translate }}</dt>
-                  <!--
-                    `user-group` is a registered destination, so `app-entity-link`
-                    gates the anchor on the destination's own generated
-                    `user_groups.show` key. The payload carries no group name, so
-                    the shared label renders the muted `#id` — kept readable even
-                    when the destination is denied.
-                  -->
                   <dd>
                     @if (current.user_group_id) {
                       <app-entity-link
@@ -128,6 +109,13 @@
                     }
                   </dd>
                 </div>
+
+                @if (current.priority !== undefined) {
+                  <div>
+                    <dt>{{ 'priceLists.columns.priority' | translate }}</dt>
+                    <dd><bdi dir="ltr">{{ current.priority }}</bdi></dd>
+                  </div>
+                }
 
                 <div>
                   <dt>{{ 'priceLists.columns.currency' | translate }}</dt>
@@ -186,21 +174,23 @@
           <div class="price-list-detail__content app-detail-main-stack">
             <app-detail-section
               [title]="'priceLists.detail.tabs.items' | translate"
-              [count]="items().items.length"
+              [count]="itemsCount()"
             >
-              <!--
-                The complete embedded relation from the ONE show response, not
-                an API page: `showWith()` serializes `items` whole and there is
-                no `/price-list-items` route on this guard. The paginator is
-                switched off rather than simulated.
-              -->
-              @if (items().items.length > 0) {
+              @let itemState = itemPageState();
+              @if (itemState.status === 'error') {
+                <app-error-state
+                  [title]="'priceLists.detail.items.error' | translate"
+                  [message]="itemState.message | translate"
+                  [retryLabel]="'actions.retry' | translate"
+                  (retry)="reloadItems()"
+                />
+              } @else if (itemState.status === 'ready' && itemState.page.pagination.total > 0) {
                 <app-data-table
                   [columns]="itemColumns()"
-                  [data]="items()"
+                  [data]="itemState.page"
                   [compact]="true"
-                  [showPaginator]="false"
                   [tableLabel]="'priceLists.detail.tabs.items' | translate"
+                  (pageChange)="applyItemsPage($event)"
                 >
                   <!-- No `variant` entity destination exists — the shared
                        name+ID label, never a guessed link. -->
@@ -214,22 +204,26 @@
                     </app-entity-link>
                   </ng-template>
 
-                  <!-- Raw model attribute: rendered verbatim, never parsed and
-                       never used in arithmetic (CLAUDE.md hard rule 6). -->
                   <ng-template appDataTableCell="price" let-row>
-                    <bdi dir="ltr" class="app-money price-list-detail__price">{{ row.price }}</bdi>
+                    @if (row.price === null) {
+                      <bdi dir="auto">{{ 'priceLists.items.percentageAdjustment' | translate }}</bdi>
+                    } @else {
+                      <bdi dir="ltr" class="app-money price-list-detail__price">{{ row.price }}</bdi>
+                    }
                   </ng-template>
 
                   <ng-template appDataTableCell="min_quantity" let-row>
                     <bdi dir="ltr">{{ row.min_quantity }}</bdi>
                   </ng-template>
                 </app-data-table>
-              } @else {
+              } @else if (itemState.status === 'ready') {
                 <app-empty-state
                   icon="ri-list-check-2"
                   [title]="'priceLists.detail.items.empty.title' | translate"
                   [description]="'priceLists.detail.items.empty.description' | translate"
                 />
+              } @else {
+                <app-loading-block [label]="'priceLists.detail.items.loading' | translate" />
               }
             </app-detail-section>
           </div>

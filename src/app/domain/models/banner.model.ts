@@ -11,6 +11,8 @@ interface BannerTranslationFields {
 
 type BannerTranslations = TranslationMap<BannerTranslationFields>;
 
+export type BannerScheduleState = 'draft' | 'scheduled' | 'live' | 'ended' | 'paused';
+
 /**
  * One row shape for list **and** detail (`BannerResource` backs both).
  * `tenant` is declared `whenLoaded` but the admin controller eager-loads only
@@ -32,6 +34,9 @@ export interface Banner {
   placement_key?: string;
   sort_order: number | null;
   is_active: 0 | 1;
+  published_is_active?: boolean | null;
+  schedule_state?: BannerScheduleState;
+  has_unpublished_changes?: boolean;
   /** ISO-8601 with offset; nullable. */
   starts_at: string | null;
   ends_at: string | null;

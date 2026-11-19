@@ -11,25 +11,13 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { priceListCurrencyLabel, priceListTenantName } from '../price-list-display.util';
 
 export {
-  booleanChipValue,
-  priceListActiveLabels,
-  priceListActiveVariant,
   priceListCurrencyLabel,
+  priceListState,
+  priceListStateLabels,
+  priceListStateVariant,
   priceListTenantName,
 } from '../price-list-display.util';
 
-/**
- * PL-OPEN-1: `PriceListResource` emits `tenant_id` but **no tenant object**
- * (the controller eager-loads the relation; the resource drops it), so the
- * owning-tenant column reads from the session-cached `TenantLookup` — the
- * Payments treatment, not the User Groups one.
- *
- * The user-group cell is plain text: `user_group_id` is a bare FK on this
- * resource (no embedded group, no name), and there is no `user-group` entry in
- * `ENTITY_DESTINATIONS` yet, so an anchor would be a guess. The list is still
- * reachable the other way round — a user-group detail page scopes this very
- * component by `userGroupId`.
- */
 export function priceListColumns(
   i18n: I18nService,
   locale: string,
@@ -48,7 +36,7 @@ export function priceListColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('priceLists.columns.tenant'),
-      cell: (row) => priceListTenantName(row, tenantLookup.nameFor(row.tenant_id)),
+      cell: (row) => priceListTenantName(row, () => tenantLookup.nameFor(row.tenant_id)),
     },
     {
       // The admin list now eager-loads the user group, so the payload name
@@ -73,21 +61,19 @@ export function priceListColumns(
       key: 'items_count',
       header: i18n.instant('priceLists.columns.itemsCount'),
       align: 'end',
-      // `whenCounted('items')` — list rows only; the show payload carries the
-      // items themselves instead (`showWithCount()` is not overridden).
       cell: (row) => row.items_count ?? dash,
     },
     {
       key: 'valid_from',
       header: i18n.instant('priceLists.columns.validFrom'),
       cell: (row) =>
-        row.valid_from ? formatBackendUtcDateTime(row.valid_from, locale, 'medium', dash) : dash,
+        row.valid_from ? formatBackendUtcDateTime(row.valid_from, locale, 'mediumDate', dash) : dash,
     },
     {
       key: 'valid_to',
       header: i18n.instant('priceLists.columns.validTo'),
       cell: (row) =>
-        row.valid_to ? formatBackendUtcDateTime(row.valid_to, locale, 'medium', dash) : dash,
+        row.valid_to ? formatBackendUtcDateTime(row.valid_to, locale, 'mediumDate', dash) : dash,
     },
     {
       key: 'created_at',
@@ -162,8 +148,8 @@ export function priceListFilters(
       key: 'isActive',
       label: i18n.instant('priceLists.filters.status'),
       options: [
-        { label: i18n.instant('status.active'), value: 1 },
-        { label: i18n.instant('status.inactive'), value: 0 },
+        { label: i18n.instant('priceLists.states.enabled'), value: 1 },
+        { label: i18n.instant('priceLists.states.disabled'), value: 0 },
       ],
     },
     {

@@ -98,10 +98,11 @@
                     <input
                       matInput
                       id="banner-link"
-                      type="url"
+                      type="text"
+                      inputmode="url"
                       dir="ltr"
                       formControlName="link_url"
-                      placeholder="https://"
+                      placeholder="/shop"
                     />
                     @if (controlError('link_url'); as error) {
                       <mat-error>{{ error | translate }}</mat-error>
@@ -225,6 +226,9 @@
                   inputId="banner-starts-time"
                   [label]="'banners.form.fields.startsAtTime' | translate"
                 />
+                @if (controlError('starts_at_time'); as error) {
+                  <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
+                }
               </div>
 
               <div class="banner-form__cell">

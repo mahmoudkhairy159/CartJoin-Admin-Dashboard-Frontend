@@ -51,6 +51,7 @@ import { translationField } from '@shared/utils/translations';
 import { BannersApiService } from '../../services/banners-api.service';
 import { validateBannerImage } from '../../models/banner-image.validator';
 import {
+  BannerScheduleFields,
   BannerFormValue,
   toBannerCreatePayload,
   toBannerUpdatePayload,
@@ -58,8 +59,32 @@ import {
 import { bannerPlacementOptions } from '../banner-list-view';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
-const TITLE_MAX_LENGTH = 255;
+const COPY_MAX_LENGTH = 255;
 const URL_MAX_LENGTH = 255;
+
+function bannerLinkValidator(control: { value: string }): { pattern: true } | null {
+  const url = control.value.trim();
+  if (!url) {
+    return null;
+  }
+
+  const hasControlCharacters = Array.from(url).some((character) => {
+    const code = character.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
+  if (/[\s\\]/.test(url) || hasControlCharacters) {
+    return { pattern: true };
+  }
+  if (/^\/(?!\/)/.test(url)) {
+    return null;
+  }
+  if (!/^https?:\/\/[^/?#]/i.test(url) || !URL.canParse(url)) {
+    return { pattern: true };
+  }
+
+  const destination = new URL(url);
+  return destination.username || destination.password ? { pattern: true } : null;
+}
 // Backend schedule errors name the combined fields; surface them on the
 // matching picker halves.
 const VALIDATION_ALIASES = {
@@ -104,6 +129,8 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
+  private initialSchedule?: BannerScheduleFields;
+  private readonly initialPlacement = signal<BannerPlacement | null>(null);
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -137,19 +164,16 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     {
       tenant_id: this.fb.control<number | null>(null, Validators.required),
       en: this.fb.group({
-        title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
-        subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
-        description: this.fb.control(''),
+        title: this.fb.control('', [Validators.required, Validators.maxLength(COPY_MAX_LENGTH)]),
+        subtitle: this.fb.control('', Validators.maxLength(COPY_MAX_LENGTH)),
+        description: this.fb.control('', Validators.maxLength(COPY_MAX_LENGTH)),
       }),
       ar: this.fb.group({
-        title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
-        subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
-        description: this.fb.control(''),
+        title: this.fb.control('', [Validators.required, Validators.maxLength(COPY_MAX_LENGTH)]),
+        subtitle: this.fb.control('', Validators.maxLength(COPY_MAX_LENGTH)),
+        description: this.fb.control('', Validators.maxLength(COPY_MAX_LENGTH)),
       }),
-      link_url: this.fb.control('', [
-        Validators.maxLength(URL_MAX_LENGTH),
-        Validators.pattern(/^https?:\/\/.+/),
-      ]),
+      link_url: this.fb.control('', [Validators.maxLength(URL_MAX_LENGTH), bannerLinkValidator]),
       link_target: this.fb.control<'_self' | '_blank'>('_blank'),
       placement: this.fb.control<BannerPlacement>(
         BannerPlacement.HOMEPAGE_HERO,
@@ -165,7 +189,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
       ends_at_date: this.fb.control(''),
       ends_at_time: this.fb.control(''),
     },
-    { validators: scheduleOrderValidator({ allowEqual: true }) },
+    { validators: scheduleOrderValidator({ allowEqual: true, requireCompletePairs: true }) },
   );
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
@@ -184,7 +208,15 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     },
   ]);
 
-  readonly placementOptions = translatedComputed(() => bannerPlacementOptions(this.i18n));
+  readonly placementOptions = translatedComputed(() =>
+    bannerPlacementOptions(this.i18n).filter(
+      ({ value }) =>
+        value === BannerPlacement.HOMEPAGE_HERO ||
+        value === BannerPlacement.HOMEPAGE_PROMO ||
+        value === BannerPlacement.PRODUCT_PAGE_SIDE ||
+        value === this.initialPlacement(),
+    ),
+  );
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -199,7 +231,9 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
 
   reload(): void {
     const id = this.recordId();
+    this.initialSchedule = undefined;
     if (id === null) {
+      this.initialPlacement.set(null);
       const tenantId = Number(this.route.snapshot.queryParamMap.get('tenantId'));
       this.form.reset({
         tenant_id: Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null,
@@ -268,7 +302,11 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     const request =
       id === null
         ? this.api.createRecord(toBannerCreatePayload(value, files), writeOptions)
-        : this.api.updateRecord(id, toBannerUpdatePayload(value, files), writeOptions);
+        : this.api.updateRecord(
+            id,
+            toBannerUpdatePayload(value, files, this.initialSchedule),
+            writeOptions,
+          );
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -338,7 +376,13 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
       schedule.starts_at_time.touched ||
       schedule.ends_at_date.touched ||
       schedule.ends_at_time.touched;
-    return this.form.hasError('dateRange') && scheduleTouched ? 'banners.form.errors.period' : null;
+    if (!scheduleTouched) {
+      return null;
+    }
+    if (this.form.hasError('dateTimeIncomplete')) {
+      return 'banners.form.errors.dateTimeIncomplete';
+    }
+    return this.form.hasError('dateRange') ? 'banners.form.errors.period' : null;
   }
 
   backToList(): void {
@@ -361,8 +405,16 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Banner): void {
+    this.initialPlacement.set(record.placement);
     const startsAt = toInputDateTimeParts(record.starts_at);
     const endsAt = toInputDateTimeParts(record.ends_at);
+    const schedule = {
+      starts_at_date: startsAt.date,
+      starts_at_time: startsAt.time,
+      ends_at_date: endsAt.date,
+      ends_at_time: endsAt.time,
+    };
+    this.initialSchedule = schedule;
     this.form.reset({
       tenant_id: record.tenant_id,
       en: {
@@ -380,10 +432,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
       placement: record.placement,
       sort_order: record.sort_order && record.sort_order > 0 ? record.sort_order : null,
       is_active: record.is_active === 1,
-      starts_at_date: startsAt.date,
-      starts_at_time: startsAt.time,
-      ends_at_date: endsAt.date,
-      ends_at_time: endsAt.time,
+      ...schedule,
     });
     this.existingTenantId.set(record.tenant_id);
     this.existingTenantName.set(null);

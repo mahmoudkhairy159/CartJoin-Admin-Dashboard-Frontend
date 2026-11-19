@@ -19,6 +19,11 @@ export interface BannerFormValue {
   ends_at_time: string;
 }
 
+export type BannerScheduleFields = Pick<
+  BannerFormValue,
+  'starts_at_date' | 'starts_at_time' | 'ends_at_date' | 'ends_at_time'
+>;
+
 export function toBannerCreatePayload(
   value: BannerFormValue,
   files: { image: File | null; mobile_image: File | null },
@@ -43,6 +48,7 @@ export function toBannerCreatePayload(
 export function toBannerUpdatePayload(
   value: BannerFormValue,
   files: { image: File | null; mobile_image: File | null },
+  initialSchedule: BannerScheduleFields | undefined,
 ): BannerUpdatePayload {
   const payload: BannerUpdatePayload = {
     en: toLocalePayload(value.en),
@@ -52,9 +58,20 @@ export function toBannerUpdatePayload(
     link_target: value.link_target,
     sort_order: value.sort_order,
     is_active: value.is_active ? 1 : 0,
-    starts_at: toBackendDateTime(value.starts_at_date, value.starts_at_time),
-    ends_at: toBackendDateTime(value.ends_at_date, value.ends_at_time),
   };
+  // Preserve the full persisted timestamp when a minute-precision picker did not change.
+  if (
+    value.starts_at_date !== initialSchedule?.starts_at_date ||
+    value.starts_at_time !== initialSchedule?.starts_at_time
+  ) {
+    payload.starts_at = toBackendDateTime(value.starts_at_date, value.starts_at_time);
+  }
+  if (
+    value.ends_at_date !== initialSchedule?.ends_at_date ||
+    value.ends_at_time !== initialSchedule?.ends_at_time
+  ) {
+    payload.ends_at = toBackendDateTime(value.ends_at_date, value.ends_at_time);
+  }
   appendFiles(payload, files);
   return payload;
 }

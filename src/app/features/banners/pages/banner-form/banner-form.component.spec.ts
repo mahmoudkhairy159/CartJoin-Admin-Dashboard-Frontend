@@ -1,7 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  ParamMap,
+  provideRouter,
+  Router,
+} from '@angular/router';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ToastService } from '@core/notifications/toast.service';
 import { BannerPlacement } from '@domain/enums/banner-placement';
@@ -12,6 +18,7 @@ import { BannerFormComponent } from './banner-form.component';
 
 describe('BannerFormComponent', () => {
   let fixture: ComponentFixture<BannerFormComponent>;
+  let params: BehaviorSubject<ParamMap>;
   let api: {
     show: ReturnType<typeof vi.fn>;
     createRecord: ReturnType<typeof vi.fn>;
@@ -19,7 +26,7 @@ describe('BannerFormComponent', () => {
   };
 
   beforeEach(async () => {
-    const paramMap = convertToParamMap({});
+    params = new BehaviorSubject(convertToParamMap({}));
     const queryParamMap = convertToParamMap({});
     api = {
       show: vi.fn(),
@@ -39,8 +46,8 @@ describe('BannerFormComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            paramMap: of(paramMap),
-            snapshot: { paramMap, queryParamMap },
+            paramMap: params.asObservable(),
+            snapshot: { paramMap: params.value, queryParamMap },
           },
         },
       ],
@@ -48,6 +55,33 @@ describe('BannerFormComponent', () => {
 
     fixture = TestBed.createComponent(BannerFormComponent);
     fixture.detectChanges();
+  });
+
+  it('offers rendered placements for new banners and keeps an existing legacy placement editable', () => {
+    const component = fixture.componentInstance;
+    const choices = () => component.placementOptions().map(({ value }) => value);
+    const rendered = [
+      BannerPlacement.HOMEPAGE_HERO,
+      BannerPlacement.HOMEPAGE_PROMO,
+      BannerPlacement.PRODUCT_PAGE_SIDE,
+    ];
+    expect(choices()).toEqual(rendered);
+
+    api.show.mockReturnValueOnce(
+      of({
+        tenant_id: 51,
+        placement: BannerPlacement.POPUP,
+        is_active: 1,
+        starts_at: null,
+        ends_at: null,
+      }),
+    );
+    params.next(convertToParamMap({ id: '7' }));
+    expect(choices()).toEqual([...rendered, BannerPlacement.POPUP]);
+    expect(component.form.controls.placement.value).toBe(BannerPlacement.POPUP);
+
+    params.next(convertToParamMap({}));
+    expect(choices()).toEqual(rendered);
   });
 
   it('blocks invalid values locally and renders actionable input errors', () => {
@@ -94,6 +128,86 @@ describe('BannerFormComponent', () => {
     expect(text()).toContain('The link URL must be a valid URL.');
     expect(text()).toContain('The ends at field must be after or equal to starts at.');
     expect(text()).toContain('The English title has already been used.');
+  });
+
+  it.each([{ starts_at_date: '' }, { ends_at_time: '' }])(
+    'blocks incomplete schedule pairs before saving',
+    (incompleteBoundary) => {
+      validForm();
+      fixture.componentInstance.form.patchValue(incompleteBoundary);
+
+      fixture.componentInstance.submit();
+      fixture.detectChanges();
+
+      expect(api.createRecord).not.toHaveBeenCalled();
+      expect(text()).toContain('banners.form.errors.dateTimeIncomplete');
+    },
+  );
+
+  it('keeps a complete end-only schedule and a storefront path', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    validForm();
+    fixture.componentInstance.form.patchValue({
+      starts_at_date: '',
+      starts_at_time: '',
+      link_url: '/shop?campaign=homepage',
+    });
+
+    fixture.componentInstance.submit();
+
+    expect(api.createRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        link_url: '/shop?campaign=homepage',
+        starts_at: null,
+        ends_at: new Date('2026-09-10T11:00').toISOString(),
+      }),
+      expect.anything(),
+    );
+  });
+
+  it('preserves the seconds of unchanged schedules and explicitly clears a removed boundary', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    api.show.mockReturnValueOnce(
+      of({
+        tenant_id: 51,
+        placement: BannerPlacement.HOMEPAGE_HERO,
+        is_active: 1,
+        starts_at: '2026-09-10T16:00:41Z',
+        ends_at: '2026-09-10T17:00:52Z',
+        translations: { en: { title: 'Sale' }, ar: { title: 'تخفيضات' } },
+      }),
+    );
+    params.next(convertToParamMap({ id: '7' }));
+    const component = fixture.componentInstance;
+    component.form.patchValue({ en: { title: 'Updated sale' } });
+
+    component.submit();
+
+    const unchangedSchedulePayload = api.updateRecord.mock.calls[0]?.[1];
+    expect(unchangedSchedulePayload).not.toHaveProperty('starts_at');
+    expect(unchangedSchedulePayload).not.toHaveProperty('ends_at');
+
+    component.form.patchValue({ ends_at_date: '', ends_at_time: '' });
+    component.submit();
+
+    const clearedSchedulePayload = api.updateRecord.mock.calls[1]?.[1];
+    expect(clearedSchedulePayload).not.toHaveProperty('starts_at');
+    expect(clearedSchedulePayload).toHaveProperty('ends_at', null);
+  });
+
+  it.each([
+    '//example.com/sale',
+    'https://username@example.com/sale',
+    'https://example.com/sale today',
+    '/\\example.com/sale',
+  ])('blocks a destination the storefront will reject: %s', (link) => {
+    validForm();
+    fixture.componentInstance.form.controls.link_url.setValue(link);
+
+    fixture.componentInstance.submit();
+
+    expect(api.createRecord).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.controlError('link_url')).toBe('banners.form.errors.linkUrl');
   });
 
   it('uses the product-style tabbed translation editor with isolated locale direction', () => {

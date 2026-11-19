@@ -4200,6 +4200,14 @@
     "title": "Banners",
     "emptyValue": "—",
     "always": "Always on",
+    "scheduleStates": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "live": "Live",
+      "ended": "Ended",
+      "paused": "Paused",
+      "unpublishedChanges": "Unpublished changes"
+    },
     "placement": {
       "HOMEPAGE_HERO": "Homepage hero",
       "HOMEPAGE_PROMO": "Homepage promo",
@@ -4234,7 +4242,7 @@
       "searchHint": "Titles and links",
       "tenant": "Store",
       "placement": "Placement",
-      "status": "Status",
+      "status": "Activation",
       "searchTooltip": "Searches banner titles and links"
     },
     "list": {
@@ -4292,11 +4300,12 @@
         "image": "Desktop banner image (JPG, PNG, GIF, bmp, WebP up to 5 MB)",
         "mobileImage": "Mobile banner image — same rules",
         "tenantLocked": "The owning store cannot change after creation",
-        "link": "Optional. Must include the scheme, e.g. https://example.com/promo.",
-        "period": "Optional scheduling. Leave both empty for an always-on banner; end must not precede start."
+        "link": "Use a storefront path like /shop or a full HTTP or HTTPS link.",
+        "period": "Times use your browser’s time zone. An enabled banner starts immediately with no start time and stays live with no end time."
       },
       "errors": {
-        "linkUrl": "Enter a valid URL beginning with http:// or https://.",
+        "linkUrl": "Enter a storefront path beginning with / or a valid HTTP or HTTPS link.",
+        "dateTimeIncomplete": "Select both a date and a time, or leave both blank.",
         "wholeNumber": "Enter a whole number",
         "period": "End date must be the same as or later than the start date"
       },
@@ -6422,6 +6431,14 @@
   "priceLists": {
     "title": "Price lists",
     "emptyValue": "—",
+    "states": {
+      "reviewRequired": "Needs audience review",
+      "disabled": "Disabled",
+      "scheduled": "Scheduled",
+      "live": "Live",
+      "expired": "Expired",
+      "enabled": "Enabled"
+    },
     "actions": {
       "backToList": "Back to price lists"
     },
@@ -6432,6 +6449,7 @@
       "currency": "Currency",
       "status": "Status",
       "itemsCount": "Items",
+      "priority": "Priority",
       "validFrom": "Valid from",
       "validTo": "Valid to",
       "createdAt": "Created",
@@ -6441,7 +6459,7 @@
       "tenant": "Store",
       "userGroup": "User group",
       "currency": "Currency",
-      "status": "Status",
+      "status": "Enablement",
       "dateRange": "Created between",
       "dateRangePlaceholder": "2026-01-01,2026-06-30",
       "searchHint": "List names and store details",
@@ -6450,6 +6468,7 @@
     "items": {
       "variant": "Product option",
       "price": "Price",
+      "percentageAdjustment": "Percentage adjustment",
       "minQuantity": "Minimum quantity"
     },
     "list": {
@@ -6479,6 +6498,8 @@
         "items": "Items"
       },
       "items": {
+        "loading": "Loading price list items",
+        "error": "Could not load price list items",
         "empty": {
           "title": "No items on this price list",
           "description": "This list contains no product option prices, so it does not change any prices."

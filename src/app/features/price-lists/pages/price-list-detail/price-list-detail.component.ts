@@ -2,11 +2,24 @@ import { RelativeDateComponent } from '@shared/components/relative-date/relative
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import {
+  Subject,
+  catchError,
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  of,
+  startWith,
+  switchMap,
+  tap,
+} from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { PriceList, PriceListItem } from '@domain/models/price-list.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -14,6 +27,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import {
   DataTableColumn,
   DataTableComponent,
+  DataTablePageEvent,
 } from '@shared/components/data-table/data-table.component';
 import {
   DetailTabContentDirective,
@@ -23,44 +37,29 @@ import {
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createDetailPage } from '@shared/utils/detail-page';
+import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { PRICE_LIST_PERMISSIONS } from '../../price-lists.permissions';
 import { PriceListsApiService } from '../../services/price-lists-api.service';
 import {
-  booleanChipValue,
-  priceListActiveLabels,
-  priceListActiveVariant,
   priceListCurrencyLabel,
+  priceListState,
+  priceListStateLabels,
+  priceListStateVariant,
 } from '../../price-list-display.util';
 
-/**
- * Read-only price-list detail. `GET /price-lists/{id}` eager-loads
- * `['tenant','currency','items']`, so the overview and the items table both
- * render from the **one** show response.
- *
- * The items relation is serialized **whole** — it is not an API page — so it is
- * rendered as a paginator-less table over the embedded set. Simulating
- * pagination over it (or refetching it through a non-existent endpoint) is
- * forbidden by the relationship-navigation rules; there is no
- * `/price-list-items` route on this guard.
- *
- * Item variant references use the resource's owning `product_id`. Missing
- * product ids remain readable labels through the shared entity link.
- *
- * The user group is a registered `user-group` destination, so its link goes
- * through `app-entity-link` — the component gates the anchor on the
- * destination's own generated `user_groups.show` key, and the label degrades
- * to the muted `#id` (the payload carries no group name).
- *
- * There is no admin create/update/delete/sync endpoint (those live on the
- * tenant guard), so the header carries navigation only.
- */
+type ItemPageState =
+  | { status: 'idle' | 'loading' }
+  | { status: 'ready'; page: Paginated<PriceListItem> }
+  | { status: 'error'; message: string };
+
 @Component({
   selector: 'app-price-list-detail',
   standalone: true,
@@ -78,9 +77,11 @@ import {
     DetailTabContentDirective,
     DetailTabsComponent,
     EmptyStateComponent,
+    ErrorStateComponent,
     EntityLabelComponent,
     EntityLinkComponent,
     InfoCardComponent,
+    LoadingBlockComponent,
     StatusChipComponent,
   ],
   templateUrl: './price-list-detail.component.html',
@@ -93,11 +94,9 @@ export class PriceListDetailComponent {
   private readonly i18n = inject(I18nService);
   readonly tenantLookup = inject(TenantLookup);
 
-  readonly permissions = PRICE_LIST_PERMISSIONS;
-
   private readonly detail = createDetailPage<PriceList>({
     route: this.route,
-    fetch: (id) => this.api.show(id),
+    fetch: (id) => this.api.showSummary(id),
   });
   readonly status = this.detail.status;
   readonly refreshing = this.detail.refreshing;
@@ -108,9 +107,9 @@ export class PriceListDetailComponent {
     this.detail.reload();
   }
 
-  readonly activeLabels = translatedComputed(() => priceListActiveLabels(this.i18n));
-  readonly chipValue = booleanChipValue;
-  readonly activeVariant = priceListActiveVariant;
+  readonly stateLabels = translatedComputed(() => priceListStateLabels(this.i18n));
+  readonly stateFor = priceListState;
+  readonly stateVariant = priceListStateVariant;
 
   readonly title = computed(() => this.record()?.name ?? '');
 
@@ -119,24 +118,54 @@ export class PriceListDetailComponent {
     return current ? priceListCurrencyLabel(current) : '';
   });
 
-  /**
-   * The complete embedded relation, presented as a single non-paginated page.
-   * `per_page` mirrors the row count so nothing in the shared table implies a
-   * server page boundary that does not exist.
-   */
-  readonly items = computed<Paginated<PriceListItem>>(() => {
-    const rows = [...(this.record()?.items ?? [])];
-    return {
-      items: rows,
-      pagination: {
-        total: rows.length,
-        per_page: Math.max(rows.length, 1),
-        current_page: 1,
-        last_page: 1,
-        from: rows.length ? 1 : null,
-        to: rows.length || null,
-      },
-    };
+  private readonly reloadItemsRequest = new Subject<void>();
+  private readonly itemQuery = this.route.queryParamMap.pipe(
+    map((params) => ({
+      active: params.get('tab') === 'items',
+      page: positiveIntegerQueryValue(params.get('page')) ?? 1,
+      perPage: Math.min(100, positiveIntegerQueryValue(params.get('per_page')) ?? 10),
+    })),
+    distinctUntilChanged(
+      (previous, next) =>
+        previous.active === next.active &&
+        previous.page === next.page &&
+        previous.perPage === next.perPage,
+    ),
+  );
+
+  readonly itemPageState = toSignal(
+    combineLatest([
+      toObservable(computed(() => this.record()?.id)),
+      this.itemQuery,
+      this.reloadItemsRequest.pipe(startWith(undefined)),
+    ]).pipe(
+      switchMap(([id, query]) => {
+        if (!id || !query.active) return of<ItemPageState>({ status: 'idle' });
+
+        return this.api.listItems(id, query.page, query.perPage).pipe(
+          tap((page) => {
+            if (page && query.page > page.pagination.last_page) {
+              this.applyItemsPage({ page: page.pagination.last_page, per_page: query.perPage });
+            }
+          }),
+          map((page): ItemPageState =>
+            page ? { status: 'ready', page } : { status: 'error', message: 'errors.generic' },
+          ),
+          catchError((error: ApiError) =>
+            of<ItemPageState>({ status: 'error', message: error.message || 'errors.generic' }),
+          ),
+          startWith<ItemPageState>({ status: 'loading' }),
+        );
+      }),
+    ),
+    { initialValue: { status: 'idle' } as ItemPageState },
+  );
+
+  readonly itemsCount = computed(() => {
+    const state = this.itemPageState();
+    return state.status === 'ready'
+      ? state.page.pagination.total
+      : this.record()?.items_count ?? this.record()?.items?.length ?? null;
   });
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<PriceListItem>[]>(() => [
@@ -161,30 +190,39 @@ export class PriceListDetailComponent {
     },
   ]);
 
-  /**
-   * Overview plus the embedded items tab. There is **no** lazy related-list
-   * tab here: the only relationship this module exposes runs the other way
-   * (`?userGroupId=` on the price-list index), and `PriceListItemFilter` has no
-   * admin route to back a server-filtered items list.
-   */
   readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
     {
       id: 'items',
       labelKey: 'priceLists.detail.tabs.items',
       icon: 'ri-list-check-2',
-      count: this.items().items.length,
+      count: this.itemsCount(),
     },
   ]);
+
+  reloadItems(): void {
+    this.reloadItemsRequest.next();
+  }
+
+  applyItemsPage({ page, per_page }: DataTablePageEvent): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page, per_page },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 
   backToList(): void {
     void this.router.navigate(['/price-lists']);
   }
 
-  /** Owning tenant name; `null` → muted `#id` via the shared label treatment. */
   tenantLabel(record: PriceList): string | null {
     return (
-      record.tenant?.name?.trim() || this.tenantLookup.nameFor(record.tenant_id)?.trim() || null
+      record.tenant_name?.trim() ||
+      record.tenant?.name?.trim() ||
+      this.tenantLookup.nameFor(record.tenant_id)?.trim() ||
+      null
     );
   }
 

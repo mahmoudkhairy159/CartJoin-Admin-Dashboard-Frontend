@@ -11,18 +11,27 @@ import { toBackendDateTime } from '@shared/utils/date-time-parts';
  * Compares the combined instants, not the date halves, so a same-day sale
  * (10:00 → 20:00) stays valid. Pass `{ allowEqual: true }` where the backend
  * uses `after_or_equal` (banners) instead of `after:` (coupons, flash-sales).
- * Incomplete halves are left to the controls' own required/optional handling.
+ * Pass `requireCompletePairs` for optional boundaries that must be wholly
+ * empty or have both parts set.
  */
-export function scheduleOrderValidator(options: { allowEqual?: boolean } = {}): ValidatorFn {
+export function scheduleOrderValidator(
+  options: { allowEqual?: boolean; requireCompletePairs?: boolean } = {},
+): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
-    const starts = toBackendDateTime(
-      group.get('starts_at_date')?.value ?? '',
-      group.get('starts_at_time')?.value ?? '',
-    );
-    const ends = toBackendDateTime(
-      group.get('ends_at_date')?.value ?? '',
-      group.get('ends_at_time')?.value ?? '',
-    );
+    const startDate = group.get('starts_at_date')?.value ?? '';
+    const startTime = group.get('starts_at_time')?.value ?? '';
+    const endDate = group.get('ends_at_date')?.value ?? '';
+    const endTime = group.get('ends_at_time')?.value ?? '';
+
+    if (
+      options.requireCompletePairs &&
+      (Boolean(startDate) !== Boolean(startTime) || Boolean(endDate) !== Boolean(endTime))
+    ) {
+      return { dateTimeIncomplete: true };
+    }
+
+    const starts = toBackendDateTime(startDate, startTime);
+    const ends = toBackendDateTime(endDate, endTime);
     if (starts === null || ends === null) {
       return null;
     }

@@ -1,7 +1,7 @@
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { BannerPlacement, BannerPlacementValues } from '@domain/enums/banner-placement';
-import { Banner } from '@domain/models/banner.model';
+import { Banner, BannerScheduleState } from '@domain/models/banner.model';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import {
@@ -21,11 +21,33 @@ const BANNER_PLACEMENT_TRANSLATION_KEYS: Readonly<Record<BannerPlacement, string
   [BannerPlacement.SIDEBAR_STICKY]: 'banners.placement.SIDEBAR_STICKY',
 };
 
-export function bannerStatusLabels(i18n: I18nService): Record<0 | 1, string> {
-  return {
-    0: i18n.instant('status.inactive'),
-    1: i18n.instant('status.active'),
-  };
+export function bannerStatusLabels(i18n: I18nService): Record<0 | 1 | BannerScheduleState, string> {
+  return withEnumColors(
+    {
+      INACTIVE: 0,
+      ACTIVE: 1,
+      DRAFT: 'draft',
+      SCHEDULED: 'scheduled',
+      PUBLISHED: 'live',
+      EXPIRED: 'ended',
+      ON_HOLD: 'paused',
+    },
+    {
+      0: i18n.instant('status.inactive'),
+      1: i18n.instant('status.active'),
+      draft: i18n.instant('banners.scheduleStates.draft'),
+      scheduled: i18n.instant('banners.scheduleStates.scheduled'),
+      live: i18n.instant('banners.scheduleStates.live'),
+      ended: i18n.instant('banners.scheduleStates.ended'),
+      paused: i18n.instant('banners.scheduleStates.paused'),
+    },
+  );
+}
+
+export function bannerModerationFlag(
+  banner: Pick<Banner, 'published_is_active' | 'is_active'>,
+): 0 | 1 {
+  return (banner.published_is_active ?? banner.is_active === 1) ? 1 : 0;
 }
 
 /** Localized chips from generated enum values; generated fallback labels stay untouched. */

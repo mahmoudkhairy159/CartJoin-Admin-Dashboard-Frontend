@@ -82,7 +82,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="link_url" let-row>
-            @if (row.link_url) {
+            @if (row.link_url?.startsWith('/')) {
+              <bdi dir="ltr">{{ row.link_url }}</bdi>
+            } @else if (row.link_url) {
               <a [href]="row.link_url" target="_blank" rel="noopener noreferrer" dir="ltr">
                 {{ row.link_url }}
               </a>
@@ -92,7 +94,20 @@
           </ng-template>
 
           <ng-template appDataTableCell="is_active" let-row>
-            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <app-status-chip
+                [value]="row.schedule_state ?? row.is_active"
+                [labelMap]="statusLabels()"
+              />
+              @if (row.has_unpublished_changes && row.schedule_state !== 'draft') {
+                <app-status-chip
+                  value="unpublished"
+                  variant="warning"
+                  [displayLabel]="'banners.scheduleStates.unpublishedChanges' | translate"
+                  [outline]="true"
+                />
+              }
+            </div>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>
@@ -142,7 +157,7 @@
                   <i class="ri-toggle-line" aria-hidden="true"></i>
                   <span>
                     {{
-                      (row.is_active === 1
+                      (moderationFlag(row) === 1
                         ? 'banners.actions.deactivate'
                         : 'banners.actions.activate'
                       ) | translate
