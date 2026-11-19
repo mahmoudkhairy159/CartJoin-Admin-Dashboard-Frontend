@@ -81,6 +81,7 @@ export * from './notification-type';
 export * from './notification-user-type';
 export * from './operations-actor-type';
 export * from './order-address-type-code';
+export * from './order-operations-actor';
 export * from './order-payment-status';
 export * from './order-status';
 export * from './order-status-code';

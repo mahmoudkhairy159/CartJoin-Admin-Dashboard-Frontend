@@ -35,6 +35,9 @@ const FUNNEL_GENERATE_PATH = '/reports/shopping-funnel/generate';
 const FUNNEL_WORK_PATH =
   /^\/reports\/shopping-funnel\/(?:generations\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|exports\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\/download)?)$/i;
 
+const OPERATIONS_GENERATE_PATH = '/reports/order-operations/generate';
+const OPERATIONS_WORK_PATH = /^\/reports\/order-operations\/(?:generations\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|exports\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\/download)?)$/i;
+
 export const tenantScopeInterceptor: HttpInterceptorFn = (request, next) => {
   const path = apiPath(request);
   if (path === null || hasTenantParam(request)) {
@@ -59,7 +62,8 @@ function tenantParamFor(path: string, method: string): string | null {
   if (method === 'POST') {
     return REPORT_EXPORT_PATH.test(path) ||
       path === COHORT_GENERATE_PATH ||
-      path === FUNNEL_GENERATE_PATH
+      path === FUNNEL_GENERATE_PATH ||
+      path === OPERATIONS_GENERATE_PATH
       ? TENANT_SCOPE_PARAM
       : null;
   }
@@ -76,7 +80,8 @@ function tenantParamFor(path: string, method: string): string | null {
     DASHBOARD_WIDGET_PATH.test(path) ||
     REPORT_PATH.test(path) ||
     COHORT_GENERATION_PATH.test(path) ||
-    FUNNEL_WORK_PATH.test(path)
+    FUNNEL_WORK_PATH.test(path) ||
+    OPERATIONS_WORK_PATH.test(path)
     ? TENANT_SCOPE_PARAM
     : null;
 }
