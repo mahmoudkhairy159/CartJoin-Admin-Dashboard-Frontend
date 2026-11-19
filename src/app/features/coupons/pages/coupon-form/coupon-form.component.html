@@ -124,9 +124,9 @@
                           formControlName="value"
                         />
                         @if (isPercentage()) {
-                          <span matTextSuffix>%</span>
+                          <bdi matTextSuffix dir="ltr" aria-hidden="true">%</bdi>
                         } @else if (currencyCode(); as code) {
-                          <span matTextSuffix>{{ code }}</span>
+                          <bdi matTextSuffix dir="ltr">{{ code }}</bdi>
                         }
                         @if (controlError('value'); as error) {
                           <mat-error>{{ error | translate }}</mat-error>
@@ -153,6 +153,7 @@
                     [label]="'coupons.form.fields.currency' | translate"
                     [placeholder]="'coupons.form.placeholders.currency' | translate"
                     [source]="currencySource"
+                    [selectedOptionHint]="currencyHint()"
                   />
                   <p class="coupon-form__hint">{{ 'coupons.form.hints.currency' | translate }}</p>
                 </div>
@@ -397,7 +398,7 @@
               ) | translate
             }}
           </button>
-          <button mat-stroked-button type="button" (click)="backToList()">
+          <button mat-flat-button type="button" class="action-button action-button--secondary" (click)="backToList()">
             {{ 'actions.cancel' | translate }}
           </button>
         </div>

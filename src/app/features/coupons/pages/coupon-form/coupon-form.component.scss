@@ -110,11 +110,8 @@
 }
 
 .coupon-form__actions {
-  gap: 10px;
-
-  button {
-    border-radius: 12px;
-  }
+  align-items: stretch;
+  gap: 8px;
 }
 
 @media (max-width: 575px) {

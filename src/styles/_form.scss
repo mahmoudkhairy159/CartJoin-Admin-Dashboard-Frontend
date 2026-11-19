@@ -1211,6 +1211,18 @@ form,
       input.mat-mdc-input-element {
       padding-inline-end: 48px;
     }
+    // The suffix follows the form direction, even when an input keeps LTR digits.
+    &:dir(rtl):has(.mat-mdc-form-field-icon-suffix, .mat-mdc-form-field-text-suffix)
+      input.mat-mdc-input-element[dir='ltr'] {
+      padding-inline-start: 48px;
+      padding-inline-end: 12px;
+      text-align: right;
+    }
+    .mat-mdc-form-field-text-suffix {
+      pointer-events: none;
+      color: var(--paragraphColor);
+      font-variant-numeric: tabular-nums;
+    }
     &.mat-focused input.mat-mdc-input-element,
     &.mat-focused textarea.mat-mdc-input-element,
     &.mat-focused .mat-mdc-select {

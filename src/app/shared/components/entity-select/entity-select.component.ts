@@ -228,6 +228,8 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly label = input.required<string>();
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
+  /** Display information for a stored value that may be absent from the option list. */
+  readonly selectedOptionHint = input<DropdownOption | null>(null);
   readonly required = input(false);
   /**
    * Filter-bar / toolbar mode: hide the outer label and mat-label, and use an
@@ -294,9 +296,17 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       });
     });
 
+    effect(() => {
+      const hint = this.selectedOptionHint();
+      if (hint && hint.id === this.selectedId()) {
+        untracked(() => this.applyPendingSelection([hint]));
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
       this.cancelSearchTimer();
       this.requestSubscription?.unsubscribe();
+      this.resolveSubscription?.unsubscribe();
       this.detachOutsideClose?.();
     });
   }
@@ -321,7 +331,9 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       return;
     }
 
-    const known = this.options().find((option) => option.id === value);
+    const hint = this.selectedOptionHint();
+    const known = this.options().find((option) => option.id === value) ??
+      (hint?.id === value ? hint : null);
     if (known) {
       this.pendingResolveId = null;
       this.searchText.set(known.name);

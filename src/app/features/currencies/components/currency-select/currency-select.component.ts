@@ -1,11 +1,15 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   forwardRef,
   inject,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
@@ -34,13 +38,22 @@ import { CurrencyLookupService } from '../../services/currency-lookup.service';
       [placeholder]="placeholder()"
       [required]="required()"
       [source]="source"
+      [selectedOptionHint]="selectedOptionHint()"
     />
   `,
 })
 export class CurrencySelectComponent implements ControlValueAccessor {
   private readonly lookup = inject(CurrencyLookupService);
   private readonly picker = viewChild(EntitySelectComponent);
-  private pendingValue: number | null = null;
+  private readonly writtenId = signal<number | null>(null);
+  private readonly currencyCodes = toSignal(this.lookup.codes().pipe(catchError(() => of(null))), {
+    initialValue: null,
+  });
+  readonly selectedOptionHint = computed(() => {
+    const id = this.writtenId();
+    const code = id === null ? undefined : this.currencyCodes()?.get(id);
+    return id !== null && code ? { id, name: code } : null;
+  });
   private pendingDisabled = false;
 
   readonly label = input('currencies.select.label');
@@ -50,8 +63,8 @@ export class CurrencySelectComponent implements ControlValueAccessor {
   readonly source: EntitySelectSource = (query) => this.lookup.activeCurrencies(query);
 
   writeValue(value: number | null): void {
-    this.pendingValue = value;
-    setTimeout(() => this.picker()?.writeValue(this.pendingValue));
+    this.writtenId.set(value);
+    setTimeout(() => this.picker()?.writeValue(this.writtenId()));
   }
 
   registerOnChange(fn: (value: number | null) => void): void {
@@ -70,8 +83,8 @@ export class CurrencySelectComponent implements ControlValueAccessor {
     queueMicrotask(() => {
       const current = this.picker();
       current?.setDisabledState(this.pendingDisabled);
-      if (this.pendingValue !== null) {
-        current?.writeValue(this.pendingValue);
+      if (this.writtenId() !== null) {
+        current?.writeValue(this.writtenId());
       }
     });
   }

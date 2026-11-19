@@ -26,6 +26,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { CouponType } from '@domain/enums/coupon-type';
 import { Coupon } from '@domain/models/coupon.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
 import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { ProductsApiService } from '@features/products/services/products-api.service';
@@ -237,10 +238,20 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   /** id → ISO code for the value suffix; a signal so the suffix renders once the list lands. */
   readonly currencyCodes = signal<ReadonlyMap<number, string>>(new Map());
 
+  private readonly savedCurrency = signal<{ id: number; code: string | undefined } | null>(null);
+  readonly currencyHint = computed<DropdownOption | null>(() => {
+    const saved = this.savedCurrency();
+    if (!saved) return null;
+    const code = saved.code || this.currencyCodes().get(saved.id);
+    return code ? { id: saved.id, name: code } : null;
+  });
+
   /** ISO code of the selected currency — the fixed-value input suffix. */
   readonly currencyCode = () => {
     const id = this.form.controls.currency_id.value;
-    return id === null ? null : (this.currencyCodes().get(id) ?? null);
+    if (id === null) return null;
+    const saved = this.currencyHint();
+    return saved?.id === id ? saved.name : (this.currencyCodes().get(id) ?? null);
   };
 
   constructor() {
@@ -470,6 +481,9 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
           .map((item) => [item.id, item.name!]),
       ),
     );
+    const id = record.currency_id;
+    const code = record.currency?.id === id ? record.currency?.code : undefined;
+    this.savedCurrency.set(id == null ? null : { id, code });
     this.form.reset(couponFormValueFromRecord(record));
 
     this.original = originalSnapshotFromRecord(record);
