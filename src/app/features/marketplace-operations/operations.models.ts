@@ -4,6 +4,7 @@ import type { ServiceCaseEventKind } from '@domain/enums/service-case-event-kind
 import type { ServiceCaseKind } from '@domain/enums/service-case-kind';
 import { ServiceCaseKindValues } from '@domain/enums/service-case-kind';
 import { ServiceCaseStatus, ServiceCaseStatusValues } from '@domain/enums/service-case-status';
+import { RECONCILIATION_QUEUES, ReconciliationQueue } from './reconciliation.models';
 import {
   FilterSpec,
   ListQuery,
@@ -89,9 +90,13 @@ export const OPERATIONS_QUEUE_KEYS = [
   'publication-corrections',
   'open-returns',
   'payout-exceptions',
+  ...RECONCILIATION_QUEUES,
 ] as const;
-export type QueueKey = (typeof OPERATIONS_QUEUE_KEYS)[number];
+export type QueueKey = (typeof OPERATIONS_QUEUE_KEYS)[number] | ReconciliationQueue;
 export interface QueueItem {
+  case_id?: string | null;
+  state?: string | null;
+  reason?: string | null;
   review_id?: number | null;
   review_action?: ProductReviewAction | null;
   review_revision?: number | null;
@@ -99,8 +104,8 @@ export interface QueueItem {
   queue_id: number;
   tenant_id: number;
   tenant_name: string;
-  vendor_id: number;
-  vendor_name: string;
+  vendor_id: number | null;
+  vendor_name: string | null;
   source_id: number;
   reference?: string | null;
   status?: number;

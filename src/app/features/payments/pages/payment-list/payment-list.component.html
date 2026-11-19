@@ -92,7 +92,36 @@
 
           <!-- DECIMAL strings, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money payment-list__amount">{{ row.amount }}</bdi>
+            @if (row.order_payment; as context) {
+              @if (context.invoice_total != null) {
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                  <span>{{ 'payments.orderContext.invoiceTotal' | translate }}</span>
+                  <bdi dir="ltr" class="app-money">{{ context.invoice_total }}</bdi>
+                </div>
+              }
+              @if (context.invoice_amount !== null) {
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                  <span>{{ 'payments.orderContext.invoiceAmount' | translate }}</span>
+                  <bdi dir="ltr" class="app-money">{{ context.invoice_amount }}</bdi>
+                </div>
+              }
+              @if (context.order_amount !== null) {
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                  <span>
+                    {{
+                      (context.scope === 'direct_order'
+                        ? 'payments.orderContext.directAmount'
+                        : 'payments.orderContext.allocatedAmount') | translate
+                    }}
+                  </span>
+                  <bdi dir="ltr" class="app-money">{{ context.order_amount }}</bdi>
+                </div>
+              } @else {
+                <span class="muted-color">{{ 'payments.orderContext.sharedAmount' | translate }}</span>
+              }
+            } @else {
+              <bdi dir="ltr" class="app-money payment-list__amount">{{ row.amount }}</bdi>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
@@ -108,6 +137,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="refunded_amount" let-row>
+            @if (row.order_payment?.invoice_amount != null) {
+              <span class="d-block muted-color">{{ 'payments.orderContext.invoiceRefunded' | translate }}</span>
+            }
             <bdi dir="ltr" class="app-money">{{ row.refunded_amount }}</bdi>
           </ng-template>
 

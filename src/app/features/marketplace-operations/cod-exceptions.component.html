@@ -1,0 +1,103 @@
+<app-entity-card
+  [title]="'operations.codStatements.title' | translate"
+  [count]="data()?.pagination.total ?? null"
+>
+  @if (tenantId() === null) {
+    <p>{{ 'operations.codStatements.selectStore' | translate }}</p>
+  } @else if (error()) {
+    <app-error-state
+      [title]="'operations.error' | translate"
+      [message]="error() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="reload()"
+    />
+  } @else if (data(); as result) {
+    <p>{{ 'operations.codStatements.help' | translate }}</p>
+    <button mat-stroked-button type="button" (click)="reload()">
+      {{ 'operations.refresh' | translate }}
+    </button>
+    @if (result.items.length) {
+      <app-data-table
+        [columns]="columns()"
+        [rows]="result.items"
+        [showPaginator]="false"
+        [tableLabel]="'operations.codStatements.title' | translate"
+        [compact]="true"
+      >
+        <ng-template appDataTableCell="statement_reference" let-row>
+          <bdi>{{ row.statement_reference }}</bdi>
+          <p>{{ 'operations.codStatements.batch' | translate: { id: row.batch_id } }}</p>
+        </ng-template>
+        <ng-template appDataTableCell="tracking_number" let-row
+          ><bdi>{{ row.tracking_number }}</bdi></ng-template
+        >
+        <ng-template appDataTableCell="expected_amount" let-row>
+          <bdi>{{
+            row.expected_amount === null ? '—' : row.expected_amount + ' ' + row.currency
+          }}</bdi>
+        </ng-template>
+        <ng-template appDataTableCell="transfer_amount" let-row>
+          <bdi>{{
+            row.transfer_amount === null ? '—' : row.transfer_amount + ' ' + row.currency
+          }}</bdi>
+        </ng-template>
+        <ng-template appDataTableCell="variance_amount" let-row>
+          <bdi>{{
+            row.variance_amount === null ? '—' : row.variance_amount + ' ' + row.currency
+          }}</bdi>
+        </ng-template>
+        <ng-template appDataTableCell="reason" let-row>
+          @let reasonKey = 'operations.codStatements.reason.' + row.reason;
+          @let reason = reasonKey | translate;
+          {{ reason === reasonKey ? row.reason : reason }}
+        </ng-template>
+        <ng-template appDataTableCell="created_at" let-row>{{
+          row.created_at | localDateTime
+        }}</ng-template>
+        <ng-template appDataTableCell="links" let-row>
+          @if (row.order_id) {
+            <div>
+              {{ 'operations.codStatements.order' | translate }}
+              <app-entity-link type="order" [id]="row.order_id" [name]="null" />
+            </div>
+          }
+          @if (row.shipment_id) {
+            <div>
+              {{ 'operations.codStatements.shipment' | translate }}
+              <app-entity-link type="shipment" [id]="row.shipment_id" [name]="null" />
+            </div>
+          }
+          @if (row.payment_id) {
+            <div>
+              {{ 'operations.codStatements.payment' | translate }}
+              <app-entity-link type="payment" [id]="row.payment_id" [name]="null" />
+            </div>
+          }
+          @if (!row.order_id && !row.shipment_id && !row.payment_id) {
+            —
+          }
+        </ng-template>
+      </app-data-table>
+    } @else {
+      <p>{{ 'operations.emptyQueue' | translate }}</p>
+    }
+    @if (result.pagination.last_page > 1) {
+      <div class="operations-actions">
+        <button mat-button type="button" [disabled]="page() <= 1" (click)="changePage(page() - 1)">
+          {{ 'operations.previous' | translate }}
+        </button>
+        <bdi>{{ page() }} / {{ result.pagination.last_page }}</bdi>
+        <button
+          mat-button
+          type="button"
+          [disabled]="page() >= result.pagination.last_page"
+          (click)="changePage(page() + 1)"
+        >
+          {{ 'operations.next' | translate }}
+        </button>
+      </div>
+    }
+  } @else {
+    <app-loading-block [label]="'operations.loading' | translate" />
+  }
+</app-entity-card>

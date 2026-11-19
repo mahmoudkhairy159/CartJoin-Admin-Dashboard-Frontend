@@ -59,6 +59,7 @@ export function provideCurrencyLookupStub(): Provider {
     useValue: {
       currencies: () => emptyFeed(),
       activeCurrencies: () => emptyFeed(),
+      codes: () => of(new Map<number, string>()),
       invalidate: () => undefined,
     } satisfies Partial<CurrencyLookupService>,
   };

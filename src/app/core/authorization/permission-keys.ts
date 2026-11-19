@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 230 permission keys from 45 module acl.php files.
+// 233 permission keys from 45 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -144,6 +144,7 @@ export type PermissionKey =
   // OrderReturn
   | 'returns.show'
   // Payment
+  | 'payment-reconciliation.show'
   | 'payments.export'
   | 'payments.gateways.manage'
   | 'payments.transactions.show'
@@ -160,6 +161,7 @@ export type PermissionKey =
   | 'catalog.products.show'
   | 'catalog.products.update'
   // Refund
+  | 'refund-reconciliation.show'
   | 'refunds.show'
   // Reports
   | 'reports.export'
@@ -193,6 +195,7 @@ export type PermissionKey =
   | 'shipping-providers.create'
   | 'shipping-providers.destroy'
   | 'shipping-providers.show'
+  | 'shipping-providers.show-cod-statements'
   | 'shipping-providers.update'
   // Storefront
   | 'discovery.review'
@@ -394,6 +397,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'notifications.show',
   'notifications.update',
   'orders.show',
+  'payment-reconciliation.show',
   'payments.export',
   'payments.gateways.manage',
   'payments.transactions.show',
@@ -401,6 +405,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'payouts.reconcile',
   'payouts.show-all',
   'price_lists.show',
+  'refund-reconciliation.show',
   'refunds.show',
   'reports.export',
   'reports.generate',
@@ -428,6 +433,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'shipping-providers.create',
   'shipping-providers.destroy',
   'shipping-providers.show',
+  'shipping-providers.show-cod-statements',
   'shipping-providers.update',
   'states.create',
   'states.destroy',

@@ -43,6 +43,8 @@ describe('InvoiceSequenceIntegrityComponent', () => {
       imports: [InvoiceSequenceIntegrityComponent],
       providers: [
         provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideTranslateStub(),
         { provide: InvoicesApiService, useValue: api },
         { provide: TenantsApiService, useValue: tenantsApiStub() },

@@ -24,9 +24,8 @@
       <ng-container detailHeaderChips>
         @if (current.status !== null && current.status !== undefined) {
           <app-status-chip
-            [value]="current.status"
-            [labelMap]="statusLabels()"
-            [variant]="statusVariant(current.status)"
+            [value]="documentTitleKey(current.document_status ?? current.status) | translate"
+            [variant]="statusVariant(current.document_status ?? current.status)"
           />
         }
       </ng-container>
@@ -346,7 +345,7 @@
                     <header class="invoice-parties__masthead">
                       <div>
                         <span class="invoice-parties__masthead-label">
-                          {{ 'invoices.columns.invoiceNumber' | translate }}
+                          {{ documentTitleKey(current.document_status ?? current.status) | translate }}
                         </span>
                         <strong class="invoice-parties__masthead-value">
                           <bdi dir="ltr" class="app-order-reference">{{

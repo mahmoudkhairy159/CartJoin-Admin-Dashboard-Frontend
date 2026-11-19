@@ -4765,6 +4765,8 @@
     },
     "actions": {
       "view": "View",
+      "downloadConfirmation": "Download order confirmation",
+      "confirmationFailed": "Could not download the order confirmation",
       "backToList": "Back to orders"
     },
     "filters": {
@@ -4895,6 +4897,14 @@
   },
   "payments": {
     "title": "Payments",
+    "orderContext": {
+      "invoiceTotal": "Invoice total",
+      "invoiceAmount": "Invoice payment amount",
+      "directAmount": "Order payment amount",
+      "allocatedAmount": "Amount allocated to this order",
+      "sharedAmount": "Order allocation unavailable for this shared invoice payment",
+      "invoiceRefunded": "Refunded against the invoice payment"
+    },
     "emptyValue": "—",
     "status": {
       "pending": "Pending",
@@ -5667,6 +5677,16 @@
     }
   },
   "invoices": {
+    "document": {
+      "invoice": "Invoice",
+      "draft": "Draft invoice",
+      "unpaid": "Unpaid invoice",
+      "paid": "Paid invoice",
+      "partiallyPaid": "Partially paid invoice",
+      "cancelled": "Cancelled invoice",
+      "credited": "Credited invoice",
+      "partiallyCredited": "Partially credited invoice"
+    },
     "title": "Invoices",
     "emptyValue": "—",
     "status": {
@@ -5804,10 +5824,45 @@
       "download": "Download"
     },
     "sequences": {
+      "snapshotAt": "Audit time (UTC)",
+      "latestSnapshotAt": "Latest audit (UTC)",
+      "policy": "Numbering policy",
+      "policyVersion": "v{{version}}",
+      "reset": {
+        "1": "Continuous",
+        "2": "Yearly",
+        "3": "Monthly"
+      },
+      "pending": {
+        "title": "Audit pending",
+        "description": "A scheduled audit has yet to complete for this selection."
+      },
+      "findings": {
+        "title": "Audit findings",
+        "kind": "Finding",
+        "range": "Ordinal range",
+        "document": "Source document",
+        "source": "Source evidence",
+        "relatedInvoice": "Related invoice",
+        "sourceUnavailable": "Could not load the source evidence",
+        "empty": "No exceptions in this snapshot",
+        "view": "View findings ({{count}})",
+        "filtered": "Findings for",
+        "all": "Show all findings"
+      },
+      "kind": {
+        "missingCounter": "Missing counter",
+        "orphanCounter": "Counter without documents",
+        "missingRange": "Missing ordinals",
+        "outOfRange": "Ordinal outside the counter",
+        "duplicateOrdinal": "Duplicate ordinal",
+        "unclassifiableDocument": "Document number could not be classified",
+        "unknown": "Unknown finding"
+      },
       "title": "Invoice numbering",
       "heading": "Numbering integrity",
       "loading": "Loading numbering report",
-      "description": "Compares each numbering sequence’s counter against the documents actually issued for that period. A gap means the counter and the issued documents disagree.",
+      "description": "The scheduled audit checks numbered invoices and credit notes against the counter for each series and period.",
       "allTenants": "All stores",
       "columns": {
         "tenant": "Store",
@@ -5819,7 +5874,7 @@
       },
       "state": {
         "ok": "Consistent",
-        "gap": "Gap"
+        "gap": "Exceptions"
       },
       "filters": {
         "tenant": "Store"
@@ -5830,11 +5885,11 @@
       },
       "empty": {
         "title": "No numbering sequences",
-        "description": "No store has issued a numbered document yet"
+        "description": "Numbering sequences appear after a scheduled audit has completed."
       },
       "filteredEmpty": {
         "title": "No sequences for this store",
-        "description": "This store has not issued a numbered document yet",
+        "description": "No audited numbering sequences are available for this store.",
         "action": "Clear filter"
       },
       "error": {
@@ -5962,11 +6017,12 @@
     "reports": {
       "title": "Commission reports",
       "loading": "Loading commission reports",
-      "uncategorised": "Uncategorised",
+      "uncategorised": "No recorded category",
       "clearRange": "Clear the dates",
       "tenantRequired": "Choose a store to load commission reports",
-      "currencyCaveat": "These totals are not separated by currency: every figure sums all currencies together. For a store trading in more than one currency, treat them as indicative only.",
-      "rangeIncomplete": "Set both a start and an end date. A half-filled range is ignored by the server and would report all-time figures under your chosen period.",
+      "incompleteEvidence": "Some fee reversals are pending or missing proof. The net fee and clawback ratio are unavailable.",
+      "noCurrencyActivity": "No recognized commission activity in this period.",
+      "rangeIncomplete": "Choose both dates in order, or clear the range.",
       "filters": {
         "tenant": "Store",
         "from": "From",
@@ -6118,7 +6174,8 @@
           "add": "Add key-value pair",
           "remove": "Remove this pair"
         }
-      }
+      },
+      "balanceEffect": "Vendor balance effect"
     }
   },
   "giftCards": {
@@ -7480,6 +7537,7 @@
     "unavailable": {
       "title": "Not generated yet",
       "reason": {
+        "refresh_queued": "The report is being prepared for these dates. Refresh to check for the result.",
         "not_yet_available": "No snapshot has been written for this period yet. Snapshots are generated nightly, so try again later or pick an earlier period."
       }
     },
@@ -7587,6 +7645,15 @@
       "tenant_id": "Store ID",
       "vendor_slug": "Vendor",
       "vendor_id": "Vendor ID",
+      "currency_rows": "Financial figures by currency",
+      "closed_statement_movement": "Closed statement movement",
+      "vendor_paid": "Recorded vendor transfers",
+      "fee_summary_complete": "Fee evidence complete",
+      "unknown_automatic_adjustment_count": "Unproven fee reversals",
+      "pending_refund_effect_count": "Refunds awaiting fee effects",
+      "recorded_legacy_order_count": "Legacy recorded orders",
+      "unproven_captured_order_count": "Orders lacking funding proof",
+      "unproven_refund_count": "Refunds lacking funding proof",
       "currency_totals": "Totals by currency",
       "currency_code": "Currency",
       "currency_id": "Currency ID",
@@ -7650,7 +7717,9 @@
       "picked_up": "Picked up",
       "out_for_delivery": "Out for delivery"
     },
-    "profitBasis": "These are recorded transaction and commission totals, not a full profit-and-loss statement. Product costs and operating costs are not deducted. Period commerce subtotals are not a cash balance or payment instruction; manual vendor adjustments, opening/carry balances and transfers are separate. Positive manual adjustments credit the vendor; negative adjustments debit it."
+    "snapshotGeneratedAt": "Snapshot generated at",
+    "snapshotRefreshQueued": "The report is being prepared for these dates. Refresh to check for the result.",
+    "profitBasis": "Sales, fee recognition, closed statement movement and recorded transfers use separate dates. Statement movement excludes carried balances. Product and operating costs are outside this report. Positive manual adjustments credit the vendor."
   },
   "searchQueryLog": {
     "title": "Search query log",
@@ -8986,7 +9055,86 @@
       "4": "Identity document",
       "5": "Other document"
     },
+    "codStatements": {
+      "title": "COD statement exceptions",
+      "selectStore": "Select a store to review its COD statement exceptions.",
+      "help": "Review discrepancies from saved carrier statements for this store.",
+      "statement": "Statement",
+      "batch": "Batch #{{id}}",
+      "tracking": "Tracking number",
+      "expected": "Expected COD",
+      "transferred": "Transferred",
+      "variance": "Difference",
+      "reasonLabel": "Reason",
+      "order": "Order",
+      "shipment": "Shipment",
+      "payment": "Payment",
+      "reason": {
+        "booking_not_found": "No matching carrier booking",
+        "ambiguous_booking": "More than one carrier booking matches",
+        "charge_mismatch": "The COD charge or currency differs",
+        "collection_unverified": "Collection evidence is missing",
+        "approval_missing": "Approved COD payment is missing",
+        "timing_mismatch": "Statement and delivery dates do not match",
+        "already_remitted": "Transfer already recorded",
+        "duplicate_collection": "Duplicate collection",
+        "transfer_short": "Transfer below expected amount",
+        "transfer_overage": "Transfer above expected amount",
+        "invalid_net": "Invalid net amount"
+      }
+    },
+    "finance": {
+      "detail": "Reconciliation case",
+      "close": "Close case",
+      "openCase": "View reconciliation case",
+      "detailError": "Could not load this reconciliation case. Refresh to try again.",
+      "history": "Case history",
+      "emptyHistory": "No case events have been recorded.",
+      "status": "Status",
+      "category": "Case type",
+      "reason": "Review reason",
+      "reasonUnknown": "This case needs review.",
+      "invoiceLink": "Invoice",
+      "orderLink": "Order",
+      "paymentLink": "Payment",
+      "refundLink": "Refund",
+      "provider": "Provider",
+      "amount": "Amount",
+      "openedAt": "Opened",
+      "state": {
+        "open": "Open",
+        "waiting_for_evidence": "Waiting for evidence",
+        "checking": "Checking evidence",
+        "needs_review": "Needs review",
+        "resolved": "Resolved"
+      },
+      "kind": {
+        "hosted_attempt_unknown": "Hosted payment outcome unknown",
+        "payment_event_review": "Payment event review",
+        "decline_cleanup": "Declined payment order cleanup",
+        "decline_invoice_finalization": "Declined payment invoice closure",
+        "refund_dispatch_unknown": "Refund outcome unknown",
+        "refund_event_review": "Refund event review",
+        "refund_source_attention": "Refund needs attention"
+      },
+      "reasons": {
+        "authoritative_provider_evidence_unavailable": "An authoritative provider result is unavailable.",
+        "decline_order_has_obligation": "The order has an outstanding obligation and needs review.",
+        "decline_other_attempt_unresolved": "Another payment attempt still needs verification.",
+        "merchant_binding_changed": "The provider account no longer matches the original attempt.",
+        "provider_dispatch_uncertain": "The provider has yet to confirm the refund outcome.",
+        "refund_rejected_final": "The provider confirmed this refund leg was rejected without issuing funds.",
+        "refund_replacement_queued": "The replacement refund leg was queued for dispatch.",
+        "capture_terms_unverified": "Payment details could not be verified.",
+        "duplicate_invoice_capture": "Possible second capture on this invoice.",
+        "refund_leg_unverified": "The event could not be matched to an exact refund.",
+        "provider_evidence_unavailable": "Provider evidence is unavailable.",
+        "exact_evidence_required": "Exact evidence is required to check this case."
+      }
+    },
     "queueLabels": {
+      "payment-reconciliation": "Payment reconciliation",
+      "refund-reconciliation": "Refund reconciliation",
       "late-dispatch": "Recorded late dispatch",
       "fulfillment-attention": "Fulfillment needs attention",
       "delivery-attention": "Carrier delivery exceptions",

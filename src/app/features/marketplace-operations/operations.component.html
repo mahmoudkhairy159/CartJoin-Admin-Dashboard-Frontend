@@ -53,9 +53,20 @@
   >
     {{ 'operations.queues' | translate }}
   </button>
+  @if (canReadCodStatements()) {
+    <button
+      mat-button
+      [attr.aria-current]="section() === 'cod-statements' ? 'page' : null"
+      (click)="selectSection('cod-statements')"
+    >
+      {{ 'operations.codStatements.title' | translate }}
+    </button>
+  }
 </nav>
 @if (section() === 'cases') {
   <app-operations-case-list />
+} @else if (section() === 'cod-statements') {
+  <app-cod-exceptions [tenantId]="tenantId()" />
 } @else {
   <app-entity-card
     [title]="'operations.queues' | translate"
@@ -64,7 +75,7 @@
     <mat-form-field
       ><mat-label>{{ 'operations.queue' | translate }}</mat-label
       ><mat-select [ngModel]="queueKey()" (ngModelChange)="selectQueue($event)">
-        @for (key of queueKeys; track key) {
+        @for (key of queueKeys(); track key) {
           <mat-option [value]="key">{{ 'operations.queueLabels.' + key | translate }}</mat-option>
         }
       </mat-select></mat-form-field
@@ -89,6 +100,18 @@
         [compact]="true"
       >
         <ng-template appDataTableCell="evidence" let-row>
+          @if (financeQueue() && row.state) {
+            <p>{{ 'operations.finance.state.' + row.state | translate }}</p>
+            @if (row.reason) {
+              @let reasonKey = 'operations.finance.reasons.' + row.reason;
+              @let reason = reasonKey | translate;
+              <p [title]="row.reason">
+                {{
+                  reason === reasonKey ? ('operations.finance.reasonUnknown' | translate) : reason
+                }}
+              </p>
+            }
+          }
           @if (row.review_action) {
             <p>{{ publicationLabel(row.review_action) | translate }}</p>
             <p>{{ 'productReview.revision' | translate: { revision: row.review_revision } }}</p>
@@ -112,6 +135,11 @@
           row.observed_at | localDateTime
         }}</ng-template>
         <ng-template appDataTableCell="source" let-row>
+          @if (financeQueue() && row.case_id) {
+            <button mat-button type="button" (click)="openReconciliation(row)">
+              {{ 'operations.finance.openCase' | translate }}
+            </button>
+          }
           @switch (queueKey()) {
             @case ('late-dispatch') {
               <app-entity-link type="order" [id]="row.source_id" [name]="row.reference" />
@@ -175,4 +203,9 @@
       </div>
     }
   </app-entity-card>
+  @if (reconciliation(); as selected) {
+    @for (selection of [selected]; track selection) {
+      <app-reconciliation-detail [selection]="selection" (closed)="reconciliation.set(null)" />
+    }
+  }
 }

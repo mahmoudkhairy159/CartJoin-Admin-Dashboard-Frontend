@@ -51,6 +51,16 @@
       </ng-container>
 
       <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.show"
+          variant="secondary"
+          icon="ri-download-2-line"
+          testId="order-confirmation-download"
+          [disabled]="confirmationBusy()"
+          (clicked)="downloadConfirmation()"
+        >
+          {{ 'orders.actions.downloadConfirmation' | translate }}
+        </app-action-button>
         <a
           *appHasPermission="packingPermissions.show"
           class="action-button action-button--secondary"

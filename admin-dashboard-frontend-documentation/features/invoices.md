@@ -51,7 +51,7 @@ kept here as the cross-reference the backend team and that app's builders use.
 
 ### Admin surface (verified 2026-09-04)
 
-`Modules/Invoice/routes/admin-api.php` — three GET routes; auth in the route
+`Modules/Invoice/routes/admin-api.php` — read routes with auth in the route
 group, permissions in the controller constructors:
 
 | Verb | Path                                        | Permission        | Purpose                                                  |
@@ -59,6 +59,8 @@ group, permissions in the controller constructors:
 | GET  | `/api/admin/v1/invoices`                    | `invoices.show`   | Cross-tenant invoice list                                |
 | GET  | `/api/admin/v1/invoices/{invoice}`          | `invoices.show`   | Detail with `items[]` + `orders[]`                       |
 | GET  | `/api/admin/v1/invoice-sequences/integrity` | `invoices.export` | Per-tenant numbering-gap report (optional `?tenant_id=`) |
+| GET  | `/api/admin/v1/invoice-sequences/exceptions` | `invoices.export` | Paginated findings from the latest audit for the selected store or cohort |
+| GET  | `/api/admin/v1/invoice-sequences/documents/{documentType}/{document}` | `invoices.export` | Scoped evidence for the exact invoice or credit note associated with a finding |
 
 - **Read-only, by design** — the controller docblock states no admin surface
   issues or cancels an invoice. No cancel, PDF, export, credit-note, or
@@ -91,10 +93,7 @@ group, permissions in the controller constructors:
 - **`pdf_ready` without a download** — the flag tells you a PDF exists, but
   the admin guard cannot fetch it (no `/pdf` route). Render it as an
   informational badge, not a button.
-- **Sequence integrity screen** — `GET /invoice-sequences/integrity` returns
-  the gapless-numbering audit (gaps/duplicates per tenant) as a raw array, no
-  resource. Optional `?tenant_id=` narrows to one tenant; permission is
-  `invoices.export`. A diagnostics page, not a CRUD screen.
+- **Sequence integrity screen** — The summary keeps the existing array response and shows the audit timestamp, numbering policy and findings count for each cohort. Open findings to inspect missing or stray ordinal ranges. Source evidence uses the exact document ID and store. The link to the invoice itself uses its separate `invoices.show` permission.
 
 ### Tenant screens
 

@@ -58,6 +58,31 @@
       <ng-template appDataTableCell="period" let-row>
         <bdi dir="auto" [title]="row.period">{{ periodLabel(row.period) }}</bdi>
       </ng-template>
+      <ng-template appDataTableCell="last_number" let-row>
+        <bdi dir="ltr">{{ row.counter_exists === false ? emptyValue() : row.last_number }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="audited_at" let-row>
+        <bdi dir="auto">{{ (row.audited_at | date: 'medium': 'UTC') ?? '—' }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="policy_version" let-row>
+        @if (row.numbering_reset) {
+          {{ 'invoices.sequences.reset.' + row.numbering_reset | translate }}
+        }
+        @if (row.policy_version) {
+          <bdi dir="ltr">{{ 'invoices.sequences.policyVersion' | translate: { version: row.policy_version } }}</bdi>
+        } @else {
+          <bdi dir="ltr">—</bdi>
+        }
+      </ng-template>
+      <ng-template appDataTableCell="findings" let-row>
+        @if (row.exception_count) {
+          <button type="button" class="action-button action-button--secondary" (click)="showFindings(row)">
+            {{ 'invoices.sequences.findings.view' | translate: { count: row.exception_count } }}
+          </button>
+        } @else {
+          <bdi dir="ltr">{{ row.exception_count ?? emptyValue() }}</bdi>
+        }
+      </ng-template>
       <ng-template appDataTableCell="state" let-row>
         <app-status-chip
           [value]="stateValue(row)"
@@ -84,3 +109,18 @@
     />
   }
 </app-entity-card>
+
+@if (selectedCohort(); as cohort) {
+  <p class="d-flex align-items-center gap-2 flex-wrap">
+    {{ 'invoices.sequences.findings.filtered' | translate }}
+    <bdi dir="auto">{{ tenantName(cohort) }} · {{ seriesLabel(cohort) }} · {{ periodLabel(cohort.period) }}</bdi>
+    <button type="button" class="action-button action-button--secondary" (click)="selectedCohort.set(null)">
+      {{ 'invoices.sequences.findings.all' | translate }}
+    </button>
+  </p>
+}
+<app-invoice-sequence-findings
+  [tenantId]="tenantId()"
+  [cohort]="selectedCohort()"
+  [reloadVersion]="findingsVersion()"
+/>

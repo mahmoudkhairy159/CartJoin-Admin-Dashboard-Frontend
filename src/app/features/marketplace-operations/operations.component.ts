@@ -15,6 +15,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -32,10 +34,16 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
+import { CodExceptionsComponent } from './cod-exceptions.component';
 import { OperationsApiService } from './operations-api.service';
 import { OperationsCaseListComponent } from './operations-case-list.component';
 import { OPERATIONS_QUEUE_KEYS, OperationsSummary, QueueItem, QueueKey } from './operations.models';
+import { OPERATIONS_PERMISSIONS, RECONCILIATION_READ_PERMISSIONS } from './operations.permissions';
+import { ReconciliationDetailComponent } from './reconciliation-detail.component';
+import { ReconciliationSelection, isReconciliationQueue } from './reconciliation.models';
 import { productReviewActionLabel } from '@features/products/models/product-review.model';
+
+type OperationsSection = 'cases' | 'queues' | 'cod-statements';
 
 @Component({
   selector: 'app-marketplace-operations',
@@ -55,6 +63,8 @@ import { productReviewActionLabel } from '@features/products/models/product-revi
     StatCardComponent,
     LocalDateTimePipe,
     OperationsCaseListComponent,
+    ReconciliationDetailComponent,
+    CodExceptionsComponent,
   ],
   templateUrl: './operations.component.html',
   styleUrl: './operations.component.scss',
@@ -65,25 +75,40 @@ export class OperationsComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroy = inject(DestroyRef);
+  private readonly session = inject(SessionStore);
+  private readonly permissions = inject(PermissionService);
   readonly scope = inject(TenantScopeService);
   readonly i18n = inject(I18nService);
   private readonly params = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
   });
-  readonly section = computed(() =>
-    this.params().get('section') === 'queues' ? 'queues' : 'cases',
+  readonly canReadCodStatements = computed(() =>
+    this.permissions.has(this.session.admin()?.role, OPERATIONS_PERMISSIONS.showCodStatements),
   );
+  readonly section = computed<OperationsSection>(() => {
+    const section = this.params().get('section');
+    if (section === 'cod-statements' && this.canReadCodStatements()) return section;
+    return section === 'queues' ? section : 'cases';
+  });
   readonly tenantId = computed(
     () => this.scope.tenantId() ?? positiveIntegerQueryValue(this.params().get('tenantId')) ?? null,
   );
   readonly queueKey = computed<QueueKey>(() => {
     const key = this.params().get('queue');
-    return OPERATIONS_QUEUE_KEYS.find((value) => value === key) ?? 'late-dispatch';
+    return this.queueKeys().find((value) => value === key) ?? 'late-dispatch';
   });
   readonly queuePage = computed(
     () => positiveIntegerQueryValue(this.params().get('queue_page')) ?? 1,
   );
-  readonly queueKeys = OPERATIONS_QUEUE_KEYS;
+  readonly queueKeys = computed(() =>
+    OPERATIONS_QUEUE_KEYS.filter(
+      (key) =>
+        !isReconciliationQueue(key) ||
+        this.permissions.has(this.session.admin()?.role, RECONCILIATION_READ_PERMISSIONS[key]),
+    ),
+  );
+  readonly financeQueue = computed(() => isReconciliationQueue(this.queueKey()));
+  readonly reconciliation = signal<ReconciliationSelection | null>(null);
   readonly summary = signal<OperationsSummary | null>(null);
   readonly summaryError = signal('');
   readonly queue = signal<Paginated<QueueItem> | null>(null);
@@ -115,6 +140,7 @@ export class OperationsComponent {
   ]);
 
   constructor() {
+    let previousTenant = this.tenantId();
     effect(() => {
       const id = this.tenantId();
       untracked(() => this.loadSummary(id));
@@ -124,13 +150,22 @@ export class OperationsComponent {
       const key = this.queueKey();
       const page = this.queuePage();
       const tenant = this.tenantId();
+      const selected = untracked(this.reconciliation);
+      if (
+        selected &&
+        (section !== 'queues' || selected.queue !== key || tenant !== previousTenant)
+      ) {
+        this.reconciliation.set(null);
+      }
+      previousTenant = tenant;
       if (section === 'queues') untracked(() => this.loadQueue(key, page, tenant));
     });
   }
   count(value: number): string {
     return new Intl.NumberFormat(this.i18n.language()).format(value);
   }
-  selectSection(section: 'cases' | 'queues'): void {
+  selectSection(section: OperationsSection): void {
+    if (section === 'cod-statements' && !this.canReadCodStatements()) return;
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { section: section === 'cases' ? null : section },
@@ -139,12 +174,24 @@ export class OperationsComponent {
     });
   }
   selectQueue(key: QueueKey): void {
+    if (!this.queueKeys().includes(key)) return;
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { queue: key, queue_page: 1 },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
+  }
+  openReconciliation(row: QueueItem): void {
+    const queue = this.queueKey();
+    const tenantId = this.tenantId();
+    if (
+      !isReconciliationQueue(queue) ||
+      !row.case_id ||
+      (tenantId !== null && row.tenant_id !== tenantId)
+    )
+      return;
+    this.reconciliation.set({ queue, id: row.case_id, tenantId: row.tenant_id });
   }
   changeQueuePage(page: number): void {
     void this.router.navigate([], {

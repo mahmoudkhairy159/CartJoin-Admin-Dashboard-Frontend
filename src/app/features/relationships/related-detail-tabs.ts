@@ -598,7 +598,7 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
       ];
     case 'order':
       return [
-        // PaymentFilter::orderId() — the payments charged against this order.
+        // Direct payments and the invoice payments that apply to this order.
         tab('payments', 'orderId'),
         // RefundFilter::orderId() — an order's refund history.
         tab('refunds', 'orderId'),

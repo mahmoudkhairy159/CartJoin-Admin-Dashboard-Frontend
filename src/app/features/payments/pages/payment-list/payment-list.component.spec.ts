@@ -98,6 +98,30 @@ describe('PaymentListComponent', () => {
     expect(fixture.componentInstance.detailLink(row)).toEqual(['/payments', 9001]);
   });
 
+  it.each([
+    ['allocated_invoice', '40.00', 'payments.orderContext.allocatedAmount'],
+    ['shared_invoice', null, 'payments.orderContext.sharedAmount'],
+  ] as const)('labels the invoice and order amounts for %s', async (scope, orderAmount, label) => {
+    TestBed.resetTestingModule();
+    await configureWith({
+      ...invoiceLevelRow(),
+      order_payment: { scope, invoice_total: '125.00', invoice_amount: '90.00', order_amount: orderAmount },
+    });
+    fixture = TestBed.createComponent(PaymentListComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const amount = host.querySelector('td.mat-column-amount')?.textContent;
+
+    expect(amount).toContain('payments.orderContext.invoiceTotal');
+    expect(amount).toContain('125.00');
+    expect(amount).toContain('payments.orderContext.invoiceAmount');
+    expect(amount).toContain('90.00');
+    expect(amount).toContain(label);
+    if (orderAmount !== null) expect(amount).toContain(orderAmount);
+    expect(host.querySelector('td.mat-column-refunded_amount')?.textContent)
+      .toContain('payments.orderContext.invoiceRefunded');
+  });
+
   /**
    * 079-multi-vendor-checkout — a checkout payment charges the umbrella invoice
    * and leaves `payments.order_id` NULL, so `order` is absent too. That is

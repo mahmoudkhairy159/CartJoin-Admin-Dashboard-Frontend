@@ -1,5 +1,4 @@
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { InvoiceDetailSummaryComponent } from './invoice-detail-summary.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -61,6 +60,7 @@ import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   invoiceSeriesLabels,
+  invoiceDocumentTitleKey,
   invoiceStatusLabels,
   invoiceStatusVariant,
 } from '../../invoice-display.util';
@@ -97,7 +97,6 @@ export interface InvoiceSnapshotEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     InvoiceDetailSummaryComponent,
     NgTemplateOutlet,
     TranslatePipe,
@@ -164,6 +163,7 @@ export class InvoiceDetailComponent {
   );
 
   readonly statusVariant = invoiceStatusVariant;
+  readonly documentTitleKey = invoiceDocumentTitleKey;
   readonly orderStatusVariant = resolveOrderStatusVariant;
 
   readonly items = computed<readonly InvoiceItemLine[]>(() => this.record()?.items ?? []);

@@ -1,4 +1,5 @@
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
+import { DOCUMENT, DatePipe } from '@angular/common';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -26,6 +27,7 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { invoiceSeriesLabels } from '../../invoice-display.util';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { InvoicesApiService } from '../../services/invoices-api.service';
+import { InvoiceSequenceFindingsComponent } from './invoice-sequence-findings.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableColumn,
@@ -66,6 +68,8 @@ const STATE_GAP = 'gap';
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    DatePipe,
+    InvoiceSequenceFindingsComponent,
     StatusChipComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -79,6 +83,7 @@ export class InvoiceSequenceIntegrityComponent {
   private readonly i18n = inject(I18nService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
   readonly tenantLookup = inject(TenantLookup);
 
   private readonly loadRequest = new Subject<void>();
@@ -88,6 +93,8 @@ export class InvoiceSequenceIntegrityComponent {
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly rows = signal<readonly InvoiceSequenceIntegrityRow[]>([]);
+  readonly selectedCohort = signal<InvoiceSequenceIntegrityRow | null>(null);
+  readonly findingsVersion = signal(0);
 
   readonly gapRowClass = (row: InvoiceSequenceIntegrityRow): string | null =>
     row.gap ? 'invoice-sequences__row--gap' : null;
@@ -113,6 +120,9 @@ export class InvoiceSequenceIntegrityComponent {
         align: 'end',
       },
       { key: 'state', header: this.i18n.instant('invoices.sequences.columns.state') },
+      { key: 'audited_at', header: this.i18n.instant('invoices.sequences.snapshotAt') },
+      { key: 'policy_version', header: this.i18n.instant('invoices.sequences.policy') },
+      { key: 'findings', header: this.i18n.instant('invoices.sequences.findings.title') },
     ],
   );
 
@@ -154,6 +164,7 @@ export class InvoiceSequenceIntegrityComponent {
 
     this.tenantControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       const next = value ?? null;
+      this.selectedCohort.set(null);
       this.tenantId.set(next);
       void this.router.navigate([], {
         relativeTo: this.route,
@@ -176,7 +187,13 @@ export class InvoiceSequenceIntegrityComponent {
   }
 
   retry(): void {
+    this.findingsVersion.update((count) => count + 1);
     this.loadRequest.next();
+  }
+
+  showFindings(row: InvoiceSequenceIntegrityRow): void {
+    this.selectedCohort.set(row);
+    this.document.getElementById('invoice-sequence-findings')?.scrollIntoView?.({ block: 'start' });
   }
 
   clearTenant(): void {

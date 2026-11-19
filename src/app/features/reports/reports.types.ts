@@ -108,6 +108,7 @@ interface ReportSnapshot {
   available: true;
   period_start?: string;
   period_end?: string;
+  generated_at?: string;
   data: ReportAggregate;
 }
 
@@ -148,6 +149,7 @@ export function parseReportResponse(value: unknown, requested: ReportType): Repo
     available: true,
     period_start: typeof value['period_start'] === 'string' ? value['period_start'] : undefined,
     period_end: typeof value['period_end'] === 'string' ? value['period_end'] : undefined,
+    ...(typeof value['generated_at'] === 'string' ? { generated_at: value['generated_at'] } : {}),
     data: isRecord(value['data']) ? value['data'] : {},
   };
 }
@@ -222,6 +224,7 @@ export function toReportSections(aggregate: ReportAggregate): ReportSections {
       key === 'campaigns' ||
       key === 'campaign_vendors' ||
       key === 'currency_totals' ||
+      key === 'currency_rows' ||
       key === 'batches' ||
       key === 'batch_vendors'
     ) {

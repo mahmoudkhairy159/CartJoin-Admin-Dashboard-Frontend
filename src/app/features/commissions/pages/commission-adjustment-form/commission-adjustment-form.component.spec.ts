@@ -302,16 +302,18 @@ describe('CommissionAdjustmentFormComponent', () => {
       }
     });
 
-    it('scopes the order feed by the chosen tenant', () => {
+    it('scopes the order feed by tenant, vendor and currency', () => {
       fillValidForm();
       ordersApi.orderDropdown.mockClear();
 
       fixture.componentInstance.form.controls.tenant_id.setValue(9);
+      fixture.componentInstance.form.controls.vendor_id.setValue(42);
+      fixture.componentInstance.form.controls.currency_id.setValue(12);
       fixture.detectChanges();
 
       expect(ordersApi.orderDropdown).toHaveBeenCalled();
       for (const call of ordersApi.orderDropdown.mock.calls) {
-        expect(call[0]).toMatchObject({ tenantId: 9 });
+        expect(call[0]).toMatchObject({ tenantId: 9, vendorId: 42, currencyId: 12 });
       }
     });
 

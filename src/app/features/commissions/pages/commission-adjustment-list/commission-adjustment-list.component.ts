@@ -1,3 +1,4 @@
+import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -197,5 +198,13 @@ export class CommissionAdjustmentListComponent implements OnInit {
 
   createLink(): (string | number)[] {
     return ['/commission-adjustments', 'new'];
+  }
+
+  vendorBalanceEffect(row: CommissionAdjustment): string {
+    const amount = row.amount.trim();
+    const reversal =
+      row.type === CommissionAdjustmentType.REFUND || row.type === CommissionAdjustmentType.RETURN;
+    if (!reversal || !/[1-9]/.test(amount)) return amount;
+    return amount.startsWith('-') ? amount.slice(1) : '-' + amount;
   }
 }

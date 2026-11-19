@@ -82,6 +82,19 @@ describe('InvoiceDetailComponent', () => {
     expect(host.textContent).toContain('invoices.detail.readOnly');
   });
 
+  it('labels an issued unpaid document without changing its legal reference', () => {
+    configure('7001', of({ ...invoiceRow(), status: InvoiceStatus.ISSUED, paid_at: null }));
+    expect(fixture.componentInstance.title()).toBe('INV-2026-000042');
+    expect(fixture.nativeElement.textContent).toContain('invoices.document.unpaid');
+  });
+
+  it('uses captured payment evidence when the invoice status projection is behind', () => {
+    configure('7001', of({ ...invoiceRow(), status: InvoiceStatus.ISSUED, document_status: InvoiceStatus.PAID }));
+    expect(fixture.componentInstance.title()).toBe('INV-2026-000042');
+    expect(fixture.nativeElement.textContent).toContain('invoices.document.paid');
+    expect(fixture.nativeElement.textContent).not.toContain('invoices.document.unpaid');
+  });
+
   /**
    * Line-item snapshot rows carry only `vendor_id`; the session-cached lookup
    * supplies the readable name, and a line with no vendor keeps the dash.

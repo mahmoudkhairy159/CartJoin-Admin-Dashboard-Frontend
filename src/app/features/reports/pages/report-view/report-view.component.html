@@ -208,6 +208,8 @@
         data-testid="report-unavailable"
         [title]="'reports.unavailable.title' | translate"
         [description]="'reports.unavailable.reason.' + unavailableReason() | translate"
+        [actionLabel]="'actions.retry' | translate"
+        (action)="retry()"
       />
     }
     @case ('ready') {
@@ -231,6 +233,12 @@
         <p class="muted-color mb-15" data-testid="profit-basis">
           {{ 'reports.profitBasis' | translate }}
         </p>
+        @if (generatedAt(); as timestamp) {
+          <p class="muted-color mb-15">
+            {{ 'reports.snapshotGeneratedAt' | translate }}
+            <time [attr.datetime]="timestamp"><bdi dir="ltr">{{ timestamp }}</bdi></time>
+          </p>
+        }
       }
 
       @if (metrics().length > 0) {

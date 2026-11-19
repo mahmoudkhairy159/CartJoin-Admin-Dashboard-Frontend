@@ -365,7 +365,7 @@ describe('CommissionsApiService', () => {
     });
 
     /** Constraint 6: a flat aggregate object — no pager, no per_page, no sort. */
-    it('returns the four flat sections with no pagination block', () => {
+    it('returns the currency rows with no pagination block', () => {
       let result: CommissionReportsResponse | undefined;
       service.reports({ tenant_id: 4 }).subscribe((value) => {
         result = value;
@@ -375,15 +375,15 @@ describe('CommissionsApiService', () => {
         .expectOne((candidate) => candidate.url === apiUrl('/commissions/reports'))
         .flush({ success: true, statusCode: 200, data: reportsPayload() });
 
-      expect(result?.take_rate?.take_rate).toBe('10.00');
-      expect(result?.clawback_ratio?.total_clawback).toBe('150.00');
-      expect(result?.by_vendor).toHaveLength(1);
-      expect(result?.by_category?.[0]?.category_id).toBeNull();
+      expect(result?.currency_rows?.[0]?.take_rate?.take_rate).toBe('10.00');
+      expect(result?.currency_rows?.[0]?.clawback_ratio?.total_clawback).toBe('150.00');
+      expect(result?.currency_rows?.[0]?.by_vendor).toHaveLength(1);
+      expect(result?.currency_rows?.[0]?.by_category?.[0]?.category_id).toBeNull();
       expect('pagination' in (result ?? {})).toBe(false);
       expect('meta' in (result ?? {})).toBe(false);
     });
 
-    it('exposes the tenant-missing 200 body as a payload with no take_rate', () => {
+    it('reads an empty currency list as a valid report', () => {
       let result: CommissionReportsResponse | undefined;
       service.reports({ tenant_id: 4 }).subscribe((value) => {
         result = value;
@@ -394,13 +394,10 @@ describe('CommissionsApiService', () => {
         .flush({
           success: true,
           statusCode: 200,
-          data: {
-            message:
-              'Specify a tenant_id for per-tenant reports (cross-tenant aggregation not supported in v1).',
-          },
+          data: { currency_rows: [] },
         });
 
-      expect(result?.take_rate).toBeUndefined();
+      expect(result?.currency_rows).toEqual([]);
     });
 
     it('sends no per_page, page or sort params', () => {
@@ -617,15 +614,24 @@ function adjustmentRow(): CommissionAdjustment {
 
 function reportsPayload() {
   return {
-    by_vendor: [
-      { vendor_id: 42, commission_count: 118, gross_commission: '2950.00', gross_base: '29500.00' },
-    ],
-    by_category: [{ category_id: null, commission_count: 40, gross_commission: '900.00' }],
-    take_rate: { total_commission: '2950.00', total_gross: '29500.00', take_rate: '10.00' },
-    clawback_ratio: {
-      total_commission: '2950.00',
-      total_clawback: '150.00',
-      clawback_ratio: '5.08',
-    },
+    currency_rows: [{
+      currency_id: 1,
+      currency_code: 'USD',
+      net_commission: '2800.00',
+      manual_vendor_adjustments: '0.00',
+      unknown_automatic_adjustment_count: 0,
+      pending_refund_effect_count: 0,
+      complete: true,
+      by_vendor: [
+        { vendor_id: 42, commission_count: 118, gross_commission: '2950.00', gross_base: '29500.00' },
+      ],
+      by_category: [{ category_id: null, commission_count: 40, gross_commission: '900.00' }],
+      take_rate: { total_commission: '2950.00', total_gross: '29500.00', take_rate: '10.00' },
+      clawback_ratio: {
+        total_commission: '2950.00',
+        total_clawback: '150.00',
+        clawback_ratio: '5.08',
+      },
+    }],
   };
 }

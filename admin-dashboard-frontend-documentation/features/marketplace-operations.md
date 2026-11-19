@@ -55,6 +55,18 @@ not a rejected offer. Payout references are plain text because this dashboard
 has no payout detail route. Queue evidence does not automatically create a
 warning, close a case, debit money or suspend a vendor.
 
+## Payment and refund reconciliation
+
+The **Payment reconciliation** and **Refund reconciliation** queues require the
+corresponding finance read permission in addition to Marketplace operations
+access. The selected store scopes the queue. Opening a case shows the amount
+and currency when available, its current state, reason and recorded history
+through the owning finance module. Related invoices, orders, payments and
+refunds use their own permissions.
+
+Platform staff can refresh a case and read its history. A tenant finance
+operator handles verification or replacement through the store workspace.
+
 ## Design and verification
 
 The external `/tagus` source is absent on this machine. This feature reuses the

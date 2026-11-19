@@ -147,7 +147,7 @@ export interface CommissionAdjustmentCreatePayload {
   metadata?: Record<string, unknown>;
 }
 
-/** `CommissionByVendorQuery::execute()` row. All money values are strings. */
+/** Recognized fees by vendor within one currency. */
 export interface CommissionReportVendorRow {
   vendor_id: number;
   /** Readable vendor name resolved by the query; `null` for a deleted vendor. */
@@ -157,55 +157,51 @@ export interface CommissionReportVendorRow {
   gross_base: string;
 }
 
-/**
- * `CommissionByCategoryQuery::execute()` row. `category_id` is genuinely
- * nullable — the query `LEFT JOIN`s products, so an order item whose product
- * was deleted lands in a real null bucket.
- */
+/** Recognized fees by the category frozen on the commission snapshot. */
 export interface CommissionReportCategoryRow {
   category_id: number | null;
   commission_count: number;
   gross_commission: string;
 }
 
-/** `MarketplaceTakeRateQuery` — `take_rate` is **already** a percentage (×100, 2dp). */
+/** Take rate is already a percentage and is null without a denominator. */
 interface CommissionTakeRate {
   total_commission: string;
   total_gross: string;
-  take_rate: string;
+  take_rate: string | null;
 }
 
 /** `ClawbackRatioQuery` — `total_clawback` is sign-stripped to positive. */
 interface CommissionClawbackRatio {
   total_commission: string;
   total_clawback: string;
-  clawback_ratio: string;
+  clawback_ratio: string | null;
 }
 
-/** The four sections of `GET /commissions/reports` when a tenant is supplied. */
-export interface CommissionReports {
+export interface CommissionReportCurrencyRow {
+  currency_id: number;
+  currency_code: string | null;
   by_vendor: readonly CommissionReportVendorRow[];
   by_category: readonly CommissionReportCategoryRow[];
   take_rate: CommissionTakeRate;
   clawback_ratio: CommissionClawbackRatio;
+  net_commission: string | null;
+  manual_vendor_adjustments: string;
+  unknown_automatic_adjustment_count: number;
+  pending_refund_effect_count: number;
+  complete: boolean;
 }
 
-/**
- * What `GET /commissions/reports` can actually return.
- *
- * Without `tenant_id` the endpoint answers **200** with a completely different
- * body — `{data: {message: "Specify a tenant_id…"}}` — and none of the four
- * sections are present (Constraint 2). So the response is modelled as partial,
- * and callers gate rendering on `take_rate` being present rather than on
- * `success`. The `message` is a hardcoded English PHP string with no lang key
- * and must never be displayed.
- */
-export type CommissionReportsResponse = Partial<CommissionReports> & { message?: string };
+export interface CommissionReports {
+  currency_rows: readonly CommissionReportCurrencyRow[];
+}
+
+export type CommissionReportsResponse = CommissionReports;
 
 /** Query for `GET /commissions/reports` — **snake_case**, unlike every list filter. */
 export interface CommissionReportsQuery {
   tenant_id: number;
-  /** Applied only when `to` is also present; the pair is atomic (Constraint 2). */
+  /** Inclusive UTC calendar dates. Send both bounds or neither. */
   from?: string;
   to?: string;
 }

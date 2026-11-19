@@ -268,13 +268,22 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
     });
   };
 
-  readonly orderSource: EntitySelectSource = (query) =>
-    this.ordersApi.orderDropdown({
+  readonly orderSource: EntitySelectSource = (query) => {
+    const tenantId = this.tenantId();
+    const vendorId = this.vendorId();
+    const currencyId = this.currencyId();
+    if (tenantId === null || vendorId === null || currencyId === null) {
+      return of(undefined);
+    }
+
+    return this.ordersApi.orderDropdown({
       search: query.search,
       per_page: query.per_page,
-      tenantId: this.tenantId() ?? undefined,
-      vendorId: this.vendorId() ?? undefined,
+      tenantId,
+      vendorId,
+      currencyId,
     });
+  };
 
   /**
    * `order-items/list-dropdown` requires `orderId`. Answering `of(undefined)`
@@ -304,7 +313,9 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
     () => `${this.tenantId()}|${this.vendorId()}|${this.currencyId()}|${this.orderId()}`,
   );
   readonly vendorReloadToken = computed(() => this.tenantId());
-  readonly orderReloadToken = computed(() => this.tenantId());
+  readonly orderReloadToken = computed(() =>
+    [this.tenantId(), this.vendorId(), this.currencyId()].join(':'),
+  );
   readonly orderItemReloadToken = computed(() => this.orderId());
 
   /** Captured from the pickers purely to name the records in the confirm dialog. */
@@ -364,7 +375,7 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
    * - **tenant** changes ⇒ vendor, order, order item and commission are all
    *   from the previous tenant and are cleared. Not cosmetic: a vendor from
    *   another tenant is a domain 422 under `commission`.
-   * - **vendor** or **currency** changes ⇒ the commission is cleared, because
+   * - **vendor** or **currency** changes ⇒ every dependent reference is cleared, because
    *   a linked commission must match both.
    * - **order** changes ⇒ the order item is cleared, and its *control* is
    *   enabled or disabled — disabled on the control, not merely in the view,
@@ -391,6 +402,8 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
 
     controls.vendor_id.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
       this.vendorId.set(value);
+      this.clearControl(controls.order_id);
+      this.clearControl(controls.order_item_id);
       this.clearControl(controls.order_item_commission_id);
       this.syncScopeSignals();
       this.syncLinkControls();
@@ -400,6 +413,8 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
         this.currencyId.set(value);
+        this.clearControl(controls.order_id);
+        this.clearControl(controls.order_item_id);
         this.clearControl(controls.order_item_commission_id);
         this.syncScopeSignals();
         this.syncLinkControls();

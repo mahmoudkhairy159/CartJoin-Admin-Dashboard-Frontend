@@ -61,7 +61,6 @@ describe('CommissionReportsComponent', () => {
     it('renders the tenant prompt and never calls the endpoint', () => {
       expect(api.reports).not.toHaveBeenCalled();
       expect(fixture.componentInstance.status()).toBe('idle');
-      expect(fixture.componentInstance.hasTenant()).toBe(false);
       expect(host().textContent).toContain('commissions.reports.tenantPrompt.title');
     });
 
@@ -70,12 +69,6 @@ describe('CommissionReportsComponent', () => {
       expect(host().textContent).not.toContain('cross-tenant aggregation');
     });
 
-    /** Constraint 8: persistent, not a dismissible hint. */
-    it('shows the currency-segregation caveat even before any data loads', () => {
-      expect(
-        host().querySelector('[data-testid="commission-reports-currency-caveat"]'),
-      ).not.toBeNull();
-    });
   });
 
   describe('with a tenant in the URL', () => {
@@ -92,18 +85,16 @@ describe('CommissionReportsComponent', () => {
       expect(fixture.componentInstance.status()).toBe('ready');
     });
 
-    it('renders the four flat sections with KPI tiles and no pager', () => {
-      expect(host().querySelectorAll('app-stat-card').length).toBe(4);
+    it('renders the currency-specific KPI tiles and no pager', () => {
+      expect(host().querySelectorAll('app-stat-card').length).toBe(6);
       expect(host().textContent).toContain('10.00%');
       expect(host().textContent).toContain('5.08%');
       // A flat aggregate, not a paginated list (Constraint 6).
       expect(host().querySelector('mat-paginator')).toBeNull();
     });
 
-    it('keeps the currency caveat visible alongside the numbers', () => {
-      expect(
-        host().querySelector('[data-testid="commission-reports-currency-caveat"]'),
-      ).not.toBeNull();
+    it('labels every group with its currency', () => {
+      expect(host().textContent).toContain('USD');
     });
 
     /** `category_id` is genuinely nullable — the LEFT JOIN null bucket is real. */
@@ -126,14 +117,14 @@ describe('CommissionReportsComponent', () => {
     });
   });
 
-  describe('when the payload has no take_rate', () => {
+  describe('when the payload lacks currency rows', () => {
     beforeEach(async () => {
       await configure({ tenantId: '4' });
       api.reports.mockReturnValue(
         of({
           message:
             'Specify a tenant_id for per-tenant reports (cross-tenant aggregation not supported in v1).',
-        } satisfies CommissionReportsResponse),
+        }),
       );
       signInWith(['commission.report']);
       fixture = TestBed.createComponent(CommissionReportsComponent);
@@ -144,10 +135,10 @@ describe('CommissionReportsComponent', () => {
      * Constraint 2: readiness is gated on `data.take_rate`, **not** on `success`
      * — the degraded body is a 200 with `success: true`.
      */
-    it('re-renders the tenant prompt rather than an empty dashboard', () => {
-      expect(fixture.componentInstance.status()).toBe('idle');
+    it('shows a report error without displaying mixed amounts', () => {
+      expect(fixture.componentInstance.status()).toBe('error');
       expect(fixture.componentInstance.reports()).toBeNull();
-      expect(host().textContent).toContain('commissions.reports.tenantPrompt.title');
+      expect(host().textContent).toContain('commissions.reports.error.title');
       expect(host().textContent).not.toContain('Specify a tenant_id');
     });
   });
@@ -229,15 +220,24 @@ function dropdown(options: readonly { id: number; name: string }[]) {
 
 function reportsPayload(): CommissionReportsResponse {
   return {
-    by_vendor: [
-      { vendor_id: 42, commission_count: 118, gross_commission: '2950.00', gross_base: '29500.00' },
-    ],
-    by_category: [{ category_id: null, commission_count: 40, gross_commission: '900.00' }],
-    take_rate: { total_commission: '2950.00', total_gross: '29500.00', take_rate: '10.00' },
-    clawback_ratio: {
-      total_commission: '2950.00',
-      total_clawback: '150.00',
-      clawback_ratio: '5.08',
-    },
+    currency_rows: [{
+      currency_id: 1,
+      currency_code: 'USD',
+      net_commission: '2800.00',
+      manual_vendor_adjustments: '0.00',
+      unknown_automatic_adjustment_count: 0,
+      pending_refund_effect_count: 0,
+      complete: true,
+      by_vendor: [
+        { vendor_id: 42, commission_count: 118, gross_commission: '2950.00', gross_base: '29500.00' },
+      ],
+      by_category: [{ category_id: null, commission_count: 40, gross_commission: '900.00' }],
+      take_rate: { total_commission: '2950.00', total_gross: '29500.00', take_rate: '10.00' },
+      clawback_ratio: {
+        total_commission: '2950.00',
+        total_clawback: '150.00',
+        clawback_ratio: '5.08',
+      },
+    }],
   };
 }

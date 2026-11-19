@@ -1,10 +1,11 @@
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { OrderMoneyDetailsComponent } from './order-money-details.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { OrderDetailSummaryComponent } from './order-detail-summary.component';
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -13,6 +14,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { ToastService } from '@core/notifications/toast.service';
 import {
   Order,
   OrderAddress,
@@ -47,6 +49,7 @@ import {
 
 import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
 import { createDetailPage } from '@shared/utils/detail-page';
+import { downloadBlob } from '@shared/utils/download-blob';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions';
@@ -91,7 +94,6 @@ import {
     DetailSectionComponent,
     RelativeDateComponent,
     OrderMoneyDetailsComponent,
-    TechnicalDetailsComponent,
     OrderDetailSummaryComponent,
     NgTemplateOutlet,
     TranslatePipe,
@@ -119,10 +121,14 @@ export class OrderDetailComponent {
   private readonly i18n = inject(I18nService);
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly toast = inject(ToastService);
   readonly tenantLookup = inject(TenantLookup);
 
   readonly permissions = ORDER_PERMISSIONS;
   readonly packingPermissions = SHIPMENT_PERMISSIONS;
+  readonly confirmationBusy = signal(false);
 
   private readonly detail = createDetailPage<Order>({
     route: this.route,
@@ -139,6 +145,29 @@ export class OrderDetailComponent {
   readonly refreshing = this.detail.refreshing;
   readonly errorMessage = this.detail.errorMessage;
   readonly record = this.detail.record;
+
+  downloadConfirmation(): void {
+    const order = this.record();
+    const admin = this.session.admin();
+    if (!order || !admin || this.confirmationBusy() || !this.permissionService.has(admin.role, this.permissions.show)) return;
+
+    this.confirmationBusy.set(true);
+    this.api.confirmation(order.id).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.confirmationBusy.set(false)),
+    ).subscribe({
+      next: (blob) => {
+        if (this.record()?.id !== order.id || this.session.admin()?.id !== admin.id ||
+          !this.permissionService.has(this.session.admin()?.role, this.permissions.show)) return;
+        if (!blob.size || !blob.type.startsWith('text/html')) {
+          this.toast.error('orders.actions.confirmationFailed');
+          return;
+        }
+        downloadBlob(blob, `order-${order.id}-confirmation.html`, this.document);
+      },
+      error: () => this.toast.error('orders.actions.confirmationFailed'),
+    });
+  }
 
   reload(): void {
     this.detail.reload();

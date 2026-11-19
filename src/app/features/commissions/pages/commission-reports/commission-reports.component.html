@@ -28,20 +28,7 @@
     />
   </div>
 
-  <!--
-    Constraint 8: every report query sums across currencies with no group-by and
-    no predicate, so for a tenant trading in more than one currency these totals
-    are arithmetically meaningless. Persistent by design — not dismissible.
-  -->
-  <app-alert tone="warning" data-testid="commission-reports-currency-caveat">
-    {{ 'commissions.reports.currencyCaveat' | translate }}
-  </app-alert>
-
   @if (rangeIncomplete()) {
-    <!--
-      Constraint 2: a half-filled range is silently dropped server-side, which
-      would label all-time figures with the operator's partial period.
-    -->
     <app-alert tone="warning" data-testid="commission-reports-range-warning">
       {{ 'commissions.reports.rangeIncomplete' | translate }}
       <button type="button" class="commission-reports__clear-range" (click)="clearRange()">
@@ -51,10 +38,6 @@
   }
 
   @if (status() === 'idle') {
-    <!--
-      The tenant-required state. The endpoint is never called from here, so the
-      backend's hardcoded English sentence is never fetched and never shown.
-    -->
     <app-empty-state
       icon="ri-store-2-line"
       data-testid="commission-reports-tenant-prompt"
@@ -70,105 +53,126 @@
       [retryLabel]="'actions.retry' | translate"
       (retry)="retry()"
     />
-  } @else if (reports(); as report) {
+  } @else if (reports(); as reportsByCurrency) {
     <p class="commission-reports__scope" data-testid="commission-reports-scope">
       <bdi dir="auto">{{ tenantName() }}</bdi>
     </p>
 
-    <!-- KPI tiles. Every value is a bcmath string, printed verbatim. -->
-    <div class="row commission-reports__kpis">
-      <div class="col-lg-3 col-sm-6">
-        <app-stat-card
-          [label]="'commissions.reports.takeRate.rate' | translate"
-          [value]="report.take_rate.take_rate + '%'"
-          [hint]="'commissions.reports.takeRate.hint' | translate"
-          icon="ri-pie-chart-2-line"
-        />
+    @for (report of reportsByCurrency.currency_rows; track report.currency_id) {
+      <h2 class="h6 mb-15" data-testid="commission-report-currency">
+        <bdi dir="ltr">{{ report.currency_code ?? '#' + report.currency_id }}</bdi>
+      </h2>
+      @if (!report.complete) {
+        <app-alert tone="warning">
+          {{ 'commissions.reports.incompleteEvidence' | translate }}
+        </app-alert>
+      }
+      <div class="row commission-reports__kpis">
+        <div class="col-lg-3 col-sm-6">
+          <app-stat-card
+            [label]="'commissions.reports.takeRate.rate' | translate"
+            [value]="report.take_rate.take_rate === null ? '—' : report.take_rate.take_rate + '%'"
+            [hint]="'commissions.reports.takeRate.hint' | translate"
+            icon="ri-pie-chart-2-line"
+          />
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <app-stat-card
+            [label]="'commissions.reports.takeRate.totalCommission' | translate"
+            [value]="report.take_rate.total_commission"
+            [hint]="
+              'commissions.reports.takeRate.totalGross'
+                | translate: { value: report.take_rate.total_gross }
+            "
+            icon="ri-money-dollar-circle-line"
+          />
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <app-stat-card
+            [label]="'commissions.reports.clawback.ratio' | translate"
+            [value]="report.clawback_ratio.clawback_ratio === null ? '—' : report.clawback_ratio.clawback_ratio + '%'"
+            [hint]="'commissions.reports.clawback.hint' | translate"
+            tone="warning"
+            icon="ri-arrow-go-back-line"
+          />
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <app-stat-card
+            [label]="'commissions.reports.clawback.total' | translate"
+            [value]="report.clawback_ratio.total_clawback"
+            [hint]="'commissions.reports.clawback.totalHint' | translate"
+            tone="danger"
+            icon="ri-refund-2-line"
+          />
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <app-stat-card
+            [label]="'reports.fields.net_commission' | translate"
+            [value]="report.net_commission ?? '—'"
+            icon="ri-money-dollar-circle-line"
+          />
+        </div>
+        <div class="col-lg-3 col-sm-6">
+          <app-stat-card
+            [label]="'reports.fields.manual_vendor_adjustments' | translate"
+            [value]="report.manual_vendor_adjustments"
+            icon="ri-exchange-funds-line"
+          />
+        </div>
       </div>
-      <div class="col-lg-3 col-sm-6">
-        <app-stat-card
-          [label]="'commissions.reports.takeRate.totalCommission' | translate"
-          [value]="report.take_rate.total_commission"
-          [hint]="
-            'commissions.reports.takeRate.totalGross'
-              | translate: { value: report.take_rate.total_gross }
-          "
-          icon="ri-money-dollar-circle-line"
-        />
-      </div>
-      <div class="col-lg-3 col-sm-6">
-        <app-stat-card
-          [label]="'commissions.reports.clawback.ratio' | translate"
-          [value]="report.clawback_ratio.clawback_ratio + '%'"
-          [hint]="'commissions.reports.clawback.hint' | translate"
-          tone="warning"
-          icon="ri-arrow-go-back-line"
-        />
-      </div>
-      <div class="col-lg-3 col-sm-6">
-        <app-stat-card
-          [label]="'commissions.reports.clawback.total' | translate"
-          [value]="report.clawback_ratio.total_clawback"
-          [hint]="'commissions.reports.clawback.totalHint' | translate"
-          tone="danger"
-          icon="ri-refund-2-line"
-        />
-      </div>
-    </div>
 
-    <div class="commission-reports__tables">
-      <app-entity-card
-        [title]="'commissions.reports.byVendor.title' | translate"
-        [count]="byVendor().length"
-      >
-        @if (byVendor().length > 0) {
-          <!-- A plain array, not a paginated envelope: no pager, no page-size select. -->
-          <app-data-table
-            [rows]="byVendor()"
-            [columns]="vendorColumns()"
-            [tableLabel]="'commissions.reports.byVendor.title' | translate"
-          />
-        } @else {
-          <!-- Partially-empty is normal: a period with no captures. -->
-          <app-empty-state
-            icon="ri-shopping-bag-3-line"
-            [title]="'commissions.reports.byVendor.empty.title' | translate"
-            [description]="'commissions.reports.byVendor.empty.description' | translate"
-          />
-        }
-      </app-entity-card>
+      <div class="commission-reports__tables">
+        <app-entity-card
+          [title]="'commissions.reports.byVendor.title' | translate"
+          [count]="report.by_vendor.length"
+        >
+          @if (report.by_vendor.length > 0) {
+            <!-- A plain array, not a paginated envelope: no pager, no page-size select. -->
+            <app-data-table
+              [rows]="report.by_vendor"
+              [columns]="vendorColumns()"
+              [tableLabel]="'commissions.reports.byVendor.title' | translate"
+            />
+          } @else {
+            <!-- Partially-empty is normal: a period with no captures. -->
+            <app-empty-state
+              icon="ri-shopping-bag-3-line"
+              [title]="'commissions.reports.byVendor.empty.title' | translate"
+              [description]="'commissions.reports.byVendor.empty.description' | translate"
+            />
+          }
+        </app-entity-card>
 
-      <app-entity-card
-        [title]="'commissions.reports.byCategory.title' | translate"
-        [count]="byCategory().length"
-      >
-        @if (byCategory().length > 0) {
-          <!--
-            `category_id` is nullable — the query LEFT JOINs products, so the null
-            bucket is a real row and must not collapse with others.
-          -->
-          <app-data-table
-            [rows]="byCategory()"
-            [columns]="categoryColumns()"
-            [tableLabel]="'commissions.reports.byCategory.title' | translate"
-          >
-            <ng-template appDataTableCell="category_id" let-row>
-              <bdi
-                [attr.dir]="row.category_id !== null ? 'ltr' : 'auto'"
-                [class.commission-reports__uncategorised]="row.category_id === null"
-              >
-                {{ categoryLabel(row) }}
-              </bdi>
-            </ng-template>
-          </app-data-table>
-        } @else {
-          <app-empty-state
-            icon="ri-price-tag-3-line"
-            [title]="'commissions.reports.byCategory.empty.title' | translate"
-            [description]="'commissions.reports.byCategory.empty.description' | translate"
-          />
-        }
-      </app-entity-card>
-    </div>
+        <app-entity-card
+          [title]="'commissions.reports.byCategory.title' | translate"
+          [count]="report.by_category.length"
+        >
+          @if (report.by_category.length > 0) {
+            <app-data-table
+              [rows]="report.by_category"
+              [columns]="categoryColumns()"
+              [tableLabel]="'commissions.reports.byCategory.title' | translate"
+            >
+              <ng-template appDataTableCell="category_id" let-row>
+                <bdi
+                  [attr.dir]="row.category_id !== null ? 'ltr' : 'auto'"
+                  [class.commission-reports__uncategorised]="row.category_id === null"
+                >
+                  {{ categoryLabel(row) }}
+                </bdi>
+              </ng-template>
+            </app-data-table>
+          } @else {
+            <app-empty-state
+              icon="ri-price-tag-3-line"
+              [title]="'commissions.reports.byCategory.empty.title' | translate"
+              [description]="'commissions.reports.byCategory.empty.description' | translate"
+            />
+          }
+        </app-entity-card>
+      </div>
+    } @empty {
+      <p class="muted-color">{{ 'commissions.reports.noCurrencyActivity' | translate }}</p>
+    }
   }
 </app-entity-card>

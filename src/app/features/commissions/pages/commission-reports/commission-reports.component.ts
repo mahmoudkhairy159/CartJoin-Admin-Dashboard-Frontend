@@ -1,5 +1,5 @@
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -36,30 +36,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 
 type ReportsStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-/**
- * `GET /commissions/reports` — a **flat aggregate object**, not a list
- * (commissions.md Constraint 6). There is no pagination block, no `per_page` and
- * no sort, so this screen uses neither `ListPageController` nor `app-data-table`
- * with a pager: `by_vendor` and `by_category` are plain arrays rendered whole.
- *
- * Three contract quirks drive the whole design:
- *
- * - **`tenant_id` is effectively required (Constraint 2).** Without it the
- *   endpoint answers **200** with a different body carrying a hardcoded English
- *   sentence that will never be Arabic. So the request is never issued until a
- *   tenant is chosen (`status === 'idle'`), and readiness is gated on
- *   `data.take_rate` being present — **not** on `success`.
- * - **The date range is atomic.** All four report queries apply `from`/`to` only
- *   when both are non-null, so a half-filled range silently yields all-time
- *   figures under a partial-range label. The control refuses to submit one half.
- * - **The totals are not currency-segregated (Constraint 8).** Every query sums
- *   across currencies, so for a multi-currency tenant they are arithmetically
- *   meaningless. The caveat is persistent, not a dismissible hint.
- *
- * Params are snake_case at the wire edge only; the URL keeps the dashboard-wide
- * camelCase `tenantId`/`from`/`to` so a shared link behaves like every other
- * screen.
- */
+/** Each row is an independent currency and holds its own breakdowns. */
 @Component({
   selector: 'app-commission-reports',
   standalone: true,
@@ -103,21 +80,7 @@ export class CommissionReportsComponent {
 
   readonly tenantId = signal<number | null>(null);
 
-  /** The screen's own guard: no tenant, no request, no dashboard. */
-  readonly hasTenant = computed(() => this.tenantId() !== null);
-
-  /**
-   * A half-filled range is refused rather than silently ignored by the backend.
-   * `true` while exactly one of the two dates is set.
-   */
   readonly rangeIncomplete = signal(false);
-
-  readonly byVendor = computed<readonly CommissionReportVendorRow[]>(
-    () => this.reports()?.by_vendor ?? [],
-  );
-  readonly byCategory = computed<readonly CommissionReportCategoryRow[]>(
-    () => this.reports()?.by_category ?? [],
-  );
 
   readonly vendorColumns = translatedComputed<
     readonly DataTableColumn<CommissionReportVendorRow>[]
@@ -177,11 +140,7 @@ export class CommissionReportsComponent {
     this.tenantControl.setValue(tenantId, { emitEvent: false });
     this.fromControl.setValue(from, { emitEvent: false });
     this.toControl.setValue(to, { emitEvent: false });
-    // The controls are seeded with `emitEvent: false`, so `onRangeChange` never
-    // runs for a range that arrived in the URL. Without this the atomicity rule
-    // would hold for typed input but not for a shared link, and a half-filled
-    // `?from=` would fetch all-time figures under a partial-range label.
-    this.rangeIncomplete.set((from === null) !== (to === null));
+    this.rangeIncomplete.set(this.invalidRange(from, to));
 
     this.tenantControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.tenantId.set(value ?? null);
@@ -216,18 +175,21 @@ export class CommissionReportsComponent {
     return id === null ? '' : (this.tenantLookup.nameFor(id) ?? `#${id}`);
   }
 
-  /** `category_id` is genuinely nullable — an uncategorised bucket, not a gap. */
+  /** Older commissions can have no frozen category. */
   categoryLabel(row: CommissionReportCategoryRow): string {
     return row.category_id === null
       ? this.i18n.instant('commissions.reports.uncategorised')
       : `#${row.category_id}`;
   }
 
+  private invalidRange(from: string | null, to: string | null): boolean {
+    return (from === null) !== (to === null) || (from !== null && to !== null && from > to);
+  }
+
   private onRangeChange(): void {
     const from = this.fromControl.value?.trim() || null;
     const to = this.toControl.value?.trim() || null;
-    // Exactly one half set: refuse rather than send a range the backend drops.
-    this.rangeIncomplete.set((from === null) !== (to === null));
+    this.rangeIncomplete.set(this.invalidRange(from, to));
     this.syncUrl();
     this.request();
   }
@@ -268,20 +230,14 @@ export class CommissionReportsComponent {
 
     return this.api.reports({ tenant_id: tenantId, from, to }).pipe(
       tap((response) => {
-        // Gate on the payload, not on `success`: the tenant-missing response is
-        // a 200 with `success: true` and none of the four sections.
-        if (!response?.take_rate || !response.clawback_ratio) {
+        if (!Array.isArray(response?.currency_rows)) {
           this.reports.set(null);
-          this.status.set('idle');
+          this.errorMessage.set('errors.generic');
+          this.status.set('error');
           return;
         }
 
-        this.reports.set({
-          by_vendor: response.by_vendor ?? [],
-          by_category: response.by_category ?? [],
-          take_rate: response.take_rate,
-          clawback_ratio: response.clawback_ratio,
-        });
+        this.reports.set(response);
         this.status.set('ready');
       }),
       catchError((error: ApiError) => {

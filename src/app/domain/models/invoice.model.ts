@@ -1,3 +1,4 @@
+import { InvoiceNumberingReset } from '@domain/enums/invoice-numbering-reset';
 import { InvoiceSeries } from '@domain/enums/invoice-series';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
 import { OrderStatus } from '@domain/enums/order-status';
@@ -118,6 +119,7 @@ export interface Invoice {
   tax_rate: string;
 
   status: InvoiceStatus | null;
+  document_status?: InvoiceStatus | null;
   /** PHP `label()` output — a translation *key*, never rendered (CLAUDE.md). */
   status_label?: string | null;
 
@@ -148,9 +150,7 @@ export interface Invoice {
  * `data` is this list directly. One row per
  * `(tenant_id, series, period)` sequence.
  *
- * `gap` is `expected_count !== last_number`: the counter disagrees with the
- * number of documents actually persisted for that period, which is the
- * gapless-numbering audit finding.
+ * `gap` flags an audit exception, even when the counter and issued count agree.
  */
 export interface InvoiceSequenceIntegrityRow {
   tenant_id: number;
@@ -160,4 +160,9 @@ export interface InvoiceSequenceIntegrityRow {
   last_number: number;
   expected_count: number;
   gap: boolean;
+  audited_at?: string | null;
+  numbering_reset?: InvoiceNumberingReset | null;
+  policy_version?: number | null;
+  exception_count?: number;
+  counter_exists?: boolean;
 }

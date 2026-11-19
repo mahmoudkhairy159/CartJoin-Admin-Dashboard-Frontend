@@ -127,6 +127,7 @@ export class ReportViewComponent {
   readonly sections = signal<ReportSections | null>(null);
   readonly periodStart = signal<string | null>(null);
   readonly periodEnd = signal<string | null>(null);
+  readonly generatedAt = signal<string | null>(null);
   readonly exportState = signal<ReportExportState | null>(null);
   readonly downloading = signal(false);
 
@@ -302,7 +303,7 @@ export class ReportViewComponent {
 
   private handleExportState(state: ReportExportState, type: ReportType): void {
     this.exportState.set(state);
-    if (state.phase === 'ready' && type === 'coupons') {
+    if (state.phase === 'ready' && (type === 'coupons' || type === 'profit')) {
       this.request();
     }
   }
@@ -434,6 +435,7 @@ export class ReportViewComponent {
 
         this.periodStart.set(response.period_start ?? null);
         this.periodEnd.set(response.period_end ?? null);
+        this.generatedAt.set(response.generated_at ?? null);
         this.sections.set(toReportSections(response.data));
         this.status.set('ready');
       }),

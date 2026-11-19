@@ -1,0 +1,97 @@
+<app-entity-card [title]="'operations.finance.detail' | translate">
+  <div class="operations-actions">
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="reload()">
+      {{ 'operations.refreshCase' | translate }}
+    </button>
+    <button mat-button type="button" (click)="closed.emit()">
+      {{ 'operations.finance.close' | translate }}
+    </button>
+  </div>
+  @if (loading()) {
+    <app-loading-block [label]="'operations.loading' | translate" />
+  } @else if (loadError()) {
+    <app-error-state
+      [title]="'operations.error' | translate"
+      [message]="'operations.finance.detailError' | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="reload()"
+    />
+  } @else if (record(); as item) {
+    <dl>
+      <dt>{{ 'operations.store' | translate }}</dt>
+      <dd><app-entity-link type="tenant" [id]="item.tenant_id" [name]="null" /></dd>
+      <dt>{{ 'operations.finance.category' | translate }}</dt>
+      <dd>{{ 'operations.finance.kind.' + item.kind | translate }}</dd>
+      <dt>{{ 'operations.finance.status' | translate }}</dt>
+      <dd>{{ 'operations.finance.state.' + item.state | translate }}</dd>
+      <dt>{{ 'operations.finance.reason' | translate }}</dt>
+      @let reasonKey = 'operations.finance.reasons.' + item.reason;
+      @let reason = reasonKey | translate;
+      <dd [title]="item.reason">
+        {{ reason === reasonKey ? ('operations.finance.reasonUnknown' | translate) : reason }}
+      </dd>
+      @if (item.provider) {
+        <dt>{{ 'operations.finance.provider' | translate }}</dt>
+        <dd>
+          <bdi>{{ item.provider }}</bdi>
+        </dd>
+      }
+      @if (item.amount !== null) {
+        <dt>{{ 'operations.finance.amount' | translate }}</dt>
+        <dd>
+          <bdi
+            >{{ item.amount }}
+            {{ item.currency_code ?? (item.currency_id ? '#' + item.currency_id : '—') }}</bdi
+          >
+        </dd>
+      }
+      <dt>{{ 'operations.owner' | translate }}</dt>
+      <dd><app-entity-link type="tenant-admin" [id]="item.owner_id" [name]="null" /></dd>
+      <dt>{{ 'operations.finance.openedAt' | translate }}</dt>
+      <dd>{{ item.opened_at | localDateTime }}</dd>
+      @if (item.due_at) {
+        <dt>{{ 'operations.due' | translate }}</dt>
+        <dd>{{ item.due_at | localDateTime }}</dd>
+      }
+    </dl>
+    <div class="operations-actions" [attr.aria-label]="'operations.sourceRecord' | translate">
+      @if (item.invoice_id) {
+        <app-entity-link type="invoice" [id]="item.invoice_id">
+          {{ 'operations.finance.invoiceLink' | translate }} <bdi>#{{ item.invoice_id }}</bdi>
+        </app-entity-link>
+      }
+      @if (item.order_id) {
+        <app-entity-link type="order" [id]="item.order_id">
+          {{ 'operations.finance.orderLink' | translate }} <bdi>#{{ item.order_id }}</bdi>
+        </app-entity-link>
+      }
+      @if (item.payment_id) {
+        <app-entity-link type="payment" [id]="item.payment_id">
+          {{ 'operations.finance.paymentLink' | translate }} <bdi>#{{ item.payment_id }}</bdi>
+        </app-entity-link>
+      }
+      @if (item.refund_id) {
+        <app-entity-link type="refund" [id]="item.refund_id">
+          {{ 'operations.finance.refundLink' | translate }} <bdi>#{{ item.refund_id }}</bdi>
+        </app-entity-link>
+      }
+    </div>
+    <h3>{{ 'operations.finance.history' | translate }}</h3>
+    <ol>
+      @for (event of item.events ?? []; track event.id) {
+        <li>
+          <time [attr.datetime]="event.created_at">{{ event.created_at | localDateTime }}</time>
+          · <bdi>{{ event.type }}</bdi>
+          @if (event.reason) {
+            · <bdi>{{ event.reason }}</bdi>
+          }
+          @if (event.actor_id) {
+            · <app-entity-link type="tenant-admin" [id]="event.actor_id" [name]="null" />
+          }
+        </li>
+      } @empty {
+        <li>{{ 'operations.finance.emptyHistory' | translate }}</li>
+      }
+    </ol>
+  }
+</app-entity-card>

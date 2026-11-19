@@ -631,3 +631,5 @@ outcome-unknown lookup after an ambiguous failure stays as a courtesy (it tells 
 which of the two outcomes happened), but a retry with the same key is now safe. Follow-up:
 a unique generated column on `(tenant_id, metadata->idempotency_key)` if write volume ever
 makes the lookup-then-insert window matter.
+
+The order picker uses the selected tenant, vendor and currency. Changing a member of that scope clears any incompatible order, order item, or commission reference. The adjustment ledger displays the signed vendor balance effect: a fee reversal credits the vendor and a negative manual correction debits the vendor.

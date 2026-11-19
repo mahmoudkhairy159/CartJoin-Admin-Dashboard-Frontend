@@ -16,6 +16,7 @@ export interface OrderDropdownQuery {
   per_page?: number;
   tenantId?: number;
   vendorId?: number;
+  currencyId?: number;
 }
 
 /**
@@ -57,6 +58,10 @@ export class OrdersApiService extends CrudApiService<Order, number, Order> {
     return this.list(orderListParams(query));
   }
 
+  confirmation(id: number): Observable<Blob> {
+    return this.api.getBlob(`${this.resourcePath}/${id}/confirmation`);
+  }
+
   /**
    * `GET /orders/list-dropdown` — `{id, name}` options labelled
    * `{order_number} — {grand_total} {currency_code}`.
@@ -78,6 +83,7 @@ export class OrdersApiService extends CrudApiService<Order, number, Order> {
         per_page: query.per_page ?? DROPDOWN_PAGE_SIZE,
         tenantId: query.tenantId,
         vendorId: query.vendorId,
+        currencyId: query.currencyId,
       }),
     });
   }

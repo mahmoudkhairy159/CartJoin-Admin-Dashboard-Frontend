@@ -76,9 +76,9 @@
             <bdi
               dir="ltr"
               class="adjustment-list__amount"
-              [class.is-debit]="amountVariant(row.amount) === 'danger'"
-              [class.is-credit]="amountVariant(row.amount) === 'success'"
-              >{{ row.amount }}</bdi
+              [class.is-debit]="amountVariant(vendorBalanceEffect(row)) === 'danger'"
+              [class.is-credit]="amountVariant(vendorBalanceEffect(row)) === 'success'"
+              >{{ vendorBalanceEffect(row) }}</bdi
             >
           </ng-template>
 

@@ -3,6 +3,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { Paginated } from '@core/models/paginated.model';
 import type { ServiceCaseStatus } from '@domain/enums/service-case-status';
+import { CodExceptionPage } from './cod-exception.model';
 import {
   CaseCommand,
   CaseEvent,
@@ -12,6 +13,7 @@ import {
   QueueKey,
   ServiceCase,
 } from './operations.models';
+import { ReconciliationCase, ReconciliationSelection } from './reconciliation.models';
 
 @Injectable({ providedIn: 'root' })
 export class OperationsApiService extends CrudApiService<ServiceCase> {
@@ -66,6 +68,18 @@ export class OperationsApiService extends CrudApiService<ServiceCase> {
   queue(key: QueueKey, page = 1, tenantId?: number | null) {
     return this.api.get<Paginated<QueueItem>>(`${this.base}/queues/${key}`, {
       params: { page, ...(tenantId ? { tenantId } : {}) },
+    });
+  }
+
+  reconciliationDetail({ queue, id, tenantId }: ReconciliationSelection) {
+    return this.api.get<ReconciliationCase>(`${queue}/${encodeURIComponent(id)}`, {
+      params: { tenant_id: tenantId },
+    });
+  }
+
+  codStatementExceptions(tenantId: number, page: number) {
+    return this.api.get<CodExceptionPage>('shipping-providers/bosta/statement-exceptions', {
+      params: { tenant_id: tenantId, page, per_page: 15 },
     });
   }
 }

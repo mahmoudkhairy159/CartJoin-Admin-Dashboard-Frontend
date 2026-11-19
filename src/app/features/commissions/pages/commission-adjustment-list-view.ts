@@ -66,7 +66,7 @@ export function commissionAdjustmentColumns(
     },
     {
       key: 'amount',
-      header: i18n.instant('commissions.columns.amount'),
+      header: i18n.instant('commissions.adjustments.balanceEffect'),
       align: 'end',
       // Signed DECIMAL string. Sign carries the semantics; never parsed.
       cell: (row) => row.amount,
