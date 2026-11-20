@@ -52,6 +52,7 @@ import {
   flashSaleStatusVariant,
   flashSaleStatusLabels,
 } from '../flash-sale-list-view';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
 /**
  * Flash-sale moderation list — index + show + edit only. There is no create
@@ -62,6 +63,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UserInfoComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

@@ -7,6 +7,7 @@ import { Router, provideRouter } from '@angular/router';
 
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { signInWith } from '../../../../testing/session.stub';
 import { DataTableCellDirective } from './data-table-cell.directive';
 import {
@@ -326,7 +327,7 @@ describe('DataTableComponent', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ReferencedCellHostComponent, ReferencedNameHostComponent],
+        imports: [ReferencedCellHostComponent, ReferencedNameHostComponent, MediaCellHostComponent],
         providers: [provideNoopAnimations(), provideRouter([])],
       }).compileComponents();
       signInWith(['orders.show', 'tenants.show']);
@@ -347,6 +348,26 @@ describe('DataTableComponent', () => {
         expect(anchor!.querySelector('.referenced-name')?.textContent).toContain('Platform Admin');
         // …and must not add one of its own.
         expect(anchor!.querySelector('a'), scope).toBeNull();
+      }
+    });
+
+    it('keeps referenced media cells in document direction, media first, in both layouts', async () => {
+      const hostFixture = TestBed.createComponent(MediaCellHostComponent);
+      hostFixture.detectChanges();
+      await hostFixture.whenStable();
+      hostFixture.detectChanges();
+      const host = hostFixture.nativeElement as HTMLElement;
+
+      for (const scope of ['td.mat-column-name', '.tagus-table-card']) {
+        const label = host.querySelector(`${scope} .app-entity-link__label`);
+        expect(label, scope).not.toBeNull();
+        // A Latin name must not turn the whole avatar row LTR inside RTL pages.
+        expect(label!.hasAttribute('dir'), scope).toBe(false);
+        const row = label!.querySelector('.app-media-cell')!;
+        expect(row.firstElementChild?.classList.contains('app-media-cell__media'), scope).toBe(
+          true,
+        );
+        expect(row.querySelector('.app-media-cell__name')?.getAttribute('dir'), scope).toBe('auto');
       }
     });
 
@@ -570,4 +591,23 @@ class RowLinkHostComponent {
 
 function textContent(): string {
   return document.body.textContent ?? '';
+}
+
+/** A referenced identity column rendering the shared avatar + name media cell. */
+@Component({
+  standalone: true,
+  imports: [DataTableComponent, DataTableCellDirective, UserInfoComponent],
+  template: `
+    <app-data-table [columns]="hostColumns" [data]="hostPage">
+      <ng-template appDataTableCell="name" let-row>
+        <app-user-info [name]="row.name" [subtitle]="row.email" />
+      </ng-template>
+    </app-data-table>
+  `,
+})
+class MediaCellHostComponent {
+  readonly hostPage = page;
+  readonly hostColumns: readonly DataTableColumn<Row>[] = [
+    { reference: (row) => ({ type: 'tenant' as const, id: row.id }), key: 'name', header: 'Name' },
+  ];
 }

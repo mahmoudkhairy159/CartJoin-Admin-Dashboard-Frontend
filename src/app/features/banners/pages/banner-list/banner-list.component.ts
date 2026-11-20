@@ -58,12 +58,14 @@ import {
   bannerSortDefinition,
   bannerStatusLabels,
 } from '../banner-list-view';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
 @Component({
   selector: 'app-banner-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UserInfoComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,
