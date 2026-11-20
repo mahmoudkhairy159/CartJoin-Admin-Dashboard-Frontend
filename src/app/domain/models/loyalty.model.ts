@@ -75,6 +75,9 @@ export interface LoyaltyReconciliationJob {
   /** Display-only: resolved by the queue endpoint's bounded tenant lookup. */
   tenant_name?: string | null;
   job_id: string;
+  status?: number;
+  mismatches?: number | null;
+  completed_at?: string | null;
 }
 
 /**

@@ -99,6 +99,14 @@ export class LoyaltyApiService {
    * of the scope a run would cover (`mismatches` is always 0). It no longer
    * writes. Kept for the preview; the runner screen posts.
    */
+  reconciliationRun(jobId: string): Observable<import('@domain/models/loyalty.model').LoyaltyReconciliationJob | undefined> {
+    return this.api.get<import('@domain/models/loyalty.model').LoyaltyReconciliationJob>(`loyalty/reconciliation/${jobId}`);
+  }
+
+  updateRiskAlert(publicId: string, status: LoyaltyRiskAlertStatus, reason: string): Observable<unknown> {
+    return this.api.patch(`loyalty/risk-alerts/${publicId}`, { status, reason });
+  }
+
   reconciliation(tenantId?: number): Observable<LoyaltyPlatformReconciliation | undefined> {
     return this.api.get<LoyaltyPlatformReconciliation>('loyalty/reconciliation', {
       // `(int) $tenantId` server-side: a non-numeric value becomes 0, matches
