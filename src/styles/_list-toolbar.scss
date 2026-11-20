@@ -62,30 +62,8 @@
   gap: 8px;
 }
 
-// Scope / meta markers ("All tenants", an enum label beside a code). Tagus's
-// ui-kit `.text-bg-light` is a Bootstrap white pill with black `!important`
-// text — unreadable against the dark card. Restated here as the muted outline
-// chip the status-chip uses, so every `badge text-bg-light` in a list toolbar
-// or table cell reads as descriptive metadata, in both themes.
-.badge.text-bg-light {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusBadge);
-  background-color: var(--appMutedSoftColor) !important;
-  color: var(--appTextColor) !important;
-  font-size: var(--cj-text-xs);
-  font-weight: 500;
-  line-height: 1.35;
-  white-space: nowrap;
-
-  i {
-    font-size: var(--cj-text-md);
-    line-height: 1;
-  }
-}
+// Scope / meta markers ("All tenants", a code beside an enum) use the
+// neutral tone of the shared `.badge` chip recipe in styles/_ui-kit.scss.
 
 // Every list body dims while a refetch is in flight so the stale page stays
 // readable but not interactive. One rule replaces the per-feature

@@ -18,8 +18,9 @@
 /* Tagus profile statistics and invoice definition rows. Projected content is
  * styled here because Angular's emulated boundary belongs to its consumer. */
 .app-detail-header__title {
-  font-family: var(--appFontDisplay) !important;
-  font-weight: 500 !important;
+  /* Dashboards set every title in Plex Sans (DESIGN.md §1); Fraunces is the brand mark only. */
+  font-family: var(--cj-font-sans) !important;
+  font-weight: var(--cj-weight-semibold) !important;
   font-size: var(--cj-text-2xl);
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -334,7 +335,7 @@
   height: 40px;
   border-radius: var(--appRadiusCard);
   background-color: var(--appAccentFillColor);
-  color: var(--whiteColor);
+  color: var(--cj-on-accent);
   font-size: var(--cj-text-xs);
   font-weight: 500;
   letter-spacing: 0;

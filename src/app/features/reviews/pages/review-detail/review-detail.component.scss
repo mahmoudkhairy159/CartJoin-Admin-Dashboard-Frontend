@@ -5,14 +5,14 @@
 
 .review-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
 }
 
 .review-detail__status,
 .review-detail__verified {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -45,7 +45,7 @@
 /* The review text is the record, so it gets the most reading room on the page,
    alone in its card before the metadata cards. */
 .review-detail__quote {
-  padding: 16px 18px;
+  padding: 16px 20px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusControl);
   background-color: var(--appMutedSurfaceColor);
@@ -70,7 +70,7 @@
 .review-detail__rating {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .review-detail__stars {
@@ -99,7 +99,7 @@
 .review-detail__image {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 /* Gallery thumbnail: square cover crop inside the shared control radius, with
@@ -144,7 +144,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   aspect-ratio: 1;
   border: 1px dashed var(--appSubtleBorderColor);
@@ -174,7 +174,7 @@
 }
 
 .review-detail__response {
-  padding: 14px 16px;
+  padding: 16px 16px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--cj-radius-sm);
   background-color: var(--appMutedSurfaceColor);
@@ -184,9 +184,9 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-block-end: 6px;
+  margin-block-end: 8px;
   font-weight: 500;
   color: var(--appHeadingColor);
 

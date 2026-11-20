@@ -1,3 +1,5 @@
+@use '../../../styles/cartjoin-tokens' as cj;
+
 :host {
   display: block;
   max-inline-size: 1200px;
@@ -23,10 +25,11 @@
   font-size: var(--cj-text-md);
 }
 .packing-notice {
-  padding: 1rem;
-  border-inline-start: 3px solid currentColor;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: var(--cj-radius-sm);
   background: color-mix(in srgb, currentColor 5%, transparent);
-  margin-block: 1rem;
+  margin-block: 16px;
 }
 .packing-notice--error,
 .packing-over {
@@ -95,7 +98,7 @@
 .packing-history summary {
   cursor: pointer;
 }
-@media (max-width: 760px) {
+@include cj.cj-down(md) {
   .packing-allocation {
     grid-template-columns: 1fr;
     gap: 0;

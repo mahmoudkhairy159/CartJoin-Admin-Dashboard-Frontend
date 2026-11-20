@@ -438,7 +438,7 @@
                                     ? cell.active
                                     : cell.repeat_active
                               }}</span
-                              ><span class="cell-rate">{{
+                              ><span class="cell-rate"><bdi dir="auto">{{
                                 (retentionMode() === 'activity'
                                   ? cell.activity_share_pct
                                   : cell.repeat_retention_pct) === null
@@ -446,7 +446,7 @@
                                   : (retentionMode() === 'activity'
                                       ? cell.activity_share_pct
                                       : cell.repeat_retention_pct) + '%'
-                              }}</span
+                              }}</bdi></span
                               ><span class="cell-status">{{
                                 'merchantLifecycle.observation.' + cell.observation | translate
                               }}</span>

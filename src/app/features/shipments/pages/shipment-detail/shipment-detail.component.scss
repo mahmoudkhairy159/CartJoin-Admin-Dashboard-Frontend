@@ -44,7 +44,7 @@
 }
 
 .shipment-parties__card {
-  padding: 16px 18px;
+  padding: 16px 20px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--cj-radius-md);
 }
@@ -52,8 +52,8 @@
 .shipment-parties__role {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 10px;
+  gap: 8px;
+  margin: 0 0 12px;
   color: var(--paragraphColor);
   font-size: var(--cj-text-sm);
   text-transform: none;

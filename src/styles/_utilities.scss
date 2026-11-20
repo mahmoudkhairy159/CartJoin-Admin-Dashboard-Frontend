@@ -288,36 +288,7 @@ small {
   }
 }
 
-// RTL CSS
-.rtl-enabled {
-  .ms-auto {
-    margin-inline-start: auto !important;
-  }
-
-  .me-auto {
-    margin-inline-end: auto !important;
-  }
-
-  .border-top-radius {
-    border-radius: var(--cj-radius-md) var(--cj-radius-md) 0 0 !important;
-  }
-
-  .border-bottom-radius {
-    border-radius: 0 0 var(--cj-radius-md) var(--cj-radius-md) !important;
-  }
-
-  .ps-0 {
-    padding-inline-start: 0 !important;
-  }
-
-  .ms-15 {
-    margin-inline-start: 16px !important;
-  }
-
-  .me-15 {
-    margin-inline-end: 16px !important;
-  }
-} /* Min width 576px */
+/* Min width 576px */
 
 @media (min-width: 576px) {
   .col-sm-12 {
@@ -376,7 +347,7 @@ small {
   }
 
   .h-100vh {
-    height: 100vh !important;
+    height: 100dvh !important;
   }
 } /* Min width 992px */
 

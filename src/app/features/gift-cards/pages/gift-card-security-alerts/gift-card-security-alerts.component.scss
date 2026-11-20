@@ -18,7 +18,7 @@
 .gift-cards__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
 }
 
@@ -39,8 +39,8 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding-block: 10px;
-  padding-inline: 14px;
+  padding-block: 12px;
+  padding-inline: 16px;
   border-radius: var(--cj-radius-sm);
 }
 
@@ -60,7 +60,7 @@
   font-size: var(--cj-text-sm);
 
   li + li {
-    margin-block-start: 6px;
+    margin-block-start: 8px;
   }
 }
 

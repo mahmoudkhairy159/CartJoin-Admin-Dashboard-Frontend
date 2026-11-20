@@ -6,7 +6,7 @@
 .review-list__scope {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
@@ -41,7 +41,7 @@
 .review-list__rating {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .review-list__stars {
@@ -66,7 +66,7 @@
 .review-list__status {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 

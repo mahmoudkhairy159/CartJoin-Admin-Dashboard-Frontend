@@ -1,3 +1,5 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
+
 .banner-form__form {
   display: grid;
   gap: 20px;
@@ -13,7 +15,7 @@
 }
 
 .banner-form__hint {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--paragraphColor);
   font-size: var(--cj-text-sm);
 }
@@ -41,11 +43,11 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px 20px;
 
-  @media (max-width: 1100px) {
+  @include cj.cj-down(lg) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 640px) {
+  @include cj.cj-down(md) {
     grid-template-columns: 1fr;
   }
 }
@@ -53,7 +55,7 @@
 .banner-form__grid--thirds {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 
-  @media (max-width: 640px) {
+  @include cj.cj-down(md) {
     grid-template-columns: 1fr;
   }
 }
@@ -77,7 +79,7 @@
 .banner-form__cell--wide {
   grid-column: span 2;
 
-  @media (max-width: 640px) {
+  @include cj.cj-down(md) {
     grid-column: auto;
   }
 }
@@ -92,7 +94,7 @@
 }
 
 .banner-form__actions {
-  gap: 10px;
+  gap: 12px;
 
   button {
     border-radius: var(--cj-radius-md);

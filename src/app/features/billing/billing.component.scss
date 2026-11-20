@@ -1,3 +1,5 @@
+@use '../../../styles/cartjoin-tokens' as cj;
+
 :host {
   display: block;
 }
@@ -8,11 +10,11 @@
 }
 .billing-card {
   margin-block-end: 24px;
-  padding: 26px;
+  padding: 28px;
 }
 .billing-card h2 {
   font-size: var(--cj-text-xl);
-  margin: 0 0 18px;
+  margin: 0 0 20px;
 }
 .billing-card p {
   line-height: 1.8;
@@ -30,19 +32,23 @@
 }
 .billing-status {
   display: inline-flex;
-  padding: 6px 12px;
+  padding: 8px 12px;
   border: 1px solid currentColor;
   border-radius: var(--cj-radius-sm);
   font-size: var(--cj-text-xs);
 }
 .billing-warning {
   padding: 16px;
-  border-inline-start: 3px solid var(--appWarningColor);
+  border: 1px solid color-mix(in srgb, var(--cj-warning) 35%, var(--cj-border));
+  border-radius: var(--cj-radius-sm);
+  background: var(--cj-warning-soft);
   margin-block: 20px;
 }
 .billing-error {
   padding: 16px;
-  border-inline-start: 3px solid var(--appNegativeColor);
+  border: 1px solid color-mix(in srgb, var(--cj-danger) 35%, var(--cj-border));
+  border-radius: var(--cj-radius-sm);
+  background: var(--cj-danger-soft);
   margin-block: 20px;
 }
 .billing-details {
@@ -84,7 +90,7 @@
 .billing-usage th,
 .billing-usage td {
   text-align: start;
-  padding: 13px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--cj-border);
 }
 .billing-usage th {
@@ -102,7 +108,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--cj-border);
 }
 .billing-steps .complete {
@@ -136,7 +142,7 @@
 }
 .billing-page-nav {
   display: flex;
-  gap: 15px;
+  gap: 16px;
   align-items: center;
   justify-content: flex-end;
   margin-top: 20px;
@@ -147,13 +153,13 @@
 }
 .billing-tenant-select {
   max-width: 480px;
-  margin-block-end: 25px;
+  margin-block-end: 24px;
 }
 .billing-quote {
   padding: 20px;
   border: 1px solid var(--cj-border);
   border-radius: var(--cj-radius-sm);
-  margin-top: 22px;
+  margin-top: 24px;
 }
 .billing-quote h3 {
   font-size: var(--cj-text-lg);
@@ -164,14 +170,14 @@
 .billing-quote p {
   font-size: var(--cj-text-sm);
 }
-@media (max-width: 1000px) {
+@include cj.cj-down(lg) {
   .billing-grid {
     grid-template-columns: 1fr;
   }
 }
-@media (max-width: 600px) {
+@include cj.cj-down(md) {
   .billing-card {
-    padding: 18px;
+    padding: 20px;
   }
   .billing-details {
     grid-template-columns: 1fr 1fr;

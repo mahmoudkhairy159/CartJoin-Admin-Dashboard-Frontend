@@ -1,7 +1,7 @@
 .commission-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
   min-width: 0;
 }
@@ -9,14 +9,14 @@
 .commission-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
 .commission-list__reports-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
   color: var(--cj-ink);
   font-weight: 500;
@@ -44,7 +44,7 @@
 }
 
 .commission-list__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 

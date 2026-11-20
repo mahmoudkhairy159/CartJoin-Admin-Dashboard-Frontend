@@ -73,7 +73,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
 
     .main-content {
       overflow: hidden;
-      min-height: 100vh;
+      min-height: 100dvh;
       transition:
         color var(--app-motion-duration) var(--app-motion-ease),
         background-color var(--app-motion-duration) var(--app-motion-ease),

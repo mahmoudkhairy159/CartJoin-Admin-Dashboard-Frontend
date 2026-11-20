@@ -1,7 +1,7 @@
 /* Responsive card grid shared with the Commissions detail skeleton. */
 .return-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
@@ -40,7 +40,7 @@
 .return-detail__refunds {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .return-detail__refund {

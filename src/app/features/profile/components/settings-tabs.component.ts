@@ -81,7 +81,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       &:hover,
       &.active {
         background-color: var(--appAccentFillColor);
-        color: var(--whiteColor);
+        color: var(--cj-on-accent);
       }
     }
 
@@ -93,7 +93,7 @@ import { TranslatePipe } from '@ngx-translate/core';
         &:hover,
         &.active {
           background-color: var(--appAccentFillColor);
-          color: var(--whiteColor);
+          color: var(--cj-on-accent);
         }
       }
     }

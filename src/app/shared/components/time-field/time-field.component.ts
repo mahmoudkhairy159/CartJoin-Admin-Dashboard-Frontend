@@ -358,7 +358,7 @@ interface ClockParts {
 
     .time-field__option--selected {
       background: var(--appAccentFillColor);
-      color: var(--whiteColor);
+      color: var(--cj-on-accent);
       font-weight: 500;
     }
 

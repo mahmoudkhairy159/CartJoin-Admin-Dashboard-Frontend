@@ -33,7 +33,7 @@
 .dashboard-header__scope {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--appTextColor);
   font-weight: 500;
 }
@@ -47,7 +47,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .dashboard-header__refresh {
@@ -55,7 +55,7 @@
   align-items: center;
   gap: 8px;
   min-height: 40px;
-  padding: 0 15px;
+  padding: 0 16px;
   border: 1px solid var(--appControlBorderColor);
   border-radius: var(--appRadiusButton);
   color: var(--appHeadingColor);
@@ -83,13 +83,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 14px;
+  gap: 12px 16px;
 }
 
 .dashboard-jump__label {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--appTextColor);
   font-size: var(--cj-text-xs);
   font-weight: 500;
@@ -109,7 +109,7 @@
 .dashboard-jump__chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-height: 36px;
   padding-block: 0;
   padding-inline: 12px;
@@ -163,7 +163,7 @@
 .dashboard-tile__action {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--appTextColor);
   margin-block-start: 12px;
   font-size: var(--cj-text-sm);
@@ -298,7 +298,7 @@
 
 .dashboard-attention__link:hover,
 .dashboard-attention__link:focus-visible {
-  color: var(--whiteColor);
+  color: var(--cj-on-accent);
   background: var(--appAccentFillColor);
 }
 
@@ -310,7 +310,7 @@
 }
 
 .dashboard-ranking li {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .dashboard-ranking li:last-child {
@@ -320,8 +320,8 @@
 .dashboard-ranking__row {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin-bottom: 7px;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
 /* The ranking name is now an `app-entity-link` host carrying the shared
@@ -339,6 +339,25 @@
 .dashboard-ranking__name ::ng-deep a {
   color: inherit;
   font-weight: inherit;
+}
+
+/* Long store names (Latin or Arabic) end in an ellipsis at their own logical
+   end — the label's bdi is dir="auto" — and keep the full name in its title. */
+.dashboard-ranking__name ::ng-deep {
+  a,
+  .app-entity-link__label,
+  .app-entity-label,
+  app-entity-label {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .app-entity-label > bdi {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .dashboard-ranking__name ::ng-deep a:hover,
@@ -374,7 +393,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--appHairlineColor);
 }
 

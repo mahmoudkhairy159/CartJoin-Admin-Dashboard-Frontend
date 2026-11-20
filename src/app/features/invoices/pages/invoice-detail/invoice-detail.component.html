@@ -485,6 +485,7 @@
                     <span
                       class="badge invoice-detail__pdf-badge"
                       [class.delivered]="current.pdf_ready"
+                      [class.text-bg-warning]="!current.pdf_ready"
                       data-testid="invoice-pdf-badge"
                     >
                       {{

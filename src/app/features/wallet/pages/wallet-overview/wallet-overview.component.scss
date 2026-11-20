@@ -14,7 +14,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 15px;
+  gap: 16px;
 }
 
 .wallet-overview__header h2 {
@@ -39,7 +39,7 @@
 }
 
 .wallet-overview__scope-line i {
-  margin-inline-end: 6px;
+  margin-inline-end: 8px;
   font-size: var(--cj-text-md);
   line-height: 1;
 }
@@ -114,7 +114,7 @@
 .wallet-overview__tile-action {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: var(--cj-text-sm);
   font-weight: 500;
 }
@@ -135,8 +135,8 @@
 
 .wallet-overview__legend {
   display: grid;
-  gap: 10px;
-  margin: 15px 0 0;
+  gap: 12px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -163,7 +163,7 @@
 }
 
 .wallet-overview__legend-label span {
-  margin-inline-start: 6px;
+  margin-inline-start: 8px;
   font-size: var(--cj-text-xs);
 }
 
@@ -179,7 +179,7 @@
 .wallet-overview__note {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-block-start: 12px;
   color: var(--paragraphColor);
   font-size: var(--cj-text-sm);
@@ -273,7 +273,7 @@
 
 .wallet-overview__attention-link:hover,
 .wallet-overview__attention-link:focus-visible {
-  color: var(--whiteColor);
+  color: var(--cj-on-accent);
   background: var(--appAccentFillColor);
 }
 
@@ -285,7 +285,7 @@
 }
 
 .wallet-overview__ranking li {
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .wallet-overview__ranking li:last-child {
@@ -296,8 +296,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 7px;
+  gap: 12px;
+  margin-bottom: 8px;
 }
 
 .wallet-overview__ranking-value {
@@ -331,7 +331,7 @@
 }
 
 .wallet-overview__case {
-  padding: 10px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--appHairlineColor);
 }
 
@@ -344,7 +344,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 

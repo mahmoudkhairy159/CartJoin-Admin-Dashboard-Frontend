@@ -1,3 +1,5 @@
+@use '../../../styles/cartjoin-tokens' as cj;
+
 :host {
   display: block;
 }
@@ -37,7 +39,9 @@
 }
 .operations-notice {
   padding: 16px;
-  border-inline-start: 3px solid var(--appWarningColor);
+  border: 1px solid color-mix(in srgb, var(--cj-warning) 35%, var(--cj-border));
+  border-radius: var(--cj-radius-sm);
+  background: var(--cj-warning-soft);
   margin-block: 20px;
   line-height: 1.8;
 }
@@ -95,7 +99,7 @@ mat-form-field {
 .operations-details dd {
   margin: 8px 0 0;
 }
-@media (max-width: 600px) {
+@include cj.cj-down(md) {
   .operations-metrics {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;

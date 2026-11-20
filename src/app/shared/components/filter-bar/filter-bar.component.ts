@@ -519,7 +519,7 @@ const TENANT_FILTER_KEY = 'tenantId';
       padding-inline: 5px;
       border-radius: var(--cj-radius-sm);
       background-color: var(--appAccentFillColor);
-      color: var(--whiteColor);
+      color: var(--cj-on-accent);
       font-size: var(--cj-text-xs);
       font-weight: 500;
     }
@@ -771,7 +771,7 @@ const TENANT_FILTER_KEY = 'tenantId';
       padding-inline: 5px;
       border-radius: var(--cj-radius-sm);
       background-color: var(--appAccentFillColor);
-      color: var(--whiteColor);
+      color: var(--cj-on-accent);
       font-size: var(--cj-text-xs);
       font-weight: 500;
     }

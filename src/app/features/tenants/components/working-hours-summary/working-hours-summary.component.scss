@@ -1,3 +1,5 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
+
 .working-hours-summary__pill {
   display: inline-flex;
   align-items: center;
@@ -71,7 +73,7 @@
 .working-hours-summary__closed {
   color: var(--appMutedTextColor);
 }
-@media (max-width: 390px) {
+@include cj.cj-down(sm) {
   .working-hours-summary__row {
     grid-template-columns: 88px minmax(0, 1fr);
     gap: 8px;

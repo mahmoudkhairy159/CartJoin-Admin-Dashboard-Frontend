@@ -29,7 +29,7 @@
 
 /* Same treatment the invoice detail's accordion headers already use. */
 .payment-detail__section-count {
-  margin-inline-start: 6px;
+  margin-inline-start: 8px;
   color: var(--paragraphColor);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -43,7 +43,7 @@
 }
 
 .payment-detail__hint {
-  margin-block-end: 10px;
+  margin-block-end: 12px;
 }
 
 .payment-detail__amount {
