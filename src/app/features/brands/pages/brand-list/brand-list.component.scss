@@ -14,3 +14,12 @@
   gap: 12px;
   white-space: nowrap;
 }
+
+@media (max-width: 575.98px) {
+  .brand-list__toolbar {
+    align-items: flex-start !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}

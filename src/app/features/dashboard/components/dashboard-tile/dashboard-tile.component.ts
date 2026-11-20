@@ -48,7 +48,7 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden'
                 [columns]="skeletonColumns()"
                 [label]="'loading.skeleton' | translate"
                 [repeat]="skeletonKind() === 'chart' ? 1 : skeletonRows()"
-                style="--cj-skeleton-chart-size: 270px"
+                style="--cj-skeleton-chart-size: 320px"
               />
             }
             @case ('error') {

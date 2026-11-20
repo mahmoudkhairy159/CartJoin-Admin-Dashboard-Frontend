@@ -36,7 +36,7 @@ describe('LoyaltyApiService', () => {
   describe('routes and permissions', () => {
     it('maps each method to its verified path', () => {
       service.overview().subscribe();
-      const overview = http.expectOne(apiUrl('/loyalty/overview'));
+      const overview = http.expectOne(apiUrl('/loyalty/overview?page=1&per_page=15'));
       expect(overview.request.method).toBe('GET');
       overview.flush(envelope(emptyOverview()));
 
@@ -62,26 +62,28 @@ describe('LoyaltyApiService', () => {
   });
 
   describe('overview', () => {
-    /**
-     * Constraint 7: `platformOverview(array $filters = [])` never reads its
-     * argument. Sending anything would be a lie about a filter that works.
-     */
-    it('sends no query parameters at all', () => {
-      service.overview().subscribe();
-      const request = http.expectOne((candidate) => candidate.url === apiUrl('/loyalty/overview'));
-      expect(request.request.params.keys()).toEqual([]);
-      expect(request.request.urlWithParams).toBe(apiUrl('/loyalty/overview'));
+    it('sends the page, size and explicit tenant scope', () => {
+      service.overview(2, 25, 4).subscribe();
+      const request = http.expectOne(apiUrl('/loyalty/overview?page=2&per_page=25&tenantId=4'));
+      expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
       request.flush(envelope(emptyOverview()));
     });
 
-    /** Constraint 1: a flat aggregate, never a `Paginated<T>`. */
-    it('returns the flat {tenants} object untouched', () => {
+    it('preserves the page and portfolio totals', () => {
       let result: LoyaltyPlatformOverview | undefined;
       service.overview().subscribe((value) => {
         result = value;
       });
 
       const overview: LoyaltyPlatformOverview = {
+        ...emptyOverview(),
+        summary: {
+          outstanding_points: 160000,
+          reserved_points: 4200,
+          available_points: 155800,
+          negative_points: -320,
+          negative_tenants: 1,
+        },
         tenants: [
           {
             tenant_id: 4,
@@ -93,11 +95,9 @@ describe('LoyaltyApiService', () => {
           },
         ],
       };
-      http.expectOne(apiUrl('/loyalty/overview')).flush(envelope(overview));
+      http.expectOne(apiUrl('/loyalty/overview?page=1&per_page=15')).flush(envelope(overview));
 
       expect(result).toEqual(overview);
-      expect(result).not.toHaveProperty('pagination');
-      expect(result).not.toHaveProperty('items');
       // Constraint 5: permanently null, never a currency to look up.
       expect(result?.tenants[0]?.currency_id).toBeNull();
     });
@@ -383,7 +383,7 @@ describe('LoyaltyApiService', () => {
 
   it('never attaches X-Tenant-ID on any of the three endpoints', () => {
     service.overview().subscribe();
-    const overview = http.expectOne(apiUrl('/loyalty/overview'));
+    const overview = http.expectOne(apiUrl('/loyalty/overview?page=1&per_page=15'));
     expect(overview.request.headers.has('X-Tenant-ID')).toBe(false);
     overview.flush(envelope(emptyOverview()));
 
@@ -407,7 +407,25 @@ function envelope(data: unknown) {
 }
 
 function emptyOverview(): LoyaltyPlatformOverview {
-  return { tenants: [] };
+  return {
+    tenants: [],
+    pagination: {
+      mode: 'offset',
+      current_page: 1,
+      per_page: 15,
+      last_page: 1,
+      total: 0,
+      from: null,
+      to: null,
+    },
+    summary: {
+      outstanding_points: 0,
+      reserved_points: 0,
+      available_points: 0,
+      negative_points: 0,
+      negative_tenants: 0,
+    },
+  };
 }
 
 function emptyReconciliation(): LoyaltyPlatformReconciliation {
