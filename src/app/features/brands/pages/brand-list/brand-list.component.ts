@@ -61,12 +61,14 @@ import {
   brandSortDefinition,
   brandStatusLabels,
 } from '../brand-list-view';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
 @Component({
   selector: 'app-brand-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UserInfoComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

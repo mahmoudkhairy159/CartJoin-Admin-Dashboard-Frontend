@@ -72,53 +72,126 @@ body.dark-theme {
     }
   }
 } /*
- * products-customers identity cell, lifted out of Tagus's nested table
- * selectors so list/detail screens can share the same chrome.
+ * products-customers identity cell (`app-user-info` / `app-media-cell`),
+ * lifted out of Tagus's nested table selectors so every list, mobile card and
+ * detail summary shares one media + text cell.
  */
 
-.user-info {
+.app-media-cell {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  padding-inline-end: 15px;
   min-width: 0;
+  max-width: 100%;
+  padding-inline-end: 15px;
+  text-align: start;
   color: var(--blackColor);
   font: {
     size: 16px;
     weight: 500;
     family: var(--headingFontFamily);
   }
+}
 
-  img,
-  .user-info__initials {
-    width: 47px;
-    height: 47px;
-    flex: 0 0 auto;
-    border-radius: 50%;
-    object-fit: cover;
+/*
+ * The row always follows the document direction, so the media slot (first in
+ * DOM) stays at the inline-start edge. Guards against a stray dir="auto"
+ * ancestor (e.g. a link label around Latin text in Arabic) flipping the row.
+ */
+html[dir='rtl'] .app-media-cell,
+html[dir='rtl'] .user-info {
+  direction: rtl;
+}
+html[dir='ltr'] .app-media-cell,
+html[dir='ltr'] .user-info {
+  direction: ltr;
+}
+
+/* Fixed-size slot, rendered for every row (image, initials, or icon). */
+.app-media-cell__media {
+  --appMediaCellSize: 47px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: var(--appMediaCellSize);
+  block-size: var(--appMediaCellSize);
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid var(--appSubtleBorderColor);
+  background: var(--appMutedSoftColor);
+  color: var(--appTextColor);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.app-media-cell__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.app-media-cell__icon {
+  color: var(--appMutedTextColor);
+  font-size: calc(var(--appMediaCellSize) * 0.46);
+  line-height: 1;
+}
+
+.app-media-cell--rounded .app-media-cell__media {
+  border-radius: var(--appRadiusControl);
+}
+
+.app-media-cell__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: start;
+  white-space: normal;
+}
+
+.app-media-cell__title {
+  display: block;
+  font-size: 16px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--appHeadingColor);
+}
+
+.app-media-cell__title + .app-media-cell__subtitle {
+  margin-top: 3px;
+}
+
+.app-media-cell__subtitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: {
+    size: 14px;
+    weight: 400;
+    family: var(--fontFamily);
+  }
+}
+
+/* Dense catalog rows (products, brands, categories, banners, flash sales). */
+.app-media-cell--sm {
+  gap: 10px;
+  padding-inline-end: 0;
+
+  .app-media-cell__media {
+    --appMediaCellSize: 36px;
+    font-size: 13px;
   }
 
-  .user-info__initials {
-    display: grid;
-    place-items: center;
-    color: var(--appTextColor);
-    background: var(--appMutedSoftColor);
-    font-weight: 500;
-  }
-
-  .title {
-    min-width: 0;
-    overflow-wrap: break-word;
-    white-space: normal;
-  }
-
-  .title h5 {
-    font-size: 16px;
-  }
-
-  .title span {
+  .app-media-cell__title {
     font-size: 14px;
-    font-family: var(--fontFamily);
   }
-} /*
+
+  .app-media-cell__subtitle {
+    font-size: 13px;
+  }
+}
+
+/*
  * products-customers in-cell overflow trigger. Tagus also styles this nested
  * under `.tagus-mat-table`; these rules cover the same look when the button
  * sits in a projected cell or stacked mobile card.

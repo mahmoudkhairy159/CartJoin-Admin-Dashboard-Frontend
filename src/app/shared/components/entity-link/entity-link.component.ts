@@ -25,6 +25,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
     '[class.app-entity-link--on-primary]': "surface() === 'primary'",
     '[class.app-entity-link--unnamed]': 'isUnnamedReference()',
     '[class.app-entity-link--reference]': 'isReference()',
+    '[class.app-entity-link--rich]': 'hasRichContent()',
   },
   imports: [RouterLink, NgTemplateOutlet, EntityLabelComponent, MatTooltipModule],
   template: `
@@ -50,11 +51,11 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
         [routerLink]="target"
         draggable="false"
         (click)="$event.stopPropagation()"
-        ><span #label class="app-entity-link__label" dir="auto"
+        ><span #label class="app-entity-link__label" [attr.dir]="labelDir()"
           ><ng-container [ngTemplateOutlet]="labelOrContent" /></span
       ></a>
     } @else {
-      <span #label class="app-entity-link__fallback" dir="auto"
+      <span #label class="app-entity-link__fallback" [attr.dir]="labelDir()"
         ><ng-container [ngTemplateOutlet]="labelOrContent"
       /></span>
     }
@@ -119,6 +120,13 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
       overflow-wrap: break-word;
       unicode-bidi: isolate;
     }
+    /* Rich rows fill the cell so every row shares one inline-start edge. */
+    :host(.app-entity-link--rich) {
+      display: block;
+    }
+    :host(.app-entity-link--rich) .app-entity-link {
+      display: block;
+    }
     :host(.app-entity-link--reference) {
       font-family: var(--appFontMono);
       .app-entity-link__label,
@@ -139,6 +147,19 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
 export class EntityLinkComponent {
   private readonly label = viewChild<ElementRef<HTMLElement>>('label');
   private readonly projectedText = signal('');
+  /** Projected markup beyond plain text/bdi (avatars, media cells, chips…). */
+  readonly hasRichContent = signal<boolean | null>(null);
+
+  /**
+   * `dir="auto"` only ever wraps a plain text label. Rich projected content
+   * (e.g. an avatar + name row) must inherit the document direction: a Latin
+   * first strong character would otherwise flip the whole row to LTR in
+   * Arabic and move the avatar after the name. Names keep their own
+   * `<bdi dir="auto">` isolation inside that content.
+   */
+  readonly labelDir = computed(() =>
+    this.name() !== undefined || this.hasRichContent() === false ? 'auto' : null,
+  );
   readonly isReference = computed(() =>
     ['order', 'invoice', 'payment', 'refund', 'order-return'].includes(this.type()),
   );
@@ -165,9 +186,11 @@ export class EntityLinkComponent {
   constructor() {
     // Projected labels can be translated components: read their rendered text
     // after Angular finishes the view, never while checking template bindings.
-    afterEveryRender(() =>
-      this.projectedText.set(this.label()?.nativeElement.textContent?.trim() ?? ''),
-    );
+    afterEveryRender(() => {
+      const label = this.label()?.nativeElement;
+      this.projectedText.set(label?.textContent?.trim() ?? '');
+      this.hasRichContent.set(label ? this.name() === undefined && hasRichChildren(label) : null);
+    });
   }
 
   private readonly permissions = inject(PermissionService);
@@ -186,5 +209,14 @@ export class EntityLinkComponent {
     this.permissions.has(this.session.admin()?.role, ENTITY_DESTINATIONS[this.type()].permission)
       ? entityCommands(this.type(), this.id())
       : null,
+  );
+}
+
+/** Text-only labels are bare text or bidi wrappers; anything else is rich content. */
+const TEXT_ONLY_TAGS = new Set(['BDI', 'BDO', 'SPAN', 'APP-ENTITY-LABEL']);
+
+function hasRichChildren(label: HTMLElement): boolean {
+  return Array.from(label.querySelectorAll('*')).some(
+    (element) => !TEXT_ONLY_TAGS.has(element.tagName),
   );
 }

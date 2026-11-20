@@ -5,6 +5,7 @@ import {
   Component,
   ElementRef,
   afterEveryRender,
+  computed,
   input,
   signal,
   viewChild,
@@ -28,13 +29,15 @@ import { TranslatePipe } from '@ngx-translate/core';
       <mat-card-content>
         <div class="app-detail-header__identity">
           <div class="app-detail-header__person">
-            @if (imageUrl() || initials() || icon()) {
+            @if (visibleImageUrl() || initials() || icon()) {
               <span
                 class="app-detail-header__avatar"
-                [class.app-detail-header__avatar--icon]="!imageUrl() && !initials() && !!icon()"
+                [class.app-detail-header__avatar--icon]="
+                  !visibleImageUrl() && !initials() && !!icon()
+                "
               >
-                @if (imageUrl(); as url) {
-                  <img [src]="url" alt="" />
+                @if (visibleImageUrl(); as url) {
+                  <img [src]="url" alt="" decoding="async" (error)="failedImageUrl.set(url)" />
                 } @else if (initials(); as fallbackInitials) {
                   <span aria-hidden="true">{{ fallbackInitials }}</span>
                 } @else if (icon(); as fallbackIcon) {
@@ -146,6 +149,12 @@ export class DetailHeaderComponent {
   readonly subtitleReference = input<EntityReference | null>(null);
   readonly subtitle = input<string | null>(null);
   readonly imageUrl = input<string | null>(null);
+  /** A broken image URL falls back to initials/icon; a new URL is retried. */
+  protected readonly failedImageUrl = signal<string | null>(null);
+  readonly visibleImageUrl = computed(() => {
+    const url = this.imageUrl()?.trim();
+    return url && url !== this.failedImageUrl() ? url : null;
+  });
   readonly initials = input<string | null>(null);
   readonly icon = input<string | null>(null);
 

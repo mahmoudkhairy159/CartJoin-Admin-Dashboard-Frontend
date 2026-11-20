@@ -45,12 +45,13 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="name" let-row>
-            <span class="flash-sale-list__name">
-              @if (row.image_url; as imageUrl) {
-                <img [src]="imageUrl" alt="" class="flash-sale-list__thumb" loading="lazy" />
-              }
-              <bdi dir="auto">{{ row.name ?? ('flashSales.emptyValue' | translate) }}</bdi>
-            </span>
+            <app-media-cell
+              [name]="row.name ?? ('flashSales.emptyValue' | translate)"
+              [imageUrl]="row.image_url"
+              shape="rounded"
+              size="sm"
+              fallbackIcon="ri-timer-flash-line"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>

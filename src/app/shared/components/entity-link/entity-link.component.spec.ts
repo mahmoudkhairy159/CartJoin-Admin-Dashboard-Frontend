@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { EntityLinkComponent } from './entity-link.component';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import {
   ENTITY_DESTINATIONS,
   EntityType,
@@ -25,6 +26,14 @@ class Host {
   id: number | null = 42;
   name: string | null | undefined = undefined;
 }
+
+@Component({
+  imports: [EntityLinkComponent, UserInfoComponent],
+  template: `<app-entity-link type="user" [id]="7"
+    ><app-user-info name="Omar Salah" subtitle="omar" imageUrl="avatar.png"
+  /></app-entity-link>`,
+})
+class RichHost {}
 
 @Component({
   imports: [EntityLinkComponent],
@@ -109,6 +118,32 @@ describe('EntityLinkComponent', () => {
     const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
     expect(tooltip.message).toContain('??? ?????? ?????? Long tenant name');
     expect(tooltip.message).toContain('#42');
+  });
+
+  it('lets rich projected content (avatar + name) inherit the document direction', async () => {
+    const fixture = TestBed.createComponent(RichHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement.querySelector('app-entity-link');
+    const label = host.querySelector('.app-entity-link__label');
+    // dir="auto" here would flip the whole media row to LTR for a Latin name
+    // in Arabic and move the avatar after the name.
+    expect(label.hasAttribute('dir')).toBe(false);
+    expect(host.classList.contains('app-entity-link--rich')).toBe(true);
+    // The name itself stays bidi-isolated inside the row.
+    expect(label.querySelector('.app-media-cell__name').getAttribute('dir')).toBe('auto');
+    expect(label.querySelector('.app-media-cell__media img')).not.toBeNull();
+  });
+
+  it('keeps dir="auto" on plain projected text labels', async () => {
+    const fixture = TestBed.createComponent(SignalHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement.querySelector('app-entity-link');
+    expect(host.querySelector('.app-entity-link__label').getAttribute('dir')).toBe('auto');
+    expect(host.classList.contains('app-entity-link--rich')).toBe(false);
   });
 
   it('exposes projected labels in tooltips and updates them after the name changes', async () => {

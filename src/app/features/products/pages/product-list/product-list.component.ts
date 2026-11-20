@@ -60,12 +60,14 @@ import {
   productStatusVariant,
   productTypeLabels,
 } from '../product-list-view';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UserInfoComponent,
     ListPageComponent,
     SavedViewsComponent,
     RouterLink,

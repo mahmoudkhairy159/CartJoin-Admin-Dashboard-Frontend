@@ -15,22 +15,6 @@
   white-space: nowrap;
 }
 
-.flash-sale-list__name {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.flash-sale-list__thumb {
-  width: 32px;
-  height: 24px;
-  flex: 0 0 auto;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--appBorderColor);
-}
-
 @media (max-width: 767px) {
   .flash-sale-list__toolbar {
     justify-content: stretch;
