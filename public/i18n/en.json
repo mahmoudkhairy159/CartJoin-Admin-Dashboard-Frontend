@@ -204,6 +204,9 @@
     "throttled": "Too many attempts. Please try again in a moment."
   },
   "nav": {
+    "switchToArabic": "Switch to Arabic",
+    "switchToEnglish": "Switch to English",
+    "languageSwitchFailed": "Couldn't switch the language. Check your connection and try again.",
     "searchEmpty": "No matching pages",
     "account": "Account",
     "brand": "CartJoin admin",

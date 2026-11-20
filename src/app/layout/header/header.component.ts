@@ -108,7 +108,7 @@ import { personInitials } from '@shared/utils/person-initials';
 
         <ul class="header-right-side d-flex align-items-center mt-0 mb-0">
           <li>
-            <app-language-switcher variant="menu" />
+            <app-language-switcher variant="toggle" />
           </li>
 
           <li>
