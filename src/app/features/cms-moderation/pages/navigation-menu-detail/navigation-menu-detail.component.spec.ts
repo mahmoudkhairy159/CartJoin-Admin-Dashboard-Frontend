@@ -24,7 +24,7 @@ describe('NavigationMenuDetailComponent', () => {
       ),
       moderate: vi.fn(() => of(undefined)),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of('Policy review') })) };
 
     await TestBed.configureTestingModule({
       imports: [NavigationMenuDetailComponent],
@@ -107,8 +107,8 @@ describe('NavigationMenuDetailComponent', () => {
 
     fixture.componentInstance.confirmModerate(menuRow());
 
-    expect(dialog.open.mock.calls[0]![1].data.destructive).toBe(true);
-    expect(api.moderate).toHaveBeenCalledWith(4);
+    expect(dialog.open.mock.calls[0]![1].data.release).toBe(false);
+    expect(api.moderate).toHaveBeenCalledWith(4, 'Policy review');
     expect(api.show.mock.calls.length).toBe(before + 1);
     expect(fixture.componentInstance.record()?.is_active).toBe(1);
   });

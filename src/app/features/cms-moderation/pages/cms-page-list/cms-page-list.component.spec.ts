@@ -31,7 +31,7 @@ describe('CmsPageListComponent', () => {
       // Message-only endpoint: the observable emits `undefined`.
       moderate: vi.fn(() => of(undefined)),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(confirmed) })) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of(confirmed ? 'Policy review' : undefined) })) };
 
     await TestBed.configureTestingModule({
       imports: [CmsPageListComponent],
@@ -130,11 +130,11 @@ describe('CmsPageListComponent', () => {
 
       expect(dialog.open).toHaveBeenCalled();
       const data = dialog.open.mock.calls[0]![1].data;
-      expect(data.destructive).toBe(true);
-      expect(data.title).toBe('cms.pages.moderate.title');
-      expect(data.body).toBe('cms.pages.moderate.prompt');
+      expect(data.release).toBe(false);
+      expect(data.context).toBe('cms.pages.moderate');
+      expect(data.release).toBe(false);
 
-      expect(api.moderate).toHaveBeenCalledWith(12);
+      expect(api.moderate).toHaveBeenCalledWith(12, 'Policy review');
       // Re-fetch, not an optimistic flip: the response carries no entity.
       expect(api.listRecords.mock.calls.length).toBe(before + 1);
     });

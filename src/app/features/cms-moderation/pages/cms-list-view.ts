@@ -83,6 +83,8 @@ export function contentBlockTypeLabels(i18n: I18nService): Record<ContentBlockTy
     [ContentBlockType.HTML]: i18n.instant('cms.blocks.types.html'),
     [ContentBlockType.TEXT]: i18n.instant('cms.blocks.types.text'),
     [ContentBlockType.MARKDOWN]: i18n.instant('cms.blocks.types.markdown'),
+    [ContentBlockType.IMAGE_CTA]: i18n.instant('cms.blocks.types.imageCta'),
+    [ContentBlockType.PRODUCT_LIST]: i18n.instant('cms.blocks.types.productList'),
   });
 }
 
@@ -94,6 +96,7 @@ export function navigationLinkTypeLabels(
     [NavigationMenuItemLinkType.CATEGORY]: i18n.instant('cms.menus.linkTypes.category'),
     [NavigationMenuItemLinkType.EXTERNAL]: i18n.instant('cms.menus.linkTypes.external'),
     [NavigationMenuItemLinkType.NONE]: i18n.instant('cms.menus.linkTypes.none'),
+    [NavigationMenuItemLinkType.PRODUCT]: i18n.instant('cms.menus.linkTypes.product'),
   });
 }
 
@@ -307,6 +310,8 @@ function contentBlockTypeOptions(i18n: I18nService): readonly FilterOption[] {
     { label: i18n.instant('cms.blocks.types.html'), value: ContentBlockType.HTML },
     { label: i18n.instant('cms.blocks.types.text'), value: ContentBlockType.TEXT },
     { label: i18n.instant('cms.blocks.types.markdown'), value: ContentBlockType.MARKDOWN },
+    { label: i18n.instant('cms.blocks.types.imageCta'), value: ContentBlockType.IMAGE_CTA },
+    { label: i18n.instant('cms.blocks.types.productList'), value: ContentBlockType.PRODUCT_LIST },
   ];
 }
 

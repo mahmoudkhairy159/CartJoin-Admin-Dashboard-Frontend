@@ -1,3 +1,6 @@
+import { CmsStorefrontPreviewComponent } from '../../components/cms-storefront-preview/cms-storefront-preview.component';
+import { CmsHistoryComponent } from '../../components/cms-history/cms-history.component';
+import { CmsPublicationStateComponent } from '../../components/cms-publication-state/cms-publication-state.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
@@ -55,6 +58,9 @@ import { cmsPageStatusLabels, cmsPageStatusVariant } from '../cms-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CmsHistoryComponent,
+    CmsStorefrontPreviewComponent,
+    CmsPublicationStateComponent,
     RelativeDateComponent,
     SummaryStripComponent,
     NgTemplateOutlet,
@@ -84,6 +90,7 @@ export class CmsPageDetailComponent {
 
   readonly permissions = CMS_PAGE_PERMISSIONS;
   readonly statusVariant = cmsPageStatusVariant;
+  readonly publishedStatus = CmsPageStatus.PUBLISHED;
   readonly direction = localeDirection;
 
   private readonly detail = createDetailPage<CmsPage>({
@@ -102,7 +109,10 @@ export class CmsPageDetailComponent {
     this.detail.reload();
   }
 
-  private readonly moderation = createCmsModerationAction((id) => this.api.moderate(id));
+  private readonly moderation = createCmsModerationAction(
+    (id, reason) => this.api.moderate(id, reason),
+    (id, reason) => this.api.release(id, reason),
+  );
   readonly moderatingId = this.moderation.moderatingId;
 
   readonly statusLabels = translatedComputed(() => cmsPageStatusLabels(this.i18n));
@@ -123,7 +133,14 @@ export class CmsPageDetailComponent {
     return translationField(this.record()?.translations, locale, key);
   }
 
+  confirmRelease(record: CmsPage): void {
+    this.moderation.confirmRelease('page', { id: record.id, label: record.title ?? record.slug }, {
+      onSuccess: () => this.reload(),
+    });
+  }
+
   canModerate(record: CmsPage): boolean {
+    if (record.moderation_held_at) return false;
     return record.status !== CmsPageStatus.ARCHIVED;
   }
 

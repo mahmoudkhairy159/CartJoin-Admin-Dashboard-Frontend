@@ -1,3 +1,6 @@
+import { CmsStorefrontPreviewComponent } from '../../components/cms-storefront-preview/cms-storefront-preview.component';
+import { CmsHistoryComponent } from '../../components/cms-history/cms-history.component';
+import { CmsPublicationStateComponent } from '../../components/cms-publication-state/cms-publication-state.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
@@ -60,6 +63,9 @@ import { activeStatusLabels, navigationLinkTypeLabels } from '../cms-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CmsHistoryComponent,
+    CmsStorefrontPreviewComponent,
+    CmsPublicationStateComponent,
     BidiTranslateComponent,
     RelativeDateComponent,
     TechnicalDetailsComponent,
@@ -106,7 +112,10 @@ export class NavigationMenuDetailComponent {
     this.detail.reload();
   }
 
-  private readonly moderation = createCmsModerationAction((id) => this.api.moderate(id));
+  private readonly moderation = createCmsModerationAction(
+    (id, reason) => this.api.moderate(id, reason),
+    (id, reason) => this.api.release(id, reason),
+  );
   readonly moderatingId = this.moderation.moderatingId;
 
   readonly statusLabels = translatedComputed(() => activeStatusLabels(this.i18n));
@@ -132,7 +141,14 @@ export class NavigationMenuDetailComponent {
   }
 
   /** Courtesy: the controller's `if ($menu->is_active)` makes this a no-op. */
+  confirmRelease(record: NavigationMenu): void {
+    this.moderation.confirmRelease('menu', { id: record.id, label: record.name ?? record.location }, {
+      onSuccess: () => this.reload(),
+    });
+  }
+
   canModerate(record: NavigationMenu): boolean {
+    if (record.moderation_held_at) return false;
     return record.is_active === 1;
   }
 

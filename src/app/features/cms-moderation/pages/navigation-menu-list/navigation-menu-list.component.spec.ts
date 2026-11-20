@@ -25,7 +25,7 @@ describe('NavigationMenuListComponent', () => {
       listRecords: vi.fn(() => of(paginated([menuRow()]))),
       moderate: vi.fn(() => of(undefined)),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of('Policy review') })) };
 
     await TestBed.configureTestingModule({
       imports: [NavigationMenuListComponent],
@@ -122,9 +122,9 @@ describe('NavigationMenuListComponent', () => {
     fixture.componentInstance.confirmModerate(menuRow());
 
     const data = dialog.open.mock.calls[0]![1].data;
-    expect(data.destructive).toBe(true);
-    expect(data.body).toBe('cms.menus.moderate.prompt');
-    expect(api.moderate).toHaveBeenCalledWith(4);
+    expect(data.release).toBe(false);
+    expect(data.release).toBe(false);
+    expect(api.moderate).toHaveBeenCalledWith(4, 'Policy review');
     expect(api.listRecords.mock.calls.length).toBe(before + 1);
   });
 

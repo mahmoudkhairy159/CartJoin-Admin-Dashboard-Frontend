@@ -110,7 +110,10 @@ export class NavigationMenuListComponent implements OnInit {
   readonly defaultPageSize = CMS_PAGE_SIZE;
   readonly sortableColumns = CMS_SORTABLE_COLUMNS;
 
-  private readonly moderation = createCmsModerationAction((id) => this.api.moderate(id));
+  private readonly moderation = createCmsModerationAction(
+    (id, reason) => this.api.moderate(id, reason),
+    (id, reason) => this.api.release(id, reason),
+  );
   readonly moderatingId = this.moderation.moderatingId;
 
   private list!: ListPageController<NavigationMenu, NavigationMenuFilters>;

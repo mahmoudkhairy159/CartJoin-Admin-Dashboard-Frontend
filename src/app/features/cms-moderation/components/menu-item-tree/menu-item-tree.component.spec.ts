@@ -64,6 +64,18 @@ describe('isBrokenMenuLink', () => {
     ).toBe(true);
   });
 
+  it('flags an unavailable product even if a compatibility slug still exists', () => {
+    const product = item({
+      id: 6,
+      link_type: NavigationMenuItemLinkType.PRODUCT,
+      link_target: 'linen-shirt',
+      href: null,
+    });
+
+    expect(isBrokenMenuLink(product)).toBe(true);
+    expect(isBrokenMenuLink({ ...product, href: '/product/linen-shirt' })).toBe(false);
+  });
+
   it('does not flag external links or plain labels, which have no target to lose', () => {
     expect(
       isBrokenMenuLink(
@@ -109,6 +121,7 @@ describe('MenuItemTreeComponent', () => {
       [NavigationMenuItemLinkType.CATEGORY]: 'Category',
       [NavigationMenuItemLinkType.EXTERNAL]: 'External link',
       [NavigationMenuItemLinkType.NONE]: 'No link',
+      [NavigationMenuItemLinkType.PRODUCT]: 'Product',
     });
     fixture.componentRef.setInput('statusLabels', { 0: 'Inactive', 1: 'Active' });
     fixture.detectChanges();

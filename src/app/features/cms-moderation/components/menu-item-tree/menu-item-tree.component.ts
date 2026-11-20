@@ -75,22 +75,12 @@ function createsCycle(nodes: ReadonlyMap<number, MenuItemNode>, item: Navigation
   return false;
 }
 
-/**
- * A `null` `link_target` on a **detail** response for a `cms_page` or
- * `category` item means the linked entity has been deleted
- * (`NavigationMenuItemResource.php:12-17`) — the menu points at nothing. That
- * is precisely the kind of thing a moderator is looking for, so it is badged
- * rather than rendered as an empty cell.
- *
- * `EXTERNAL` items fall back to the raw `url` and `NONE` items are plain
- * labels, so neither can be "broken" in this sense.
- */
+/** Detail payloads resolve shopper-visible links; a typed destination can be unavailable. */
 export function isBrokenMenuLink(item: NavigationMenuItem): boolean {
-  return (
-    item.link_target === null &&
-    (item.link_type === NavigationMenuItemLinkType.CMS_PAGE ||
-      item.link_type === NavigationMenuItemLinkType.CATEGORY)
-  );
+  const internal = item.link_type === NavigationMenuItemLinkType.CMS_PAGE ||
+    item.link_type === NavigationMenuItemLinkType.CATEGORY ||
+    item.link_type === NavigationMenuItemLinkType.PRODUCT;
+  return internal && (item.href === undefined ? item.link_target === null : item.href === null);
 }
 
 /**

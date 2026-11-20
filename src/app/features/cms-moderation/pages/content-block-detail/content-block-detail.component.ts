@@ -1,3 +1,6 @@
+import { CmsStorefrontPreviewComponent } from '../../components/cms-storefront-preview/cms-storefront-preview.component';
+import { CmsHistoryComponent } from '../../components/cms-history/cms-history.component';
+import { CmsPublicationStateComponent } from '../../components/cms-publication-state/cms-publication-state.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
@@ -9,6 +12,7 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { ContentBlockType } from '@domain/enums/content-block-type';
 import { ContentBlock } from '@domain/models/cms.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { ContentViewerComponent } from '@shared/components/content-viewer/content-viewer.component';
@@ -47,6 +51,9 @@ import { activeStatusLabels, contentBlockTypeLabels } from '../cms-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CmsHistoryComponent,
+    CmsStorefrontPreviewComponent,
+    CmsPublicationStateComponent,
     RelativeDateComponent,
     SummaryStripComponent,
     NgTemplateOutlet,
@@ -86,12 +93,26 @@ export class ContentBlockDetailComponent {
   readonly refreshing = this.detail.refreshing;
   readonly errorMessage = this.detail.errorMessage;
   readonly record = this.detail.record;
+  readonly imageCtaType = ContentBlockType.IMAGE_CTA;
+  readonly productListType = ContentBlockType.PRODUCT_LIST;
+  readonly configuredProducts = computed(() => {
+    const record = this.record();
+    const available = new Map((record?.products ?? []).map((product) => [product.id, product]));
+    return (record?.product_ids ?? [...available.keys()]).map((id) => ({
+      id,
+      available: available.has(id),
+      title: available.get(id)?.title,
+    }));
+  });
 
   reload(): void {
     this.detail.reload();
   }
 
-  private readonly moderation = createCmsModerationAction((id) => this.api.moderate(id));
+  private readonly moderation = createCmsModerationAction(
+    (id, reason) => this.api.moderate(id, reason),
+    (id, reason) => this.api.release(id, reason),
+  );
   readonly moderatingId = this.moderation.moderatingId;
 
   readonly statusLabels = translatedComputed(() => activeStatusLabels(this.i18n));
@@ -120,7 +141,14 @@ export class ContentBlockDetailComponent {
     return translationField(this.record()?.translations, locale, 'content');
   }
 
+  confirmRelease(record: ContentBlock): void {
+    this.moderation.confirmRelease('block', { id: record.id, label: record.key }, {
+      onSuccess: () => this.reload(),
+    });
+  }
+
   canModerate(record: ContentBlock): boolean {
+    if (record.moderation_held_at) return false;
     return record.is_active === 1;
   }
 

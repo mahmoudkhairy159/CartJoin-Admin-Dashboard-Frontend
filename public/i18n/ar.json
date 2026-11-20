@@ -8266,6 +8266,44 @@
     "copied": "تم النسخ"
   },
   "cms": {
+    "storefrontPreview": {
+      "title": "معاينة واجهة المتجر",
+      "open": "المعاينة في واجهة المتجر",
+      "close": "إغلاق المعاينة",
+      "language": "اللغة",
+      "device": "حجم الشاشة",
+      "desktop": "سطح المكتب",
+      "mobile": "الهاتف",
+      "loading": "جارٍ تحميل معاينة واجهة المتجر…",
+      "unconfigured": "لم يُضبط عنوان معاينة لهذا المتجر.",
+      "failed": "تعذّر الاتصال بمعاينة واجهة المتجر."
+    },
+    "publication": {
+      "workingRevision": "نسخة العمل · الإصدار رقم {{revision}}",
+      "liveRevision": "معروض في واجهة المتجر · الإصدار رقم {{revision}}",
+      "previousRevision": "آخر إصدار منشور · رقم {{revision}}"
+    },
+    "blockSettings": {
+      "title": "إعدادات كتلة المحتوى",
+      "image": "رابط الصورة",
+      "alt": "النص البديل للصورة",
+      "ctaLabel": "عنوان الزر",
+      "destination": "وجهة الزر",
+      "products": "المنتجات المحددة",
+      "unavailable": "غير متاح في واجهة المتجر",
+      "noProducts": "لم تُحدَّد أي منتجات."
+    },
+    "hold": {
+      "history": "سجل الإصدارات",
+      "emptyHistory": "لا توجد إصدارات مسجّلة.",
+      "active": "موقوف من المنصة",
+      "apply": "إيقاف المحتوى",
+      "prompt": "أوقف {{name}} وأزله من واجهة المتجر.",
+      "release": "رفع الإيقاف",
+      "releasePrompt": "ارفع الإيقاف عن {{name}}. يمكن للمتجر مراجعته ونشره مجددًا.",
+      "reason": "السبب",
+      "released": "تم رفع إيقاف المحتوى."
+    },
     "title": "مراجعة المحتوى",
     "emptyValue": "—",
     "allTenants": "كل المتاجر",
@@ -8387,6 +8425,7 @@
         "searchPlaceholder": "بحث"
       },
       "linkTypes": {
+        "product": "منتج",
         "cmsPage": "صفحة محتوى",
         "category": "تصنيف",
         "external": "رابط خارجي",
@@ -8447,6 +8486,8 @@
         "searchPlaceholder": "بحث"
       },
       "types": {
+        "imageCta": "صورة وزر إجراء",
+        "productList": "قائمة منتجات",
         "html": "ترميز HTML",
         "text": "نص عادي",
         "markdown": "ماركداون"

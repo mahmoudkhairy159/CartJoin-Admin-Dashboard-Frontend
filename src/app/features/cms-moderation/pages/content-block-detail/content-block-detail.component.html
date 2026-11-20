@@ -19,6 +19,10 @@
       icon="ri-layout-grid-line"
     >
       <ng-container detailHeaderChips>
+        <app-cms-publication-state
+          [record]="current"
+          [visible]="current.is_active === 1 && !current.moderation_held_at"
+        />
         <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
       </ng-container>
 
@@ -46,6 +50,16 @@
             {{ 'cms.blocks.actions.moderate' | translate }}
           </app-action-button>
         }
+        @if (current.moderation_held_at) {
+          <span>{{ 'cms.hold.active' | translate }} <bdi dir="auto">{{ current.moderation_reason }}</bdi></span>
+          <app-action-button
+            *appHasPermission="permissions.moderate"
+            variant="secondary"
+            icon="ri-lock-unlock-line"
+            [disabled]="moderatingId() !== null"
+            (clicked)="confirmRelease(current)"
+          >{{ 'cms.hold.release' | translate }}</app-action-button>
+        }
       </ng-container>
     </app-detail-header>
   }
@@ -54,6 +68,7 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="tabs()" testId="cms-block-tabs">
       <ng-template appDetailTabContent="overview">
+        <app-cms-storefront-preview kind="content-blocks" [recordId]="current.id" />
         <app-summary-strip
           [recordId]="current.id"
           [label]="'detailPresentation.summary' | translate"
@@ -98,6 +113,47 @@
                       [locale]="uiLocale"
                     />
                   </app-info-card>
+                  @if (current.type === imageCtaType || current.type === productListType) {
+                    <app-info-card [title]="'cms.blockSettings.title' | translate">
+                      <ng-container infoCardRow>
+                        @if (current.type === imageCtaType) {
+                          <div>
+                            <dt class="fw-semibold">{{ 'cms.blockSettings.image' | translate }}</dt>
+                            <dd class="cms-detail__value"><bdi dir="ltr">{{ current.image_url || emptyValue() }}</bdi></dd>
+                          </div>
+                          <div>
+                            <dt class="fw-semibold">{{ 'cms.blockSettings.alt' | translate }}</dt>
+                            <dd><bdi dir="auto">{{ current.image_alt || emptyValue() }}</bdi></dd>
+                          </div>
+                          <div>
+                            <dt class="fw-semibold">{{ 'cms.blockSettings.ctaLabel' | translate }}</dt>
+                            <dd><bdi dir="auto">{{ current.cta_label || emptyValue() }}</bdi></dd>
+                          </div>
+                          <div>
+                            <dt class="fw-semibold">{{ 'cms.blockSettings.destination' | translate }}</dt>
+                            <dd class="cms-detail__value"><bdi dir="ltr">{{ current.link_url || emptyValue() }}</bdi></dd>
+                          </div>
+                        } @else {
+                          <div>
+                            <dt class="fw-semibold">{{ 'cms.blockSettings.products' | translate }}</dt>
+                            <dd>
+                              <ol class="mb-0" data-testid="cms-block-products">
+                                @for (product of configuredProducts(); track product.id) {
+                                  <li>
+                                    @if (product.title) { <bdi dir="auto">{{ product.title }}</bdi> }
+                                    <bdi dir="ltr">#{{ product.id }}</bdi>
+                                    @if (!product.available) { <span> · {{ 'cms.blockSettings.unavailable' | translate }}</span> }
+                                  </li>
+                                } @empty {
+                                  <li>{{ 'cms.blockSettings.noProducts' | translate }}</li>
+                                }
+                              </ol>
+                            </dd>
+                          </div>
+                        }
+                      </ng-container>
+                    </app-info-card>
+                  }
                 </section>
 
                 <aside class="cms-detail__aside">
@@ -182,6 +238,22 @@
         [type]="current.type"
         [locale]="locale"
       />
+      @if (current.type === imageCtaType && current.translations?.[locale]; as translation) {
+        <ng-container infoCardRow>
+          <div>
+            <dt class="fw-semibold">{{ 'cms.blockSettings.ctaLabel' | translate }}</dt>
+            <dd><bdi dir="auto">{{ translation.cta_label || emptyValue() }}</bdi></dd>
+          </div>
+          <div>
+            <dt class="fw-semibold">{{ 'cms.blockSettings.alt' | translate }}</dt>
+            <dd><bdi dir="auto">{{ translation.image_alt || emptyValue() }}</bdi></dd>
+          </div>
+        </ng-container>
+      }
     </app-info-card>
   }
 </ng-template>
+
+@if (record(); as current) {
+  <app-cms-history resource="content-blocks" [recordId]="current.id" />
+}

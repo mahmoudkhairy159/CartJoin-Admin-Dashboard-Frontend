@@ -8266,6 +8266,44 @@
     "copied": "Copied"
   },
   "cms": {
+    "storefrontPreview": {
+      "title": "Storefront preview",
+      "open": "Preview in storefront",
+      "close": "Close preview",
+      "language": "Language",
+      "device": "Screen size",
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "loading": "Loading storefront preview…",
+      "unconfigured": "This store has no preview address configured.",
+      "failed": "The storefront preview could not connect."
+    },
+    "publication": {
+      "workingRevision": "Working copy · Revision #{{revision}}",
+      "liveRevision": "On the storefront · Revision #{{revision}}",
+      "previousRevision": "Last published · Revision #{{revision}}"
+    },
+    "blockSettings": {
+      "title": "Block configuration",
+      "image": "Image URL",
+      "alt": "Image alt text",
+      "ctaLabel": "Button label",
+      "destination": "Button destination",
+      "products": "Selected products",
+      "unavailable": "Unavailable on the storefront",
+      "noProducts": "No products selected."
+    },
+    "hold": {
+      "history": "Revision history",
+      "emptyHistory": "There are no recorded revisions.",
+      "active": "On moderation hold",
+      "apply": "Place on hold",
+      "prompt": "Place {{name}} on hold and remove it from the storefront.",
+      "release": "Release hold",
+      "releasePrompt": "Release the hold on {{name}}. The tenant can review and publish it again.",
+      "reason": "Reason",
+      "released": "Moderation hold released."
+    },
     "title": "CMS moderation",
     "emptyValue": "—",
     "allTenants": "All stores",
@@ -8387,6 +8425,7 @@
         "searchPlaceholder": "Search"
       },
       "linkTypes": {
+        "product": "Product",
         "cmsPage": "CMS page",
         "category": "Category",
         "external": "External link",
@@ -8447,6 +8486,8 @@
         "searchPlaceholder": "Search"
       },
       "types": {
+        "imageCta": "Image and call to action",
+        "productList": "Product list",
         "html": "HTML",
         "text": "Plain text",
         "markdown": "Markdown"

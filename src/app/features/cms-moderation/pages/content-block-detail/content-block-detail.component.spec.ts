@@ -26,7 +26,7 @@ describe('ContentBlockDetailComponent', () => {
       ),
       moderate: vi.fn(() => of(undefined)),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of('Policy review') })) };
 
     await TestBed.configureTestingModule({
       imports: [ContentBlockDetailComponent],
@@ -118,11 +118,50 @@ describe('ContentBlockDetailComponent', () => {
 
     fixture.componentInstance.confirmModerate(blockRow());
 
-    expect(dialog.open.mock.calls[0]![1].data.destructive).toBe(true);
-    expect(dialog.open.mock.calls[0]![1].data.body).toBe('cms.blocks.moderate.prompt');
-    expect(api.moderate).toHaveBeenCalledWith(7);
+    expect(dialog.open.mock.calls[0]![1].data.release).toBe(false);
+    expect(dialog.open.mock.calls[0]![1].data.context).toBe('cms.blocks.moderate');
+    expect(api.moderate).toHaveBeenCalledWith(7, 'Policy review');
     expect(api.show.mock.calls.length).toBe(before + 1);
     expect(fixture.componentInstance.record()?.is_active).toBe(1);
+  });
+
+  it('separates the working revision and published revision while inspecting configured products', async () => {
+    TestBed.resetTestingModule();
+    const productList = await configure({
+      ...blockRow(),
+      type: ContentBlockType.PRODUCT_LIST,
+      revision: 3,
+      published_revision: 2,
+      has_unpublished_changes: true,
+      product_ids: [91, 42],
+      products: [{ id: 42, title: 'Linen shirt' }],
+    });
+    const host = productList.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="cms-working-revision"]')?.textContent).toContain('cms.publication.workingRevision');
+    expect(host.querySelector('[data-testid="cms-published-revision"]')?.textContent).toContain('cms.publication.liveRevision');
+    const configured = Array.from(host.querySelectorAll('[data-testid="cms-block-products"] li'), (row) => row.textContent);
+    expect(configured[0]).toContain('#91');
+    expect(configured[0]).toContain('cms.blockSettings.unavailable');
+    expect(configured[1]).toContain('Linen shirt');
+  });
+
+  it('shows CTA configuration as text without making third-party requests', async () => {
+    TestBed.resetTestingModule();
+    const imageCta = await configure({
+      ...blockRow(),
+      type: ContentBlockType.IMAGE_CTA,
+      image_url: 'https://assets.example/hero.jpg',
+      image_alt: 'Cedar bowl',
+      cta_label: 'Shop now',
+      link_url: 'https://shop.example/collection',
+    });
+    const host = imageCta.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('https://assets.example/hero.jpg');
+    expect(host.textContent).toContain('Cedar bowl');
+    expect(host.textContent).toContain('Shop now');
+    expect(host.textContent).toContain('https://shop.example/collection');
+    expect(host.querySelector('img[src="https://assets.example/hero.jpg"]')).toBeNull();
+    expect(host.querySelector('a[href="https://shop.example/collection"]')).toBeNull();
   });
 
   it('renders a not-found state for a 404', async () => {
