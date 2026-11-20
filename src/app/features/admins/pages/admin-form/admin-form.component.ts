@@ -1,3 +1,4 @@
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -130,7 +131,9 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
     password_confirmation: ['', adminPasswordConfirmationValidators()],
   });
 
-  readonly roleSource: EntitySelectSource = (query) => this.rolesApi.listDropdown(query.search);
+  readonly selectedRole = signal<DropdownOption | null>(null);
+  readonly roleSource: EntitySelectSource = (query) =>
+    this.rolesApi.listDropdown(query.search, query.per_page, query.page);
 
   constructor() {
     this.form.controls.password_confirmation.valueChanges
@@ -292,6 +295,7 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patchAdmin(admin: Administrator): void {
+    this.selectedRole.set({ id: admin.role.id, name: admin.role.name });
     this.form.reset({
       name: admin.name,
       username: '',

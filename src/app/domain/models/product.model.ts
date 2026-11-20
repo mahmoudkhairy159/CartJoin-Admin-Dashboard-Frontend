@@ -1,3 +1,4 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { TranslationMap } from '@shared/utils/translations';
 import { ProductStatus } from '@domain/enums/product-status';
 import { ProductType } from '@domain/enums/product-type';
@@ -53,6 +54,7 @@ export interface Product {
   sku: string | null;
   slug: string | null;
   image_url: string | null;
+  image_variants?: readonly ImageSource[];
   /** Boolean, NOT 0|1 — re-cast by the resource. */
   is_featured: boolean;
   weight_unit?: WeightUnit | null;
@@ -76,6 +78,7 @@ export interface Product {
 interface ProductImageSummary {
   id: number;
   url: string | null;
+  image_variants?: readonly ImageSource[];
   alt_text: string | null;
   is_primary: boolean;
   sort_order: number | null;

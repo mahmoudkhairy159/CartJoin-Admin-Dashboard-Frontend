@@ -46,6 +46,7 @@
   </div>
 
   <app-list-page
+    [columnCount]="(columns()).length"
     [status]="status()"
     [hasData]="!!page()"
     [hasItems]="!!page()?.items?.length"
@@ -80,6 +81,7 @@
           <app-media-cell
             [name]="row.name ?? ('products.emptyValue' | translate)"
             [imageUrl]="row.image_url"
+            [imageSources]="row.image_variants"
             shape="rounded"
             size="sm"
             fallbackIcon="ri-shopping-bag-3-line"

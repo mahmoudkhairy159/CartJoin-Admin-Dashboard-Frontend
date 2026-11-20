@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,7 +40,7 @@ const SEARCH_DEBOUNCE_MS = 250;
   selector: 'app-tenant-scope-picker',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [MatMenuModule, TranslatePipe],
+  imports: [AppImageComponent, MatMenuModule, TranslatePipe],
   template: `
     <div class="tenant-scope" [class.is-scoped]="scope.isScoped()">
       <button
@@ -54,7 +55,7 @@ const SEARCH_DEBOUNCE_MS = 250;
         @if (scope.tenant(); as tenant) {
           <span class="tenant-scope-avatar" aria-hidden="true">
             @if (tenant.image_url) {
-              <img [src]="tenant.image_url" alt="" />
+              <img appImage appImagePlaceholder [src]="tenant.image_url" alt="" />
             } @else {
               {{ initials(tenant.name) }}
             }
@@ -160,7 +161,7 @@ const SEARCH_DEBOUNCE_MS = 250;
           >
             <span class="tenant-scope-menu__avatar" aria-hidden="true">
               @if (option.image_url) {
-                <img [src]="option.image_url" alt="" />
+                <img appImage appImagePlaceholder [src]="option.image_url" alt="" />
               } @else {
                 {{ initials(option.name) }}
               }

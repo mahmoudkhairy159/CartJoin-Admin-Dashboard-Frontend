@@ -8,7 +8,7 @@
 
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block [label]="'featureFlags.loading' | translate" />
+      <app-loading-block layout="cards" [label]="'featureFlags.loading' | translate" />
     } @else if (status() === 'error') {
       <app-error-state
         [title]="'featureFlags.error.title' | translate"
@@ -76,6 +76,11 @@
           </div>
         }
       </div>
+      <app-paginator
+        [data]="page()"
+        [disabled]="savingKeys().length > 0"
+        (pageChange)="reload($event.page, $event.per_page)"
+      />
     }
   </mat-card-content>
 </mat-card>

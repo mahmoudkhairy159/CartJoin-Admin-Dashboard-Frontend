@@ -3711,28 +3711,44 @@
     "import": {
       "title": "Import or clone",
       "success": "Store settings imported",
+      "reading": "Reading snapshot",
+      "importing": "Importing settings",
+      "reviewTitle": "Review settings to import",
       "validationSummary": "Some imported settings aren't valid. Check them and try again",
       "modes": {
         "clone": "Clone another store",
-        "snapshot": "Paste JSON snapshot"
+        "snapshot": "Import snapshot file"
       },
       "fields": {
         "sourceTenant": "Source store",
-        "snapshot": "Snapshot JSON"
+        "shippingOriginCountry": "Shipping origin country ID",
+        "shippingOriginState": "Shipping origin state ID",
+        "shippingOriginCity": "Shipping origin city ID",
+        "walletSpendLimitPercent": "Maximum wallet share of checkout (%)"
       },
       "placeholders": {
         "sourceTenant": "Choose source store"
       },
       "actions": {
-        "import": "Import settings"
+        "import": "Import settings",
+        "chooseFile": "Choose JSON file",
+        "replaceFile": "Choose another file",
+        "cancelReview": "Cancel review"
       },
       "confirm": {
         "title": "Import store settings?",
         "body": "This overwrites the current store settings with the selected source"
       },
       "errors": {
-        "invalidJson": "Snapshot JSON is invalid",
-        "emptySnapshot": "Snapshot settings cannot be empty"
+        "invalidJson": "This file has invalid JSON. Choose a store settings snapshot.",
+        "invalidShape": "Choose an exported store settings snapshot or a file containing a settings object.",
+        "invalidVersion": "The snapshot version must be a whole number.",
+        "invalidSetting": "The snapshot contains an invalid value for {{key}}.",
+        "unknownSetting": "{{key}} is not a supported store setting.",
+        "emptySnapshot": "This snapshot has no settings to import.",
+        "readFailed": "Unable to read the file. Choose it again or select another file.",
+        "wholeNumber": "Enter a whole number.",
+        "storeNotFound": "The source or destination store settings could not be found."
       }
     },
     "tab": {
@@ -7630,9 +7646,8 @@
       "error": {
         "missing": "That notification no longer exists, so nothing was saved"
       },
-      "validation": {
-        "data": "Enter a JSON object, for example {\"url\": \"/orders/12\"}"
-      }
+      "dataUnavailable": "The saved extra data is unavailable. Adding entries here will replace it.",
+      "replaceData": "Replace extra data"
     },
     "broadcast": {
       "title": "Send a notification",
@@ -7655,13 +7670,12 @@
         "en": "English",
         "ar": "Arabic"
       },
-      "data": "Extra payload (JSON)",
-      "dataHint": "Optional JSON object attached to the notification, for example {\"url\": \"/orders/12\"}",
+      "data": "Extra data",
+      "dataHint": "Add optional details to include with this notification.",
       "submit": "Send now",
       "sent": "Notification queued for delivery",
       "validation": {
         "titleLength": "Keep the title to 255 characters or fewer",
-        "data": "Enter a JSON object, for example {\"url\": \"/orders/12\"}",
         "channels": "Choose at least one channel",
         "recipients": "Add at least one recipient, or send to everyone of this kind",
         "translationPair": "Each language needs both a title and a message, or neither",

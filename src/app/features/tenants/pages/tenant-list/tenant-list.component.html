@@ -45,7 +45,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'tenants.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'tenants.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'tenants.list.error.title' | translate"

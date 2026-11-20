@@ -49,7 +49,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'categories.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'categories.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'categories.list.error.title' | translate"

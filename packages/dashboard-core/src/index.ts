@@ -1,3 +1,5 @@
+import type { Paginated } from './pagination.js';
+
 interface QueryParamMap {
   get(key: string): string | null;
   getAll(key: string): string[];
@@ -7,19 +9,7 @@ export type QueryParamPrimitive = string | number | boolean;
 export type QueryParamValue =
   QueryParamPrimitive | readonly QueryParamPrimitive[] | null | undefined;
 
-export interface Pagination {
-  total: number;
-  per_page: number;
-  current_page: number;
-  last_page: number;
-  from: number | null;
-  to: number | null;
-}
-
-export interface Paginated<T> {
-  items: T[];
-  pagination: Pagination;
-}
+export type { Pagination, Paginated } from './pagination.js';
 
 /** Server-side sort state carried in the URL query as `sortBy` + `sortDirection`. */
 export interface ListQuerySort {

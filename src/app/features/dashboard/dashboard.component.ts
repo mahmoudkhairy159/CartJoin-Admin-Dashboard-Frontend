@@ -1,3 +1,4 @@
+import { Subscription } from 'rxjs';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -500,10 +501,16 @@ export class DashboardComponent {
     DASHBOARD_WIDGET_KEYS.forEach((key) => this.load(key, options));
   }
 
-  private load(key: DashboardWidgetKey, options: { background?: boolean } = {}): void {
-    this.patch(key, { status: 'loading', widget: null, errorMessage: 'errors.generic' });
+  private readonly widgetRequests = new Map<DashboardWidgetKey, Subscription>();
 
-    this.api
+  private load(key: DashboardWidgetKey, options: { background?: boolean } = {}): void {
+    this.widgetRequests.get(key)?.unsubscribe();
+    const previous = this.state(key);
+    this.patch(key, previous.status === 'ready'
+      ? { ...previous, refreshing: true }
+      : { status: 'loading', widget: null, errorMessage: 'errors.generic' });
+
+    const request = this.api
       .widget(key, this.period(), options)
       .pipe(
         tap((widget) => {
@@ -527,6 +534,7 @@ export class DashboardComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+    this.widgetRequests.set(key, request);
   }
 
   private patch(key: DashboardWidgetKey, state: DashboardWidgetState): void {

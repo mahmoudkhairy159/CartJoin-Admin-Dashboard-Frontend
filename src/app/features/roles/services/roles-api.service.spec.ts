@@ -95,7 +95,7 @@ describe('RolesApiService', () => {
   it('loads the auth-only role list route', () => {
     service.listAll().subscribe();
 
-    const request = http.expectOne(apiUrl('/roles/list'));
+    const request = http.expectOne(apiUrl('/roles/list?page=1&per_page=20'));
     expect(request.request.method).toBe('GET');
     request.flush({
       success: true,

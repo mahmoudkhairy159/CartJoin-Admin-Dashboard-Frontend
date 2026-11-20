@@ -45,7 +45,7 @@ describe('VendorAdminListComponent', () => {
       restoreAccount: vi.fn(() => of(undefined)),
       destroy: vi.fn(() => of(undefined)),
     };
-    rolesApi = { listAll: vi.fn(() => of(roleCollection())) };
+    rolesApi = { listAll: vi.fn(() => of(rolePage(roleCollection()))) };
     dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
 
     await TestBed.configureTestingModule({
@@ -173,13 +173,13 @@ describe('VendorAdminListComponent', () => {
     expect(fixture.componentInstance.filters().map((filter) => filter.key)).toContain('roleId');
   });
 
-  it('serves role options from the vendor-scoped in-memory set', async () => {
+  it('reads a page of vendor-scoped role options', async () => {
     query$.next(convertToParamMap({ vendorId: '7' }));
     create();
 
     const options = await firstValueFrom(fixture.componentInstance.roleSource({ per_page: 100 }));
 
-    expect(rolesApi.listAll).toHaveBeenCalledWith(7, undefined);
+    expect(rolesApi.listAll).toHaveBeenCalledWith(7, { per_page: 100 });
     expect(options?.items).toHaveLength(2);
   });
 
@@ -368,5 +368,12 @@ function page<T>(items: readonly T[], overrides: Partial<Pagination> = {}) {
       to: items.length || null,
       ...overrides,
     },
+  };
+}
+
+function rolePage<T>(items: T[]) {
+  return {
+    items,
+    pagination: { total: items.length, per_page: 20, current_page: 1, last_page: 1, from: null, to: null },
   };
 }

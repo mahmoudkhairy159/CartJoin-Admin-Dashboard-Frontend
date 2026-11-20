@@ -141,7 +141,7 @@
                       [class.entity-detail__media--empty]="!current.image_url"
                     >
                       @if (current.image_url; as url) {
-                        <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
+                        <img appImage appImagePlaceholder appImagePriority [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px" [alt]="current.name ?? ''" />
                       } @else {
                         <span class="entity-detail__media-placeholder" aria-hidden="true">
                           <i class="ri-image-line"></i>
@@ -253,9 +253,11 @@
                           [class.product-detail__gallery-item--primary]="image.is_primary"
                         >
                           <img
+                            appImage appImagePlaceholder
                             [src]="image.url"
+                            [appImageSources]="image.image_variants"
+                            appImageSizes="(max-width: 600px) 40vw, 192px"
                             [alt]="image.alt_text ?? current.name ?? ''"
-                            loading="lazy"
                           />
                           @if (image.is_primary) {
                             <span class="product-detail__gallery-badge">{{

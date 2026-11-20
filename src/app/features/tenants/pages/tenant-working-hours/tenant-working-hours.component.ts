@@ -48,7 +48,7 @@ import { PageStatus } from '@shared/utils/page-status';
     @if (status() === 'loading') {
       <mat-card class="mb-25 tagus-card">
         <mat-card-content>
-          <app-loading-block [label]="'tenants.detail.loading' | translate" />
+          <app-loading-block layout="cards" [label]="'tenants.detail.loading' | translate" />
         </mat-card-content>
       </mat-card>
     } @else if (status() === 'not-found') {

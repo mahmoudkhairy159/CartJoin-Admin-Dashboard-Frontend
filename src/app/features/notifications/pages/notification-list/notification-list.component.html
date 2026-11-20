@@ -69,7 +69,7 @@
   }
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'notifications.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'notifications.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'notifications.list.error.title' | translate"

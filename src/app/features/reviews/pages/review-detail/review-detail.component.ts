@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
@@ -83,6 +84,7 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     AlertComponent,
     RelativeDateComponent,
     DetailSectionComponent,

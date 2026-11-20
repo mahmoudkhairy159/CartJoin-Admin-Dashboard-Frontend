@@ -122,26 +122,6 @@ interface OrderCurrencySummary {
   symbol: string;
 }
 
-/**
- * One row shape for list **and** detail — `OrderResource` is used by both.
- * Which relations are populated differs:
- *
- * | relation         | index | show |
- * |------------------|-------|------|
- * | `currency`       | ✅    | ✅   |
- * | `user`           | ✅    | ✅   |
- * | `vendor`         | ✅    | ✅   |
- * | `items`          | ✅    | ✅   |
- * | `status_history` | ✅    | ✅   |
- * | `invoice`        | ✅    | ✅   |
- * | `payments`       | ❌    | ✅   |
- * | `addresses`      | ❌    | ✅   |
- * | `notes`          | ❌    | ✅   |
- *
- * `tenant {id, name, code}` is embedded on both surfaces since the 2026-09-10
- * backend pass (ORDER-OPEN-4); `TenantLookup` remains the fallback for a
- * `whenLoaded` elision.
- */
 interface OrderTenantRef {
   id: number;
   name: string | null;
@@ -234,3 +214,28 @@ export interface Order {
   created_at: string | null;
   updated_at: string | null;
 }
+
+/** Compact projection returned by `GET /orders`. */
+export type OrderListItem = Pick<
+  Order,
+  | 'id'
+  | 'tenant_id'
+  | 'user_id'
+  | 'vendor_id'
+  | 'order_number'
+  | 'status'
+  | 'payment_status'
+  | 'shipping_status'
+  | 'grand_total'
+  | 'currency_id'
+  | 'placed_at'
+  | 'invoice_id'
+  | 'invoice_number'
+  | 'created_at'
+> & {
+  item_quantity: number;
+  tenant?: Pick<OrderTenantRef, 'id' | 'name'> | null;
+  user?: Pick<OrderUserSummary, 'id' | 'name'> | null;
+  vendor?: Pick<OrderVendorSummary, 'id' | 'name'> | null;
+  currency?: Pick<OrderCurrencySummary, 'id' | 'name'> | null;
+};

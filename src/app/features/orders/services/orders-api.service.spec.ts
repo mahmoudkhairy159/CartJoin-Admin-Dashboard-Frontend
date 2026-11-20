@@ -6,7 +6,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { OrderStatus } from '@domain/enums/order-status';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
-import { Order } from '@domain/models/order.model';
+import { Order, OrderListItem } from '@domain/models/order.model';
 import { apiUrl } from '../../../../testing/api-url';
 import { OrdersApiService } from './orders-api.service';
 
@@ -92,7 +92,7 @@ describe('OrdersApiService', () => {
   });
 
   it('sends every filter OrderFilter implements', () => {
-    let result: Paginated<Order> | undefined;
+    let result: Paginated<OrderListItem> | undefined;
 
     service
       .listRecords({
@@ -124,7 +124,7 @@ describe('OrdersApiService', () => {
     expect(params.get('paymentStatus')).toBe('paid');
     expect(params.get('shippingStatus')).toBe('processing');
 
-    request.flush(pageEnvelope([orderRow()]));
+    request.flush(pageEnvelope([orderListRow()]));
     expect(result?.items[0]?.order_number).toBe('ORD-2026-000412');
   });
 
@@ -135,7 +135,7 @@ describe('OrdersApiService', () => {
    * this to pre-filter the list.
    */
   it('maps the vendorId filter onto the vendorId query key alone', () => {
-    let result: Paginated<Order> | undefined;
+    let result: Paginated<OrderListItem> | undefined;
     service.listRecords({ vendorId: 12 }).subscribe((value) => {
       result = value;
     });
@@ -144,7 +144,7 @@ describe('OrdersApiService', () => {
     expect(request.request.params.get('vendorId')).toBe('12');
     expect(request.request.params.has('vendor_id')).toBe(false);
 
-    request.flush(pageEnvelope([orderRow()]));
+    request.flush(pageEnvelope([orderListRow()]));
     expect(result?.items[0]?.vendor_id).toBe(12);
     expect(result?.items[0]?.vendor?.name).toBe('Nile Textiles');
   });
@@ -190,7 +190,7 @@ describe('OrdersApiService', () => {
   });
 
   it('normalizes the C1 collection envelope from data.data, not items', () => {
-    let result: Paginated<Order> | undefined;
+    let result: Paginated<OrderListItem> | undefined;
     service.listRecords().subscribe((value) => {
       result = value;
     });
@@ -201,7 +201,7 @@ describe('OrdersApiService', () => {
         success: true,
         statusCode: 200,
         data: {
-          data: [orderRow()],
+          data: [orderListRow()],
           pagination: {
             total: 412,
             per_page: 15,
@@ -231,7 +231,7 @@ describe('OrdersApiService', () => {
   });
 });
 
-function pageEnvelope(items: readonly Order[]) {
+function pageEnvelope(items: readonly OrderListItem[]) {
   return {
     success: true,
     statusCode: 200,
@@ -246,6 +246,27 @@ function pageEnvelope(items: readonly Order[]) {
         to: items.length || null,
       },
     },
+  };
+}
+
+function orderListRow(): OrderListItem {
+  return {
+    id: 9001,
+    tenant_id: 4,
+    user_id: 118,
+    vendor_id: 12,
+    vendor: { id: 12, name: 'Nile Textiles' },
+    order_number: 'ORD-2026-000412',
+    status: OrderStatus.CONFIRMED,
+    payment_status: OrderPaymentStatus.PAID,
+    shipping_status: ShippingStatus.PROCESSING,
+    grand_total: '440.20',
+    currency_id: 1,
+    invoice_id: 5501,
+    invoice_number: 'INV-2026-000031',
+    placed_at: '2026-08-01T10:04:11.000000Z',
+    created_at: '2026-08-01T10:03:58.000000Z',
+    item_quantity: 4,
   };
 }
 

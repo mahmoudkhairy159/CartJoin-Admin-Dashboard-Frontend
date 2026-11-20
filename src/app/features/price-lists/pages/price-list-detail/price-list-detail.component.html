@@ -229,7 +229,7 @@
                   [description]="'priceLists.detail.items.empty.description' | translate"
                 />
               } @else {
-                <app-loading-block [label]="'priceLists.detail.items.loading' | translate" />
+                <app-loading-block layout="table" [columnCount]="(itemColumns()).length" [label]="'priceLists.detail.items.loading' | translate" />
               }
             </app-detail-section>
           </div>

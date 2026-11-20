@@ -45,7 +45,7 @@
       [description]="'commissions.reports.tenantPrompt.description' | translate"
     />
   } @else if (status() === 'loading') {
-    <app-loading-block [label]="'commissions.reports.loading' | translate" />
+    <app-loading-block layout="cards" [label]="'commissions.reports.loading' | translate" />
   } @else if (status() === 'error') {
     <app-error-state
       [title]="'commissions.reports.error.title' | translate"

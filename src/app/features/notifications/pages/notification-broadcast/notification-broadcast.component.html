@@ -184,17 +184,22 @@
       }
     </div>
 
-    <mat-form-field
-      appearance="fill"
-      class="notification-broadcast__field notification-broadcast__field--wide"
-    >
-      <mat-label>{{ 'notifications.broadcast.data' | translate }}</mat-label>
-      <textarea matInput formControlName="data" dir="ltr" rows="3"></textarea>
-      <mat-hint>{{ 'notifications.broadcast.dataHint' | translate }}</mat-hint>
-      @if (dataError(); as error) {
-        <mat-error>{{ error | translate }}</mat-error>
+    <fieldset class="notification-broadcast__data">
+      <legend class="notification-broadcast__label">
+        {{ 'notifications.broadcast.data' | translate }}
+      </legend>
+      <p class="notification-broadcast__hint">
+        {{ 'notifications.broadcast.dataHint' | translate }}
+      </p>
+      <cj-json-value-editor
+        formControlName="data"
+        [label]="'notifications.broadcast.data' | translate"
+        [locale]="language()"
+      />
+      @if (controlError('data'); as error) {
+        <p class="app-field-error" role="alert">{{ error | translate }}</p>
       }
-    </mat-form-field>
+    </fieldset>
   </app-entity-card>
 
   @if (audienceError(); as message) {

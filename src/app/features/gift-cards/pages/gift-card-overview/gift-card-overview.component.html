@@ -39,7 +39,7 @@
   </div>
 
   @if (status() === 'loading') {
-    <app-loading-block [label]="'giftCards.overview.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'giftCards.overview.loading' | translate" />
   } @else if (status() === 'error') {
     <app-error-state
       [title]="'giftCards.overview.error.title' | translate"

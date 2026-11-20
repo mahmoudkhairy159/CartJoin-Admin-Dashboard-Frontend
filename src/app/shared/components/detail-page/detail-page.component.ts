@@ -29,7 +29,7 @@ import { PageStatus } from '@shared/utils/page-status';
         @case ('loading') {
           <mat-card class="mb-25 tagus-card app-detail-page__state">
             <mat-card-content>
-              <app-loading-block [label]="loadingLabel()" />
+              <app-loading-block [layout]="loadingLayout()" [columnCount]="2" [repeat]="3" [label]="loadingLabel()" />
             </mat-card-content>
           </mat-card>
         }
@@ -69,6 +69,7 @@ import { PageStatus } from '@shared/utils/page-status';
 export class DetailPageComponent {
   readonly status = input.required<PageStatus>();
   readonly refreshing = input(false);
+  readonly loadingLayout = input<'detail' | 'form'>('detail');
   readonly loadingLabel = input.required<string>();
   readonly notFoundTitle = input.required<string>();
   readonly notFoundDescription = input.required<string>();

@@ -18,7 +18,7 @@
   </p>
 
   @if (status() === 'loading') {
-    <app-loading-block [label]="'invoices.sequences.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'invoices.sequences.loading' | translate" />
   } @else if (status() === 'error') {
     <app-error-state
       [title]="'invoices.sequences.error.title' | translate"

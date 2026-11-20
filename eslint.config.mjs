@@ -10,6 +10,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'packages/**/dist/**',
       'coverage/**',
       '.angular/**',
       // Read-only reference checkout of the Tagus template (design source).

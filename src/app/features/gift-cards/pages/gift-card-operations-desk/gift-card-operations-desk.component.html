@@ -115,7 +115,7 @@
   }
 
   @if (listState() === 'loading') {
-    <app-loading-block [label]="'giftCards.operations.loading' | translate" />
+    <app-loading-block layout="cards" [label]="'giftCards.operations.loading' | translate" />
   } @else if (listState() === 'error') {
     <app-error-state
       [title]="'giftCards.operations.loadError' | translate"
@@ -211,7 +211,7 @@
 </app-entity-card>
 
 @if (detailBusy()) {
-  <app-loading-block [label]="'giftCards.operations.loading' | translate" />
+  <app-loading-block layout="cards" [label]="'giftCards.operations.loading' | translate" />
 } @else if (detailError()) {
   <p class="desk-detail" role="alert">{{ 'giftCards.operations.loadError' | translate }}</p>
 } @else if (selectedCase(); as item) {

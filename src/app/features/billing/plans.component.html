@@ -13,9 +13,7 @@
 @if (error()) {
   <p class="billing-error" role="alert">{{ 'billingOps.error' | translate }}</p>
 }
-@if (plansLoading()) {
-  <p role="status">{{ 'billingOps.loadingOffers' | translate }}</p>
-} @else if (plansError()) {
+@if (plansError()) {
   <p class="billing-error" role="alert">
     {{ 'billingOps.offerLoadError' | translate }}
     <button mat-button type="button" (click)="load()">{{ 'actions.retry' | translate }}</button>
@@ -352,7 +350,7 @@
     }
   </mat-card>
 }
-<mat-card class="billing-card"
+<mat-card class="billing-card" [attr.aria-busy]="plansLoading()"
   ><div class="billing-table-wrap">
     <table class="billing-table">
       <thead>
@@ -365,6 +363,11 @@
         </tr>
       </thead>
       <tbody>
+        @if (plansLoading() && !planPage()) {
+          <tr><td colspan="5">
+            <cj-skeleton kind="table-row" [repeat]="4" [columns]="5" [label]="'billingOps.loadingOffers' | translate" />
+          </td></tr>
+        }
         @for (plan of plans(); track plan.id) {
           <tr>
             <td>
@@ -439,5 +442,6 @@
         }
       </tbody>
     </table>
+    <app-paginator [data]="planPage()" (pageChange)="load($event.page, $event.per_page)" />
   </div></mat-card
 >

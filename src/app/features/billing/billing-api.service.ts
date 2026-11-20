@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
+import { BillingPlanQuery, CommercialApiService } from './commercial-api.service';
 import {
   BillingOverview,
-  BillingPlan,
   BillingQuote,
   BillingInvoice,
   BillingPage,
@@ -11,21 +12,22 @@ import {
 @Injectable({ providedIn: 'root' })
 export class BillingApiService {
   private readonly api = inject(ApiClient);
+  private readonly commercial = inject(CommercialApiService);
   private base(tenantId?: number) {
     return `tenants/${tenantId}/subscription`;
   }
   overview(tenantId?: number) {
     return this.api.get<BillingOverview>(this.base(tenantId));
   }
-  plans() {
-    return this.api.get<BillingPlan[]>('subscription-plans');
+  plans(query: BillingPlanQuery = {}) {
+    return this.commercial.plans({ ...query, acquirable: true });
   }
   readiness(tenantId?: number) {
     return this.api.get<SetupReadiness>(`tenants/${tenantId}/onboarding`);
   }
-  invoices(tenantId?: number, page = 1) {
+  invoices(tenantId?: number, page = 1, perPage?: number) {
     return this.api.get<BillingPage<BillingInvoice>>(this.base(tenantId) + '/invoices', {
-      params: { page },
+      params: offsetPageParams(page, perPage),
     });
   }
   enroll(planId: number, tenantId?: number) {

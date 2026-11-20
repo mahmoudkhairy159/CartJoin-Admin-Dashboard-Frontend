@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, shareReplay, throwError } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
-import { SessionStore } from '@core/auth/session.store';
+import { ReferenceDataCache } from '@core/api/reference-data-cache.service';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import {
   VendorPermissionCatalogue,
@@ -13,28 +13,14 @@ import {
 @Injectable({ providedIn: 'root' })
 export class VendorPermissionsApiService {
   private readonly api = inject(ApiClient);
-  private readonly session = inject(SessionStore);
-
-  private catalogueRequest$?: Observable<readonly PermissionGroupView[]>;
-  private sessionToken?: string;
+  private readonly cache = inject(ReferenceDataCache);
 
   catalogue(): Observable<readonly PermissionGroupView[]> {
-    const token = this.session.credential()?.token;
-    if (token !== this.sessionToken) {
-      this.sessionToken = token;
-      this.catalogueRequest$ = undefined;
-    }
-
-    this.catalogueRequest$ ??= this.api.get<VendorPermissionCatalogue>('vendor-permissions').pipe(
-      map((catalogue) => toPermissionGroupViews(catalogue ?? {})),
-      catchError((error: unknown) => {
-        this.catalogueRequest$ = undefined;
-        return throwError(() => error);
-      }),
-      shareReplay({ bufferSize: 1, refCount: false }),
+    return this.cache.read('permission-catalogue', { path: 'vendor-permissions' }, () =>
+      this.api
+        .get<VendorPermissionCatalogue>('vendor-permissions')
+        .pipe(map((catalogue) => toPermissionGroupViews(catalogue ?? {}))),
     );
-
-    return this.catalogueRequest$;
   }
 }
 

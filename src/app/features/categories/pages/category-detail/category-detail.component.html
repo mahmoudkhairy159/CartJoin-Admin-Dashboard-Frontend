@@ -122,7 +122,7 @@
                         [class.category-detail__media-item--empty]="!current.image_url"
                       >
                         @if (current.image_url; as url) {
-                          <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
+                          <img appImage appImagePlaceholder appImagePriority [src]="url" [alt]="current.name ?? ''" />
                         } @else {
                           <span class="category-detail__media-placeholder" aria-hidden="true">
                             <i class="ri-image-line"></i>
@@ -136,7 +136,7 @@
                         [class.category-detail__media-item--empty]="!current.icon_url"
                       >
                         @if (current.icon_url; as url) {
-                          <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
+                          <img appImage appImagePlaceholder [src]="url" [alt]="current.name ?? ''" />
                         } @else {
                           <span class="category-detail__media-placeholder" aria-hidden="true">
                             <i class="ri-shapes-line"></i>

@@ -1,3 +1,4 @@
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -62,9 +63,11 @@ export class TenantRolesApiService extends CrudApiService<TenantRole, number, Te
     });
   }
 
-  listAll(tenantId: number, search?: string): Observable<TenantRoleListItem[] | undefined> {
-    return this.api.get<TenantRoleListItem[]>(`${this.resourcePath}/all`, {
-      params: toQueryParams({ tenantId, search }),
+  listAll(
+    tenantId: number, query: { page?: number; per_page?: number; search?: string } = {},
+  ): Observable<Paginated<TenantRoleListItem> | undefined> {
+    return this.api.get<Paginated<TenantRoleListItem>>(`${this.resourcePath}/all`, {
+      params: toQueryParams({ tenantId, search: query.search, ...offsetPageParams(query.page, query.per_page) }),
     });
   }
 

@@ -95,8 +95,8 @@
   @if (exportError()) {
     <p role="alert">{{ 'shoppingFunnel.exportError' | translate }}</p>
   }
-  @if (loading()) {
-    <p role="status">{{ 'shoppingFunnel.loading' | translate }}</p>
+  @if (loading() && !snapshot()) {
+    <app-loading-block layout="chart" [label]="'shoppingFunnel.loading' | translate" />
   } @else if (error()) {
     <p role="alert">{{ 'shoppingFunnel.error' | translate }}</p>
   } @else if (snapshot(); as report) {

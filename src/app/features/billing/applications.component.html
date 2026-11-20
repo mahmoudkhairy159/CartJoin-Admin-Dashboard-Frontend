@@ -71,7 +71,7 @@
     @if (canReview(application)) {
       <div *appHasPermission="'merchant-applications.manage'">
         @if (catalogLoading()) {
-          <p role="status">{{ 'billingOps.loadingOffers' | translate }}</p>
+          <cj-skeleton kind="text" [label]="'billingOps.loadingOffers' | translate" />
         } @else if (catalogError()) {
           <p class="billing-error" role="alert">
             {{ 'billingOps.offerLoadError' | translate }}
@@ -85,9 +85,6 @@
               <p class="billing-warning">{{ 'billingOps.replacementRequired' | translate }}</p>
             }
           }
-          @if (!eligiblePlans().length) {
-            <p class="billing-caption">{{ 'billingOps.noEligibleOffers' | translate }}</p>
-          }
         }
         @if (reviewErrors().length) {
           <ul class="billing-error" role="alert">
@@ -96,29 +93,17 @@
             }
           </ul>
         }
+        <app-entity-select
+          class="billing-plan-select"
+          [source]="planSource"
+          [label]="'billing.plan' | translate"
+          [ngModel]="planId"
+          [reloadToken]="application.id"
+          [selectedOptionHint]="selectedPlanOption()"
+          [disabled]="busy() || catalogLoading() || catalogError()"
+          (selectedOptionChange)="selectPlanOption($event)"
+        />
         <mat-form-field class="billing-plan-select"
-          ><mat-label>{{ 'billing.plan' | translate }}</mat-label
-          ><mat-select
-            [(ngModel)]="planId"
-            [disabled]="busy() || catalogLoading() || catalogError()"
-          >
-            @for (plan of eligiblePlans(); track plan.id) {
-              <mat-option [value]="plan.id">
-                {{ plan.name }} · <bdi>v{{ plan.version }}</bdi> ·
-                <bdi>{{ plan.price }} {{ plan.currency_code }}</bdi> ·
-                {{
-                  (plan.billing_cycle === cycles.ANNUAL
-                    ? 'billingOps.annual'
-                    : 'billingOps.monthly'
-                  ) | translate
-                }}
-                @if (plan.is_test) {
-                  · {{ 'billing.test' | translate }}
-                }
-              </mat-option>
-            }
-          </mat-select></mat-form-field
-        ><mat-form-field class="billing-plan-select"
           ><mat-label>{{ 'billingOps.reviewNotes' | translate }}</mat-label
           ><textarea
             matInput
@@ -148,7 +133,7 @@
     }
   </mat-card>
 }
-<mat-card class="billing-card"
+<mat-card class="billing-card" [attr.aria-busy]="loading()"
   ><div class="billing-table-wrap">
     <table class="billing-table">
       <thead>
@@ -161,6 +146,11 @@
         </tr>
       </thead>
       <tbody>
+        @if (loading() && !applicationsPage()) {
+          <tr><td colspan="5">
+            <cj-skeleton kind="table-row" [repeat]="4" [columns]="5" [label]="'billing.loading' | translate" />
+          </td></tr>
+        }
         @for (application of applications(); track application.id) {
           <tr>
             <td>{{ application.business_name }}</td>
@@ -180,20 +170,14 @@
               </button>
             </td>
           </tr>
-        } @empty {
+        } @empty { @if (!loading() && !error()) {
           <tr>
             <td colspan="5">{{ 'billingOps.noApplications' | translate }}</td>
           </tr>
-        }
+        } }
       </tbody>
     </table>
   </div>
-  <div class="billing-page-nav">
-    <button mat-button [disabled]="page() === 1" (click)="changePage(-1)">
-      {{ 'billing.previous' | translate }}</button
-    ><span>{{ page() }} / {{ lastPage() }}</span
-    ><button mat-button [disabled]="page() === lastPage()" (click)="changePage(1)">
-      {{ 'billing.next' | translate }}
-    </button>
-  </div></mat-card
->
+  <app-paginator [data]="applicationsPage()" [disabled]="loading()"
+    (pageChange)="load($event.page, $event.per_page)" />
+</mat-card>

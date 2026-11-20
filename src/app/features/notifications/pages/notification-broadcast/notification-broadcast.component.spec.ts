@@ -160,15 +160,41 @@ describe('NotificationBroadcastComponent', () => {
     expect(component.formError()).toBe('notifications.broadcast.validation.translationPair');
   });
 
-  it('rejects a data payload that is not a JSON object', () => {
+  it('sends typed extra data from the editor without changing the values', () => {
     fillDeliverableCopy();
-    component.form.controls.data.setValue('[1, 2, 3]');
-    component.form.controls.data.markAsTouched();
+    const data = {
+      reference: '0012',
+      priority: 2,
+      featured: false,
+      related: [null, { url: '/orders/12' }],
+    };
+    component.form.controls.data.setValue(data);
 
     component.submit();
 
+    expect(api.send.mock.calls[0]![0].data).toEqual(data);
+  });
+
+  it('omits an empty extra data editor', () => {
+    fillDeliverableCopy();
+    component.form.controls.data.setValue({});
+
+    component.submit();
+
+    expect(api.send.mock.calls[0]![0]).not.toHaveProperty('data');
+  });
+
+  it('blocks sending when an added row is missing a key', () => {
+    fillDeliverableCopy();
+    const editor = (fixture.nativeElement as HTMLElement).querySelector('cj-json-value-editor')!;
+    editor.querySelector<HTMLButtonElement>('button')!.click();
+    fixture.detectChanges();
+
+    component.submit();
+
+    expect(component.form.controls.data.invalid).toBe(true);
+    expect(editor.querySelector('input[aria-invalid="true"]')).not.toBeNull();
     expect(api.send).not.toHaveBeenCalled();
-    expect(component.dataError()).toBe('notifications.broadcast.validation.data');
   });
 
   // --- Failure mapping ---
@@ -189,6 +215,23 @@ describe('NotificationBroadcastComponent', () => {
     expect(component.form.controls.title.getError('api')).toBe(
       'The title must not be greater than 255 characters.',
     );
+  });
+
+  it('surfaces a 422 beside the extra data editor', () => {
+    fillDeliverableCopy();
+    component.form.controls.data.setValue({ url: '/orders/12' });
+    api.send.mockReturnValue(
+      throwError(() => ({
+        statusCode: 422,
+        errors: { data: ['The data field is invalid.'] },
+      })),
+    );
+
+    component.submit();
+    fixture.detectChanges();
+
+    const editor = (fixture.nativeElement as HTMLElement).querySelector('cj-json-value-editor');
+    expect(editor?.nextElementSibling?.textContent?.trim()).toBe('The data field is invalid.');
   });
 
   /**

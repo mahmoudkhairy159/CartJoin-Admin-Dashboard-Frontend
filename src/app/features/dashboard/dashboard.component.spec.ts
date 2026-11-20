@@ -159,6 +159,26 @@ describe('DashboardComponent', () => {
     expect(api.widget).toHaveBeenLastCalledWith('customers', 'today', { background: true });
   });
 
+  it('keeps a loaded widget visible and announces refresh without showing its skeleton', () => {
+    const pending = new Subject<DashboardWidget | undefined>();
+    let refreshing = false;
+    configure((key) => (key === 'payment_health' && refreshing ? pending : of(widget(key))));
+
+    refreshing = true;
+    fixture.componentInstance['refreshAll']();
+    fixture.detectChanges();
+
+    const card = testId('dashboard-widget-payment_health');
+    expect(card?.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(testId('dashboard-metric-payment_health')).not.toBeNull();
+    expect(testId('dashboard-widget-skeleton-payment_health')).toBeNull();
+
+    pending.next(widget('payment_health'));
+    fixture.detectChanges();
+    expect(card?.querySelector('[aria-busy="true"]')).toBeNull();
+    pending.complete();
+  });
+
   // ---------------------------------------------------------------------
   // Independent per-tile states
   // ---------------------------------------------------------------------

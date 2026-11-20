@@ -7,21 +7,25 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { forkJoin, map, Subscription } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
 import { ApplicationStatus } from '@domain/enums/application-status';
 import { BillingCycle } from '@domain/enums/billing-cycle';
 import { CommerceMode } from '@domain/enums/commerce-mode';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { CommercialApiService, MerchantApplication } from './commercial-api.service';
-import { BillingPlan } from './billing.models';
+import { BillingPage, BillingPlan, billingPlanOptions } from './billing.models';
 @Component({
   selector: 'app-merchant-applications',
   standalone: true,
@@ -33,7 +37,9 @@ import { BillingPlan } from './billing.models';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule,
+    EntitySelectComponent,
+    PaginatorComponent,
+    SkeletonComponent,
     TranslatePipe,
     HasPermissionDirective,
   ],
@@ -43,7 +49,12 @@ import { BillingPlan } from './billing.models';
 export class ApplicationsComponent {
   private readonly api = inject(CommercialApiService);
   private readonly destroyRef = inject(DestroyRef);
-  readonly applications = signal<MerchantApplication[]>([]);
+  private readonly translate = inject(TranslateService);
+  private catalogRequest?: Subscription;
+  private listRequest?: Subscription;
+  readonly applicationsPage = signal<BillingPage<MerchantApplication> | null>(null);
+  readonly applications = computed(() => this.applicationsPage()?.items ?? []);
+  readonly loading = signal(false);
   readonly plans = signal<BillingPlan[]>([]);
   readonly error = signal(false);
   readonly catalogLoading = signal(false);
@@ -53,31 +64,34 @@ export class ApplicationsComponent {
   readonly selected = signal<MerchantApplication | null>(null);
   readonly statuses = ApplicationStatus;
   readonly modes = CommerceMode;
-  readonly cycles = BillingCycle;
-  readonly eligiblePlans = computed(() => {
-    const application = this.selected();
-    return application ? this.plans().filter((plan) => this.isEligible(application, plan)) : [];
-  });
-  readonly page = signal(1);
-  readonly lastPage = signal(1);
+  readonly planSource: EntitySelectSource = (query) =>
+    this.api.plans({
+      ...query,
+      acquirable: true,
+      marketplace_enabled: this.selected()?.requested_mode === CommerceMode.STORE ? undefined : true,
+    }).pipe(map((page) => billingPlanOptions(page, (plan) => this.planLabel(plan))));
   planId: number | null = null;
   notes = '';
   constructor() {
     this.load();
-    this.loadPlans();
   }
-  loadPlans(): void {
-    if (this.catalogLoading()) return;
-    this.catalogLoading.set(true);
+  loadPlans(preselect = false): void {
+    this.catalogRequest?.unsubscribe();
+    const application = this.selected();
+    const requested = application ? this.requestedPlanId(application) : null;
+    const ids = [...new Set([requested, application?.plan_id ?? null])]
+      .filter((id): id is number => id !== null);
+    this.catalogLoading.set(ids.length > 0);
     this.catalogError.set(false);
-    this.api
-      .plans()
+    this.plans.set([]);
+    if (!ids.length) return;
+    this.catalogRequest = forkJoin(ids.map((id) => this.api.plans({ id, per_page: 1 })))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (p) => {
-          this.plans.set(p ?? []);
+        next: (pages) => {
+          this.plans.set(pages.flatMap((page) => page?.items ?? []));
           this.catalogLoading.set(false);
-          if (!this.eligiblePlans().some((plan) => plan.id === this.planId)) this.planId = null;
+          this.planId = preselect && this.requestIsEligible(requested) ? requested : null;
         },
         error: () => {
           this.catalogError.set(true);
@@ -85,26 +99,31 @@ export class ApplicationsComponent {
         },
       });
   }
-  load(): void {
-    this.api
-      .applications(this.page())
+  load(page = this.applicationsPage()?.pagination.current_page ?? 1, perPage = this.applicationsPage()?.pagination.per_page): void {
+    this.listRequest?.unsubscribe();
+    this.loading.set(true);
+    this.listRequest = this.api
+      .applications(page, perPage)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (p) => {
-          this.applications.set(p?.items ?? []);
-          this.lastPage.set(p?.pagination.last_page ?? 1);
+        next: (result) => {
+          this.applicationsPage.set(result ?? null);
+          this.loading.set(false);
         },
-        error: () => this.error.set(true),
+        error: () => {
+          this.loading.set(false);
+          this.error.set(true);
+        },
       });
   }
   select(application: MerchantApplication): void {
     if (this.busy()) return;
     this.selected.set(application);
-    const requestedId = this.requestedPlanId(application);
-    this.planId = this.eligiblePlans().some((plan) => plan.id === requestedId) ? requestedId : null;
+    this.planId = null;
     this.notes = '';
     this.error.set(false);
     this.reviewErrors.set([]);
+    this.loadPlans(true);
   }
   requestedPlanId(application: MerchantApplication): number | null {
     if (application.requested_offer !== undefined) {
@@ -127,7 +146,18 @@ export class ApplicationsComponent {
     return this.plans().find((plan) => plan.id === id);
   }
   requestIsEligible(id: number | null): boolean {
-    return this.eligiblePlans().some((plan) => plan.id === id);
+    const application = this.selected();
+    const plan = this.findPlan(id);
+    return !!application && !!plan && this.isEligible(application, plan);
+  }
+  selectedPlanOption(): (DropdownOption & { plan: BillingPlan }) | null {
+    const plan = this.findPlan(this.planId);
+    return plan ? { id: plan.id, name: this.planLabel(plan), plan } : null;
+  }
+  selectPlanOption(option: DropdownOption | null): void {
+    const plan = option && 'plan' in option ? option.plan as BillingPlan : null;
+    if (plan && !this.findPlan(plan.id)) this.plans.update((plans) => [...plans, plan]);
+    this.planId = plan?.id ?? null;
   }
   canApprove(): boolean {
     return !this.catalogLoading() && !this.catalogError() && this.requestIsEligible(this.planId);
@@ -156,6 +186,8 @@ export class ApplicationsComponent {
       next: (r) => {
         this.busy.set(false);
         this.selected.set(r ?? null);
+        this.planId = null;
+        this.loadPlans();
         this.load();
       },
       error: (error: ApiError) => {
@@ -174,9 +206,11 @@ export class ApplicationsComponent {
       },
     });
   }
-  changePage(delta: number): void {
-    this.page.update((v) => Math.max(1, Math.min(this.lastPage(), v + delta)));
-    this.load();
+  private planLabel(plan: BillingPlan): string {
+    const cycle = this.translate.instant(
+      plan.billing_cycle === BillingCycle.ANNUAL ? 'billingOps.annual' : 'billingOps.monthly',
+    );
+    return `${plan.name} · v${plan.version} · ${plan.price} ${plan.currency_code} · ${cycle}`;
   }
   private isEligible(application: MerchantApplication, plan: BillingPlan): boolean {
     return (

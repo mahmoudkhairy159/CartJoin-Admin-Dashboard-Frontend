@@ -1,3 +1,5 @@
+import { of } from 'rxjs';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   ChangeDetectionStrategy,
@@ -17,14 +19,13 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { map } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { Category, CategoryTreeNode } from '@domain/models/category.model';
+import { Category } from '@domain/models/category.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
@@ -43,11 +44,6 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
-import {
-  CATEGORY_MAX_DEPTH,
-  categoryDepthUnderParent,
-  categorySubtreeIds,
-} from '../../category-tree.utils';
 import {
   CATEGORY_IMAGE_ACCEPT,
   validateCategoryImage,
@@ -128,12 +124,7 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     return this.existingTenantName() ?? (id ? (this.tenantLookup.nameFor(id) ?? `#${id}`) : null);
   });
 
-  /** The loaded record — the edit form's parent picker excludes its subtree. */
-  private readonly record = signal<Category | null>(null);
-
-  /** The selected tenant's category tree, for the depth pre-check. */
-  private readonly tree = signal<CategoryTreeNode[] | null>(null);
-
+  readonly selectedParent = signal<DropdownOption | null>(null);
   readonly imageFile = signal<File | null>(null);
   readonly imageError = signal<string | null>(null);
   readonly iconFile = signal<File | null>(null);
@@ -171,34 +162,16 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly slugTouched = { en: false, ar: false };
   private readonly lastAutoSlug = { en: '', ar: '' };
 
-  readonly selectedTenantId = computed(() => this.form.controls.tenant_id.value);
+  readonly selectedTenantId = signal<number | null>(null);
 
   readonly tenantSource = (query: { search?: string }) =>
     this.tenantsApi.listDropdown(query.search);
 
-  /**
-   * The parent picker must offer only same-tenant categories and must exclude
-   * the edited category plus its whole descendant subtree (deeper cycles are
-   * not blocked server-side). The dropdown endpoint filters by tenant; the
-   * subtree exclusion is applied on top from the tree.
-   */
-  readonly parentSource = (query: { search?: string; per_page: number }) =>
-    this.api
-      .dropdown({
-        search: query.search,
-        per_page: query.per_page,
-        tenantId: this.selectedTenantId() ?? undefined,
-      })
-      .pipe(
-        map((page) =>
-          page
-            ? {
-                ...page,
-                items: page.items.filter((item) => !this.excludedParentIds()?.has(item.id)),
-              }
-            : page,
-        ),
-      );
+  readonly parentSource = (query: { search?: string; page?: number; per_page: number }) => {
+    const tenantId = this.selectedTenantId();
+    if (!tenantId) return of(undefined);
+    return this.api.dropdown({ ...query, tenantId, excludeSubtreeId: this.recordId() ?? undefined });
+  };
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('categories.form.locales.en'), dir: 'ltr' },
@@ -240,15 +213,14 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
       this.reload();
     });
 
-    // Changing the tenant invalidates the parent choice (same-tenant rule) and
-    // swaps the tree used for the depth pre-check.
+    // Parent choices belong to the current tenant.
     this.form.controls.tenant_id.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
+      .subscribe((tenantId) => {
+        this.selectedTenantId.set(tenantId);
         if (this.isCreateMode()) {
           this.form.controls.parent_id.setValue(null);
         }
-        void this.loadTree();
       });
 
     for (const locale of ['en', 'ar'] as const) {
@@ -283,9 +255,11 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
-      const tenantId = Number(this.route.snapshot.queryParamMap.get('tenantId'));
+      const routeTenantId = Number(this.route.snapshot.queryParamMap.get('tenantId'));
+      const tenantId = Number.isInteger(routeTenantId) && routeTenantId > 0 ? routeTenantId : null;
+      this.selectedTenantId.set(tenantId);
       this.form.reset({
-        tenant_id: Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null,
+        tenant_id: tenantId,
         parent_id: null,
         en: emptyLocale(),
         ar: emptyLocale(),
@@ -298,11 +272,9 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
       this.lastAutoSlug.ar = '';
       this.existingTenantName.set(null);
       this.existingTenantId.set(null);
-      this.record.set(null);
       this.clearFiles();
       this.rememberCleanForm();
       this.status.set('ready');
-      void this.loadTree();
       return;
     }
 
@@ -341,12 +313,6 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
 
     if (!this.submitState.begin(this.form)) {
       focusFirstInvalidControl(this.form, this.host.nativeElement);
-      return;
-    }
-
-    if (!this.verifyDepthBudget()) {
-      this.submitState.finish();
-      this.submitState.setFormError('categories.form.errors.depth');
       return;
     }
 
@@ -426,58 +392,6 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     target.set(failure ? null : file);
   }
 
-  /**
-   * Client-side nesting pre-check (Constraint 1): the backend enforces the
-   * 5-level cap in the service and surfaces a violation as a 500 with a flat
-   * `errors[]` array, not a mappable 422 — so the form blocks it first, using
-   * the tree to find the target parent's depth. When the tree is unavailable
-   * (lookup failed) the submit proceeds and the server's 500 lands in the
-   * form-level summary as a fallback.
-   */
-  private verifyDepthBudget(): boolean {
-    const tree = this.tree();
-    const parentId = this.form.controls.parent_id.value;
-    if (!tree || parentId === null) {
-      return true;
-    }
-
-    const current = this.record();
-    if (current && parentId === current.id) {
-      return false;
-    }
-
-    const depth = categoryDepthUnderParent(tree, parentId);
-    if (depth === null) {
-      return true;
-    }
-    return depth <= CATEGORY_MAX_DEPTH;
-  }
-
-  private loadTree(): void {
-    const tenantId = this.selectedTenantId();
-    this.tree.set(null);
-    if (tenantId === null) {
-      return;
-    }
-    this.api
-      .tree(tenantId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (tree) => this.tree.set(tree ?? []),
-        error: () => this.tree.set(null),
-      });
-  }
-
-  /** Subtree ids the parent picker must exclude (self + descendants). */
-  readonly excludedParentIds = computed<ReadonlySet<number> | null>(() => {
-    const tree = this.tree();
-    const current = this.record();
-    if (!tree || !current) {
-      return null;
-    }
-    return categorySubtreeIds(tree, current.id);
-  });
-
   private rememberCleanForm(): void {
     this.form.markAsPristine();
     this.initialFormSnapshot = this.formSnapshot();
@@ -488,7 +402,8 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Category): void {
-    this.record.set(record);
+    this.selectedTenantId.set(record.tenant_id);
+    this.selectedParent.set(record.parent ?? null);
     this.form.reset({
       tenant_id: record.tenant_id,
       parent_id: record.parent_id,
@@ -505,7 +420,6 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     this.currentIconUrl.set(record.icon_url);
     this.clearFiles();
     this.form.markAsPristine();
-    void this.loadTree();
   }
 
   private clearFiles(): void {

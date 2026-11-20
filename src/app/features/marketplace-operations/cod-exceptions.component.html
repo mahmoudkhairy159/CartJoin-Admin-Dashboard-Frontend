@@ -98,6 +98,6 @@
       </div>
     }
   } @else {
-    <app-loading-block [label]="'operations.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'operations.loading' | translate" />
   }
 </app-entity-card>

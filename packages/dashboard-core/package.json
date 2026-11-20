@@ -1,6 +1,6 @@
 {
   "name": "@cartjoin/dashboard-core",
-  "version": "1.2.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -19,6 +19,26 @@
     "./list-page": {
       "types": "./dist/list-page.d.ts",
       "default": "./dist/list-page.js"
+    },
+    "./reference-cache": {
+      "types": "./dist/reference-cache.d.ts",
+      "default": "./dist/reference-cache.js"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.d.ts",
+      "default": "./dist/pagination.js"
+    },
+    "./image": {
+      "types": "./dist/image.d.ts",
+      "default": "./dist/image.js"
+    },
+    "./json-value-editor": {
+      "types": "./dist/json-value-editor.d.ts",
+      "default": "./dist/json-value-editor.js"
+    },
+    "./skeleton": {
+      "types": "./dist/skeleton.d.ts",
+      "default": "./dist/skeleton.js"
     }
   },
   "files": [
@@ -30,6 +50,7 @@
   },
   "peerDependencies": {
     "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
     "@angular/common": "^22.0.0",
     "@angular/router": "^22.0.0",
     "rxjs": "^7.8.0"

@@ -49,6 +49,23 @@ describe('NotificationsApiService', () => {
     expect(result?.id).toBe(9001);
   });
 
+  it('requests extra data only when opening the edit form', () => {
+    let result: AdminNotification | undefined;
+    service.showForEdit(9001).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/notifications/9001?include_data=1'));
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: { ...adminRow(), data: { reference: '0012', flags: [true, null] } },
+    });
+
+    expect(result?.data).toEqual({ reference: '0012', flags: [true, null] });
+  });
+
   it('updates with PUT /notifications/{id}', () => {
     service.updateRecord(9001, { status: 'sent', channel: 'database' }).subscribe();
 

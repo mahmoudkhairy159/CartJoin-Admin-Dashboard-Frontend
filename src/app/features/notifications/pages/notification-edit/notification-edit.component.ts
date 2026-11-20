@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -13,6 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
+import { JsonValueEditorComponent } from '@cartjoin/dashboard-core/json-value-editor';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
@@ -40,6 +42,7 @@ import {
   NOTIFICATION_LIST_CHANNEL,
   NOTIFICATION_STATUSES,
   NotificationChannel,
+  NotificationData,
   NotificationStatus,
   UpdateNotificationPayload,
 } from '../../models/notification.model';
@@ -47,7 +50,6 @@ import { NotificationsApiService } from '../../services/notifications-api.servic
 import {
   NOTIFICATION_LOCALES,
   NotificationLocale,
-  dataJsonValidator,
 } from '../notification-broadcast/notification-broadcast-payload';
 
 /**
@@ -84,6 +86,7 @@ import {
     ActionButtonComponent,
     DetailPageComponent,
     EntityCardComponent,
+    JsonValueEditorComponent,
   ],
   templateUrl: './notification-edit.component.html',
   styleUrl: './notification-edit.component.scss',
@@ -106,8 +109,15 @@ export class NotificationEditComponent implements CanLeaveWithUnsavedChanges {
   readonly errorMessage = signal('errors.generic');
   readonly recordId = signal<number | null>(null);
   readonly recordTitle = signal('');
+  readonly originalData = signal<NotificationData | null | undefined>(undefined);
+  readonly replacingData = signal(false);
+  readonly allowArrayData = computed(() => {
+    const data = this.originalData();
+    return Array.isArray(data) && data.length > 0;
+  });
 
   readonly locales = NOTIFICATION_LOCALES;
+  readonly language = this.i18n.language;
   readonly channels = NOTIFICATION_CHANNELS;
   readonly statuses = NOTIFICATION_STATUSES;
   readonly types = NotificationTypeValues;
@@ -117,7 +127,7 @@ export class NotificationEditComponent implements CanLeaveWithUnsavedChanges {
     type: this.fb.control<NotificationType | null>(null),
     channel: this.fb.control<NotificationChannel | null>(null, Validators.required),
     status: this.fb.control<NotificationStatus | null>(null, Validators.required),
-    data: this.fb.control('', dataJsonValidator),
+    data: this.fb.control<NotificationData | null>(null),
     translations: this.fb.group({
       en: this.fb.group({
         title: this.fb.control('', Validators.maxLength(255)),
@@ -169,14 +179,6 @@ export class NotificationEditComponent implements CanLeaveWithUnsavedChanges {
   controlError(path: 'channel' | 'status' | 'data'): string | null {
     const control = this.form.get(path);
     return control ? fieldError(control) : null;
-  }
-
-  dataError(): string | null {
-    const control = this.form.controls.data;
-    if ((control.touched || control.dirty) && control.hasError('dataJson')) {
-      return 'notifications.edit.validation.data';
-    }
-    return this.controlError('data');
   }
 
   retry(): void {
@@ -249,9 +251,14 @@ export class NotificationEditComponent implements CanLeaveWithUnsavedChanges {
       payload.status = value.status;
     }
 
-    const data = value.data.trim();
-    if (data) {
-      payload.data = JSON.parse(data) as Record<string, unknown>;
+    if (this.form.controls.data.dirty) {
+      const originalData = this.originalData();
+      if (value.data && Object.keys(value.data).length > 0) {
+        payload.data = value.data;
+      } else if (originalData && Object.keys(originalData).length > 0) {
+        // The API accepts an empty collection as an explicit clear. Omission keeps the stored data.
+        payload.data = [];
+      }
     }
 
     const translations: NonNullable<UpdateNotificationPayload['translations']> = {};
@@ -274,7 +281,7 @@ export class NotificationEditComponent implements CanLeaveWithUnsavedChanges {
     this.status.set('loading');
 
     this.api
-      .show(id)
+      .showForEdit(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (record) => {
@@ -284,11 +291,15 @@ export class NotificationEditComponent implements CanLeaveWithUnsavedChanges {
           }
 
           this.recordTitle.set(record.title || `#${record.id}`);
+          this.originalData.set(record.data);
+          this.replacingData.set(false);
+          const data = record.data;
           this.form.patchValue(
             {
               type: (record.type?.value as NotificationType | undefined) ?? null,
               channel: record.channel as NotificationChannel,
               status: record.status as NotificationStatus,
+              data: Array.isArray(data) && data.length === 0 ? null : (data ?? null),
             },
             { emitEvent: false },
           );

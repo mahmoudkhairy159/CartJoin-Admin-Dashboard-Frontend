@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { DefinitionListComponent } from '@shared/components/definition-list/definition-list.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -98,6 +99,7 @@ export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'error'
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     AlertComponent,
     TranslatePipe,
     EntitySelectComponent,

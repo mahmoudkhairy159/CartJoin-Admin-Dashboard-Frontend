@@ -79,6 +79,12 @@ export class NotificationsApiService extends CrudApiService<AdminNotification> {
     return this.api.get<NotificationStatistics>(`${this.resourcePath}/statistics/overview`);
   }
 
+  showForEdit(id: number): Observable<AdminNotification | undefined> {
+    return this.api.get<AdminNotification>(`${this.resourcePath}/${id}`, {
+      params: toQueryParams({ include_data: 1 }),
+    });
+  }
+
   /**
    * `PUT /notifications/{id}`.
    *

@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, shareReplay, throwError } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { ReferenceDataCache } from '@core/api/reference-data-cache.service';
 import {
   PermissionCatalogue,
   PermissionCatalogueEntry,
@@ -12,19 +13,14 @@ import {
 @Injectable({ providedIn: 'root' })
 export class PermissionsApiService {
   private readonly api = inject(ApiClient);
-  private catalogueRequest$?: Observable<readonly PermissionGroupView[]>;
+  private readonly cache = inject(ReferenceDataCache);
 
   catalogue(): Observable<readonly PermissionGroupView[]> {
-    this.catalogueRequest$ ??= this.api.get<PermissionCatalogue>('permissions').pipe(
-      map((catalogue) => toPermissionGroupViews(catalogue ?? {})),
-      catchError((error: unknown) => {
-        this.catalogueRequest$ = undefined;
-        return throwError(() => error);
-      }),
-      shareReplay({ bufferSize: 1, refCount: false }),
+    return this.cache.read('permission-catalogue', { path: 'permissions' }, () =>
+      this.api
+        .get<PermissionCatalogue>('permissions')
+        .pipe(map((catalogue) => toPermissionGroupViews(catalogue ?? {}))),
     );
-
-    return this.catalogueRequest$;
   }
 }
 

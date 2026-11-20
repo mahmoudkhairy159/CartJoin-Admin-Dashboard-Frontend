@@ -10,13 +10,20 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  FormRecord,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -31,12 +38,15 @@ import { ToastService } from '@core/notifications/toast.service';
 import { CurrencySelectComponent } from '@features/currencies/components/currency-select/currency-select.component';
 import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
 import { TenantSelectComponent } from '@features/tenants/components/tenant-select/tenant-select.component';
-import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
-import { fieldError } from '@shared/forms/form-errors';
+import { clearApiErrors, fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
@@ -46,13 +56,26 @@ import {
   TenantSettingDetail,
   TenantSettingExport,
   TenantSettingImportPayload,
+  TenantSettingSnapshotValues,
   TenantSettingUpdatePayload,
   TenantSettingValues,
 } from '../../models/tenant-settings.model';
+import {
+  SnapshotEntry,
+  SnapshotFileError,
+  SnapshotValue,
+  parseTenantSettingsSnapshot,
+} from '../../models/tenant-settings-snapshot';
 import { TenantSettingsApiService } from '../../services/tenant-settings-api.service';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 type ImportMode = 'snapshot' | 'clone';
+
+interface SnapshotReview {
+  fileName: string;
+  version?: number;
+  fields: readonly SnapshotEntry[];
+}
 
 @Component({
   selector: 'app-tenant-settings-editor',
@@ -69,7 +92,6 @@ type ImportMode = 'snapshot' | 'clone';
     MatFormFieldModule,
     MatInputModule,
     MatRadioModule,
-    MatSelectModule,
     MatSlideToggleModule,
     HasPermissionDirective,
     CurrencySelectComponent,
@@ -90,11 +112,13 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly submitState = createAsyncFormSubmit();
   private readonly importState = createAsyncFormSubmit();
-  private readonly confirm = createConfirmAction();
+  private importTargetRevision = 0;
+  private snapshotReadRevision = 0;
   readonly tenantLookup = inject(TenantLookup);
 
   readonly permissionsMap = TENANT_SETTINGS_PERMISSIONS;
@@ -110,8 +134,14 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   readonly formError = this.submitState.formError;
   readonly importBusy = this.importState.busy;
   readonly importError = this.importState.formError;
+  readonly snapshotReading = signal(false);
+  readonly snapshotReview = signal<SnapshotReview | null>(null);
+  readonly snapshotFileError = signal<SnapshotFileError | null>(null);
   readonly canManage = computed(() =>
     this.permissions.has(this.session.admin()?.role, TENANT_SETTINGS_PERMISSIONS.manage),
+  );
+  readonly canImport = computed(() =>
+    this.permissions.has(this.session.admin()?.role, TENANT_SETTINGS_PERMISSIONS.import),
   );
 
   readonly form = this.fb.group({
@@ -130,15 +160,21 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   readonly importForm = this.fb.group({
     mode: this.fb.control<ImportMode>('clone'),
     source_tenant_id: this.fb.control<number | null>(null),
-    snapshot: this.fb.control(''),
+    settings: new FormRecord<FormControl<SnapshotValue>>({}),
   });
 
   constructor() {
+    this.importForm.controls.mode.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.clearSnapshot());
+
     this.route.paramMap
       .pipe(
         switchMap((params) => {
           const id = numericRouteId(params.get('id'));
           this.tenantId.set(id);
+          this.importTargetRevision += 1;
+          this.resetImport();
           this.exportSnapshot.set(null);
           this.saved.set(false);
           if (id === null) {
@@ -154,7 +190,7 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   }
 
   hasUnsavedChanges(): boolean {
-    return !this.saved() && this.form.dirty;
+    return (!this.saved() && this.form.dirty) || this.importForm.controls.settings.dirty;
   }
 
   /**
@@ -177,17 +213,20 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
     }
   }
 
-  fieldError(
-    field: keyof typeof this.form.controls | keyof typeof this.importForm.controls,
-    importForm = false,
-  ): string | null {
-    const control = importForm ? this.importForm.get(field) : this.form.get(field);
-    return control ? fieldError(control) : null;
+  fieldError(field: keyof typeof this.form.controls): string | null {
+    return fieldError(this.form.controls[field]);
+  }
+
+  importFieldError(field: string): string | null {
+    const control = this.importForm.get(field);
+    return control
+      ? fieldError(control, { pattern: 'tenantSettings.import.errors.wholeNumber' })
+      : null;
   }
 
   save(): void {
     const id = this.tenantId();
-    if (id === null) {
+    if (id === null || this.importBusy()) {
       return;
     }
 
@@ -275,50 +314,121 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
     URL.revokeObjectURL(url);
   }
 
+  selectSnapshot(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) {
+      void this.readSnapshot(file);
+    }
+  }
+
+  async readSnapshot(file: File): Promise<void> {
+    if (this.importBusy() || this.importForm.controls.mode.value !== 'snapshot') {
+      return;
+    }
+
+    this.clearSnapshot();
+    const revision = this.snapshotReadRevision;
+    this.snapshotReading.set(true);
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      if (revision === this.snapshotReadRevision) {
+        this.snapshotReading.set(false);
+        this.snapshotFileError.set({ message: 'tenantSettings.import.errors.readFailed' });
+      }
+      return;
+    }
+
+    if (revision !== this.snapshotReadRevision) {
+      return;
+    }
+    this.snapshotReading.set(false);
+
+    const parsed = parseTenantSettingsSnapshot(text);
+    if ('error' in parsed) {
+      this.snapshotFileError.set(parsed.error);
+      return;
+    }
+
+    const controls = Object.fromEntries(
+      parsed.fields.map((field) => [
+        field.key,
+        this.fb.control(field.value, snapshotValidators(field)),
+      ]),
+    );
+    this.importForm.setControl('settings', new FormRecord(controls));
+    this.snapshotReview.set({ ...parsed, fileName: file.name });
+  }
+
+  clearSnapshot(): void {
+    this.snapshotReadRevision += 1;
+    this.snapshotReading.set(false);
+    this.snapshotReview.set(null);
+    this.snapshotFileError.set(null);
+    this.importState.setFormError(null);
+    this.importForm.setControl('settings', new FormRecord<FormControl<SnapshotValue>>({}));
+  }
+
   confirmImport(): void {
     const id = this.tenantId();
-    if (id === null) {
+    if (id === null || !this.canImport() || this.busy() || this.importBusy() || this.snapshotReading()) {
       return;
     }
 
     const payload = this.toImportPayload();
-    if (payload === null) {
-      focusFirstInvalidControl(this.importForm, this.host.nativeElement);
+    if (payload === null || !this.importState.beginRequest()) {
       return;
     }
 
-    this.confirm.run(
-      {
-        title: 'tenantSettings.import.confirm.title',
-        body: 'tenantSettings.import.confirm.body',
-        confirmLabel: 'tenantSettings.import.actions.import',
-        destructive: true,
-      },
-      () => this.api.importSnapshot(id, payload),
-      {
-        success: 'tenantSettings.import.success',
-        onSuccess: () => {
-          this.importForm.reset({ mode: 'clone', source_tenant_id: null, snapshot: '' });
+    this.importForm.disable({ emitEvent: false });
+    const revision = this.importTargetRevision;
+    const data: ConfirmDialogData = {
+      title: 'tenantSettings.import.confirm.title',
+      body: 'tenantSettings.import.confirm.body',
+      confirmLabel: 'tenantSettings.import.actions.import',
+      destructive: true,
+    };
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+        data,
+        panelClass: 'app-dialog-panel',
+      })
+      .afterClosed()
+      .pipe(
+        switchMap((confirmed) =>
+          confirmed === true && revision === this.importTargetRevision
+            ? this.api.importSnapshot(id, payload)
+            : EMPTY,
+        ),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          if (this.importForm.controls.mode.disabled) {
+            this.importForm.enable({ emitEvent: false });
+          }
+          this.importState.finish();
+        }),
+      )
+      .subscribe({
+        next: () => {
+          if (revision !== this.importTargetRevision) {
+            return;
+          }
+          this.toast.success('tenantSettings.import.success');
+          this.resetImport();
           this.reload();
         },
-        onError: (error) => {
-          if (this.handleNotFound(error)) {
-            return true;
-          }
-          if (error.statusCode === 422) {
+        error: (error: ApiError) => {
+          if (revision === this.importTargetRevision) {
+            this.importForm.enable({ emitEvent: false });
             this.importState.fail(error, {
               form: this.importForm,
-              validationAliases: importValidationAliases(error),
-              validationSummary: 'tenantSettings.import.validationSummary',
-              defaultMessage: 'errors.generic',
+              statusMessages: { 404: 'tenantSettings.import.errors.storeNotFound' },
             });
-            return true;
           }
-          this.importState.setFormError(error.message || 'errors.generic');
-          return true;
         },
-      },
-    );
+      });
   }
 
   backToDetail(): void {
@@ -382,40 +492,46 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
 
   private toImportPayload(): TenantSettingImportPayload | null {
     this.importState.setFormError(null);
-    const mode = this.importForm.controls.mode.value;
+    const { mode, source_tenant_id, settings } = this.importForm.controls;
+    clearApiErrors(this.importForm);
 
-    if (mode === 'clone') {
-      const sourceTenantId = this.importForm.controls.source_tenant_id.value;
+    if (mode.value === 'clone') {
+      const sourceTenantId = source_tenant_id.value;
       if (sourceTenantId === null) {
-        this.importForm.controls.source_tenant_id.setErrors({ required: true });
-        this.importForm.controls.source_tenant_id.markAsTouched();
+        source_tenant_id.setErrors({ required: true });
+        source_tenant_id.markAsTouched();
+        focusFirstInvalidControl(this.importForm, this.host.nativeElement);
         return null;
       }
       return { source_tenant_id: sourceTenantId };
     }
 
-    const raw = this.importForm.controls.snapshot.value.trim();
-    if (!raw) {
-      this.importForm.controls.snapshot.setErrors({ required: true });
-      this.importForm.controls.snapshot.markAsTouched();
+    const review = this.snapshotReview();
+    if (review === null) {
       return null;
     }
 
-    try {
-      const parsed = JSON.parse(raw) as Partial<TenantSettingExport> | Partial<TenantSettingValues>;
-      const settings = isSnapshotEnvelope(parsed) ? parsed.settings : parsed;
-      if (!isObject(settings) || Object.keys(settings).length === 0) {
-        this.importState.setFormError('tenantSettings.import.errors.emptySnapshot');
-        return null;
+    if (settings.invalid) {
+      settings.markAllAsTouched();
+      this.importState.setFormError('tenantSettings.import.validationSummary');
+      const reviewElement = this.host.nativeElement.querySelector<HTMLElement>(
+        '[formgroupname="settings"]',
+      );
+      if (reviewElement) {
+        focusFirstInvalidControl(settings, reviewElement);
       }
-      return {
-        ...(isSnapshotEnvelope(parsed) ? { version: parsed.version ?? undefined } : {}),
-        settings: settings as Partial<TenantSettingValues>,
-      };
-    } catch {
-      this.importState.setFormError('tenantSettings.import.errors.invalidJson');
       return null;
     }
+
+    return {
+      ...(review.version === undefined ? {} : { version: review.version }),
+      settings: settings.getRawValue() as TenantSettingSnapshotValues,
+    };
+  }
+
+  private resetImport(): void {
+    this.clearSnapshot();
+    this.importForm.reset({ mode: 'clone', source_tenant_id: null }, { emitEvent: false });
   }
 
   private handleNotFound(error: ApiError): boolean {
@@ -428,25 +544,23 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   }
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isSnapshotEnvelope(value: unknown): value is TenantSettingExport {
-  return isObject(value) && isObject(value['settings']);
-}
-
-function importValidationAliases(error: ApiError): Record<string, string> {
-  const aliases: Record<string, string> = {
-    settings: 'snapshot',
-    source_tenant_id: 'source_tenant_id',
-  };
-
-  Object.keys(error.errors ?? {}).forEach((key) => {
-    if (key.startsWith('settings.')) {
-      aliases[key] = 'snapshot';
-    }
-  });
-
-  return aliases;
+function snapshotValidators(field: SnapshotEntry): ValidatorFn[] {
+  if (field.type === 'boolean') {
+    return [];
+  }
+  const rules: ValidatorFn[] = [
+    (control) =>
+      control.value === null || Number.isSafeInteger(control.value) ? null : { pattern: true },
+  ];
+  if (field.type === 'currency') {
+    return [...rules, Validators.min(1)];
+  }
+  rules.push(Validators.min(field.min));
+  if (field.max !== undefined) {
+    rules.push(Validators.max(field.max));
+  }
+  if (field.required) {
+    rules.push(Validators.required);
+  }
+  return rules;
 }

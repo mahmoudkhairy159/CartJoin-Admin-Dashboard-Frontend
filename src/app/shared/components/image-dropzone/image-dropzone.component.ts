@@ -1,7 +1,9 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 
 /** Presentation only: the owning form keeps validation, file lifetimes and upload requests. */
 @Component({
+  imports: [AppImageComponent],
   selector: 'app-image-dropzone',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -18,7 +20,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
         <div class="image-dropzone__previews">
           @for (url of previews(); track $index) {
             <figure>
-              <img [src]="url" [alt]="label()" />
+              <img appImage appImagePlaceholder [src]="url" [alt]="label()" />
               @if (removable()) {
                 <button
                   type="button"

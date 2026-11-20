@@ -3,7 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
-import { Category, CategoryTreeNode } from '@domain/models/category.model';
+import { Category } from '@domain/models/category.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { CategoriesApiService } from '../../services/categories-api.service';
@@ -69,7 +69,7 @@ describe('CategoryFormComponent', () => {
     params$ = new BehaviorSubject(convertToParamMap({}));
     categoriesApi = {
       show: vi.fn(() => of(record())),
-      tree: vi.fn(() => of(tree())),
+      tree: vi.fn(),
       dropdown: vi.fn(() => of({ items: [], pagination: emptyPagination() })),
       createRecord: vi.fn(() => of(undefined)),
       updateRecord: vi.fn(() => of(undefined)),
@@ -158,18 +158,17 @@ describe('CategoryFormComponent', () => {
     expect(en.slug.value).toBe('custom-slug');
   });
 
-  it('rejects a depth-6 parent client-side before any request', () => {
-    // tree: 5 levels; the deepest node (id 5) sits at depth 5.
-    categoriesApi.tree.mockReturnValue(of(tree()));
+  it('searches the parent feed without downloading the tree and excludes the edited subtree', () => {
     params$.next(convertToParamMap({ id: '12' }));
     fixture = TestBed.createComponent(CategoryFormComponent);
     fixture.detectChanges();
 
-    fixture.componentInstance.form.controls.parent_id.setValue(5);
-    fixture.componentInstance.submit();
+    fixture.componentInstance.parentSource({ search: 'tools', page: 2, per_page: 20 }).subscribe();
 
-    expect(categoriesApi.updateRecord).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.formError()).toBe('categories.form.errors.depth');
+    expect(categoriesApi.tree).not.toHaveBeenCalled();
+    expect(categoriesApi.dropdown).toHaveBeenCalledWith({
+      tenantId: record().tenant_id, search: 'tools', page: 2, per_page: 20, excludeSubtreeId: 12,
+    });
   });
 
   it('submits a create payload with tenant_id and navigates back', () => {
@@ -302,40 +301,6 @@ function record(): Category {
         description: null,
       },
     },
-  };
-}
-
-/** A right-leaning 5-level chain: 1 → 2 → 3 → 4 → 5. */
-function tree(): CategoryTreeNode[] {
-  return [
-    {
-      ...node(1),
-      children: [
-        {
-          ...node(2),
-          children: [{ ...node(3), children: [{ ...node(4), children: [node(5)] }] }],
-        },
-      ],
-    },
-  ];
-}
-
-function node(id: number): CategoryTreeNode {
-  return {
-    id,
-    parent_id: null,
-    name: `Node ${id}`,
-    slug: `node-${id}`,
-    description: null,
-    image_url: null,
-    icon_url: null,
-    sort_order: 1,
-    tenant_id: 3,
-    is_active: 1,
-    updated_at: null,
-    created_at: null,
-    parent: null,
-    children: [],
   };
 }
 

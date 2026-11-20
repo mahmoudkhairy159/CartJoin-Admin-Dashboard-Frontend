@@ -37,7 +37,7 @@ describe('TenantAdminFormComponent', () => {
       create: vi.fn(() => of(undefined)),
       update: vi.fn(() => of(undefined)),
     };
-    rolesApi = { listAll: vi.fn(() => of(roleCollection())) };
+    rolesApi = { listAll: vi.fn(() => of(rolePage(roleCollection()))) };
     await TestBed.configureTestingModule({
       imports: [TenantAdminFormComponent],
       providers: [
@@ -70,8 +70,9 @@ describe('TenantAdminFormComponent', () => {
     await firstValueFrom(
       fixture.componentInstance.roleSource({ search: 'support', per_page: 100 }),
     );
-    expect(rolesApi.listAll).toHaveBeenCalledWith(7);
-    expect(rolesApi.listAll).toHaveBeenCalledTimes(1);
+    expect(rolesApi.listAll).toHaveBeenCalledWith(7, { per_page: 20 });
+    expect(rolesApi.listAll).toHaveBeenCalledWith(7, { search: 'support', per_page: 100 });
+    expect(rolesApi.listAll).toHaveBeenCalledTimes(2);
   });
 
   it('clears the selected role whenever the tenant changes', () => {
@@ -84,7 +85,7 @@ describe('TenantAdminFormComponent', () => {
   });
 
   it('shows create-a-role-first when a selected tenant has no roles', () => {
-    rolesApi.listAll.mockReturnValue(of([]));
+    rolesApi.listAll.mockReturnValue(of(rolePage([])));
     fixture = TestBed.createComponent(TenantAdminFormComponent);
     fixture.detectChanges();
     fixture.componentInstance.form.controls.tenant_id.setValue(7);
@@ -336,5 +337,12 @@ function admin(overrides: Partial<TenantAdmin> = {}): TenantAdmin {
     created_by: null,
     updated_by: null,
     ...overrides,
+  };
+}
+
+function rolePage<T>(items: T[]) {
+  return {
+    items,
+    pagination: { total: items.length, per_page: 20, current_page: 1, last_page: 1, from: null, to: null },
   };
 }

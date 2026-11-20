@@ -1,3 +1,5 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 
 import { personInitials } from '@shared/utils/person-initials';
@@ -19,6 +21,7 @@ export type MediaCellSize = 'md' | 'sm';
  * subtitle text are bidi-isolated. Project extra chips into the title row.
  */
 @Component({
+  imports: [AppImageComponent],
   selector: 'app-user-info, app-media-cell',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,12 +34,13 @@ export type MediaCellSize = 'md' | 'sm';
       <span class="app-media-cell__media" aria-hidden="true">
         @if (visibleImageUrl(); as url) {
           <img
+            appImage
             class="app-media-cell__image"
             [src]="url"
+            [appImageSources]="imageSources()"
+            [appImageSizes]="size() === 'sm' ? '36px' : '42px'"
             alt=""
-            loading="lazy"
-            decoding="async"
-            (error)="failedImageUrl.set(url)"
+            (appImageFailed)="markFailed(url)"
           />
         } @else if (fallbackIcon(); as icon) {
           <i class="app-media-cell__icon" [class]="icon"></i>
@@ -61,6 +65,7 @@ export type MediaCellSize = 'md' | 'sm';
 export class UserInfoComponent {
   readonly name = input.required<string | null | undefined>();
   readonly subtitle = input<string | null | undefined>('');
+  readonly imageSources = input<readonly ImageSource[]>();
   readonly imageUrl = input<string | null | undefined>(null);
   readonly shape = input<MediaCellShape>('circle');
   readonly size = input<MediaCellSize>('md');
@@ -76,4 +81,8 @@ export class UserInfoComponent {
   });
 
   readonly initials = computed(() => personInitials(this.name() ?? ''));
+
+  markFailed(url: string): void {
+    this.failedImageUrl.set(url);
+  }
 }

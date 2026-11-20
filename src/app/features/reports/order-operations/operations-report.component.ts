@@ -1,3 +1,4 @@
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +35,7 @@ import {
   selector: 'app-order-operations',
   standalone: true,
   imports: [
+    LoadingBlockComponent,
     DatePipe,
     FormsModule,
     TranslatePipe,

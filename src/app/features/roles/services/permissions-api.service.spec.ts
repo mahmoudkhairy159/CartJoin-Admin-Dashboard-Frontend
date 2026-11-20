@@ -1,3 +1,5 @@
+import { SessionStore } from '@core/auth/session.store';
+import { I18nService } from '@core/i18n/i18n.service';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -12,9 +14,19 @@ describe('PermissionsApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: I18nService, useValue: { language: () => "en" } },
+      ],
     });
 
+    TestBed.inject(SessionStore).setCredential({
+      sessionId: 'reference-fixture',
+      token: 'test-token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 120_000,
+    });
     service = TestBed.inject(PermissionsApiService);
     http = TestBed.inject(HttpTestingController);
   });

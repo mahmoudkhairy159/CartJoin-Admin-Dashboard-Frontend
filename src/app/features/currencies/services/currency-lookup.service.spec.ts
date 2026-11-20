@@ -1,3 +1,4 @@
+import { SessionStore } from '@core/auth/session.store';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -27,6 +28,12 @@ describe('CurrencyLookupService', () => {
       ],
     });
 
+    TestBed.inject(SessionStore).setCredential({
+      sessionId: 'currency-fixture',
+      token: 'test-token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 120_000,
+    });
     service = TestBed.inject(CurrencyLookupService);
   });
 

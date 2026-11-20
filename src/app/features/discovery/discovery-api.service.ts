@@ -1,3 +1,5 @@
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
+import { Pagination } from '@core/models/paginated.model';
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -29,7 +31,7 @@ export interface DiscoveryOfferReview {
 export interface DiscoveryReviewQueue {
   stores: DiscoveryStoreReview[];
   offers: DiscoveryOfferReview[];
-  pagination: { current_page: number; last_page: number };
+  pagination: Pagination;
 }
 export interface DiscoveryReviewInput {
   approved: boolean;
@@ -42,8 +44,8 @@ export class DiscoveryApiService extends CrudApiService<DiscoveryOfferReview> {
   constructor() {
     super(inject(ApiClient), 'discovery');
   }
-  queue(page = 1) {
-    return this.api.get<DiscoveryReviewQueue>('discovery', { params: { page } });
+  queue(page = 1, perPage?: number) {
+    return this.api.get<DiscoveryReviewQueue>('discovery', { params: offsetPageParams(page, perPage) });
   }
   reviewStore(tenant: number, input: DiscoveryReviewInput) {
     return this.api.put(`discovery/stores/${tenant}`, input);

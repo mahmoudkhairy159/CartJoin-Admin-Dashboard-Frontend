@@ -1,3 +1,4 @@
+import { emptyPaginated } from '@shared/utils/list-query';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
@@ -25,7 +26,6 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantAdminListItem } from '@domain/models/tenant-admin.model';
-import { TenantRoleListItem } from '@domain/models/tenant-role.model';
 import { TenantRolesApiService } from '@features/tenant-roles/services/tenant-roles-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -302,36 +302,9 @@ export class TenantAdminListComponent implements OnInit {
     query: EntitySelectQuery,
   ): Observable<Paginated<DropdownOption> | undefined> {
     const tenantId = this.scopedTenantId() ?? this.query().tenantId;
-    if (tenantId) {
-      return this.rolesApi
-        .listAll(tenantId, query.search)
-        .pipe(map((roles) => (roles ? mapRoleCollection(roles, query.per_page) : undefined)));
-    }
-    return of(roleDropdownPage([], query.per_page));
+    if (!tenantId) return of(emptyPaginated<DropdownOption>(query));
+    return this.rolesApi.listAll(tenantId, query).pipe(
+      map((page) => page ? { ...page, items: page.items.map(({ id, name }) => ({ id, name })) } : undefined),
+    );
   }
-}
-
-function mapRoleCollection(
-  roles: readonly TenantRoleListItem[],
-  perPage: number,
-): Paginated<DropdownOption> {
-  return roleDropdownPage(
-    roles.map((role) => ({ id: role.id, name: role.name })),
-    perPage,
-  );
-}
-
-function roleDropdownPage(items: DropdownOption[], perPage: number): Paginated<DropdownOption> {
-  const visible = items.slice(0, perPage);
-  return {
-    items: visible,
-    pagination: {
-      total: items.length,
-      per_page: perPage,
-      current_page: 1,
-      last_page: Math.max(1, Math.ceil(items.length / perPage)),
-      from: visible.length ? 1 : null,
-      to: visible.length || null,
-    },
-  };
 }

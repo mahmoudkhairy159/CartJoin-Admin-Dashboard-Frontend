@@ -1,4 +1,4 @@
-import { AbstractControl, ValidationErrors } from '@angular/forms';
+import type { JsonObject } from '@cartjoin/dashboard-core/json-value-editor';
 
 import { NotificationType } from '@domain/enums/notification-type';
 import { NotificationUserType } from '@domain/enums/notification-user-type';
@@ -24,29 +24,9 @@ export interface NotificationBroadcastFormValue {
   message: string;
   channels: readonly NotificationChannel[];
   type: NotificationType | null;
-  data: string;
+  data: JsonObject | null;
   translated: boolean;
   translations: Record<NotificationLocale, NotificationTranslationFormValue>;
-}
-
-/**
- * `data` is `sometimes|array` server-side, so it must decode to a JSON
- * **object** — a bare string, number or array would be rejected (or silently
- * reinterpreted) by Laravel's array rule.
- */
-export function dataJsonValidator(control: AbstractControl): ValidationErrors | null {
-  const raw = typeof control.value === 'string' ? control.value.trim() : '';
-  if (!raw) {
-    return null;
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    const isObject = typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed);
-    return isObject ? null : { dataJson: true };
-  } catch {
-    return { dataJson: true };
-  }
 }
 
 /** A translation entry counts only when **both** halves are present. */
@@ -78,7 +58,6 @@ export function completeTranslations(
 
   return payload;
 }
-
 /**
  * Whether the composer has copy the backend can actually deliver.
  *
@@ -112,7 +91,6 @@ export function toSendNotificationPayload(
   userIds: readonly number[],
 ): SendNotificationPayload {
   const translations = completeTranslations(value);
-  const data = parseDataObject(value.data);
 
   const payload: SendNotificationPayload = {
     user_type: value.user_type as NotificationUserType,
@@ -132,28 +110,12 @@ export function toSendNotificationPayload(
   if (value.type) {
     payload.type = value.type;
   }
-  if (data) {
-    payload.data = data;
+  if (value.data && Object.keys(value.data).length > 0) {
+    payload.data = value.data;
   }
   if (Object.keys(translations).length > 0) {
     payload.translations = translations;
   }
 
   return payload;
-}
-
-function parseDataObject(raw: string): Record<string, unknown> | undefined {
-  const text = raw.trim();
-  if (!text) {
-    return undefined;
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : undefined;
-  } catch {
-    return undefined;
-  }
 }

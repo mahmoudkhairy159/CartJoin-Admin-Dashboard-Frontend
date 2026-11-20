@@ -1,6 +1,6 @@
 <div class="role-admins-tab" data-testid="role-admins-tab">
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'admins.list.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'admins.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'admins.list.error.title' | translate"

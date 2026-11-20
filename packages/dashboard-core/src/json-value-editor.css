@@ -1,0 +1,196 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+  --editor-ink: var(--cj-ink, CanvasText);
+  --editor-surface: var(--cj-surface, Canvas);
+  --editor-border: var(--cj-border, GrayText);
+  --editor-control: var(--cj-control, GrayText);
+  --editor-muted: var(--cj-muted, CanvasText);
+  --editor-accent: var(--cj-accent, LinkText);
+  --editor-height: var(--cj-size-touch, 44px);
+}
+
+.collection {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--cj-space-2, 8px);
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 0.45fr) minmax(0, 1.25fr) var(
+      --editor-height
+    );
+  align-items: start;
+  gap: var(--cj-space-3, 12px);
+}
+
+.is-list > .editor-grid {
+  grid-template-columns: minmax(8.5rem, 0.45fr) minmax(0, 1.25fr) var(--editor-height);
+}
+
+.editor-field {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--cj-space-1, 4px);
+}
+
+.field-label,
+.row-head {
+  color: var(--editor-muted);
+  font-size: var(--cj-text-sm, 0.875rem);
+  font-weight: var(--cj-weight-semibold, 600);
+}
+
+.field-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.editor-control,
+.remove,
+.add {
+  min-block-size: var(--editor-height);
+  border: 1px solid var(--editor-control);
+  border-radius: var(--cj-radius-sm, 8px);
+  background-color: var(--editor-surface);
+  color: var(--editor-ink);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.editor-control {
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-block: var(--cj-space-2, 8px);
+  padding-inline: var(--cj-space-3, 12px);
+}
+
+.editor-key {
+  font-family: var(--cj-font-mono, monospace);
+}
+
+.editor-boolean,
+.null-value {
+  display: flex;
+  min-block-size: var(--editor-height);
+  align-items: center;
+  gap: var(--cj-space-2, 8px);
+}
+
+.editor-boolean input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--editor-accent);
+}
+
+.remove,
+.add,
+.expand {
+  display: flex;
+  align-items: center;
+  gap: var(--cj-space-2, 8px);
+  cursor: pointer;
+}
+
+.remove {
+  inline-size: var(--editor-height);
+  justify-content: center;
+  padding: 0;
+  border-color: var(--editor-border);
+  color: var(--editor-muted);
+}
+
+.remove:hover:not(:disabled) {
+  color: var(--cj-danger, var(--editor-ink));
+  border-color: currentColor;
+}
+
+.add {
+  justify-self: start;
+  padding-inline: var(--cj-space-3, 12px);
+  margin-block-start: var(--cj-space-1, 4px);
+  border-color: var(--editor-border);
+  background-color: var(--cj-accent-soft, var(--editor-surface));
+  color: var(--editor-accent);
+  font-weight: var(--cj-weight-semibold, 600);
+}
+
+.add:hover:not(:disabled) {
+  border-color: currentColor;
+}
+
+.expand {
+  justify-content: space-between;
+  text-align: start;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--cj-focus, var(--editor-accent));
+  outline-offset: 2px;
+}
+
+:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.children {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  margin-inline-start: var(--cj-space-2, 8px);
+  padding-inline-start: var(--cj-space-3, 12px);
+  border-inline-start: 1px solid var(--editor-border);
+}
+
+.editor-error {
+  margin: 0;
+  color: var(--cj-danger, #874035);
+  font-size: var(--cj-text-sm, 0.875rem);
+}
+
+[aria-invalid='true'] {
+  border-color: var(--cj-danger, #874035);
+}
+
+.empty {
+  margin: 0;
+  color: var(--editor-muted);
+}
+
+@container (max-width: 32rem) {
+  .collection > .row-head {
+    display: none;
+  }
+
+  .collection > .editor-row,
+  .is-list > .editor-row {
+    grid-template-columns: minmax(0, 1fr) var(--editor-height);
+    gap: var(--cj-space-2, 8px);
+    padding-block-end: var(--cj-space-3, 12px);
+    border-block-end: 1px solid var(--editor-border);
+  }
+
+  .editor-field {
+    grid-column: 1;
+  }
+
+  .field-label {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .remove {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+}

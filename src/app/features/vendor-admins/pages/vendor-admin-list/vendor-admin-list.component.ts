@@ -47,7 +47,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { ListPageController } from '@shared/utils/list-page';
-import { localPaginated } from '@shared/utils/list-query';
+import { emptyPaginated } from '@shared/utils/list-query';
 import {
   VendorAdminFilters,
   VendorAdminListQuery,
@@ -274,16 +274,9 @@ export class VendorAdminListComponent implements OnInit {
     query: EntitySelectQuery,
   ): Observable<Paginated<DropdownOption> | undefined> {
     const vendorId = this.scopedVendorId() ?? this.query().vendorId;
-    if (!vendorId) {
-      return of(localPaginated<DropdownOption>([], query));
-    }
-    // Prefer localized role names; localPaginated still applies the search needle.
-    return this.rolesApi
-      .listAll(vendorId, query.search)
-      .pipe(
-        map((roles) =>
-          roles ? localPaginated(vendorRoleOptions(roles, this.i18n), query) : undefined,
-        ),
-      );
+    if (!vendorId) return of(emptyPaginated<DropdownOption>(query));
+    return this.rolesApi.listAll(vendorId, query).pipe(
+      map((page) => page ? { ...page, items: vendorRoleOptions(page.items, this.i18n) } : undefined),
+    );
   }
 }

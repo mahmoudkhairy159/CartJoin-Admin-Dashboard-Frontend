@@ -1,4 +1,5 @@
 <app-detail-page
+  loadingLayout="form"
   [status]="status()"
   [loadingLabel]="'notifications.edit.loading' | translate"
   [notFoundTitle]="'notifications.detail.notFound.title' | translate"
@@ -90,17 +91,37 @@
         }
       </div>
 
-      <mat-form-field
-        appearance="fill"
-        class="notification-edit__field notification-edit__field--wide"
-      >
-        <mat-label>{{ 'notifications.broadcast.data' | translate }}</mat-label>
-        <textarea matInput formControlName="data" dir="ltr" rows="3"></textarea>
-        <mat-hint>{{ 'notifications.broadcast.dataHint' | translate }}</mat-hint>
-        @if (dataError(); as error) {
-          <mat-error>{{ error | translate }}</mat-error>
+      <fieldset class="notification-edit__data">
+        <legend class="notification-edit__data-title">
+          {{ 'notifications.broadcast.data' | translate }}
+        </legend>
+        @if (originalData() === undefined) {
+          <p class="notification-edit__hint">
+            {{ 'notifications.edit.dataUnavailable' | translate }}
+          </p>
+          @if (!replacingData()) {
+            <button
+              type="button"
+              mat-stroked-button
+              data-testid="notification-replace-data"
+              (click)="replacingData.set(true)"
+            >
+              {{ 'notifications.edit.replaceData' | translate }}
+            </button>
+          }
         }
-      </mat-form-field>
+        @if (originalData() !== undefined || replacingData()) {
+          <cj-json-value-editor
+            formControlName="data"
+            [label]="'notifications.broadcast.data' | translate"
+            [locale]="language()"
+            [allowArray]="allowArrayData()"
+          />
+        }
+        @if (controlError('data'); as error) {
+          <p class="app-field-error" role="alert">{{ error | translate }}</p>
+        }
+      </fieldset>
     </app-entity-card>
 
     @if (formError(); as error) {

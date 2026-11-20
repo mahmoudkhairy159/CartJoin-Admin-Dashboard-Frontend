@@ -15,14 +15,13 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { map, of } from 'rxjs';
+import { of } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { Paginated } from '@core/models/paginated.model';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 import { VendorRoleListItem } from '@domain/models/vendor-role.model';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
@@ -185,10 +184,7 @@ export class VendorRoleListComponent implements OnInit {
           const vendorId = this.scopedVendorId() ?? query.vendorId;
           return vendorId
             ? this.rolesApi
-                .listAll(vendorId, query.search)
-                .pipe(
-                  map((roles) => toLocalVendorRolePage(roles ?? [], query as VendorRoleListQuery)),
-                )
+                .list({ ...query, vendorId } as VendorRoleListQuery)
             : of(emptyPaginated<VendorRoleListItem>(query));
         },
       },
@@ -242,74 +238,4 @@ export class VendorRoleListComponent implements OnInit {
       { success: 'vendorRoles.delete.success', onSuccess: () => this.list.reload() },
     );
   }
-}
-
-function toLocalVendorRolePage(
-  roles: readonly VendorRoleListItem[],
-  query: VendorRoleListQuery,
-): Paginated<VendorRoleListItem> {
-  const page = query.page ?? 1;
-  const perPage = query.per_page ?? 10;
-  const matched = filterRolesBySearch(roles, query.search);
-  const sorted = sortRoles(matched, query.sort);
-  const start = (page - 1) * perPage;
-  const items = sorted.slice(start, start + perPage);
-
-  return {
-    items,
-    pagination: {
-      total: sorted.length,
-      per_page: perPage,
-      current_page: page,
-      last_page: Math.max(1, Math.ceil(sorted.length / perPage)),
-      from: items.length > 0 ? start + 1 : null,
-      to: items.length > 0 ? start + items.length : null,
-    },
-  };
-}
-
-function filterRolesBySearch(
-  roles: readonly VendorRoleListItem[],
-  search: string | undefined,
-): VendorRoleListItem[] {
-  const needle = search?.trim().toLocaleLowerCase();
-  if (!needle) {
-    return [...roles];
-  }
-
-  return roles.filter((role) => {
-    const name = role.name?.toLocaleLowerCase() ?? '';
-    const description = role.description?.toLocaleLowerCase() ?? '';
-    return name.includes(needle) || description.includes(needle);
-  });
-}
-
-function sortRoles(
-  roles: readonly VendorRoleListItem[],
-  sort: VendorRoleListQuery['sort'],
-): VendorRoleListItem[] {
-  if (!sort) {
-    return [...roles];
-  }
-
-  return [...roles].sort((left, right) => {
-    const result = compareValue(left[sort.field], right[sort.field]);
-    return sort.direction === 'asc' ? result : -result;
-  });
-}
-
-function compareValue(
-  left: number | string | undefined,
-  right: number | string | undefined,
-): number {
-  if (left === right) {
-    return 0;
-  }
-  if (left === undefined) {
-    return 1;
-  }
-  if (right === undefined) {
-    return -1;
-  }
-  return left < right ? -1 : 1;
 }

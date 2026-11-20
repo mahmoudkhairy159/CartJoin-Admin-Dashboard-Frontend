@@ -30,6 +30,7 @@ export interface PaginatorPageEvent {
         [pageIndex]="page.pagination.current_page - 1"
         [pageSize]="page.pagination.per_page"
         [pageSizeOptions]="pageSizeOptions()"
+        [disabled]="disabled()"
         showFirstLastButtons
         (page)="onPage($event)"
       />
@@ -44,6 +45,7 @@ export interface PaginatorPageEvent {
 export class PaginatorComponent<T> {
   readonly data = input<Paginated<T> | null>(null);
   readonly pageSizeOptions = input<readonly number[]>([10, 25, 50]);
+  readonly disabled = input(false);
   readonly pageChange = output<PaginatorPageEvent>();
 
   onPage(event: PageEvent): void {

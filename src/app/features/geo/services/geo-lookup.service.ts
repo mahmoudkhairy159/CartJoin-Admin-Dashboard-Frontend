@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, forkJoin, map, of, shareReplay } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 
-import { I18nService } from '@core/i18n/i18n.service';
+import { ReferenceDataCache } from '@core/api/reference-data-cache.service';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { GEO_LEVELS, GeoLevel } from '@domain/models/geo.model';
@@ -25,34 +25,12 @@ interface GeoDropdownSource {
   dropdown(query: GeoDropdownQuery): Observable<Paginated<DropdownOption> | undefined>;
 }
 
-/**
- * The one place geography option feeds are cached.
- *
- * Reference data is cached per session; entity lists never are. A dropdown feed
- * is reference data, so each one is held behind a `shareReplay(1)` keyed by
- * **level + parent id + locale**:
- *
- * - *parent id*, because `states?countryId=12` and `states?countryId=13` are
- *   different answers to the same question;
- * - *locale*, because `name` is resolved from `Accept-Language`, so a language
- *   switch must not serve English names into an Arabic screen.
- *
- * Searched feeds are **not** cached. A search is a narrowing of a list, not
- * reference data, and caching one would pin a keystroke's worth of results.
- *
- * {@link invalidate} clears a level *and every level beneath it*, mirroring
- * what the platform does to its own cache keys — and, more importantly,
- * covering the cascade delete: removing a country removes its states and
- * cities, so a stale child feed would offer options that no longer exist.
- */
 @Injectable({ providedIn: 'root' })
 export class GeoLookupService {
   private readonly countriesApi = inject(CountriesApiService);
   private readonly statesApi = inject(StatesApiService);
   private readonly citiesApi = inject(CitiesApiService);
-  private readonly i18n = inject(I18nService);
-
-  private readonly cache = new Map<string, Observable<Paginated<DropdownOption> | undefined>>();
+  private readonly cache = inject(ReferenceDataCache);
 
   /** Country options, optionally narrowed by a server-side search. */
   countries(query: GeoDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {
@@ -82,19 +60,14 @@ export class GeoLookupService {
    */
   invalidate(level: GeoLevel): void {
     const from = GEO_LEVELS.indexOf(level);
-    const affected = new Set<string>(GEO_LEVELS.slice(from));
-
-    for (const key of [...this.cache.keys()]) {
-      const [keyLevel] = key.split(':');
-      if (keyLevel !== undefined && affected.has(keyLevel)) {
-        this.cache.delete(key);
-      }
+    for (const affected of GEO_LEVELS.slice(from)) {
+      this.cache.invalidate('geography', { level: affected });
     }
   }
 
   /** Drops every cached feed — used when the interface language changes. */
   invalidateAll(): void {
-    this.cache.clear();
+    this.cache.invalidate('geography');
   }
 
   /**
@@ -136,24 +109,7 @@ export class GeoLookupService {
       return api.dropdown(query);
     }
 
-    // `per_page` belongs in the key: a caller asking for a wider page than the
-    // one already cached must not be handed the narrower answer. Resolving a
-    // stored id to its label does exactly that, and silently receiving the
-    // cached 100 rows is why a country outside them rendered as a bare id.
-    const key = [
-      level,
-      query.stateId ?? query.countryId ?? 'all',
-      query.per_page ?? 'default',
-      this.i18n.language(),
-    ].join(':');
-    const cached = this.cache.get(key);
-    if (cached) {
-      return cached;
-    }
-
-    const feed = api.dropdown(query).pipe(shareReplay({ bufferSize: 1, refCount: false }));
-    this.cache.set(key, feed);
-    return feed;
+    return this.cache.read('geography', { ...query, level }, () => api.dropdown(query));
   }
 }
 

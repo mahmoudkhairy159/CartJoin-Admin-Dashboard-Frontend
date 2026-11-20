@@ -89,6 +89,7 @@
         <app-dashboard-tile
           widgetKey="kpi-revenue"
           [status]="status('overview')"
+          [refreshing]="state('overview').refreshing ?? false"
           [title]="'page.dashboard.widgets.metrics.revenue' | translate"
           [divider]="false"
           [skeletonRows]="2"
@@ -111,6 +112,7 @@
         <app-dashboard-tile
           widgetKey="kpi-orders"
           [status]="status('overview')"
+          [refreshing]="state('overview').refreshing ?? false"
           [title]="'page.dashboard.widgets.metrics.orders' | translate"
           [divider]="false"
           [skeletonRows]="2"
@@ -140,6 +142,7 @@
         <app-dashboard-tile
           widgetKey="kpi-customers"
           [status]="status('customers')"
+          [refreshing]="state('customers').refreshing ?? false"
           [title]="'page.dashboard.kpis.newCustomers' | translate"
           [divider]="false"
           [skeletonRows]="2"
@@ -173,6 +176,7 @@
         <app-dashboard-tile
           widgetKey="payment_health"
           [status]="status('payment_health')"
+          [refreshing]="state('payment_health').refreshing ?? false"
           [title]="'page.dashboard.widgets.cards.payment_health' | translate"
           [divider]="false"
           [skeletonRows]="2"
@@ -208,7 +212,9 @@
       <div class="col-xxl-8">
         <app-dashboard-tile
           widgetKey="orders_trend"
+          skeletonKind="chart"
           [status]="status('orders_trend')"
+          [refreshing]="state('orders_trend').refreshing ?? false"
           [title]="'page.dashboard.charts.trendTitle' | translate"
           [subtitle]="'page.dashboard.charts.trendSubtitle' | translate"
           [skeletonRows]="6"
@@ -243,6 +249,7 @@
         <app-dashboard-tile
           widgetKey="orders_by_status"
           [status]="status('orders_by_status')"
+          [refreshing]="state('orders_by_status').refreshing ?? false"
           [title]="'page.dashboard.charts.statusTitle' | translate"
           [skeletonRows]="5"
           [errorMessage]="state('orders_by_status').errorMessage"
@@ -278,7 +285,10 @@
       <div class="col-xxl-8">
         <app-dashboard-tile
           widgetKey="recent_orders"
+          skeletonKind="table-row"
+          [skeletonColumns]="recentOrderColumns().length"
           [status]="status('recent_orders')"
+          [refreshing]="state('recent_orders').refreshing ?? false"
           [title]="'page.dashboard.recentOrders.title' | translate"
           [subtitle]="'page.dashboard.recentOrders.subtitle' | translate"
           [skeletonRows]="6"
@@ -380,6 +390,7 @@
         <app-dashboard-tile
           widgetKey="top_tenants"
           [status]="status('top_tenants')"
+          [refreshing]="state('top_tenants').refreshing ?? false"
           [title]="'page.dashboard.top.tenantsTitle' | translate"
           [subtitle]="'page.dashboard.top.byPaidRevenue' | translate"
           [skeletonRows]="5"
@@ -428,6 +439,7 @@
         <app-dashboard-tile
           widgetKey="top_vendors"
           [status]="status('top_vendors')"
+          [refreshing]="state('top_vendors').refreshing ?? false"
           [title]="'page.dashboard.top.vendorsTitle' | translate"
           [subtitle]="'page.dashboard.top.byPaidOrders' | translate"
           [skeletonRows]="5"
@@ -472,6 +484,7 @@
         <app-dashboard-tile
           widgetKey="payments_by_status"
           [status]="status('payments_by_status')"
+          [refreshing]="state('payments_by_status').refreshing ?? false"
           [title]="'page.dashboard.charts.paymentsTitle' | translate"
           [skeletonRows]="4"
           [errorMessage]="state('payments_by_status').errorMessage"

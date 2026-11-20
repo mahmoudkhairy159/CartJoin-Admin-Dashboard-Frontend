@@ -8,7 +8,7 @@
 
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block [label]="'admins.form.loading' | translate" />
+      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'admins.form.loading' | translate" />
     } @else if (status() === 'not-found') {
       <app-not-found-state
         [title]="'admins.detail.notFound.title' | translate"
@@ -128,6 +128,7 @@
               [label]="'admins.form.fields.role' | translate"
               [placeholder]="'admins.form.placeholders.role' | translate"
               [source]="roleSource"
+              [selectedOptionHint]="selectedRole()"
               [required]="true"
             />
           </div>

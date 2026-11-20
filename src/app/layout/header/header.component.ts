@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -30,6 +31,7 @@ import { personInitials } from '@shared/utils/person-initials';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    AppImageComponent,
     MatMenuModule,
     MatButtonModule,
     RouterLink,
@@ -150,7 +152,7 @@ import { personInitials } from '@shared/utils/person-initials';
             >
               <span class="profile-avatar rounded-circle" aria-hidden="true">
                 @if (imageUrl(); as url) {
-                  <img [src]="url" alt="" />
+                  <img appImage appImagePlaceholder [src]="url" alt="" />
                 } @else {
                   {{ initials() }}
                 }

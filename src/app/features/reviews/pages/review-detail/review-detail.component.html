@@ -272,9 +272,9 @@
                     rel="noopener noreferrer"
                   >
                     <img
+                      appImage
                       [src]="image.path"
                       [alt]="'reviews.images.alt' | translate: { id: image.id }"
-                      loading="lazy"
                       (error)="onImageError(image)"
                     />
                   </a>

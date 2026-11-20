@@ -65,7 +65,7 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
     @if (status() === 'loading') {
       <mat-card class="mb-25 tagus-card">
         <mat-card-content>
-          <app-loading-block [label]="'tenants.detail.loading' | translate" />
+          <app-loading-block layout="cards" [label]="'tenants.detail.loading' | translate" />
         </mat-card-content>
       </mat-card>
     } @else if (status() === 'not-found') {
@@ -134,7 +134,7 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
           }
 
           @if (adminsStatus() === 'loading') {
-            <app-loading-block [label]="'tenants.detail.loading' | translate" />
+            <app-loading-block layout="cards" [label]="'tenants.detail.loading' | translate" />
           } @else if (adminsStatus() === 'forbidden') {
             <div data-testid="owners-cannot-view">
               <app-empty-state

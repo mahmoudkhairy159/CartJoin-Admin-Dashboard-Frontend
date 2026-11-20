@@ -49,6 +49,23 @@
   gap: 16px;
 }
 
+.tenant-settings__review {
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--cj-radius-sm);
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  padding: 16px;
+}
+
+.tenant-settings__review legend {
+  float: none;
+  padding-inline: 6px;
+  width: auto;
+}
+
 :host-context(.dark-theme) {
   .tenant-settings__derived div,
   .tenant-settings__toggle {

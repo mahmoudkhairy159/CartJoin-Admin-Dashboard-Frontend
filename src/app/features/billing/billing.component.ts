@@ -1,23 +1,26 @@
-import { Component, ChangeDetectionStrategy, inject, signal, DestroyRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, signal, DestroyRef } from '@angular/core';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catchError, forkJoin, Observable, of, Subscription } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, Subscription } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { BillingApiService } from './billing-api.service';
 import { BillingNoticesComponent } from './billing-notices.component';
 import {
   BillingOverview,
+  BillingPage,
   BillingPlan,
+  billingPlanOptions,
   BillingQuote,
   BillingInvoice,
   FEATURE_AUDIENCES,
@@ -40,11 +43,12 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
     MatCardModule,
     MatButtonModule,
     MatFormFieldModule,
-    MatSelectModule,
     TranslatePipe,
     HasPermissionDirective,
     LocalDateTimePipe,
     EntitySelectComponent,
+    PaginatorComponent,
+    SkeletonComponent,
     BillingNoticesComponent,
   ],
   templateUrl: './billing.component.html',
@@ -59,18 +63,20 @@ export class BillingComponent {
   readonly adminMode = true;
   private readonly tenantsApi = inject(TenantsApiService);
   readonly tenantSource: EntitySelectSource = (q) => this.tenantsApi.listDropdown(q.search);
+  readonly planSource: EntitySelectSource = (query) => this.api.plans(query).pipe(
+    map((page) => billingPlanOptions(page, (plan) => `${this.planName(plan)} · v${plan.version} · ${plan.price} ${plan.currency_code}`)),
+  );
   tenantId: number | undefined;
   readonly loading = signal(false);
   readonly busy = signal(false);
   readonly error = signal(false);
   readonly saved = signal(false);
   readonly overview = signal<BillingOverview | null>(null);
-  readonly plans = signal<BillingPlan[]>([]);
-  readonly invoices = signal<BillingInvoice[]>([]);
+  readonly invoiceResults = signal<BillingPage<BillingInvoice> | null>(null);
+  readonly invoices = computed(() => this.invoiceResults()?.items ?? []);
+  readonly invoicesLoading = signal(false);
   readonly readiness = signal<SetupReadiness | null>(null);
   readonly quote = signal<BillingQuote | null>(null);
-  readonly invoicePage = signal(1);
-  readonly lastPage = signal(1);
   readonly resources = ['products', 'vendors', 'staff'] as const;
   readonly featureAudiences = FEATURE_AUDIENCES;
   readonly voidTarget = signal<number | null>(null);
@@ -78,14 +84,17 @@ export class BillingComponent {
   selectedPlan: number | null = null;
   private confirmKey = '';
   private overviewRequest?: Subscription;
+  private invoicesRequest?: Subscription;
   constructor() {}
   selectTenant(id: number | null): void {
     this.overviewRequest?.unsubscribe();
+    this.invoicesRequest?.unsubscribe();
     this.loading.set(false);
     this.error.set(false);
     this.saved.set(false);
     this.tenantId = id ?? undefined;
-    this.invoicePage.set(1);
+    this.invoiceResults.set(null);
+    this.invoicesLoading.set(false);
     this.voidTarget.set(null);
     this.voidReason = '';
     this.quote.set(null);
@@ -105,8 +114,6 @@ export class BillingComponent {
     );
     this.overviewRequest = forkJoin({
       overview: this.api.overview(this.tenantId),
-      plans: this.api.plans(),
-      invoices: this.api.invoices(this.tenantId, this.invoicePage()),
       readiness: canSeeReadiness
         ? this.api.readiness(this.tenantId).pipe(catchError(() => of(null)))
         : of(null),
@@ -115,9 +122,6 @@ export class BillingComponent {
       .subscribe({
         next: (r) => {
           this.overview.set(r.overview ?? null);
-          this.plans.set((r.plans ?? []).filter((p) => p.is_active && p.is_published));
-          this.invoices.set(r.invoices?.items ?? []);
-          this.lastPage.set(r.invoices?.pagination.last_page ?? 1);
           this.readiness.set(r.readiness ?? null);
           this.loading.set(false);
         },
@@ -126,6 +130,7 @@ export class BillingComponent {
           this.error.set(true);
         },
       });
+    this.loadInvoices();
   }
   featureDecisions(access: PackageFeatureAccess, audience: FeatureAudience) {
     return access.features.filter((item) => item.audience === audience);
@@ -189,9 +194,21 @@ export class BillingComponent {
       this.api.cancel(!this.overview()?.subscription?.cancel_at_period_end, this.tenantId),
     );
   }
-  changePage(delta: number): void {
-    this.invoicePage.update((v) => Math.max(1, Math.min(this.lastPage(), v + delta)));
-    this.load();
+  loadInvoices(page = this.invoiceResults()?.pagination.current_page ?? 1, perPage = this.invoiceResults()?.pagination.per_page): void {
+    this.invoicesRequest?.unsubscribe();
+    this.invoicesLoading.set(true);
+    this.invoicesRequest = this.api.invoices(this.tenantId, page, perPage)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.invoiceResults.set(result ?? null);
+          this.invoicesLoading.set(false);
+        },
+        error: () => {
+          this.error.set(true);
+          this.invoicesLoading.set(false);
+        },
+      });
   }
   private write(operation: Observable<unknown>): void {
     if (this.busy()) return;

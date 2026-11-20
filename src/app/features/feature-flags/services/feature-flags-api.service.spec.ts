@@ -8,7 +8,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { apiUrl } from '../../../../testing/api-url';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
-import { FeatureFlag, FeatureFlagsApiService } from './feature-flags-api.service';
+import { FeatureFlag, FeatureFlagPage, FeatureFlagsApiService } from './feature-flags-api.service';
 
 describe('FeatureFlagsApiService', () => {
   let service: FeatureFlagsApiService;
@@ -45,60 +45,20 @@ describe('FeatureFlagsApiService', () => {
 
   afterEach(() => http.verify());
 
-  /**
-   * `FeatureFlagCollection::toArray` wraps the rows under `feature_flags` rather
-   * than the platform's usual `data` — this is the one place that shape matters.
-   */
-  it('unwraps the feature_flags key the collection wraps rows in', () => {
-    let result: readonly FeatureFlag[] | undefined;
+  it('requests a bounded page and preserves the aggregate sidecar', () => {
+    let result: FeatureFlagPage | undefined;
+    service.all(2, 10).subscribe((value) => (result = value));
 
-    service.all().subscribe((value) => {
-      result = value;
-    });
-
-    const request = http.expectOne(apiUrl('/settings/feature-flags'));
+    const request = http.expectOne(apiUrl('/settings/feature-flags?page=2&per_page=10'));
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
 
-    request.flush({
-      success: true,
-      statusCode: 200,
-      data: { feature_flags: [flag()] },
-    });
+    const pagination = { mode: 'offset', total: 11, per_page: 10, current_page: 2, last_page: 2,
+      from: 11, to: 11, next_cursor: null, prev_cursor: null };
+    const counts = { enabled: 5, platform: 3, tenant: 8 };
+    request.flush({ success: true, statusCode: 200, data: { data: [flag()], pagination, counts } });
 
-    expect(result).toEqual([flag()]);
-  });
-
-  it('accepts a bare array too, so a collection change cannot blank the board', () => {
-    let result: readonly FeatureFlag[] | undefined;
-
-    service.all().subscribe((value) => {
-      result = value;
-    });
-
-    http.expectOne(apiUrl('/settings/feature-flags')).flush({
-      success: true,
-      statusCode: 200,
-      data: [flag({ id: 2 })],
-    });
-
-    expect(result).toEqual([flag({ id: 2 })]);
-  });
-
-  it('returns an empty list rather than undefined when the payload carries neither shape', () => {
-    let result: readonly FeatureFlag[] | undefined;
-
-    service.all().subscribe((value) => {
-      result = value;
-    });
-
-    http.expectOne(apiUrl('/settings/feature-flags')).flush({
-      success: true,
-      statusCode: 200,
-      data: null,
-    });
-
-    expect(result).toEqual([]);
+    expect(result).toEqual({ items: [flag()], pagination, counts });
   });
 
   it('PUTs the flag key in the path and sends no tenant_id for a platform-wide flip', () => {
