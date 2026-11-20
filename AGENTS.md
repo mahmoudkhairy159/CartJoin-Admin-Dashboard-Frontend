@@ -11,92 +11,22 @@ The **Platform Admin dashboard** for a multitenant e-commerce marketplace — an
 (`/api/admin/v1/**`). The tenant portal, vendor portal, and customer storefront are separate
 applications and out of scope.
 
-## The two references you must always use
+## API and UI references
 
-Both live **inside this repository**, are **git-ignored**, and are **read-only**. Never edit them,
-never commit them.
-
-| Reference             | Path                                        | Role                                                                                                                                            |
-| --------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Backend (Laravel)** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The only API contract.** Every endpoint, payload, field name, status code, enum, and permission key. No other clone, sibling path, or memory. |
-| **Tagus template**    | `/tagus`                                    | **The only design system.** Layout, SCSS tokens, cards, tables, forms, dialogs, dark mode, RTL. Nothing else.                                   |
-
-### Rule 1 — The only backend is `Laravel-Multitenancy-Ecommerce-Single-DB/`
-
-That in-repo checkout (git-ignored, read-only) is the **sole** API source of truth. Do not read a
-sibling clone (`../Laravel-Multitenancy-Ecommerce-Single-DB`), do not follow `--backend` /
-`BACKEND_REPO_PATH` to some other tree, and do not invent endpoints from memory or from this
-frontend's prose.
-
-Before you write a service, a model, a payload, a filter, or an error path, open the module:
-
-```
-Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/
-  routes/admin-api.php                 # ground truth: paths + verbs. Beats every doc.
-  App/Http/Controllers/Admin/**        # behavior, status codes
-  App/Http/Resources/**                # exact response shape and field names
-  App/Http/Requests/**                 # payload keys, required fields, 422 field names
-  App/Enums/*.php                      # enum backing (int vs string) — codegen input
-  config/acl.php                       # permission keys — codegen input
-```
-
-Also available inside **that same folder**:
-`Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json`
-(58 folders, 377 requests) for feature grouping — grouping only, not the contract.
-
-**Never invent backend behavior.** If it is not in a route file or controller under
-`Laravel-Multitenancy-Ecommerce-Single-DB/`, it does not exist — record it as an open question in
-`admin-dashboard-frontend-documentation/frontend-implementation-plan.md` §14 instead of guessing. That checkout's prose
-docs are wrong on four verified points (C1–C4 in `CLAUDE.md`); trust its source files over its
-docs.
-
-### Rule 2 — Design comes only from Tagus
-
-Tagus is the **sole** visual and UX source. Do not invent a look, do not pull from other admin
-templates, Material defaults, Tailwind, or generic “dashboard” aesthetics. If it is not in Tagus,
-it is not the design.
-
-Before you write markup or SCSS:
-
-1. Open `/tagus/src/` and find the closest screen (or compose from the closest Tagus primitives:
-   card, table, form, dialog, chip, tab, chart).
-2. Port its structure, spacing, tokens, and SCSS.
-3. Rewrite only the behavior (signals, API, permissions). Demo tables in Tagus are client-side —
-   keep **server-side** paging from our API; keep the Tagus look.
-
-| Need                                    | Where (`/tagus/src/`)                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------- |
-| Theme, dark mode, RTL                   | `styles.scss`, `_sidebar.scss`, `_form.scss`, `_ui-kit.scss`, `_utilities.scss` |
-| Sidebar / header / footer / breadcrumbs | `app/common/`                                                                   |
-| Theme customizer, dark-mode service     | `app/customizer-settings/`                                                      |
-| Dashboard cards and compositions        | `app/dashboard/`                                                                |
-| Data tables                             | `app/tables/`                                                                   |
-| Forms and inputs                        | `app/forms/`                                                                    |
-| Buttons, dialogs, tabs, chips, etc.     | `app/ui-kit/`                                                                   |
-| Charts                                  | `app/charts/`                                                                   |
-| Login, forgot/reset password            | `app/authentication/`                                                           |
-| Profile, settings, error pages          | `app/pages/`                                                                    |
-
-**Port the design, rewrite the behavior.** Tagus is Angular 20 + zone.js + Karma — incompatible
-with this stack. Copy tokens, markup structure, and patterns as first-party code; re-implement
-state with signals. Build the sidebar data-driven from `NavItem[]` with permission filtering, not
-from the template's ~900 lines of hand-written nav markup.
-
-**No equivalent screen is not a license to invent.** Combine existing Tagus layouts and components
-until the feature fits. Do not introduce new palettes, type scales, radii, shadows, or layout
-conventions.
-
-**Licensing (ThemeForest Regular License):** porting markup/SCSS into this app is fine; committing
-or publishing the template source is not, and neither is shipping its demo photography or copy.
-
-## Before touching code
-
-Read **`admin-dashboard-frontend-documentation/frontend-implementation-plan.md`** — the master plan (contract corrections
-§0, architecture decisions §1, folder structure §2, auth §4, CRUD/exports/uploads §6, routes §7,
-feature breakdown §10, phases §11, definition of done §15).
-
-Then read **`CLAUDE.md`** for the full hard-rules list, the backend contract essentials (envelope,
-pagination, permissions, export modes, presigned uploads), and the stack details.
+- Use the matching CartJoin backend source to verify the admin route, controller,
+  request, resource, filters, enums and ACL. The sibling `../CartJoin-Backend/`
+  is the source checkout in this workspace. Use the project's in-repo
+  `Laravel-Multitenancy-Ecommerce-Single-DB/` reference when available and
+  confirm that it matches the backend version being integrated.
+- Admin type generation still resolves the fixed in-repo path described under
+  Generated code. Check that the matching checkout is present before running it.
+- For UI work, reuse the Tagus port in `src/app/shared/`, `src/styles.scss`
+  and `src/styles/_tokens.scss`. Consult the licensed local Tagus template
+  when available. Keep the template source private.
+- Start with `README.md` and the affected feature. If a legacy feature guide
+  is absent, inspect its committed copy with
+  `git show HEAD:admin-dashboard-frontend-documentation/features/<name>.md`
+  where available. Verify any historic API details against the backend source.
 
 ## Hard rules (abbreviated — full list in `CLAUDE.md`)
 
@@ -113,8 +43,8 @@ pagination, permissions, export modes, presigned uploads), and the stack details
 9. **Components never call `HttpClient` directly.** Go through a feature API service extending
    `CrudApiService<T>`.
 10. **Never touch tokens or storage outside `core/auth/token.storage.ts`.**
-11. **Read only `Laravel-Multitenancy-Ecommerce-Single-DB/` before writing the frontend feature.** (Rule 1 above.)
-12. **Design only from Tagus.** (Rule 2 above.) No other visual source.
+11. Verify the admin API contract in the matching backend module before wiring a feature.
+12. Reuse the existing Tagus components and design tokens.
 13. **Verify the route file** — resource shapes are irregular (module prefixes like
     `/category/categories`, `/product/products`, `/area/*`; PATCH vs PUT toggles; oversight
     resources are index + show only).
@@ -154,13 +84,13 @@ global Bun preference. Do not run build or dev-server commands unless explicitly
 
 ## Definition of done
 
-See `admin-dashboard-frontend-documentation/frontend-implementation-plan.md` §15 and the summary in `CLAUDE.md`. Every
-feature needs: paths and verbs **verified against the module's route file**; a UI **ported only
-from Tagus** (no invented chrome); server-side paging/filtering with empty/loading/error states;
+See `CLAUDE.md` for the full checklist. Every
+feature needs: paths and verbs **verified against the module's route file**; a UI **built with the existing
+Tagus port** (no invented chrome); server-side paging/filtering with empty/loading/error states;
 422 field mapping; actions gated by `*appHasPermission` with generated keys; enums from generated
 maps; the correct export
 mode (async vs sync); verified in light + dark + RTL on mobile and desktop; unit and component
-tests; `admin-dashboard-frontend-documentation/features/<name>.md`; and no `X-Tenant-ID` anywhere.
+tests; an update to an applicable feature guide; and no `X-Tenant-ID` anywhere.
 
 ## Relationship navigation (required for every implementation)
 
@@ -169,10 +99,9 @@ tests; `admin-dashboard-frontend-documentation/features/<name>.md`; and no `X-Te
   supports a verified parent filter. Reuse the canonical list component and its server paging,
   filters, actions, loading/empty/error states, and exports. Complete ID sets embedded by a show
   resource may use `app-related-ids-table`; never simulate pagination of a partial API page.
-- Verify the relationship in the in-repo backend model, controller whitelist, filter implementation,
+- Verify the relationship in the backend model, controller whitelist, filter implementation,
   and resource before wiring a tab. Register reusable relationships in
-  `src/app/features/relationships/related-detail-tabs.ts`. Missing API support is an explicit
-  open question in the master plan, never an unfiltered table or a guessed endpoint.
+  `src/app/features/relationships/related-detail-tabs.ts`. Record missing API support as an open question and wait for a verified parent filter.
 - Parent scope is immutable: supply `RELATED_LIST_SCOPE` and pass it as `fixedFilters` to
   `ListPageController`. Apply it to every fetch/export, hide its filter controls, reset list query
   parameters when switching tabs, and recreate embedded content when the parent ID changes.
@@ -194,7 +123,7 @@ typography, action clarity, long content, mobile layout, and loading/empty/error
 Implement focused improvements in the existing components and update their actual consumers.
 Preserve public APIs, signals, reactive forms, data logic, permissions, paging, and URL state.
 
-- Read the closest Tagus markup/SCSS and existing app port first. Reuse the established palette,
+- Read the closest existing Tagus-derived component first. Reuse the established palette,
   type scale, spacing, radii, and semantic tokens in `src/styles/_tokens.scss`.
 - Use gradients and shadows purposefully with existing theme tokens. Glass, glow, and other
   effects are candidates only when supported by Tagus and when readability benefits; do not
@@ -211,4 +140,4 @@ Preserve public APIs, signals, reactive forms, data logic, permissions, paging, 
   commands unless explicitly requested. Report unperformed visual checks honestly.
 - Document the audit, chosen Tagus references, implemented changes, affected consumers,
   reusable code examples, checks actually run, and remaining limitations in the relevant
-  feature guide. Follow [UX polish and motion](admin-dashboard-frontend-documentation/features/ui-ux-polish.md).
+  feature guide. Use the checks above for the review.
