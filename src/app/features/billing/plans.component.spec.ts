@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { By } from '@angular/platform-browser';
+import { NgForm } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { BillingCycle } from '@domain/enums/billing-cycle';
 import { Subject, of, throwError } from 'rxjs';
 import { ToastService } from '@core/notifications/toast.service';
 import { ApiError } from '@core/models/api-error.model';
+import { provideTranslateStub } from '../../../testing/translate.stub';
 import { BillingPlan, PackageFeature } from './billing.models';
 import { CommercialApiService, PlanDraft } from './commercial-api.service';
 import { PlansComponent } from './plans.component';
@@ -47,7 +51,6 @@ describe('package publication mode', () => {
 
   beforeEach(() => {
     createPlan = vi.fn((_draft: PlanDraft) => of(commercial));
-    afterClosed$ = new Subject();
     toast = { success: vi.fn(), error: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
@@ -60,9 +63,21 @@ describe('package publication mode', () => {
             retire: () => of(undefined),
           },
         },
-        // save()/retire() are gated behind the shared confirm dialog.
-        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => afterClosed$ }) } },
+        // save()/retire() are gated behind the shared confirm dialog. Each
+        // open gets its OWN closed-subject so two sequential attempts (an
+        // in-flight write followed by a retry) never cross-talk through a
+        // shared multicast subject.
+        {
+          provide: MatDialog,
+          useValue: {
+            open: () => ({
+              afterClosed: () => (afterClosed$ = new Subject<boolean | undefined>()),
+            }),
+          },
+        },
         { provide: ToastService, useValue: toast },
+        provideTranslateStub(),
+        provideNoopAnimations(),
       ],
     });
   });
@@ -152,6 +167,94 @@ describe('package publication mode', () => {
     expect(editor.preview()).not.toBeNull();
     expect(toast.error).not.toHaveBeenCalled();
   });
+
+  /** `busy` must gate the buttons — a double click must not publish twice. */
+  it('ignores a second publication click while the first write is in flight', () => {
+    const editor = makeEditor();
+    const inFlight = new Subject<BillingPlan>();
+    createPlan.mockImplementation(() => inFlight.asObservable());
+    editor.catalog.set([feature]);
+    editor.newVersion(commercial);
+    editor.reviewPublication();
+
+    editor.save();
+    afterClosed$.next(true);
+    expect(createPlan).toHaveBeenCalledTimes(1);
+    expect(editor.busy()).toBe(true);
+
+    editor.save();
+    expect(createPlan).toHaveBeenCalledTimes(1);
+    expect(editor.busy()).toBe(true);
+
+    inFlight.next(commercial);
+    inFlight.complete();
+    expect(editor.busy()).toBe(false);
+    expect(editor.preview()).toBeNull();
+    expect(editor.editing()).toBe(false);
+  });
+
+  /** A retry must start from a clean slate, not inherit the last refusal. */
+  it('clears the previous refusal before a retry attempt', () => {
+    const editor = makeEditor();
+    const error: ApiError = {
+      statusCode: 422,
+      message: 'Validation failed',
+      errors: { version: ['already exists'] },
+    };
+    createPlan.mockImplementationOnce(() => throwError(() => error));
+    createPlan.mockImplementationOnce(() => of(commercial));
+    editor.catalog.set([feature]);
+    editor.newVersion(commercial);
+    editor.reviewPublication();
+
+    editor.save();
+    afterClosed$.next(true);
+    expect(editor.publishErrors()).toEqual(['already exists']);
+
+    editor.save();
+    // Cleared the moment the retry attempt begins, before the dialog resolves.
+    expect(editor.error()).toBe(false);
+    expect(editor.publishErrors()).toEqual([]);
+
+    afterClosed$.next(true);
+    expect(createPlan).toHaveBeenCalledTimes(2);
+    expect(editor.publishErrors()).toEqual([]);
+    expect(editor.error()).toBe(false);
+    expect(editor.preview()).toBeNull();
+    expect(editor.editing()).toBe(false);
+  });
+
+  /** The currency input is required AND three letters (brief item 6). */
+  it('rejects the publish form while the currency is empty or not a 3-letter code', async () => {
+    const fixture = TestBed.createComponent(PlansComponent);
+    const editor = fixture.componentInstance;
+    editor.catalog.set([feature]);
+    editor.newVersion(commercial);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const form = fixture.debugElement.query(By.css('form')).injector.get(NgForm);
+    const input = fixture.debugElement.query(By.css('input[name="currency"]'));
+    expect(input).toBeTruthy();
+    const setCurrency = (value: string) => {
+      input.nativeElement.value = value;
+      input.nativeElement.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+
+    setCurrency('');
+    expect(form.control.get('currency')?.errors?.['required']).toBeTruthy();
+    expect(form.invalid).toBe(true);
+
+    setCurrency('12');
+    expect(form.control.get('currency')?.errors?.['pattern']).toBeTruthy();
+    expect(form.invalid).toBe(true);
+
+    setCurrency('EGP');
+    expect(form.control.get('currency')?.errors).toBeNull();
+    expect(form.valid).toBe(true);
+  });
 });
 
 describe('plan retirement', () => {
@@ -165,7 +268,6 @@ describe('plan retirement', () => {
 
   beforeEach(() => {
     retire = vi.fn(() => of(undefined));
-    afterClosed$ = new Subject();
     toast = { success: vi.fn(), error: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
@@ -178,7 +280,14 @@ describe('plan retirement', () => {
             retire,
           },
         },
-        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => afterClosed$ }) } },
+        {
+          provide: MatDialog,
+          useValue: {
+            open: () => ({
+              afterClosed: () => (afterClosed$ = new Subject<boolean | undefined>()),
+            }),
+          },
+        },
         { provide: ToastService, useValue: toast },
       ],
     });
@@ -216,6 +325,26 @@ describe('plan retirement', () => {
     afterClosed$.next(true);
 
     expect(editor.error()).toBe(true);
+    expect(editor.busy()).toBe(false);
     expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  /** Same double-click protection as save(): one in-flight write at a time. */
+  it('ignores a second retire click while the first write is in flight', () => {
+    const editor = makeEditor();
+    const inFlight = new Subject<void>();
+    retire.mockImplementation(() => inFlight.asObservable());
+
+    editor.retire(commercial);
+    afterClosed$.next(true);
+    expect(retire).toHaveBeenCalledTimes(1);
+    expect(editor.busy()).toBe(true);
+
+    editor.retire(commercial);
+    expect(retire).toHaveBeenCalledTimes(1);
+
+    inFlight.next(undefined);
+    inFlight.complete();
+    expect(editor.busy()).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { formatMoney } from './money-format';
+import { formatMoney, withCurrencyCode } from './money-format';
 
 describe('formatMoney', () => {
   it.each([
@@ -22,4 +22,19 @@ describe('formatMoney', () => {
       expect(formatMoney(value)).toBe(value);
     },
   );
+});
+
+describe('withCurrencyCode', () => {
+  it('appends the payload code with a space', () => {
+    expect(withCurrencyCode('499.00', 'EGP')).toBe('499.00 EGP');
+  });
+
+  it.each([null, undefined, '   '])('never defaults when the code is %j', (code) => {
+    expect(withCurrencyCode('499.00', code)).toBe('499.00');
+  });
+
+  it('renders nothing for a missing amount', () => {
+    expect(withCurrencyCode(null, 'EGP')).toBe('');
+    expect(withCurrencyCode(undefined, 'EGP')).toBe('');
+  });
 });

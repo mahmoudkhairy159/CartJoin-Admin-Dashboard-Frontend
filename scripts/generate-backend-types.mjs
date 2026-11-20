@@ -50,6 +50,18 @@ const BANNER = `// -------------------------------------------------------------
 // ---------------------------------------------------------------------------
 `;
 
+/**
+ * Hand-maintained files that live in the generated enums directory but are
+ * NOT projections of a `Modules/**\/App/Enums/*.php` scan. The generator
+ * neither emits nor deletes them.
+ *
+ * `return-refund-progress.ts` models a RESOURCE projection: the PHP enum is
+ * int-backed, but `Admin\ReturnRequestResource.php:105` serializes
+ * `strtolower($this->refund_progress->name)` — lowercased case names, not
+ * ints — so codegen cannot reproduce the wire shape.
+ */
+const HAND_WRITTEN_ENUM_FILES = new Set(['return-refund-progress.ts']);
+
 // ---------------------------------------------------------------------------
 // helpers
 // ---------------------------------------------------------------------------
@@ -319,7 +331,16 @@ function flush() {
   }
 
   // Clear stale enum files so a deleted backend enum does not linger.
-  if (existsSync(ENUM_OUT)) rmSync(ENUM_OUT, { recursive: true, force: true });
+  // Hand-maintained files (HAND_WRITTEN_ENUM_FILES) survive the reset — read
+  // them back into the write queue so they are restored verbatim.
+  if (existsSync(ENUM_OUT)) {
+    const preserved = [...HAND_WRITTEN_ENUM_FILES]
+      .map((name) => join(ENUM_OUT, name))
+      .filter((path) => existsSync(path))
+      .map((path) => ({ path, contents: readFileSync(path, 'utf8') }));
+    rmSync(ENUM_OUT, { recursive: true, force: true });
+    pending.push(...preserved);
+  }
 
   for (const { path, contents } of pending) {
     mkdirSync(dirname(path), { recursive: true });
@@ -340,7 +361,16 @@ if (enums.length === 0)
   );
 
 const collisions = resolveSymbols(enums);
-for (const e of enums) stage(join(ENUM_OUT, `${fileNameFor(e)}.ts`), emitEnum(e));
+for (const e of enums) {
+  const fileName = `${fileNameFor(e)}.ts`;
+  if (HAND_WRITTEN_ENUM_FILES.has(fileName)) {
+    console.warn(
+      `\x1b[33mwarn\x1b[0m   ${fileName}: backend enum collides with a hand-maintained file — left untouched`,
+    );
+    continue;
+  }
+  stage(join(ENUM_OUT, fileName), emitEnum(e));
+}
 stage(join(ENUM_OUT, 'index.ts'), emitEnumIndex(enums));
 
 const permsByModule = collectPermissionKeys(modules);

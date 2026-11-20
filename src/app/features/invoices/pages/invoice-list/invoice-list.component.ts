@@ -31,6 +31,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { withCurrencyCode } from '@shared/utils/money-format';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
@@ -184,6 +185,13 @@ export class InvoiceListComponent implements OnInit {
     }
     return this.currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`;
   }
+
+  /**
+   * `amount CODE` for the money cell — the code comes only from the payload's
+   * eager-loaded `currency_code` (INV-OPEN-2); without it the bare amount
+   * renders, never a guessed code (brief item 6).
+   */
+  readonly money = withCurrencyCode;
 
   emptyValue(): string {
     return this.i18n.instant('invoices.emptyValue');

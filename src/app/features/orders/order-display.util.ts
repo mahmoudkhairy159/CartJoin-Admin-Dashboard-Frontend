@@ -47,6 +47,7 @@ export function orderPaymentStatusLabels(
     [OrderPaymentStatus.FAILED]: i18n.instant('orders.paymentStatus.failed'),
     [OrderPaymentStatus.REFUNDED]: i18n.instant('orders.paymentStatus.refunded'),
     [OrderPaymentStatus.PARTIAL_REFUND]: i18n.instant('orders.paymentStatus.partialRefund'),
+    [OrderPaymentStatus.EXPIRED]: i18n.instant('orders.paymentStatus.expired'),
   });
 }
 
@@ -98,6 +99,10 @@ export function orderPaymentStatusVariant(status: OrderPaymentStatus | null): St
       return 'success';
     case OrderPaymentStatus.FAILED:
       return 'danger';
+    case OrderPaymentStatus.EXPIRED:
+      // Terminal without a capture — quiet-muted, matching the Payments
+      // feature's treatment of the same lifecycle state.
+      return 'muted';
     case OrderPaymentStatus.PARTIAL_REFUND:
       return 'muted';
     case OrderPaymentStatus.REFUNDED:

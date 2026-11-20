@@ -83,9 +83,13 @@
             }
           </ng-template>
 
-          <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
+          <!-- DECIMAL string, rendered verbatim — never parsed to a number.
+               The code suffix comes from the payload's `currency_code` only;
+               with no code the bare amount stays alone (brief item 6). -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money invoice-list__amount">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-list__amount">{{
+              money(row.grand_total, row.currency_code)
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="currency" let-row>

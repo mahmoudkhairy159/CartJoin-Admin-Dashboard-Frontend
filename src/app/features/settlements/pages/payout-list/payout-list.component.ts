@@ -247,13 +247,13 @@ export class PayoutListComponent implements OnInit {
   }
 
   /**
-   * Currency CODE for the amount suffix — the payload's eager-loaded
-   * `currency_code` first, the session dropdown's display name as the offline
-   * fallback (it names the currency even where the code is absent). `null`
-   * hides the suffix rather than guessing a default.
+   * Currency CODE for the amount suffix — only the payload's eager-loaded
+   * `currency_code`. The session dropdown's `nameFor()` returns a display
+   * *name* ("Egyptian Pound"), not a code, so falling back to it would put a
+   * name where codes belong; `null` hides the suffix instead.
    */
   currencyCode(row: Payout): string | null {
-    return row.currency_code?.trim() || this.currencyLookup.nameFor(row.currency_id) || null;
+    return row.currency_code?.trim() || null;
   }
 
   statusText(row: Payout): string {

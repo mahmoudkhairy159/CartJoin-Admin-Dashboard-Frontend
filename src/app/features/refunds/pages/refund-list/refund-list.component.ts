@@ -32,6 +32,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { withCurrencyCode } from '@shared/utils/money-format';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { REFUND_PERMISSIONS } from '../../refunds.permissions';
 import {
@@ -174,6 +175,13 @@ export class RefundListComponent implements OnInit {
   tenantName(row: Refund): string {
     return refundTenantLabel(row, (id) => this.tenantLookup.nameFor(id));
   }
+
+  /**
+   * `amount CODE` for the money cell — the code comes only from the embedded
+   * currency (`currency:id,code,symbol`); without it the bare amount renders,
+   * never a guessed code (brief item 6).
+   */
+  readonly money = withCurrencyCode;
 
   destinationLabel(row: Refund): string {
     return this.destinationLabels()[row.destination] ?? String(row.destination ?? '—');

@@ -4810,7 +4810,8 @@
       "paid": "مدفوع",
       "failed": "فاشل",
       "refunded": "مسترد",
-      "partialRefund": "استرداد جزئي"
+      "partialRefund": "استرداد جزئي",
+      "expired": "منتهي الصلاحية"
     },
     "shippingStatus": {
       "pending": "قيد الانتظار",
@@ -4994,12 +4995,6 @@
       "refunded": "مسترد",
       "partialRefund": "استرداد جزئي",
       "expired": "منتهي الصلاحية"
-    },
-    "provider": {
-      "cod": "الدفع عند الاستلام",
-      "bankTransfer": "تحويل بنكي",
-      "paymob": "Paymob",
-      "systemCredit": "رصيد النظام"
     },
     "provider": {
       "cod": "الدفع عند الاستلام",

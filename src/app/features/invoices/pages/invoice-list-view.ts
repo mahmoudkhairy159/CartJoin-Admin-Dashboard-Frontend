@@ -30,7 +30,11 @@ export function invoiceColumns(
       reference: (row) => ({ type: 'invoice' as const, id: row.id }),
       key: 'invoice_number',
       header: i18n.instant('invoices.columns.invoiceNumber'),
-      cell: (row) => row.invoice_number,
+      // `invoice_number` is null while the invoice is a DRAFT (the number is
+      // minted at issuance) — an empty cell is never honest, so the dash
+      // renders here too (the list component's projected template shows the
+      // same fallback; this covers the plain-text path).
+      cell: (row) => row.invoice_number ?? dash,
     },
     {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),

@@ -219,7 +219,7 @@
               [(ngModel)]="draft.currency"
               name="currency"
               required
-              minlength="3"
+              pattern="[A-Za-z]{3}"
               maxlength="3"
           /></mat-form-field>
           <mat-form-field

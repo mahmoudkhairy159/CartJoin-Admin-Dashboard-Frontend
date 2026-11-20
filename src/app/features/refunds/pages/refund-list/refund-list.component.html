@@ -61,9 +61,13 @@
             <bdi dir="auto">{{ tenantName(row) }}</bdi>
           </ng-template>
 
-          <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
+          <!-- DECIMAL string, rendered verbatim — never parsed to a number.
+               The code suffix comes from the payload's embedded currency only;
+               with no code the bare amount stays alone (brief item 6). -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money refund-list__amount">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="app-money refund-list__amount">{{
+              money(row.amount, row.currency?.code)
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

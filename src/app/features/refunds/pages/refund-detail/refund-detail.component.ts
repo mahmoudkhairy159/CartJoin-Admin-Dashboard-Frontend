@@ -327,11 +327,12 @@ export class RefundDetailComponent {
 
   /**
    * Currency CODE for money suffixes — amounts are quoted in codes, not
-   * display names; the lookup name is the offline fallback. `null` hides the
-   * suffix entirely.
+   * display names, and only the payload's embedded `code` is one. The lookup's
+   * `nameFor()` returns a display *name* ("Egyptian Pound"), never a code, so
+   * falling back to it would corrupt the suffix; `null` hides it entirely.
    */
   currencyCode(record: Refund): string | null {
-    return record.currency?.code?.trim() || this.currencyLookup.nameFor(record.currency_id) || null;
+    return record.currency?.code?.trim() || null;
   }
 
   /**

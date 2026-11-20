@@ -18,3 +18,19 @@ export function formatMoney(value: string): string {
   const [, sign, whole, fraction = ''] = match;
   return `${sign}${whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction}`;
 }
+
+/**
+ * Money-cell suffix (`"499.00 EGP"`): joins a DECIMAL amount with the
+ * currency **code** the payload actually carries. There is deliberately no
+ * fallback — a missing code renders the bare amount, because guessing an id,
+ * a display name or a hardcoded code would put a wrong currency next to real
+ * money (billing-audit brief item 6). A blank amount stays blank.
+ */
+export function withCurrencyCode(
+  amount: string | null | undefined,
+  code: string | null | undefined,
+): string {
+  if (amount === null || amount === undefined) return '';
+  const trimmed = code?.trim() ?? '';
+  return trimmed ? `${amount} ${trimmed}` : amount;
+}

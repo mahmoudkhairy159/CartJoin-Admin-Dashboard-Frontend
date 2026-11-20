@@ -33,6 +33,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { withCurrencyCode } from '@shared/utils/money-format';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { PAYMENT_PERMISSIONS } from '../../payments.permissions';
 import {
@@ -174,6 +175,13 @@ export class PaymentListComponent implements OnInit {
       row.tenant?.name?.trim() || this.tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`
     );
   }
+
+  /**
+   * `amount CODE` for every money cell — the code comes only from the
+   * embedded currency (`currency:id,code,symbol`); without it the bare amount
+   * renders, never a guessed code (brief item 6).
+   */
+  readonly money = withCurrencyCode;
 
   /**
    * 079-multi-vendor-checkout: `order_id` is nullable. A checkout-originated

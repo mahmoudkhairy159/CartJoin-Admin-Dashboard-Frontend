@@ -197,6 +197,10 @@ export class PlansComponent {
   save(): void {
     const reviewed = this.preview();
     if (this.busy() || !reviewed) return;
+    // Every attempt starts from a clean error state, exactly like the
+    // pre-dialog flow did — a retry must never inherit the last refusal.
+    this.error.set(false);
+    this.publishErrors.set([]);
     this.confirm.run(
       {
         title: 'billingOps.publishConfirmTitle',
@@ -211,15 +215,22 @@ export class PlansComponent {
           ? 'billingOps.publishTest'
           : 'billingOps.publishCommercial',
       },
-      () => this.api.createPlan(reviewed.draft),
+      // `busy` gates the template's disabled buttons: without it a double
+      // click while the first write is in flight could publish twice.
+      () => {
+        this.busy.set(true);
+        return this.api.createPlan(reviewed.draft);
+      },
       {
         success: 'billingOps.publishSuccess',
         onSuccess: () => {
+          this.busy.set(false);
           this.editing.set(false);
           this.preview.set(null);
           this.load();
         },
         onError: (error: ApiError) => {
+          this.busy.set(false);
           // Field-level 422 detail stays on the review screen — the same
           // mapping the pre-dialog flow had, never a swallowed generic flag.
           this.publishErrors.set(
@@ -235,6 +246,7 @@ export class PlansComponent {
   }
   retire(plan: BillingPlan): void {
     if (this.busy() || this.preview()) return;
+    this.error.set(false);
     this.confirm.run(
       {
         title: 'billingOps.retireConfirmTitle',
@@ -245,11 +257,20 @@ export class PlansComponent {
         confirmLabel: 'billingOps.retire',
         destructive: true,
       },
-      () => this.api.retire(plan.id),
+      // Same `busy` gate as save(): the confirm dialog alone cannot stop a
+      // second click while the first retire write is still in flight.
+      () => {
+        this.busy.set(true);
+        return this.api.retire(plan.id);
+      },
       {
         success: 'billingOps.retireSuccess',
-        onSuccess: () => this.load(),
+        onSuccess: () => {
+          this.busy.set(false);
+          this.load();
+        },
         onError: () => {
+          this.busy.set(false);
           this.error.set(true);
           return true;
         },

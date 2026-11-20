@@ -90,19 +90,25 @@
             <bdi dir="ltr">{{ transactionId(row) }}</bdi>
           </ng-template>
 
-          <!-- DECIMAL strings, rendered verbatim — never parsed to a number. -->
+          <!-- DECIMAL strings, rendered verbatim — never parsed to a number.
+               Every suffix quotes the payload's embedded currency code; with
+               no code the bare amount stays alone (brief item 6). -->
           <ng-template appDataTableCell="amount" let-row>
             @if (row.order_payment; as context) {
               @if ((context.invoice_total ?? null) !== null) {
                 <div class="d-flex flex-wrap justify-content-end gap-2">
                   <span>{{ 'payments.orderContext.invoiceTotal' | translate }}</span>
-                  <bdi dir="ltr" class="app-money">{{ context.invoice_total }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{
+                    money(context.invoice_total, row.currency?.code)
+                  }}</bdi>
                 </div>
               }
               @if (context.invoice_amount !== null) {
                 <div class="d-flex flex-wrap justify-content-end gap-2">
                   <span>{{ 'payments.orderContext.invoiceAmount' | translate }}</span>
-                  <bdi dir="ltr" class="app-money">{{ context.invoice_amount }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{
+                    money(context.invoice_amount, row.currency?.code)
+                  }}</bdi>
                 </div>
               }
               @if (context.order_amount !== null) {
@@ -115,7 +121,9 @@
                       ) | translate
                     }}
                   </span>
-                  <bdi dir="ltr" class="app-money">{{ context.order_amount }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{
+                    money(context.order_amount, row.currency?.code)
+                  }}</bdi>
                 </div>
               } @else {
                 <span class="muted-color">{{
@@ -123,7 +131,9 @@
                 }}</span>
               }
             } @else {
-              <bdi dir="ltr" class="app-money payment-list__amount">{{ row.amount }}</bdi>
+              <bdi dir="ltr" class="app-money payment-list__amount">{{
+                money(row.amount, row.currency?.code)
+              }}</bdi>
             }
           </ng-template>
 
@@ -143,7 +153,9 @@
             @if ((row.order_payment?.invoice_amount ?? null) !== null) {
               <span class="d-block muted-color">{{ 'payments.orderContext.invoiceRefunded' | translate }}</span>
             }
-            <bdi dir="ltr" class="app-money">{{ row.refunded_amount }}</bdi>
+            <bdi dir="ltr" class="app-money">{{
+              money(row.refunded_amount, row.currency?.code)
+            }}</bdi>
           </ng-template>
 
           <!-- Currency: no projected cell — the column's own `cell` resolver

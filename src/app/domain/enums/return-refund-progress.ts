@@ -1,12 +1,13 @@
 // ---------------------------------------------------------------------------
-// GENERATED FILE — DO NOT EDIT.
-// Source: Laravel backend (Modules/**). Regenerate with:
-//   node scripts/generate-backend-types.mjs
+// HAND-MAINTAINED FILE — not produced by scripts/generate-backend-types.mjs.
+// The PHP enum (Modules/OrderReturn/App/Enums/ReturnRefundProgress.php) is
+// int-backed, but the wire values come from the RESOURCE:
+// `Admin\ReturnRequestResource.php:105` serializes
+// `strtolower($this->refund_progress->name)`, so the payload carries the
+// lowercased case names below, not the ints. No `App/Enums/*.php` scan can
+// reproduce that projection, so this map is owned by hand. The generator's
+// `HAND_WRITTEN_ENUM_FILES` list keeps regeneration from deleting it.
 // ---------------------------------------------------------------------------
-// Source: Modules/OrderReturn/App/Enums/ReturnRefundProgress.php
-// (PHP enum is int-backed; `Admin\ReturnRequestResource` serializes
-// `strtolower($this->refund_progress->name)`, so the wire values below are
-// the lowercased case names the payload actually carries.)
 
 export const ReturnRefundProgress = {
   PENDING: 'pending',

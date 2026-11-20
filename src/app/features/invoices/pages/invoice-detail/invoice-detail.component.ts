@@ -489,6 +489,7 @@ export class InvoiceDetailComponent {
   emptyValue(): string {
     return this.i18n.instant('invoices.emptyValue');
   }
+
   /**
    * `billing_snapshot` / `issuer_snapshot` are free-form JSON frozen at
    * issuance; the backend never promised a shape, so they are flattened **one
