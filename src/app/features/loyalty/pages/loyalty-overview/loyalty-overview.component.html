@@ -1,49 +1,50 @@
-<!-- The endpoint returns a flat aggregate, scoped by the dashboard header when selected. -->
-@if (status() === 'ready' && rows().length > 0) {
-  <div class="row loyalty-overview__kpis">
-    <div class="col-xxl-3 col-sm-6">
-      <app-stat-card
-        [label]="'loyalty.overview.kpis.outstanding' | translate"
-        [value]="points(totals().outstanding)"
-        [hint]="'loyalty.overview.kpis.outstandingHint' | translate"
-        icon="ri-copper-coin-line"
-      />
-    </div>
-    <div class="col-xxl-3 col-sm-6">
-      <app-stat-card
-        [label]="'loyalty.overview.kpis.reserved' | translate"
-        [value]="points(totals().reserved)"
-        [hint]="'loyalty.overview.kpis.reservedHint' | translate"
-        icon="ri-lock-line"
-      />
-    </div>
-    <div class="col-xxl-3 col-sm-6">
-      <app-stat-card
-        [label]="'loyalty.overview.kpis.available' | translate"
-        [value]="points(totals().available)"
-        [hint]="'loyalty.overview.kpis.availableHint' | translate"
-        icon="ri-gift-line"
-      />
-    </div>
-    <div class="col-xxl-3 col-sm-6">
-      <app-stat-card
-        [label]="'loyalty.overview.kpis.negative' | translate"
-        [value]="signedPoints(totals().negative)"
-        [hint]="
-          negativeTenantCount() > 0
-            ? ('loyalty.overview.kpis.negativeHint' | translate: { count: negativeTenantCount() })
-            : ('loyalty.overview.kpis.negativeNone' | translate)
-        "
-        [tone]="totals().negative < 0 ? 'danger' : 'neutral'"
-        icon="ri-error-warning-line"
-      />
-    </div>
+<div class="row loyalty-overview__kpis" [attr.aria-busy]="status() === 'loading'">
+  <div class="col-xxl-3 col-sm-6">
+    <app-stat-card
+      [label]="'loyalty.overview.kpis.outstanding' | translate"
+      [loading]="status() === 'loading' && !summary()"
+      [value]="page()?.pagination?.total ? points(totals().outstanding) : '—'"
+      [hint]="'loyalty.overview.kpis.outstandingHint' | translate"
+      icon="ri-copper-coin-line"
+    />
   </div>
-}
+  <div class="col-xxl-3 col-sm-6">
+    <app-stat-card
+      [label]="'loyalty.overview.kpis.reserved' | translate"
+      [loading]="status() === 'loading' && !summary()"
+      [value]="page()?.pagination?.total ? points(totals().reserved) : '—'"
+      [hint]="'loyalty.overview.kpis.reservedHint' | translate"
+      icon="ri-lock-line"
+    />
+  </div>
+  <div class="col-xxl-3 col-sm-6">
+    <app-stat-card
+      [label]="'loyalty.overview.kpis.available' | translate"
+      [loading]="status() === 'loading' && !summary()"
+      [value]="page()?.pagination?.total ? points(totals().available) : '—'"
+      [hint]="'loyalty.overview.kpis.availableHint' | translate"
+      icon="ri-gift-line"
+    />
+  </div>
+  <div class="col-xxl-3 col-sm-6">
+    <app-stat-card
+      [label]="'loyalty.overview.kpis.negative' | translate"
+      [loading]="status() === 'loading' && !summary()"
+      [value]="page()?.pagination?.total ? signedPoints(totals().negative) : '—'"
+      [hint]="
+        negativeTenantCount() > 0
+          ? ('loyalty.overview.kpis.negativeHint' | translate: { count: negativeTenantCount() })
+          : ('loyalty.overview.kpis.negativeNone' | translate)
+      "
+      [tone]="totals().negative < 0 ? 'danger' : 'neutral'"
+      icon="ri-error-warning-line"
+    />
+  </div>
+</div>
 
 <app-entity-card
   [title]="'loyalty.overview.heading' | translate"
-  [count]="status() === 'ready' ? rows().length : null"
+  [count]="page()?.pagination?.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-center loyalty-overview__toolbar">
     <span
@@ -67,7 +68,11 @@
   </p>
 
   @if (status() === 'loading') {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'loyalty.overview.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'loyalty.overview.loading' | translate"
+    />
   } @else if (status() === 'error') {
     <app-error-state
       [title]="'loyalty.overview.error.title' | translate"
@@ -75,9 +80,10 @@
       [retryLabel]="'actions.retry' | translate"
       (retry)="retry()"
     />
-  } @else if (rows().length > 0) {
+  } @else if (page()?.pagination?.total) {
     <app-data-table
-      [rows]="rows()"
+      [data]="page()"
+      (pageChange)="applyPage($event)"
       [columns]="columns()"
       [compact]="true"
       [rowClass]="negativeRowClass"
@@ -119,10 +125,6 @@
 
     <p class="loyalty-overview__footnote">{{ 'loyalty.overview.footnote' | translate }}</p>
   } @else {
-    <!--
-      There is no filtered-empty branch here: nothing can narrow this endpoint,
-      so an empty result can only mean "no tenant owns a loyalty program".
-    -->
     <app-empty-state
       icon="ri-gift-line"
       [title]="'loyalty.overview.empty.title' | translate"

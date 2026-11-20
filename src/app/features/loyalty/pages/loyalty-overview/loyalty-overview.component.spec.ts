@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
-import { LoyaltyPlatformOverview } from '@domain/models/loyalty.model';
+import { LoyaltyPlatformOverview, LoyaltyTenantLiability } from '@domain/models/loyalty.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
@@ -42,6 +42,8 @@ describe('LoyaltyOverviewComponent', () => {
 
     fixture = TestBed.createComponent(LoyaltyOverviewComponent);
     fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
   }
 
   afterEach(() => TestBed.resetTestingModule());
@@ -54,28 +56,24 @@ describe('LoyaltyOverviewComponent', () => {
     configure(of(overview()));
 
     expect(api.overview).toHaveBeenCalledTimes(1);
-    // Constraint 7: `platformOverview()` never reads its filter array, so the
-    // method takes no argument at all.
-    expect(api.overview).toHaveBeenCalledWith();
+    expect(api.overview).toHaveBeenCalledWith(1, 15, undefined);
     expect(fixture.componentInstance.status()).toBe('ready');
     expect(host().querySelectorAll('tbody tr').length).toBe(2);
   });
 
-  /**
-   * Constraints 1 and 7. `data` is a flat `{tenants: […]}` object with no
-   * pagination block, and every query param is discarded server-side — so a
-   * pager would page nothing and a filter control would be a dead input.
-   */
-  it('renders no filter bar and no pager', () => {
-    configure(of(overview()));
+  it('uses the page selected in the table and retains the portfolio summary', () => {
+    const initial = overview();
+    configure(of(initial));
+    const instance = fixture.componentInstance;
+    api.overview.mockReturnValue(of({ ...initial, tenants: [initial.tenants[0]] }));
 
-    expect(host().querySelector('app-filter-bar')).toBeNull();
-    expect(host().querySelector('mat-paginator')).toBeNull();
-    expect(host().querySelector('.mat-mdc-paginator')).toBeNull();
-    expect(host().querySelector('input[type="search"], .filter-bar__search-input')).toBeNull();
+    instance.applyPage({ page: 2, per_page: 25 });
+
+    expect(api.overview).toHaveBeenLastCalledWith(2, 25, undefined);
+    expect(instance.totals().negative).toBe(-320);
+    expect(instance.negativeTenantCount()).toBe(1);
   });
 
-  /** Cross-tenant and un-narrowable: the badge is unconditional here. */
   it('always shows the all-tenants badge', () => {
     configure(of(overview()));
 
@@ -123,7 +121,7 @@ describe('LoyaltyOverviewComponent', () => {
   });
 
   it('reports a clean platform when no tenant holds a negative balance', () => {
-    configure(of({ tenants: [overview().tenants[0]!] }));
+    configure(of(overview([overview().tenants[0]!])));
 
     expect(fixture.componentInstance.negativeTenantCount()).toBe(0);
     expect(host().textContent).toContain('loyalty.overview.kpis.negativeNone');
@@ -136,7 +134,7 @@ describe('LoyaltyOverviewComponent', () => {
    * recomputed purely to warn about that clamp.
    */
   it('surfaces the raw signed figure when the server clamped available points', () => {
-    const clamped = { tenants: [{ ...overview().tenants[0]!, reserved_points: 200000 }] };
+    const clamped = overview([{ ...overview().tenants[0]!, reserved_points: 200000 }]);
     configure(of(clamped));
 
     expect(fixture.componentInstance.rawAvailable(clamped.tenants[0]!)).toBe(-47660);
@@ -176,13 +174,12 @@ describe('LoyaltyOverviewComponent', () => {
    * meaning — there is deliberately no filtered-empty variant to choose from.
    */
   it('renders a single plain empty state, with no filtered-empty variant', () => {
-    configure(of({ tenants: [] }));
+    configure(of(overview([])));
 
     expect(host().textContent).toContain('loyalty.overview.empty.title');
     expect(host().textContent).not.toContain('filteredEmpty');
     expect(host().querySelector('app-empty-state')).not.toBeNull();
-    // No rows means no KPI band either: a row of zeroes would read as data.
-    expect(host().querySelector('app-stat-card')).toBeNull();
+    expect(host().querySelector('app-stat-card')?.textContent).toContain('—');
   });
 
   it('renders the error state with the API message and refetches on retry', () => {
@@ -203,25 +200,43 @@ describe('LoyaltyOverviewComponent', () => {
   });
 });
 
-function overview(): LoyaltyPlatformOverview {
+function overview(
+  tenants: LoyaltyTenantLiability[] = [
+    {
+      tenant_id: 4,
+      outstanding_points: 152340,
+      reserved_points: 4200,
+      available_points: 148140,
+      negative_points: 0,
+      currency_id: null,
+    },
+    {
+      tenant_id: 9,
+      outstanding_points: 800,
+      reserved_points: 0,
+      available_points: 800,
+      negative_points: -320,
+      currency_id: null,
+    },
+  ],
+): LoyaltyPlatformOverview {
   return {
-    tenants: [
-      {
-        tenant_id: 4,
-        outstanding_points: 152340,
-        reserved_points: 4200,
-        available_points: 148140,
-        negative_points: 0,
-        currency_id: null,
-      },
-      {
-        tenant_id: 9,
-        outstanding_points: 800,
-        reserved_points: 0,
-        available_points: 800,
-        negative_points: -320,
-        currency_id: null,
-      },
-    ],
+    tenants,
+    pagination: {
+      mode: 'offset',
+      current_page: 1,
+      per_page: 15,
+      last_page: 1,
+      total: tenants.length,
+      from: tenants.length ? 1 : null,
+      to: tenants.length || null,
+    },
+    summary: {
+      outstanding_points: tenants.reduce((total, row) => total + row.outstanding_points, 0),
+      reserved_points: tenants.reduce((total, row) => total + row.reserved_points, 0),
+      available_points: tenants.reduce((total, row) => total + row.available_points, 0),
+      negative_points: tenants.reduce((total, row) => total + row.negative_points, 0),
+      negative_tenants: tenants.filter((row) => row.negative_points < 0).length,
+    },
   };
 }

@@ -221,10 +221,11 @@
           [errorMessage]="state('orders_trend').errorMessage"
           (retry)="retry('orders_trend')"
         >
-          @if (trendPoints().length > 0) {
-            <div class="dashboard-chart" data-testid="dashboard-chart-trend">
+          <div class="dashboard-chart">
+            @if (trendPoints().length > 0) {
               <app-chart
                 type="line"
+                data-testid="dashboard-chart-trend"
                 [height]="320"
                 [series]="trendSeries()"
                 [categories]="trendCategories()"
@@ -235,13 +236,13 @@
                 [tooltipFormatter]="trendTooltip"
                 legend="top"
               />
-            </div>
-          } @else {
-            <app-empty-state
-              icon="ri-line-chart-line"
-              [title]="'page.dashboard.charts.empty' | translate"
-            />
-          }
+            } @else {
+              <app-empty-state
+                icon="ri-line-chart-line"
+                [title]="'page.dashboard.charts.empty' | translate"
+              />
+            }
+          </div>
         </app-dashboard-tile>
       </div>
 

@@ -1,3 +1,4 @@
+import { Pagination } from '@core/models/paginated.model';
 import { LoyaltyRiskAlertStatus } from '@domain/enums/loyalty-risk-alert-status';
 
 /**
@@ -40,13 +41,10 @@ export interface LoyaltyTenantLiability {
   currency_id: null;
 }
 
-/**
- * `GET /loyalty/overview` — a **flat aggregate object**, not a paginated list.
- * No `pagination`, no `meta`, no total; one entry per tenant that owns at
- * least one `loyalty_programs` row.
- */
 export interface LoyaltyPlatformOverview {
   tenants: LoyaltyTenantLiability[];
+  pagination: Pagination;
+  summary: Omit<LoyaltyTenantLiability, 'tenant_id' | 'currency_id'> & { negative_tenants: number };
 }
 
 /** One entry of `results[]` — `LoyaltyReconciliationService::reconcileTenant()`. */

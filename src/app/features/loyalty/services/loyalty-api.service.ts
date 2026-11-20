@@ -63,20 +63,14 @@ import {
 export class LoyaltyApiService {
   private readonly api = inject(ApiClient);
 
-  /**
-   * `GET /loyalty/overview` — the cross-tenant points-liability aggregate.
-   *
-   * **Sends no query parameters, by design.** `platformOverview(array $filters
-   * = [])` accepts the array and never reads it: `?tenant_id=4` returns every
-   * tenant with a 200. A filter here would silently do nothing, so none is
-   * offered and none is sent (Constraint 7).
-   *
-   * `data` is a flat `{tenants: […]}` object with no pagination envelope of any
-   * kind, so `ApiClient.normalizeData` passes it through untouched and it must
-   * never be treated as `Paginated<T>`.
-   */
-  overview(): Observable<LoyaltyPlatformOverview | undefined> {
-    return this.api.get<LoyaltyPlatformOverview>('loyalty/overview');
+  overview(
+    page = 1,
+    perPage = 15,
+    tenantId?: number,
+  ): Observable<LoyaltyPlatformOverview | undefined> {
+    return this.api.get<LoyaltyPlatformOverview>('loyalty/overview', {
+      params: toQueryParams({ page, per_page: perPage, tenantId }),
+    });
   }
 
   /**
@@ -99,11 +93,19 @@ export class LoyaltyApiService {
    * of the scope a run would cover (`mismatches` is always 0). It no longer
    * writes. Kept for the preview; the runner screen posts.
    */
-  reconciliationRun(jobId: string): Observable<import('@domain/models/loyalty.model').LoyaltyReconciliationJob | undefined> {
-    return this.api.get<import('@domain/models/loyalty.model').LoyaltyReconciliationJob>(`loyalty/reconciliation/${jobId}`);
+  reconciliationRun(
+    jobId: string,
+  ): Observable<import('@domain/models/loyalty.model').LoyaltyReconciliationJob | undefined> {
+    return this.api.get<import('@domain/models/loyalty.model').LoyaltyReconciliationJob>(
+      `loyalty/reconciliation/${jobId}`,
+    );
   }
 
-  updateRiskAlert(publicId: string, status: LoyaltyRiskAlertStatus, reason: string): Observable<unknown> {
+  updateRiskAlert(
+    publicId: string,
+    status: LoyaltyRiskAlertStatus,
+    reason: string,
+  ): Observable<unknown> {
     return this.api.patch(`loyalty/risk-alerts/${publicId}`, { status, reason });
   }
 

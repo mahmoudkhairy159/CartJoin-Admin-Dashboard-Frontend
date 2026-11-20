@@ -20,24 +20,28 @@
     (retry)="reload()"
   />
 }
-@if (summary(); as data) {
-  <div class="operations-metrics">
-    <app-stat-card
-      [label]="'operations.open' | translate"
-      [value]="count(data.cases.open + data.cases.response_received)"
-    /><app-stat-card
-      [label]="'operations.warnings' | translate"
-      [value]="count(data.cases.warning)"
-    /><app-stat-card
-      [label]="'operations.overdueCases' | translate"
-      [value]="count(data.cases.overdue)"
-    />
-  </div>
-  @if (data.pending_order_projections) {
-    <p class="operations-notice">
-      {{ 'operations.projectionPending' | translate: { count: data.pending_order_projections } }}
-    </p>
-  }
+@let data = summary();
+<div class="operations-metrics" [attr.aria-busy]="!data && !summaryError()">
+  <app-stat-card
+    [label]="'operations.open' | translate"
+    [loading]="!data && !summaryError()"
+    [value]="data ? count(data.cases.open + data.cases.response_received) : '—'"
+  />
+  <app-stat-card
+    [label]="'operations.warnings' | translate"
+    [loading]="!data && !summaryError()"
+    [value]="data ? count(data.cases.warning) : '—'"
+  />
+  <app-stat-card
+    [label]="'operations.overdueCases' | translate"
+    [loading]="!data && !summaryError()"
+    [value]="data ? count(data.cases.overdue) : '—'"
+  />
+</div>
+@if (data?.pending_order_projections) {
+  <p class="operations-notice">
+    {{ 'operations.projectionPending' | translate: { count: data?.pending_order_projections } }}
+  </p>
 }
 <nav class="operations-tabs" [attr.aria-label]="'operations.sections' | translate">
   <button
@@ -81,7 +85,11 @@
       </mat-select></mat-form-field
     >
     @if (queueLoading()) {
-      <app-loading-block layout="table" [columnCount]="(queueColumns()).length" [label]="'operations.loading' | translate" />
+      <app-loading-block
+        layout="table"
+        [columnCount]="queueColumns().length"
+        [label]="'operations.loading' | translate"
+      />
     }
     @if (queueError()) {
       <app-error-state

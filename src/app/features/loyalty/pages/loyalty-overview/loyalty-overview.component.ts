@@ -7,14 +7,15 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
-import { LoyaltyTenantLiability } from '@domain/models/loyalty.model';
+import { Paginated } from '@core/models/paginated.model';
+import { LoyaltyPlatformOverview, LoyaltyTenantLiability } from '@domain/models/loyalty.model';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -27,33 +28,12 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import {
   DataTableColumn,
   DataTableComponent,
+  DataTablePageEvent,
 } from '@shared/components/data-table/data-table.component';
 import { translatedComputed } from '@core/i18n/translated-computed';
 
-/**
- * `GET /loyalty/overview` — the cross-tenant loyalty **points**-liability
- * aggregate. One row per tenant that owns at least one loyalty program.
- *
- * Three structural facts shape this screen, all verified against
- * `LoyaltyReportingService`:
- *
- * - **`data` is a flat `{tenants: […]}` object**, not a paginated list
- *   (Constraint 1). There is no `pagination`, no total and no `page` param, so
- *   there is no `ListPageController`, no `app-data-table` and **no pager**.
- * - **Every query parameter is ignored** (Constraint 7).
- *   `platformOverview(array $filters = [])` never reads its argument, so
- *   `?tenant_id=4` returns every tenant with a 200. Rendering a filter control
- *   here would be a dead input, so there is **no filter bar at all** — this is
- *   the one cross-tenant screen in the dashboard with none.
- * - **There is no money on this surface** (Constraint 5). `currency_id` is a
- *   hardcoded `null`, there is no points-to-currency rate anywhere on this
- *   API, and the figures are plain integers. No currency column, no currency
- *   lookup, and the copy never calls this a monetary liability.
- *
- * `tenant` is neither eager-loaded nor serialised (Constraint 9): rows carry a
- * bare `tenant_id`, so the owning-tenant name is resolved from the cached
- * session-wide `TenantLookup` rather than with a per-row request.
- */
+const FIRST_PAGE: DataTablePageEvent = { page: 1, per_page: 15 };
+
 @Component({
   selector: 'app-loyalty-overview',
   standalone: true,
@@ -79,11 +59,14 @@ export class LoyaltyOverviewComponent {
   private readonly locale = inject(LOCALE_ID);
   readonly tenantLookup = inject(TenantLookup);
 
-  private readonly loadRequest = new Subject<void>();
+  private readonly loadRequest = new Subject<DataTablePageEvent>();
+  private query = FIRST_PAGE;
 
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly errorMessage = signal('errors.generic');
-  readonly rows = signal<readonly LoyaltyTenantLiability[]>([]);
+  readonly page = signal<Paginated<LoyaltyTenantLiability> | null>(null);
+  readonly summary = signal<LoyaltyPlatformOverview['summary'] | null>(null);
+  readonly rows = computed(() => this.page()?.items ?? []);
 
   readonly negativeRowClass = (row: LoyaltyTenantLiability): string | null =>
     row.negative_points < 0 ? 'loyalty-overview__row--negative' : null;
@@ -116,37 +99,38 @@ export class LoyaltyOverviewComponent {
     },
   ]);
 
-  /** Platform roll-up. Integer sums — safe, and never routed through money code. */
-  readonly totals = computed(() => {
-    const rows = this.rows();
-    const sum = (pick: (row: LoyaltyTenantLiability) => number): number =>
-      rows.reduce((total, row) => total + (Number.isFinite(pick(row)) ? pick(row) : 0), 0);
-
-    return {
-      outstanding: sum((row) => row.outstanding_points),
-      reserved: sum((row) => row.reserved_points),
-      available: sum((row) => row.available_points),
-      negative: sum((row) => row.negative_points),
-    };
-  });
-
-  /** A non-zero `negative_points` anywhere is itself a data-integrity signal. */
-  readonly negativeTenantCount = computed(
-    () => this.rows().filter((row) => row.negative_points < 0).length,
-  );
+  readonly totals = computed(() => ({
+    outstanding: this.summary()?.outstanding_points ?? 0,
+    reserved: this.summary()?.reserved_points ?? 0,
+    available: this.summary()?.available_points ?? 0,
+    negative: this.summary()?.negative_points ?? 0,
+  }));
+  readonly negativeTenantCount = computed(() => this.summary()?.negative_tenants ?? 0);
 
   constructor() {
-    this.loadRequest
+    toObservable(this.tenantScope.tenantId)
       .pipe(
-        startWith(undefined),
-        switchMap(() => this.fetch()),
+        switchMap((tenantId) => {
+          this.query = FIRST_PAGE;
+          this.page.set(null);
+          this.summary.set(null);
+          return this.loadRequest.pipe(
+            startWith(this.query),
+            switchMap((query) => this.fetch(query, tenantId ?? undefined)),
+          );
+        }),
         takeUntilDestroyed(),
       )
       .subscribe();
   }
 
+  applyPage(query: DataTablePageEvent): void {
+    this.query = query;
+    this.loadRequest.next(query);
+  }
+
   retry(): void {
-    this.loadRequest.next();
+    this.loadRequest.next(this.query);
   }
 
   tenantName(row: LoyaltyTenantLiability): string {
@@ -179,18 +163,20 @@ export class LoyaltyOverviewComponent {
     return this.i18n.instant('loyalty.emptyValue');
   }
 
-  private fetch() {
+  private fetch({ page, per_page: perPage }: DataTablePageEvent, tenantId?: number) {
     this.status.set('loading');
 
-    return this.api.overview().pipe(
+    return this.api.overview(page, perPage, tenantId).pipe(
       tap((overview) => {
-        // A flat aggregate — never a `Paginated<T>`; nothing here is paged.
-        this.rows.set(overview?.tenants ?? []);
+        this.page.set(
+          overview ? { items: overview.tenants, pagination: overview.pagination } : null,
+        );
+        this.summary.set(overview?.summary ?? null);
         this.status.set('ready');
       }),
       catchError((error: ApiError) => {
         this.errorMessage.set(error.message || 'errors.generic');
-        this.rows.set([]);
+        this.page.set(null);
         this.status.set('error');
         return of(undefined);
       }),

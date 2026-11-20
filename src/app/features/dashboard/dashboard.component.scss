@@ -185,6 +185,7 @@
 
 /* ---- Charts --------------------------------------------------------- */
 .dashboard-chart {
+  min-block-size: 320px;
   margin-inline: -8px;
 }
 
@@ -444,6 +445,7 @@
 }
 .dashboard-kpis app-dashboard-tile {
   display: block;
+  min-block-size: 12rem;
   height: 100%;
 }
 @media (pointer: coarse), (max-width: #{map.get(cj.$cj-breakpoints, md) - 0.02px}) {
