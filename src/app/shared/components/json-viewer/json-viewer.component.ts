@@ -93,7 +93,7 @@ export interface JsonViewerRow {
       margin: 0;
       padding: 8px 12px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       background: var(--appElevatedSurfaceColor);
       color: var(--appHeadingColor);
       text-align: start;
@@ -121,8 +121,8 @@ export interface JsonViewerRow {
       place-items: center;
       color: var(--heraBlueColor);
       background: var(--appNeutralSoftColor);
-      border-radius: 8px;
-      font-size: 16px;
+      border-radius: var(--cj-radius-sm);
+      font-size: var(--cj-text-base);
     }
 
     .app-json-viewer__title {
@@ -134,10 +134,10 @@ export interface JsonViewerRow {
     .app-json-viewer__count {
       flex: 0 0 auto;
       padding: 0 4px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background: color-mix(in srgb, var(--heraBlueColor) 10%, transparent);
       color: var(--heraBlueColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       font-variant-numeric: tabular-nums;
     }
@@ -145,7 +145,7 @@ export interface JsonViewerRow {
     .app-json-viewer__caret {
       margin-inline-start: auto;
       flex: 0 0 auto;
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       color: var(--paragraphColor);
       transition: transform var(--app-motion-duration) var(--app-motion-ease);
     }
@@ -174,7 +174,7 @@ export interface JsonViewerRow {
     .app-json-viewer__panel {
       padding: 16px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       background: var(--appMutedSurfaceColor);
     }
 
@@ -199,7 +199,7 @@ export interface JsonViewerRow {
 
       dt {
         color: var(--paragraphColor);
-        font-size: 12.5px;
+        font-size: var(--cj-text-sm);
         font-weight: 500;
         overflow-wrap: anywhere;
       }
@@ -216,12 +216,12 @@ export interface JsonViewerRow {
       max-height: 320px;
       overflow: auto;
       padding: 12px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background-color: var(--appElevatedSurfaceColor);
       border: 1px solid var(--appBorderColor);
       color: var(--appHeadingColor);
       font-family: var(--appFontMono);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       line-height: 1.6;
       white-space: pre-wrap;
       word-break: break-word;

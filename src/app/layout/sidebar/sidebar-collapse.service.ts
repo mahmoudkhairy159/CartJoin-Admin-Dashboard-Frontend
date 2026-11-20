@@ -6,7 +6,7 @@ import { Injectable, signal } from '@angular/core';
  * collapses the sidebar to a rail and pulls the content column wide
  * (`.sidebar-area.active` / `.main-content.active` in the ported `_sidebar.scss`).
  * Reimplemented as a signal; unlike Tagus we deliberately do not persist it —
- * the persisted "no sidebar" variant is the customizer's hide-sidebar toggle.
+ * the sidebar always renders; there is no persisted "hidden sidebar" variant.
  *
  * Below the 767px breakpoint the same flag means "drawer open" rather than
  * "rail collapsed" (`_sidebar.scss:1186+`), which is why `close()` exists: the

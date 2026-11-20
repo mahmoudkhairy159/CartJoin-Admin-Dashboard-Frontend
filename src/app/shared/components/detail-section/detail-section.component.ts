@@ -29,7 +29,7 @@ import { MatCardModule } from '@angular/material/card';
       min-width: 0;
     }
     h2 {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       font-weight: 500;
       overflow-wrap: anywhere;
     }

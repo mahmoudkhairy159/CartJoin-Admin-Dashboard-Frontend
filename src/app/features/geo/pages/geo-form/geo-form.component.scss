@@ -6,13 +6,13 @@
 .geo-form__error {
   margin: 4px 0 0;
   color: var(--dangerColor);
-  font-size: 0.75rem;
+  font-size: var(--cj-text-xs);
 }
 
 .geo-form__hint {
   margin: 8px 0 0;
   color: var(--paragraphColor);
-  font-size: 0.75rem;
+  font-size: var(--cj-text-xs);
 }
 
 .geo-form__actions {

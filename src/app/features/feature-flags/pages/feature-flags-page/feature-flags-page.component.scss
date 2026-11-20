@@ -1,6 +1,6 @@
 .feature-flags-page__subtitle {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin-top: 6px;
 }
 
@@ -14,7 +14,7 @@
 .feature-flags-page__stat {
   padding: 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appMutedSurfaceColor);
 
   span,
@@ -24,14 +24,14 @@
 
   span {
     color: var(--paragraphColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
   }
 
   strong {
     margin-top: 6px;
     color: var(--appHeadingColor);
     font-family: var(--headingFontFamily);
-    font-size: 24px;
+    font-size: var(--cj-text-2xl);
   }
 }
 
@@ -91,14 +91,14 @@
   overflow: hidden;
   color: var(--paragraphColor);
   font-family: var(--fontFamily);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .feature-flags-page__tenant {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   white-space: nowrap;
 }
 
@@ -124,7 +124,7 @@
     gap: 10px;
     padding: 15px 15px 15px 34px;
     border: 1px solid var(--appBorderColor);
-    border-radius: 12px;
+    border-radius: var(--cj-radius-md);
     margin-bottom: 12px;
   }
 

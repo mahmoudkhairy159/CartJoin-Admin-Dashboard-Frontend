@@ -57,7 +57,7 @@
 
 .report-view__job {
   color: var(--paragraphColor);
-  font-size: 0.875rem;
+  font-size: var(--cj-text-md);
 }
 
 .report-view__job--alert {
@@ -70,10 +70,10 @@
   gap: 8px;
   margin-block: 0 18px;
   padding: 7px 14px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
-  color: var(--headingColor);
-  font-size: 13px;
+  color: var(--cj-ink);
+  font-size: var(--cj-text-sm);
   font-weight: 500;
 }
 
@@ -97,7 +97,7 @@
   gap: 12px;
   padding: 12px 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appMutedSurfaceColor);
   transition: border-color var(--app-motion-duration) var(--app-motion-ease);
 
@@ -113,7 +113,7 @@
 }
 
 .report-view__bucket-count {
-  color: var(--headingColor);
+  color: var(--cj-ink);
   font-weight: 500;
 }
 
@@ -144,6 +144,6 @@
 .report-view__hint {
   margin-block: 0 24px;
   color: var(--appMutedTextColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
 }

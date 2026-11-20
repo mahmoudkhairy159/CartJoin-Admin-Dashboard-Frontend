@@ -19,7 +19,7 @@
   display: block;
   margin-top: 2px;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .refund-detail__item {
@@ -30,7 +30,7 @@
 
 .refund-detail__item-meta {
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .refund-detail__empty {

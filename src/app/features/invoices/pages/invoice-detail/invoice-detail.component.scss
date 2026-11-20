@@ -17,7 +17,7 @@
    "Sara Nabil #55"): quieter, so the primary value still reads first. */
 .invoice-detail__value-meta {
   color: var(--appMutedColor);
-  font-size: 12.5px;
+  font-size: var(--cj-text-sm);
   font-weight: 500;
 }
 
@@ -50,7 +50,7 @@
 .invoice-parties__masthead-label {
   display: block;
   color: var(--appMutedColor);
-  font-size: 11.5px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -59,7 +59,7 @@
 .invoice-parties__masthead-value {
   color: var(--appHeadingColor);
   font-family: var(--headingFontFamily);
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
@@ -80,13 +80,13 @@
   gap: 6px;
   margin: 0 0 8px;
   color: var(--appMutedColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
 
   i {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 }
 
@@ -94,21 +94,21 @@
   margin: 0 0 4px;
   color: var(--appHeadingColor);
   font-family: var(--headingFontFamily);
-  font-size: 17px;
+  font-size: var(--cj-text-base);
   font-weight: 500;
 }
 
 .invoice-parties__line {
   margin: 0;
   color: var(--appTextColor);
-  font-size: 13.5px;
+  font-size: var(--cj-text-md);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .invoice-parties__meta {
   color: var(--appMutedColor);
-  font-size: 12.5px;
+  font-size: var(--cj-text-sm);
 }
 
 @media (max-width: 767px) {
@@ -145,12 +145,12 @@
 
   dt {
     color: var(--appMutedColor);
-    font-size: 13.5px;
+    font-size: var(--cj-text-md);
   }
 
   dd {
     font-variant-numeric: tabular-nums;
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   &--total {
@@ -162,7 +162,7 @@
     }
 
     dd {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       font-weight: 500;
     }
   }
@@ -180,7 +180,7 @@
 
   dd {
     font-variant-numeric: tabular-nums;
-    font-size: 15px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
   }
 }
@@ -192,14 +192,14 @@
 
   > span:first-child {
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
   }
 }
 
 .invoice-summary__due-note {
   color: var(--appMutedColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 400;
 }
 
@@ -209,17 +209,17 @@
   gap: 8px;
   margin: 0 0 16px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 
   i {
-    font-size: 15px;
+    font-size: var(--cj-text-md);
     line-height: 1.3;
   }
 }
 
 .invoice-detail__hint {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin: 0 0 12px;
 }
 
@@ -230,8 +230,8 @@
 
 .invoice-detail__pdf-badge {
   display: inline-block;
-  font-size: 14px;
-  border-radius: 4px;
+  font-size: var(--cj-text-md);
+  border-radius: var(--cj-radius-xs);
   padding: 4px 13px 5px;
   color: var(--heraBlueColor);
   background: var(--appNeutralSoftColor);
@@ -262,14 +262,14 @@
 
 .invoice-detail__snapshot {
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   padding: 12px 14px;
   min-width: 0;
 }
 
 .invoice-detail__snapshot-title {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
@@ -288,7 +288,7 @@
 
   dt {
     color: var(--paragraphColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
     word-break: break-word;
   }

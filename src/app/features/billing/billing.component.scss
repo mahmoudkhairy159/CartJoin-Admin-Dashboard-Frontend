@@ -11,14 +11,14 @@
   padding: 26px;
 }
 .billing-card h2 {
-  font-size: 20px;
+  font-size: var(--cj-text-xl);
   margin: 0 0 18px;
 }
 .billing-card p {
   line-height: 1.8;
 }
 .billing-caption {
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   opacity: 0.75;
 }
 .billing-actions {
@@ -32,8 +32,8 @@
   display: inline-flex;
   padding: 6px 12px;
   border: 1px solid currentColor;
-  border-radius: 6px;
-  font-size: 12px;
+  border-radius: var(--cj-radius-sm);
+  font-size: var(--cj-text-xs);
 }
 .billing-warning {
   padding: 16px;
@@ -52,20 +52,20 @@
   margin-block: 24px;
 }
 .billing-details dt {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   opacity: 0.7;
   margin-bottom: 8px;
 }
 .billing-details dd {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--cj-text-base);
 }
 .billing-feature-group {
   min-inline-size: 0;
   margin: 0;
   padding: 12px;
-  border: 1px solid var(--appBorderColor, #8883);
-  border-radius: 8px;
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius-sm);
 }
 .billing-feature-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
@@ -85,14 +85,14 @@
 .billing-usage td {
   text-align: start;
   padding: 13px 0;
-  border-bottom: 1px solid var(--appBorderColor, #8883);
+  border-bottom: 1px solid var(--cj-border);
 }
 .billing-usage th {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
 }
 .billing-usage td {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 .billing-steps {
   padding: 0;
@@ -103,7 +103,7 @@
   align-items: center;
   gap: 12px;
   padding: 13px 0;
-  border-bottom: 1px solid var(--appBorderColor, #8883);
+  border-bottom: 1px solid var(--cj-border);
 }
 .billing-steps .complete {
   color: var(--appPositiveColor);
@@ -123,11 +123,11 @@
 .billing-table td {
   text-align: start;
   padding: 16px 12px;
-  border-bottom: 1px solid var(--appBorderColor, #8883);
-  font-size: 13px;
+  border-bottom: 1px solid var(--cj-border);
+  font-size: var(--cj-text-sm);
 }
 .billing-table th {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   opacity: 0.75;
 }
@@ -151,18 +151,18 @@
 }
 .billing-quote {
   padding: 20px;
-  border: 1px solid var(--appBorderColor, #8885);
-  border-radius: 8px;
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius-sm);
   margin-top: 22px;
 }
 .billing-quote h3 {
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
 }
 .billing-quote strong {
-  font-size: 26px;
+  font-size: var(--cj-text-2xl);
 }
 .billing-quote p {
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 @media (max-width: 1000px) {
   .billing-grid {

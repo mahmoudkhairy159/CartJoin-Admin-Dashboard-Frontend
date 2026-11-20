@@ -6,7 +6,7 @@
 .notification-edit__subject {
   margin: 0 0 20px;
   color: var(--appHeadingColor);
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   font-weight: 500;
 }
 
@@ -30,18 +30,18 @@
   gap: 8px;
   margin: 0 0 15px;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: color-mix(in srgb, var(--appWarningColor) 12%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--appWarningColor) 35%, transparent);
   color: var(--appWarningColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
 }
 
 .notification-edit__hint {
   margin: 0 0 20px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
 }
 
@@ -55,7 +55,7 @@
 .notification-edit__locale-title {
   margin: 0 0 10px;
   color: var(--appHeadingColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
@@ -65,11 +65,11 @@
   gap: 8px;
   margin: 0;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appNegativeSoftColor);
   box-shadow: inset 0 0 0 1px var(--appNegativeSoftColor);
   color: var(--appNegativeColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
 }
 

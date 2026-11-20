@@ -8,15 +8,15 @@
   align-items: center;
   gap: 12px;
   padding: 15px;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appNeutralSoftColor);
   color: var(--paragraphColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 
   i {
     flex-shrink: 0;
     color: var(--heraBlueColor);
-    font-size: 24px;
+    font-size: var(--cj-text-2xl);
     line-height: 1;
   }
 }
@@ -31,23 +31,23 @@
   gap: 12px;
   padding: 15px;
   border: 1px solid var(--appHairlineColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
 
   h3 {
     display: flex;
     align-items: center;
     gap: 8px;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 }
 
 .role-detail__group-count {
   padding: 1px 8px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   line-height: 18px;
 }

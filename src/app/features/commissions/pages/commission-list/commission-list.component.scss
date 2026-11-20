@@ -18,14 +18,14 @@
   align-items: center;
   gap: 5px;
   white-space: nowrap;
-  color: var(--headingColor);
+  color: var(--cj-ink);
   font-weight: 500;
   /* Hover movement is limited to actionable elements; colour only, no shift. */
   transition: color var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover,
   &:focus-visible {
-    color: var(--heraBlueColor, var(--mainColor));
+    color: var(--cj-accent-text);
   }
 }
 

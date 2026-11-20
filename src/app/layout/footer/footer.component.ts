@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ThemeService } from '@core/preferences/theme.service';
 
 /** Ported from Tagus's `common/footer/footer.component.html` (`.footer-area`). */
 @Component({
@@ -12,8 +11,6 @@ import { ThemeService } from '@core/preferences/theme.service';
   template: `
     <footer
       class="footer-area bg-white border-top-radius box-shadow"
-      [class.card-borderd-theme]="theme.state().cardBorder"
-      [class.card-border-radius]="!theme.state().cardRounded"
     >
       <p class="mb-0">{{ 'nav.footer' | translate }}</p>
     </footer>
@@ -31,5 +28,4 @@ import { ThemeService } from '@core/preferences/theme.service';
   `,
 })
 export class FooterComponent {
-  readonly theme = inject(ThemeService);
 }

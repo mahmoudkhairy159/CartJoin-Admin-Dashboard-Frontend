@@ -18,7 +18,7 @@ interface Crumb {
 
 /**
  * Ported from Tagus's `.breadcrumb-card` header block that opens every page
- * (`<h5>` + `ol.breadcrumb`), rendered from the activated route chain instead
+ * (`<h1>` + `ol.breadcrumb`), rendered from the activated route chain instead
  * of being hand-written per screen. Each route contributes its `data.title`
  * translation key; the deepest one is the active crumb.
  */
@@ -29,8 +29,8 @@ interface Crumb {
   imports: [RouterLink, TranslatePipe],
   template: `
     @if (title() !== 'page.dashboard.title') {
-      <div class="breadcrumb-card mb-25 app-page-heading">
-        <h5 class="mb-0">{{ title() | translate }}</h5>
+      <div class="breadcrumb-card app-page-heading">
+        <h1 class="mb-0 app-page-heading__title">{{ title() | translate }}</h1>
         @if (hasCrumbs()) {
           <ol class="breadcrumb mb-0 ps-0">
             <li class="breadcrumb-item">

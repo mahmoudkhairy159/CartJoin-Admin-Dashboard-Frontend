@@ -16,7 +16,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { NavItem } from '@core/models/nav-item.model';
-import { ThemeService } from '@core/preferences/theme.service';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 
@@ -68,9 +67,6 @@ const MOBILE_BREAKPOINT = 767;
     <aside
       class="sidebar-area bg-white box-shadow"
       [class.active]="collapse.collapsed()"
-      [class.dark-sidebar]="theme.state().sidebarDark"
-      [class.right-sidebar]="theme.state().sidebarRight"
-      [class.hide-sidebar]="theme.state().sidebarHidden"
       [attr.aria-label]="'nav.primary' | translate"
     >
       <div class="logo bg-white">
@@ -198,7 +194,7 @@ const MOBILE_BREAKPOINT = 767;
     }
 
     .logo-link {
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
@@ -225,7 +221,7 @@ const MOBILE_BREAKPOINT = 767;
 
     :host-context([dir='rtl']) .logo-text,
     :host-context(.rtl-enabled) .logo-text {
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       letter-spacing: 0;
     }
 
@@ -267,7 +263,6 @@ const MOBILE_BREAKPOINT = 767;
 })
 export class SidebarComponent {
   readonly items = input<readonly NavItem[]>(NAV_ITEMS);
-  readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
 
   private readonly permissions = inject(PermissionService);

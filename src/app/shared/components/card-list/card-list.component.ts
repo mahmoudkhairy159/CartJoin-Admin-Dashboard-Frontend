@@ -72,7 +72,7 @@ import { CardListItemDirective } from './card-list-item.directive';
     .app-card-list__hint {
       margin: 14px 0 0;
       color: var(--paragraphColor);
-      font-size: 12.5px;
+      font-size: var(--cj-text-sm);
     }
   `,
 })

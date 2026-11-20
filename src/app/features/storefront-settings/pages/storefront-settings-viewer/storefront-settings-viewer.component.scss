@@ -16,7 +16,7 @@
   padding: 20px 24px;
 }
 .storefront-settings__header h1 {
-  font-size: 24px;
+  font-size: var(--cj-text-2xl);
   line-height: 1.35;
   font-weight: 500;
 }
@@ -59,7 +59,7 @@
   inline-size: 64px;
   block-size: 64px;
   object-fit: contain;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background: var(--appMutedSurfaceColor);
 }
 .storefront-settings__asset-link {
@@ -74,7 +74,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   font-family: var(--appFontMono);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 .storefront-settings__disclosure {
   summary {
@@ -95,7 +95,7 @@
     }
     i {
       color: var(--appMutedTextColor);
-      font-size: 16px;
+      font-size: var(--cj-text-base);
     }
   }
   &[open] summary i {
@@ -107,7 +107,7 @@
 }
 .storefront-settings__note {
   margin-block-end: 12px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 .storefront-settings__css {
   max-block-size: 320px;
@@ -115,11 +115,11 @@
   overflow: auto;
   padding: 12px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appMutedSurfaceColor);
   color: var(--appTextColor);
   font-family: var(--appFontMono);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -132,7 +132,7 @@
     padding-inline: 16px;
   }
   .storefront-settings__header h1 {
-    font-size: 20px;
+    font-size: var(--cj-text-xl);
   }
   .storefront-settings__picker {
     inline-size: 100%;

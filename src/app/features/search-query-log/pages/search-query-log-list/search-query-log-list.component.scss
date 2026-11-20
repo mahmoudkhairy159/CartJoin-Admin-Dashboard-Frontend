@@ -16,9 +16,9 @@
   padding-inline: 14px;
   background-color: var(--appElevatedSurfaceColor);
   border: 1px solid var(--appControlBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   color: var(--paragraphColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
@@ -31,7 +31,7 @@
     opacity var(--app-motion-duration) var(--app-motion-ease);
 
   i {
-    font-size: 16px;
+    font-size: var(--cj-text-base);
     line-height: 1;
   }
 
@@ -68,19 +68,19 @@
   margin-block-end: 20px;
   padding: 15px 18px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appTintSurfaceColor);
 }
 
 .search-log__summary-header h6 {
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   color: var(--appHeadingColor);
 }
 
 .search-log__summary-note {
   margin-block-start: 4px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   color: var(--paragraphColor);
 }
 
@@ -100,9 +100,9 @@
   max-width: 100%;
   padding: 6px 12px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appElevatedSurfaceColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .search-log__summary-query {
@@ -154,10 +154,10 @@
   align-items: baseline;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--cj-radius-sm);
   background: var(--appNeutralSoftColor);
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   line-height: 1.6;
   max-width: 100%;
   overflow: hidden;

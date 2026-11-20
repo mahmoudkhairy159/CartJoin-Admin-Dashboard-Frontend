@@ -39,7 +39,7 @@
 .payment-detail__empty {
   margin-bottom: 0;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .payment-detail__hint {

@@ -21,7 +21,7 @@
   justify-content: space-between;
   gap: 15px;
   padding: 15px 18px;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appMutedSurfaceColor);
   box-shadow: inset 0 0 0 1px var(--appBorderColor);
 }
@@ -42,7 +42,7 @@
   gap: 8px;
   margin: 0 0 6px;
   color: var(--appHeadingColor);
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
@@ -57,7 +57,7 @@
 .notification-inbox__item-message {
   margin: 0 0 8px;
   color: var(--paragraphColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   line-height: 1.7;
 }
 
@@ -67,7 +67,7 @@
   gap: 6px;
   margin: 0;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   opacity: 0.9;
 }
 

@@ -40,7 +40,7 @@
   inline-size: 100%;
   block-size: clamp(28rem, 70vh, 54rem);
   margin-inline: auto;
-  border: 1px solid var(--borderColor, currentColor);
+  border: 1px solid var(--appBorderColor);
   border-radius: 0.5rem;
 }
 

@@ -80,7 +80,7 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
       border: 1px solid var(--appBorderColor);
       background: var(--appRaisedSurfaceColor);
       color: var(--appTextColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       line-height: 1.55;
     }
 
@@ -91,7 +91,7 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
 
     .app-alert__icon {
       flex-shrink: 0;
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1.35;
     }
 
@@ -123,7 +123,7 @@ export type AlertTone = 'danger' | 'success' | 'warning' | 'info';
       border-radius: 50%;
       background: transparent;
       color: inherit;
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       cursor: pointer;
       transition: background-color var(--app-motion-duration) var(--app-motion-ease);
     }

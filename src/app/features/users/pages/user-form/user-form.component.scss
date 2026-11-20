@@ -6,19 +6,19 @@
 .user-form__field-hint {
   margin: 6px 0 0;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .user-form__section {
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
 
   legend {
     padding-inline: 8px;
     color: var(--appHeadingColor);
-    font-size: 16px;
+    font-size: var(--cj-text-base);
     font-weight: 500;
   }
 }

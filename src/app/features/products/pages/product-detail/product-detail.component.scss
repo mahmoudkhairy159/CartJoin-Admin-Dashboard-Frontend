@@ -9,18 +9,18 @@
   display: inline-flex;
   align-items: center;
   gap: var(--appSpace2);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .product-detail__featured {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 12px;
-  background: rgba(247, 181, 57, 0.15);
-  color: var(--appWarningColor);
-  font-size: 0.8125rem;
+  gap: var(--cj-space-2);
+  padding: var(--cj-space-1) var(--cj-space-3);
+  border-radius: var(--cj-radius-full);
+  background: var(--cj-warning-soft);
+  color: var(--cj-warning);
+  font-size: var(--cj-text-xs);
   font-weight: 500;
 }
 
@@ -34,10 +34,10 @@
 .product-detail__gallery-item {
   position: relative;
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
-  background-color: var(--appHoverSurfaceColor, rgba(0, 0, 0, 0.03));
+  background-color: var(--appHoverSurfaceColor);
 
   img {
     display: block;
@@ -57,10 +57,10 @@
   inset-block-start: 8px;
   inset-inline-start: 8px;
   padding: 3px 10px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: color-mix(in srgb, var(--appAccentFillColor) 90%, transparent);
   color: var(--appOnPrimaryColor);
-  font-size: 11.5px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
 }
 
@@ -76,7 +76,7 @@
 }
 
 .product-detail__categories-label {
-  font-size: 12.5px;
+  font-size: var(--cj-text-sm);
   font-weight: 500;
   color: var(--appSecondaryTextColor, inherit);
 }
@@ -89,19 +89,19 @@
 
 .product-detail__category-chip {
   font-family: var(--fontFamily);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   padding: 4px 8px;
   gap: 8px;
   i {
     color: var(--appMutedTextColor);
-    font-size: 12px;
+    font-size: var(--cj-text-xs);
   }
 }
 
 .product-detail__empty {
   padding: 18px 4px;
   color: var(--appSecondaryTextColor, inherit);
-  font-size: 13.5px;
+  font-size: var(--cj-text-md);
 }
 
 /* Variant name cell: readable label styling within the shared table. */

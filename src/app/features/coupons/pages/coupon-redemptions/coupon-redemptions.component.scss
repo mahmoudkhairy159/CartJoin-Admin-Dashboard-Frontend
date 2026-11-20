@@ -35,7 +35,7 @@
 
 /* Secondary line under a linked user/order — name and order total. */
 .coupon-redemptions__sub {
-  font-size: 0.75rem;
+  font-size: var(--cj-text-xs);
   opacity: 0.7;
   margin-top: 2px;
 }

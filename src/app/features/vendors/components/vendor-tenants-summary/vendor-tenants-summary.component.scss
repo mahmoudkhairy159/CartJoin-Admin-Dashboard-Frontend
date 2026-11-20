@@ -23,7 +23,7 @@
 
 .vendor-tenants-summary__id {
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 :host {

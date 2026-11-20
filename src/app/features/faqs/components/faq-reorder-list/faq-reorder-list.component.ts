@@ -86,7 +86,7 @@ import { FaqListItem } from '@domain/models/faq.model';
       min-width: 0;
       padding: 12px 14px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       background-color: var(--whiteColor);
     }
 
@@ -97,7 +97,7 @@ import { FaqListItem } from '@domain/models/faq.model';
     .faq-reorder__placeholder {
       height: 46px;
       border: 1px dashed var(--heraBlueColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       background-color: var(--appNeutralSoftColor);
     }
 
@@ -110,7 +110,7 @@ import { FaqListItem } from '@domain/models/faq.model';
       height: 30px;
       padding: 0;
       border: none;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background-color: var(--appNeutralSoftColor);
       color: var(--heraBlueColor);
       cursor: grab;
@@ -129,7 +129,7 @@ import { FaqListItem } from '@domain/models/faq.model';
       flex: 0 0 auto;
       min-width: 22px;
       color: var(--paragraphColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       font-weight: 500;
       text-align: center;
     }
@@ -147,10 +147,10 @@ import { FaqListItem } from '@domain/models/faq.model';
     .faq-reorder__category {
       flex: 0 0 auto;
       padding: 2px 10px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background-color: var(--appNeutralSoftColor);
       color: var(--heraBlueColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       white-space: nowrap;
     }
 

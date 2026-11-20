@@ -21,7 +21,8 @@ export class ToastPresenter {
         kind,
         message: message,
       },
-      duration: 5000,
+      // Errors persist until dismissed; confirmations time out.
+      duration: kind === 'error' ? undefined : 5000,
       direction: this.direction.isRtl() ? 'rtl' : 'ltr',
       horizontalPosition: 'end',
       verticalPosition: 'bottom',

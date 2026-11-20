@@ -19,8 +19,8 @@
 }
 .packing-summary span,
 .packing-hint {
-  color: var(--bodyColor);
-  font-size: 0.875rem;
+  color: var(--cj-text);
+  font-size: var(--cj-text-md);
 }
 .packing-notice {
   padding: 1rem;
@@ -30,7 +30,7 @@
 }
 .packing-notice--error,
 .packing-over {
-  color: var(--dangerColor, #b42318);
+  color: var(--cj-danger);
 }
 .packing-table-scroll {
   overflow-x: auto;
@@ -43,7 +43,7 @@
 .packing-table td {
   text-align: start;
   padding: 0.85rem;
-  border-block-end: 1px solid var(--borderColor, #d9dde5);
+  border-block-end: 1px solid var(--cj-hairline);
 }
 .packing-table small {
   display: block;
@@ -56,7 +56,7 @@
   align-items: center;
   gap: 1rem;
   padding-block: 1rem;
-  border-block-end: 1px solid var(--borderColor, #d9dde5);
+  border-block-end: 1px solid var(--cj-hairline);
 }
 .packing-parcel p {
   margin-block: 0.35rem;
@@ -86,7 +86,7 @@
 }
 .packing-history li {
   padding: 1rem 0.5rem;
-  border-block-end: 1px solid var(--borderColor, #d9dde5);
+  border-block-end: 1px solid var(--cj-hairline);
 }
 .packing-history p {
   margin-block: 0.5rem;
@@ -100,7 +100,7 @@
     grid-template-columns: 1fr;
     gap: 0;
     padding-block: 1rem;
-    border-block-end: 1px solid var(--borderColor, #d9dde5);
+    border-block-end: 1px solid var(--cj-hairline);
   }
   .packing-parcel {
     align-items: start;

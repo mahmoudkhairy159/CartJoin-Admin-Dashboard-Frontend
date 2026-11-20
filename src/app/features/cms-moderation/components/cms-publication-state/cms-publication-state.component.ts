@@ -22,7 +22,7 @@ import { CmsRevisionState } from '@domain/models/cms.model';
   `,
   styles: `
     :host { display: contents; }
-    span { font-size: var(--font-size-sm, .875rem); }
+    span { font-size: var(--cj-text-sm); }
   `,
 })
 export class CmsPublicationStateComponent {

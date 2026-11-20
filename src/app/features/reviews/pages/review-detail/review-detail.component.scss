@@ -17,7 +17,7 @@
 }
 
 .review-detail__status-icon {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   line-height: 1;
   color: var(--paragraphColor);
 }
@@ -30,7 +30,7 @@
 }
 
 .review-detail__status-actor {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
 }
 
@@ -52,7 +52,7 @@
 }
 
 .review-detail__quote-title {
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   color: var(--appHeadingColor);
 }
@@ -78,7 +78,7 @@
   /* Stars read left-to-right as a quantity in both directions. */
   direction: ltr;
   unicode-bidi: isolate;
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   line-height: 1;
   color: var(--appInactiveIconColor);
 
@@ -151,18 +151,18 @@
   border-radius: var(--appRadiusControl);
   background-color: var(--appMutedSurfaceColor);
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   text-align: center;
 
   i {
-    font-size: 22px;
+    font-size: var(--cj-text-xl);
     line-height: 1;
   }
 }
 
 .review-detail__image-caption {
   color: var(--appMutedTextColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .review-detail__responses {
@@ -176,7 +176,7 @@
 .review-detail__response {
   padding: 14px 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appMutedSurfaceColor);
 }
 

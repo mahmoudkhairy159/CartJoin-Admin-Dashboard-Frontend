@@ -4,31 +4,15 @@ html {
   --mat-optgroup-label-text-font: var(--fontFamily);
   --mat-card-title-text-font: var(--fontFamily);
   --mat-card-subtitle-text-font: var(--fontFamily);
-  --mdc-plain-tooltip-supporting-text-font: var(--fontFamily);
-  --mdc-filled-text-field-label-text-font: var(--fontFamily);
-  --mdc-outlined-text-field-label-text-font: var(--fontFamily);
   --mat-form-field-container-text-font: var(--fontFamily);
   --mat-form-field-subscript-text-font: var(--fontFamily);
   --mat-select-trigger-text-font: var(--fontFamily);
-  --mdc-dialog-subhead-font: var(--fontFamily);
-  --mdc-dialog-supporting-text-font: var(--fontFamily);
-  --mdc-chip-label-text-font: var(--fontFamily);
   --mat-switch-label-text-font: var(--fontFamily);
   --mat-radio-label-text-font: var(--fontFamily);
-  --mdc-slider-label-label-text-font: var(--fontFamily);
   --mat-menu-item-label-text-font: var(--fontFamily);
-  --mdc-list-list-item-label-text-font: var(--fontFamily);
-  --mdc-list-list-item-supporting-text-font: var(--fontFamily);
-  --mdc-list-list-item-trailing-supporting-text-font: var(--fontFamily);
   --mat-paginator-container-text-font: var(--fontFamily);
   --mat-tab-header-label-text-font: var(--fontFamily);
   --mat-checkbox-label-text-font: var(--fontFamily);
-  --mdc-text-button-label-text-font: var(--fontFamily);
-  --mdc-protected-button-label-text-font: var(--fontFamily);
-  --mdc-filled-button-label-text-font: var(--fontFamily);
-  --mdc-outlined-button-label-text-font: var(--fontFamily);
-  --mdc-extended-fab-label-text-font: var(--fontFamily);
-  --mdc-snackbar-supporting-text-font: var(--fontFamily);
   --mat-table-header-headline-font: var(--fontFamily);
   --mat-table-row-item-label-text-font: var(--fontFamily);
   --mat-table-footer-supporting-text-font: var(--fontFamily);
@@ -50,30 +34,15 @@ html {
   --mat-optgroup-label-text-tracking: normal;
   --mat-card-title-text-tracking: normal;
   --mat-card-subtitle-text-tracking: normal;
-  --mdc-plain-tooltip-supporting-text-tracking: normal;
-  --mdc-filled-text-field-label-text-tracking: normal;
-  --mdc-outlined-text-field-label-text-tracking: normal;
   --mat-form-field-container-text-tracking: normal;
   --mat-form-field-subscript-text-tracking: normal;
   --mat-select-trigger-text-tracking: normal;
-  --mdc-dialog-subhead-tracking: normal;
-  --mdc-dialog-supporting-text-tracking: normal;
-  --mdc-chip-label-text-tracking: normal;
   --mat-switch-label-text-tracking: normal;
   --mat-radio-label-text-tracking: normal;
-  --mdc-slider-label-label-text-tracking: normal;
   --mat-menu-item-label-text-tracking: normal;
-  --mdc-list-list-item-label-text-tracking: normal;
-  --mdc-list-list-item-supporting-text-tracking: normal;
-  --mdc-list-list-item-trailing-supporting-text-tracking: normal;
   --mat-paginator-container-text-tracking: normal;
   --mat-tab-header-label-text-tracking: normal;
   --mat-checkbox-label-text-tracking: normal;
-  --mdc-text-button-label-text-tracking: normal;
-  --mdc-protected-button-label-text-tracking: normal;
-  --mdc-filled-button-label-text-tracking: normal;
-  --mdc-outlined-button-label-text-tracking: normal;
-  --mdc-extended-fab-label-text-tracking: normal;
   --mat-table-header-headline-tracking: normal;
   --mat-table-row-item-label-text-tracking: normal;
   --mat-table-footer-supporting-text-tracking: normal;
@@ -95,16 +64,8 @@ html {
   --mat-paginator-container-background-color: transparent;
   --mat-paginator-container-text-size: var(--fontSize);
   --mat-paginator-select-trigger-text-size: var(--fontSize);
-  --mdc-checkbox-unselected-icon-color: color-mix(
-    in srgb,
-    var(--appShadowBaseColor) 45%,
-    transparent
-  );
-  --mdc-dialog-container-shape: var(--appRadiusCard);
-  --mdc-dialog-container-color: var(--whiteColor);
   --mat-select-panel-background-color: var(--whiteColor);
   --mat-option-selected-state-layer-color: color-mix(in srgb, var(--appTextColor) 8%, transparent);
-  --mdc-filled-text-field-label-text-size: var(--fontSize);
   --mat-option-label-text-size: var(--fontSize);
   --mat-full-pseudo-checkbox-unselected-icon-color: color-mix(
     in srgb,
@@ -113,59 +74,49 @@ html {
   );
   --mat-stepper-container-color: transparent;
   --mat-autocomplete-background-color: var(--whiteColor);
-  --mdc-filled-text-field-container-color: var(--appCanvasColor);
-  --mdc-filled-text-field-caret-color: var(--heraBlueColor);
-  --mdc-filled-text-field-focus-active-indicator-color: var(--heraBlueColor);
-  --mdc-filled-text-field-focus-label-text-color: var(--heraBlueColor);
   --mat-form-field-hover-state-layer-opacity: 0.04;
   --mat-standard-button-toggle-divider-color: var(--appBorderColor);
-  --mdc-fab-container-shape: 50%;
-  --mdc-fab-small-container-shape: 50%;
-  --mdc-outlined-button-outline-color: color-mix(
+  --mat-button-outlined-outline-color: color-mix(
     in srgb,
     var(--appShadowBaseColor) 12%,
     transparent
   );
-  --mdc-protected-button-label-text-color: var(--heraBlueColor);
-  --mdc-text-button-label-text-color: var(--blackColor);
-  --mdc-outlined-button-label-text-color: var(--blackColor);
-  --mdc-chip-outline-color: var(--appBorderColor);
-  --mdc-chip-selected-label-text-color: var(--blackColor);
-  --mdc-chip-with-icon-selected-icon-color: var(--blackColor);
+  --mat-button-protected-label-text-color: var(--heraBlueColor);
+  --mat-button-text-label-text-color: var(--blackColor);
+  --mat-button-outlined-label-text-color: var(--blackColor);
+  --mat-chip-outline-color: var(--appBorderColor);
   --mat-text-button-state-layer-color: var(--heraBlueColor);
   --mat-expansion-container-background-color: var(--whiteColor);
-  --mdc-slider-label-container-color: var(--appAccentFillColor);
+  --mat-slider-label-container-color: var(--appAccentFillColor);
   --mat-select-focused-arrow-color: var(--heraBlueColor);
   --mat-form-field-focus-select-arrow-color: var(--heraBlueColor);
-  --mat-sys-primary: var(--heraBlueColor);
 }
 
 // Mat Progressbar
 .mat-mdc-progress-bar {
-  --mdc-linear-progress-active-indicator-color: var(--heraBlueColor);
+  --mat-progress-bar-active-indicator-color: var(--heraBlueColor);
 
   .mdc-linear-progress__buffer-bar {
     background: var(--appTintSurfaceColor) !important;
   }
 
   &.mat-accent {
-    --mdc-linear-progress-active-indicator-color: var(--appInfoColor);
+    --mat-progress-bar-active-indicator-color: var(--appInfoColor);
   }
 
   &.mat-warn {
-    --mdc-linear-progress-active-indicator-color: var(--appNegativeColor);
+    --mat-progress-bar-active-indicator-color: var(--appNegativeColor);
   }
 }
 
 .mat-mdc-progress-spinner {
-  --mdc-circular-progress-active-indicator-color: var(--heraBlueColor);
 }
 
 // Mat Button
 .mdc-button {
   display: inline-block !important;
   padding: 14px 35px !important;
-  border-radius: 8px !important;
+  border-radius: var(--cj-radius-sm) !important;
   min-width: unset !important;
   height: auto !important;
   min-height: unset;
@@ -179,7 +130,7 @@ html {
     --mat-mdc-button-persistent-ripple-color: var(--heraBlueColor);
 
     &.mat-unthemed {
-      --mdc-text-button-label-text-color: var(--heraBlueColor);
+      --mat-button-text-label-text-color: var(--heraBlueColor);
     }
   }
 
@@ -194,9 +145,9 @@ html {
   }
 
   &.small {
-    padding: 11px 22px !important;
+    padding: 12px 24px !important;
     font: {
-      size: 14px !important;
+      size: var(--cj-text-md) !important;
       weight: 500 !important;
     }
   }
@@ -206,56 +157,48 @@ html {
   }
 
   &.mat-primary {
-    --mdc-text-button-label-text-color: var(--appLinkColor);
+    --mat-button-text-label-text-color: var(--appLinkColor);
   }
 }
 
 .mat-mdc-outlined-button {
   &.tagus {
     &.mat-unthemed {
-      --mdc-outlined-button-label-text-color: var(--heraBlueColor);
+      --mat-button-outlined-label-text-color: var(--heraBlueColor);
     }
   }
 }
 
 .mat-mdc-raised-button {
   &.tagus {
-    --mdc-protected-button-container-color: var(--appAccentFillColor);
 
     &.mat-unthemed {
-      --mdc-protected-button-label-text-color: var(--whiteColor);
+      --mat-button-protected-label-text-color: var(--whiteColor);
     }
   }
 
   &.gray {
-    --mdc-protected-button-container-color: var(--appMutedSurfaceColor);
 
     &.mat-unthemed {
-      --mdc-protected-button-label-text-color: var(--blackColor);
+      --mat-button-protected-label-text-color: var(--blackColor);
     }
   }
 
   &.mat-primary {
-    --mdc-protected-button-label-text-color: var(--whiteColor);
-    --mdc-protected-button-container-color: var(--appAccentFillColor);
+    --mat-button-protected-label-text-color: var(--whiteColor);
   }
 
   &.mat-accent {
-    --mdc-protected-button-label-text-color: var(--whiteColor);
-    --mdc-protected-button-container-color: var(--appAccentFillColor);
   }
 
   &.mat-warn {
-    --mdc-protected-button-label-text-color: var(--whiteColor);
-    --mdc-protected-button-container-color: var(--appDangerFillColor);
+    --mat-button-protected-label-text-color: var(--whiteColor);
   }
 }
 
 .mat-mdc-unelevated-button {
   &.tagus {
     &.mat-unthemed {
-      --mdc-filled-button-container-color: var(--appAccentFillColor);
-      --mdc-filled-button-label-text-color: var(--whiteColor);
       --mat-button-filled-container-color: var(--appAccentFillColor);
       --mat-button-filled-label-text-color: var(--whiteColor);
     }
@@ -263,8 +206,6 @@ html {
 
   &.gray {
     &.mat-unthemed {
-      --mdc-filled-button-container-color: var(--appMutedSurfaceColor);
-      --mdc-filled-button-label-text-color: var(--blackColor);
       --mat-button-filled-container-color: var(--appMutedSurfaceColor);
       --mat-button-filled-label-text-color: var(--blackColor);
     }
@@ -273,7 +214,6 @@ html {
 
 .mat-mdc-icon-button {
   &.tagus {
-    --mdc-icon-button-icon-color: var(--heraBlueColor);
   }
 
   &.mat-primary {
@@ -281,7 +221,6 @@ html {
   }
 
   &.mat-accent {
-    --mat-icon-color: var(--appLinkColor);
   }
 
   &.mat-warn {
@@ -292,16 +231,12 @@ html {
 .mat-mdc-fab,
 .mat-mdc-mini-fab {
   &.tagus {
-    --mdc-fab-container-color: var(--appAccentFillColor);
-    --mdc-fab-icon-color: var(--whiteColor);
     --mat-mdc-fab-color: var(--whiteColor);
     --mat-icon-color: var(--whiteColor);
     --mat-fab-foreground-color: var(--whiteColor);
-    --mdc-fab-small-container-color: var(--appAccentFillColor);
   }
 
   &.mat-primary {
-    --mat-fab-foreground-color: var(--whiteColor);
   }
 
   &.mat-accent {
@@ -309,12 +244,9 @@ html {
   }
 
   &.mat-warn {
-    --mat-fab-foreground-color: var(--whiteColor);
   }
 
   &.gray {
-    --mdc-fab-container-color: var(--appMutedSurfaceColor);
-    --mdc-fab-icon-color: var(--blackColor);
     --mat-mdc-fab-color: var(--blackColor);
     --mat-fab-foreground-color: var(--blackColor);
   }
@@ -323,37 +255,24 @@ html {
 .mdc-fab {
   &.mat-primary {
     --mat-icon-color: var(--whiteColor);
-    --mdc-fab-container-color: var(--appAccentFillColor);
-    --mdc-fab-small-container-color: var(--appAccentFillColor);
   }
 
   &.mat-accent {
-    --mat-icon-color: var(--whiteColor);
-    --mdc-fab-container-color: var(--appAccentFillColor);
-    --mdc-fab-small-container-color: var(--appAccentFillColor);
 
     &.tagus {
       --mat-icon-color: var(--whiteColor);
-      --mdc-fab-container-color: var(--appAccentFillColor);
-      --mdc-fab-small-container-color: var(--appAccentFillColor);
     }
 
     &.gray {
-      --mdc-fab-container-color: var(--appMutedSurfaceColor);
       --mat-icon-color: var(--blackColor);
-      --mdc-fab-small-container-color: var(--appMutedSurfaceColor);
     }
 
     &.white {
-      --mdc-fab-container-color: var(--whiteColor);
-      --mat-icon-color: var(--blackColor);
     }
   }
 
   &.mat-warn {
     --mat-icon-color: var(--whiteColor);
-    --mdc-fab-container-color: var(--appDangerFillColor);
-    --mdc-fab-small-container-color: var(--appDangerFillColor);
   }
 }
 
@@ -373,15 +292,7 @@ a {
   &.mat-accent {
     .mdc-list-item__start,
     .mdc-list-item__end {
-      --mdc-radio-selected-focus-icon-color: var(--heraBlueColor);
-      --mdc-radio-selected-hover-icon-color: var(--heraBlueColor);
-      --mdc-radio-selected-icon-color: var(--heraBlueColor);
-      --mdc-radio-selected-pressed-icon-color: var(--heraBlueColor);
       --mat-mdc-radio-checked-ripple-color: var(--heraBlueColor);
-      --mdc-checkbox-selected-focus-icon-color: var(--heraBlueColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--heraBlueColor);
-      --mdc-checkbox-selected-icon-color: var(--heraBlueColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--heraBlueColor);
     }
   }
 }
@@ -461,7 +372,7 @@ a {
 
 .mat-mdc-option .mat-icon,
 .mat-mdc-option .mat-pseudo-checkbox-full {
-  margin-inline-end: 10px !important;
+  margin-inline-end: 12px !important;
 }
 
 // Mat Calendar — Tagus treatment for the shared datepicker popup. M3's
@@ -476,7 +387,7 @@ a {
   --mat-datepicker-calendar-container-elevation-shadow: 0 4px 45px 0
     color-mix(in srgb, var(--appShadowBaseColor) 14%, transparent);
   --mat-datepicker-calendar-container-shape: 12px;
-  --mat-datepicker-calendar-container-text-color: var(--headingColor);
+  --mat-datepicker-calendar-container-text-color: var(--cj-ink);
   --mat-datepicker-calendar-header-text-color: var(--paragraphColor);
   --mat-datepicker-calendar-header-text-size: 11px;
   --mat-datepicker-calendar-header-text-weight: 500;
@@ -484,7 +395,7 @@ a {
   --mat-datepicker-calendar-body-label-text-color: var(--paragraphColor);
   --mat-datepicker-calendar-body-label-text-size: 11px;
   --mat-datepicker-calendar-body-label-text-weight: 500;
-  --mat-datepicker-calendar-date-text-color: var(--headingColor);
+  --mat-datepicker-calendar-date-text-color: var(--cj-ink);
   --mat-datepicker-calendar-date-hover-state-background-color: color-mix(
     in srgb,
     var(--heraBlueColor) 10%,
@@ -499,7 +410,7 @@ a {
   --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--heraBlueColor);
   --mat-datepicker-calendar-date-selected-state-background-color: var(--appAccentFillColor);
   --mat-datepicker-calendar-date-selected-state-text-color: var(--whiteColor);
-  --mat-datepicker-calendar-period-button-text-color: var(--headingColor);
+  --mat-datepicker-calendar-period-button-text-color: var(--cj-ink);
   --mat-datepicker-calendar-period-button-text-size: 13px;
   --mat-datepicker-calendar-period-button-text-weight: 500;
   --mat-datepicker-calendar-period-button-icon-color: var(--heraBlueColor);
@@ -520,13 +431,13 @@ a {
   // The period control reads as one of the app's chips, not M3's filled block.
   .mat-calendar-period-button {
     padding: 6px 12px;
-    border-radius: 8px;
+    border-radius: var(--cj-radius-sm);
     background-color: color-mix(in srgb, var(--heraBlueColor) 8%, transparent);
     letter-spacing: 0;
   }
 
   .mat-calendar-arrow {
-    margin: -4px 0 0 5px;
+    margin: -4px 0 0 4px;
   }
 
   .mat-calendar-content {
@@ -605,8 +516,8 @@ a {
   --border-radius-pill: var(--appRadiusControl);
 
   i {
-    font-size: 20px;
-    margin-inline-end: 5px;
+    font-size: var(--cj-text-xl);
+    margin-inline-end: 4px;
   }
 
   button {
@@ -643,10 +554,10 @@ a {
 .badge {
   --badge-padding-x: 12px;
   --badge-padding-y: 0.4em;
-  --badge-font-size: 13px;
+  --badge-font-size: var(--cj-text-sm);
   --badge-font-weight: 500;
   --badge-color: var(--whiteColor);
-  --badge-border-radius: 0.375rem;
+  --badge-border-radius: var(--cj-radius-sm);
   display: inline-block;
   padding: var(--badge-padding-y) var(--badge-padding-x);
   font-size: var(--badge-font-size);
@@ -681,20 +592,12 @@ a {
 // Mat Checkbox
 .mat-mdc-checkbox {
   &.mat-accent {
-    --mdc-checkbox-selected-focus-icon-color: var(--heraBlueColor);
-    --mdc-checkbox-selected-hover-icon-color: var(--heraBlueColor);
-    --mdc-checkbox-selected-icon-color: var(--heraBlueColor);
-    --mdc-checkbox-selected-pressed-icon-color: var(--heraBlueColor);
 
     .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
       background: var(--appAccentFillColor);
     }
 
     &.primary {
-      --mdc-checkbox-selected-focus-icon-color: var(--appLinkColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--appLinkColor);
-      --mdc-checkbox-selected-icon-color: var(--appLinkColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--appLinkColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appAccentFillColor);
@@ -702,10 +605,6 @@ a {
     }
 
     &.secondary {
-      --mdc-checkbox-selected-focus-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-selected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--appMutedTextColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appMutedTextColor);
@@ -713,10 +612,6 @@ a {
     }
 
     &.success {
-      --mdc-checkbox-selected-focus-icon-color: var(--appPositiveColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--appPositiveColor);
-      --mdc-checkbox-selected-icon-color: var(--appPositiveColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--appPositiveColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appPositiveColor);
@@ -724,10 +619,6 @@ a {
     }
 
     &.info {
-      --mdc-checkbox-selected-focus-icon-color: var(--appInfoColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--appInfoColor);
-      --mdc-checkbox-selected-icon-color: var(--appInfoColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--appInfoColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appInfoColor);
@@ -735,10 +626,6 @@ a {
     }
 
     &.warning {
-      --mdc-checkbox-selected-focus-icon-color: var(--appWarningColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--appWarningColor);
-      --mdc-checkbox-selected-icon-color: var(--appWarningColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--appWarningColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appWarningColor);
@@ -746,10 +633,6 @@ a {
     }
 
     &.danger {
-      --mdc-checkbox-selected-focus-icon-color: var(--appNegativeColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--appNegativeColor);
-      --mdc-checkbox-selected-icon-color: var(--appNegativeColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--appNegativeColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appNegativeColor);
@@ -757,10 +640,6 @@ a {
     }
 
     &.light {
-      --mdc-checkbox-selected-focus-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-selected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--appMutedTextColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appMutedTextColor);
@@ -768,10 +647,6 @@ a {
     }
 
     &.dark {
-      --mdc-checkbox-selected-focus-icon-color: var(--appTextColor);
-      --mdc-checkbox-selected-hover-icon-color: var(--appTextColor);
-      --mdc-checkbox-selected-icon-color: var(--appTextColor);
-      --mdc-checkbox-selected-pressed-icon-color: var(--appTextColor);
 
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appTextColor);
@@ -783,73 +658,37 @@ a {
 // Mat Radio
 .mat-mdc-radio-button {
   &.mat-accent {
-    --mdc-radio-selected-focus-icon-color: var(--heraBlueColor);
-    --mdc-radio-selected-hover-icon-color: var(--heraBlueColor);
-    --mdc-radio-selected-icon-color: var(--heraBlueColor);
-    --mdc-radio-selected-pressed-icon-color: var(--heraBlueColor);
     --mat-mdc-radio-checked-ripple-color: var(--heraBlueColor);
 
     &.primary {
-      --mdc-radio-selected-focus-icon-color: var(--appLinkColor);
-      --mdc-radio-selected-hover-icon-color: var(--appLinkColor);
-      --mdc-radio-selected-icon-color: var(--appLinkColor);
-      --mdc-radio-selected-pressed-icon-color: var(--appLinkColor);
       --mat-mdc-radio-checked-ripple-color: var(--appAccentFillColor);
     }
 
     &.secondary {
-      --mdc-radio-selected-focus-icon-color: var(--appMutedTextColor);
-      --mdc-radio-selected-hover-icon-color: var(--appMutedTextColor);
-      --mdc-radio-selected-icon-color: var(--appMutedTextColor);
-      --mdc-radio-selected-pressed-icon-color: var(--appMutedTextColor);
       --mat-mdc-radio-checked-ripple-color: var(--appMutedTextColor);
     }
 
     &.success {
-      --mdc-radio-selected-focus-icon-color: var(--appPositiveColor);
-      --mdc-radio-selected-hover-icon-color: var(--appPositiveColor);
-      --mdc-radio-selected-icon-color: var(--appPositiveColor);
-      --mdc-radio-selected-pressed-icon-color: var(--appPositiveColor);
       --mat-mdc-radio-checked-ripple-color: var(--appPositiveColor);
     }
 
     &.info {
-      --mdc-radio-selected-focus-icon-color: var(--appInfoColor);
-      --mdc-radio-selected-hover-icon-color: var(--appInfoColor);
-      --mdc-radio-selected-icon-color: var(--appInfoColor);
-      --mdc-radio-selected-pressed-icon-color: var(--appInfoColor);
       --mat-mdc-radio-checked-ripple-color: var(--appInfoColor);
     }
 
     &.warning {
-      --mdc-radio-selected-focus-icon-color: var(--appWarningColor);
-      --mdc-radio-selected-hover-icon-color: var(--appWarningColor);
-      --mdc-radio-selected-icon-color: var(--appWarningColor);
-      --mdc-radio-selected-pressed-icon-color: var(--appWarningColor);
       --mat-mdc-radio-checked-ripple-color: var(--appWarningColor);
     }
 
     &.danger {
-      --mdc-radio-selected-focus-icon-color: var(--appNegativeColor);
-      --mdc-radio-selected-hover-icon-color: var(--appNegativeColor);
-      --mdc-radio-selected-icon-color: var(--appNegativeColor);
-      --mdc-radio-selected-pressed-icon-color: var(--appNegativeColor);
       --mat-mdc-radio-checked-ripple-color: var(--appNegativeColor);
     }
 
     &.light {
-      --mdc-radio-selected-focus-icon-color: var(--appMutedTextColor);
-      --mdc-radio-selected-hover-icon-color: var(--appMutedTextColor);
-      --mdc-radio-selected-icon-color: var(--appMutedTextColor);
-      --mdc-radio-selected-pressed-icon-color: var(--appMutedTextColor);
       --mat-mdc-radio-checked-ripple-color: var(--appMutedTextColor);
     }
 
     &.dark {
-      --mdc-radio-selected-focus-icon-color: var(--appTextColor);
-      --mdc-radio-selected-hover-icon-color: var(--appTextColor);
-      --mdc-radio-selected-icon-color: var(--appTextColor);
-      --mdc-radio-selected-pressed-icon-color: var(--appTextColor);
       --mat-mdc-radio-checked-ripple-color: var(--appTextColor);
     }
   }
@@ -861,8 +700,6 @@ a {
     &.mat-mdc-chip-selected,
     &.mat-mdc-chip-highlighted {
       &.tagus {
-        --mdc-chip-elevated-container-color: var(--appAccentFillColor);
-        --mdc-chip-elevated-disabled-container-color: var(--appAccentFillColor);
       }
     }
   }
@@ -872,7 +709,7 @@ a {
 .pagination {
   --pagination-padding-x: 0.75rem;
   --pagination-padding-y: 0.375rem;
-  --pagination-font-size: 1rem;
+  --pagination-font-size: var(--cj-text-base);
   --pagination-color: var(--link-color);
   --pagination-bg: var(--body-bg);
   --pagination-border-width: var(--border-width);
@@ -882,14 +719,14 @@ a {
   --pagination-hover-bg: var(--tertiary-bg);
   --pagination-hover-border-color: var(--border-color);
   --pagination-focus-color: var(--link-hover-color);
-  --pagination-focus-bg: var(--secondary-bg);
+  --pagination-focus-bg: var(--cj-sunken);
   --pagination-focus-box-shadow: 0 0 0 0.25rem
     color-mix(in srgb, var(--appAccentFillColor) 25%, transparent);
   --pagination-active-color: var(--whiteColor);
   --pagination-active-bg: var(--heraBlueColor);
   --pagination-active-border-color: var(--heraBlueColor);
-  --pagination-disabled-color: var(--secondary-color);
-  --pagination-disabled-bg: var(--secondary-bg);
+  --pagination-disabled-color: var(--cj-muted);
+  --pagination-disabled-bg: var(--cj-sunken);
   --pagination-disabled-border-color: var(--border-color);
   display: flex;
   padding-inline-start: 0;
@@ -906,36 +743,7 @@ a {
 // Mat Slide Toggle
 .mat-mdc-slide-toggle {
   &.mat-accent {
-    --mdc-switch-selected-focus-state-layer-color: var(--heraBlueColor);
-    --mdc-switch-selected-handle-color: var(--heraBlueColor);
-    --mdc-switch-selected-hover-state-layer-color: var(--heraBlueColor);
-    --mdc-switch-selected-pressed-state-layer-color: var(--heraBlueColor);
-    --mdc-switch-selected-focus-handle-color: var(--heraBlueColor);
-    --mdc-switch-selected-hover-handle-color: var(--heraBlueColor);
-    --mdc-switch-selected-pressed-handle-color: var(--heraBlueColor);
-    --mdc-switch-selected-focus-track-color: color-mix(
-      in srgb,
-      var(--appAccentFillColor) 10%,
-      transparent
-    );
-    --mdc-switch-selected-hover-track-color: color-mix(
-      in srgb,
-      var(--appAccentFillColor) 10%,
-      transparent
-    );
-    --mdc-switch-selected-pressed-track-color: color-mix(
-      in srgb,
-      var(--appAccentFillColor) 10%,
-      transparent
-    );
-    --mdc-switch-selected-track-color: color-mix(
-      in srgb,
-      var(--appAccentFillColor) 10%,
-      transparent
-    );
-    --mdc-switch-selected-icon-color: var(--whiteColor);
     --mat-switch-track-outline-color: var(--appBorderColor);
-    --mdc-switch-unselected-track-color: var(--appMutedSurfaceColor);
   }
 
   .mat-internal-form-field > label {
@@ -946,13 +754,6 @@ a {
 // Mat Slider
 .mat-mdc-slider {
   &.mat-primary {
-    --mdc-slider-handle-color: var(--heraBlueColor);
-    --mdc-slider-focus-handle-color: var(--heraBlueColor);
-    --mdc-slider-hover-handle-color: var(--heraBlueColor);
-    --mdc-slider-active-track-color: var(--heraBlueColor);
-    --mdc-slider-inactive-track-color: var(--heraBlueColor);
-    --mdc-slider-with-tick-marks-active-container-color: var(--whiteColor);
-    --mdc-slider-with-tick-marks-inactive-container-color: var(--appAccentFillColor);
     --mat-mdc-slider-ripple-color: var(--heraBlueColor);
     --mat-mdc-slider-hover-ripple-color: color-mix(
       in srgb,
@@ -1003,7 +804,7 @@ a {
 // Blockquotes
 .blockquote {
   margin-bottom: 1rem;
-  font-size: 1.25rem;
+  font-size: var(--cj-text-xl);
 
   & > :last-child {
     margin-bottom: 0;
@@ -1029,7 +830,7 @@ blockquote {
   }
 
   .event {
-    margin-bottom: 25px;
+    margin-bottom: 24px;
     position: relative;
 
     &:after {
@@ -1042,7 +843,7 @@ blockquote {
       width: 45%;
       float: inline-start;
       text-align: end;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
 
       .date {
         background: var(--appAccentFillColor);
@@ -1081,7 +882,7 @@ blockquote {
 .cdk-drag-preview {
   display: flex;
   padding: 20px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   align-items: center;
   background-color: var(--whiteColor);
   box-shadow: var(--appOverlayShadow);
@@ -1100,7 +901,7 @@ blockquote {
   box-shadow: unset;
 
   .mat-mdc-paginator-outer-container {
-    margin-top: 10px;
+    margin-top: 12px;
 
     .mat-mdc-paginator-container {
       padding: 0;
@@ -1108,7 +909,7 @@ blockquote {
       justify-content: space-between;
 
       .mat-mdc-paginator-page-size-label {
-        margin: 0 5px 0 0;
+        margin: 0 4px 0 0;
         color: var(--paragraphColor);
       }
 
@@ -1121,7 +922,7 @@ blockquote {
 
       .mat-mdc-select-value {
         width: auto;
-        margin-inline-end: 5px;
+        margin-inline-end: 4px;
       }
 
       .mat-mdc-select-min-line {
@@ -1182,7 +983,7 @@ blockquote {
     .mdc-data-table__header-cell {
       color: var(--blackColor);
       border-bottom: none;
-      padding: 15px 20px;
+      padding: 16px 20px;
       position: relative;
 
       &:last-child {
@@ -1208,7 +1009,7 @@ blockquote {
     height: auto;
 
     .mdc-data-table__cell {
-      padding: 15px 20px;
+      padding: 16px 20px;
       color: var(--paragraphColor);
       border-bottom-color: var(--appBorderColor);
     }
@@ -1236,16 +1037,12 @@ blockquote {
   --mat-option-label-text-color: var(--whiteColor);
   --mat-option-selected-state-label-text-color: var(--whiteColor);
   --mat-option-selected-state-layer-color: color-mix(in srgb, var(--whiteColor) 10%, transparent);
-  --mdc-dialog-container-color: var(--appSurfaceColor);
-  --mdc-filled-text-field-label-text-color: var(--whiteColor);
-  --mdc-filled-text-field-hover-label-text-color: var(--whiteColor);
   --mat-datepicker-calendar-container-text-color: var(--whiteColor);
   --mat-datepicker-calendar-container-background-color: var(--appCanvasColor);
   --mat-datepicker-calendar-navigation-button-icon-color: var(--whiteColor);
   --mat-datepicker-calendar-header-text-color: var(--whiteColor);
   --mat-autocomplete-background-color: var(--appCanvasColor);
-  --mdc-chip-outline-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
-  --mdc-icon-button-icon-color: var(--whiteColor);
+  --mat-chip-outline-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
   --mat-menu-item-label-text-color: var(--whiteColor);
   --mat-expansion-actions-divider-color: color-mix(in srgb, var(--whiteColor) 15%, transparent);
 
@@ -1262,103 +1059,78 @@ blockquote {
       --mat-mdc-button-persistent-ripple-color: var(--heraBlueColor);
 
       &.mat-unthemed {
-        --mdc-text-button-label-text-color: var(--whiteColor);
+        --mat-button-text-label-text-color: var(--whiteColor);
       }
     }
 
     &[disabled][disabled] {
-      --mdc-text-button-disabled-label-text-color: var(--appControlBorderColor);
-      --mdc-text-button-label-text-color: var(--appControlBorderColor);
+      --mat-button-text-label-text-color: var(--appControlBorderColor);
     }
 
     &.mat-unthemed {
-      --mdc-text-button-label-text-color: var(--whiteColor);
+      --mat-button-text-label-text-color: var(--whiteColor);
     }
 
     &.mat-primary {
-      --mdc-outlined-button-label-text-color: var(--appLinkColor);
+      --mat-button-outlined-label-text-color: var(--appLinkColor);
     }
   }
 
   .mat-mdc-outlined-button {
-    --mdc-outlined-button-outline-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+    --mat-button-outlined-outline-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
 
     &.mat-unthemed {
-      --mdc-outlined-button-label-text-color: var(--whiteColor);
+      --mat-button-outlined-label-text-color: var(--whiteColor);
     }
 
     &.tagus {
       &.mat-unthemed {
-        --mdc-outlined-button-label-text-color: var(--heraBlueColor);
+        --mat-button-outlined-label-text-color: var(--heraBlueColor);
       }
     }
 
     &[disabled][disabled] {
-      --mdc-outlined-button-label-text-color: var(--appMutedTextColor);
-      --mdc-outlined-button-disabled-label-text-color: var(--appMutedTextColor);
-      --mdc-outlined-button-outline-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
-      --mdc-outlined-button-disabled-outline-color: color-mix(
-        in srgb,
-        var(--whiteColor) 12%,
-        transparent
-      );
+      --mat-button-outlined-label-text-color: var(--appMutedTextColor);
+      --mat-button-outlined-outline-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
     }
   }
 
   .mat-mdc-raised-button {
     &.mat-unthemed {
-      --mdc-protected-button-container-color: var(--appMutedSurfaceColor);
-      --mdc-protected-button-label-text-color: var(--appHeadingColor);
+      --mat-button-protected-label-text-color: var(--appHeadingColor);
     }
 
     &.tagus {
-      --mdc-protected-button-container-color: var(--appAccentFillColor);
 
       &.mat-unthemed {
-        --mdc-protected-button-label-text-color: var(--whiteColor);
+        --mat-button-protected-label-text-color: var(--whiteColor);
       }
     }
 
     &.gray {
-      --mdc-protected-button-container-color: var(--appMutedSurfaceColor);
 
       &.mat-unthemed {
-        --mdc-protected-button-label-text-color: var(--appHeadingColor);
+        --mat-button-protected-label-text-color: var(--appHeadingColor);
       }
     }
 
     &[disabled][disabled] {
-      --mdc-protected-button-disabled-container-color: color-mix(
-        in srgb,
-        var(--whiteColor) 12%,
-        transparent
-      );
-      --mdc-protected-button-disabled-label-text-color: var(--appMutedTextColor);
-      --mdc-protected-button-container-color: color-mix(
-        in srgb,
-        var(--whiteColor) 12%,
-        transparent
-      );
-      --mdc-protected-button-label-text-color: var(--appMutedTextColor);
+      --mat-button-protected-label-text-color: var(--appMutedTextColor);
     }
 
     &:not(:disabled) {
-      color: var(--mdc-protected-button-label-text-color, inherit);
+      color: inherit;
     }
   }
 
   .mat-mdc-unelevated-button {
     &.mat-unthemed {
-      --mdc-filled-button-container-color: var(--appMutedSurfaceColor);
-      --mdc-filled-button-label-text-color: var(--appHeadingColor);
       --mat-button-filled-container-color: var(--appMutedSurfaceColor);
       --mat-button-filled-label-text-color: var(--appHeadingColor);
     }
 
     &.tagus {
       &.mat-unthemed {
-        --mdc-filled-button-container-color: var(--appAccentFillColor);
-        --mdc-filled-button-label-text-color: var(--whiteColor);
         --mat-button-filled-container-color: var(--appAccentFillColor);
         --mat-button-filled-label-text-color: var(--whiteColor);
       }
@@ -1366,33 +1138,22 @@ blockquote {
 
     &.gray {
       &.mat-unthemed {
-        --mdc-filled-button-container-color: var(--appMutedSurfaceColor);
-        --mdc-filled-button-label-text-color: var(--appHeadingColor);
         --mat-button-filled-container-color: var(--appMutedSurfaceColor);
         --mat-button-filled-label-text-color: var(--appHeadingColor);
       }
     }
 
     &[disabled][disabled] {
-      --mdc-filled-button-disabled-container-color: color-mix(
-        in srgb,
-        var(--whiteColor) 12%,
-        transparent
-      );
-      --mdc-filled-button-disabled-label-text-color: var(--appMutedTextColor);
-      --mdc-filled-button-container-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
-      --mdc-filled-button-label-text-color: var(--appMutedTextColor);
+      --mat-button-filled-container-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
+      --mat-button-filled-label-text-color: var(--appMutedTextColor);
     }
   }
 
   .mat-mdc-icon-button {
     &.tagus {
-      --mdc-icon-button-icon-color: var(--heraBlueColor);
     }
 
     &[disabled][disabled] {
-      --mdc-icon-button-icon-color: var(--appMutedTextColor);
-      --mdc-icon-button-disabled-icon-color: var(--appMutedTextColor);
     }
 
     svg {
@@ -1413,53 +1174,20 @@ blockquote {
   .mat-mdc-fab,
   .mat-mdc-mini-fab {
     &.tagus {
-      --mdc-fab-container-color: var(--appAccentFillColor);
-      --mdc-fab-icon-color: var(--whiteColor);
       --mat-mdc-fab-color: var(--whiteColor);
     }
 
     &.gray {
-      --mdc-fab-container-color: var(--appMutedSurfaceColor);
-      --mdc-fab-icon-color: var(--appHeadingColor);
       --mat-mdc-fab-color: var(--appHeadingColor);
     }
 
     &[disabled][disabled] {
-      --mdc-fab-container-color: color-mix(in srgb, var(--whiteColor) 12%, transparent);
-      --mdc-fab-icon-color: var(--appMutedTextColor);
       --mat-mdc-fab-color: var(--appMutedTextColor);
     }
   }
 
   // Mat List
   .mat-mdc-list-base {
-    --mdc-list-list-item-label-text-color: color-mix(in srgb, var(--whiteColor) 87%, transparent);
-    --mdc-list-list-item-supporting-text-color: color-mix(
-      in srgb,
-      var(--whiteColor) 54%,
-      transparent
-    );
-    --mdc-list-list-item-leading-icon-color: var(--appMutedTextColor);
-    --mdc-list-list-item-trailing-supporting-text-color: var(--appMutedTextColor);
-    --mdc-list-list-item-trailing-icon-color: var(--appMutedTextColor);
-    --mdc-list-list-item-selected-trailing-icon-color: var(--appMutedTextColor);
-    --mdc-list-list-item-disabled-label-text-color: var(--whiteColor);
-    --mdc-list-list-item-disabled-leading-icon-color: var(--whiteColor);
-    --mdc-list-list-item-disabled-trailing-icon-color: var(--whiteColor);
-    --mdc-list-list-item-hover-label-text-color: color-mix(
-      in srgb,
-      var(--whiteColor) 87%,
-      transparent
-    );
-    --mdc-list-list-item-hover-leading-icon-color: var(--appMutedTextColor);
-    --mdc-list-list-item-hover-trailing-icon-color: var(--appMutedTextColor);
-    --mdc-list-list-item-focus-label-text-color: color-mix(
-      in srgb,
-      var(--whiteColor) 87%,
-      transparent
-    );
-    --mdc-list-list-item-hover-state-layer-color: var(--whiteColor);
-    --mdc-list-list-item-focus-state-layer-color: var(--whiteColor);
   }
 
   // Mat Text Field
@@ -1544,29 +1272,9 @@ blockquote {
   // Mat Checkbox
   .mat-mdc-checkbox {
     &.mat-accent {
-      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-disabled-unselected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-unselected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-unselected-pressed-icon-color: color-mix(
-        in srgb,
-        var(--whiteColor) 54%,
-        transparent
-      );
-      --mdc-checkbox-unselected-focus-icon-color: var(--whiteColor);
-      --mdc-checkbox-unselected-hover-icon-color: var(--whiteColor);
     }
 
     &.mat-primary {
-      --mdc-checkbox-unselected-focus-icon-color: var(--whiteColor);
-      --mdc-checkbox-unselected-hover-icon-color: var(--whiteColor);
-      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-disabled-unselected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-unselected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-unselected-pressed-icon-color: color-mix(
-        in srgb,
-        var(--whiteColor) 54%,
-        transparent
-      );
     }
 
     .mdc-form-field {
@@ -1577,16 +1285,6 @@ blockquote {
     }
 
     &.mat-warn {
-      --mdc-checkbox-unselected-focus-icon-color: var(--whiteColor);
-      --mdc-checkbox-unselected-hover-icon-color: var(--whiteColor);
-      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-disabled-unselected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-unselected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-unselected-pressed-icon-color: color-mix(
-        in srgb,
-        var(--whiteColor) 54%,
-        transparent
-      );
     }
   }
 
@@ -1598,14 +1296,6 @@ blockquote {
 
   // Mat Chips
   .mat-mdc-standard-chip {
-    --mdc-chip-elevated-container-color: var(--appElevatedSurfaceColor);
-    --mdc-chip-elevated-disabled-container-color: var(--appElevatedSurfaceColor);
-    --mdc-chip-label-text-color: var(--appControlBorderColor);
-    --mdc-chip-disabled-label-text-color: var(--appControlBorderColor);
-    --mdc-chip-with-icon-icon-color: var(--appControlBorderColor);
-    --mdc-chip-with-icon-disabled-icon-color: var(--appControlBorderColor);
-    --mdc-chip-with-trailing-icon-disabled-trailing-icon-color: var(--appControlBorderColor);
-    --mdc-chip-with-trailing-icon-trailing-icon-color: var(--appControlBorderColor);
   }
 
   // Mat Sidenav
@@ -1646,22 +1336,6 @@ blockquote {
 
   // Mat Slide Toggle
   .mat-mdc-slide-toggle {
-    --mdc-switch-disabled-selected-handle-color: var(--whiteColor);
-    --mdc-switch-disabled-unselected-handle-color: var(--whiteColor);
-    --mdc-switch-disabled-selected-track-color: var(--whiteColor);
-    --mdc-switch-disabled-unselected-track-color: var(--whiteColor);
-    --mdc-switch-unselected-focus-state-layer-color: var(--whiteColor);
-    --mdc-switch-unselected-pressed-state-layer-color: var(--whiteColor);
-    --mdc-switch-unselected-hover-state-layer-color: var(--whiteColor);
-    --mdc-switch-unselected-handle-color: var(--appMutedTextColor);
-    --mdc-switch-unselected-focus-handle-color: var(--appMutedTextColor);
-    --mdc-switch-unselected-hover-handle-color: var(--appMutedTextColor);
-    --mdc-switch-unselected-pressed-handle-color: var(--appMutedTextColor);
-    --mdc-switch-unselected-focus-track-color: var(--appTextColor);
-    --mdc-switch-unselected-hover-track-color: var(--appTextColor);
-    --mdc-switch-unselected-pressed-track-color: var(--appTextColor);
-    --mdc-switch-unselected-track-color: var(--appTextColor);
-    --mdc-switch-handle-surface-color: var(--mdc-theme-surface, var(--appMutedTextColor));
     --mat-switch-track-outline-color: color-mix(in srgb, var(--whiteColor) 10%, transparent);
   }
 
@@ -1678,7 +1352,7 @@ blockquote {
   }
 
   .mat-mdc-tab-header-pagination-chevron {
-    border-color: var(--mdc-theme-on-surface, var(--whiteColor));
+    border-color: var(--whiteColor);
   }
 
   // Mat Stepper
@@ -1816,16 +1490,6 @@ blockquote {
     }
 
     &.mat-accent {
-      --mdc-radio-disabled-selected-icon-color: var(--whiteColor);
-      --mdc-radio-disabled-unselected-icon-color: var(--whiteColor);
-      --mdc-radio-unselected-focus-icon-color: var(--appControlBorderColor);
-      --mdc-radio-unselected-hover-icon-color: var(--appControlBorderColor);
-      --mdc-radio-unselected-icon-color: var(--appMutedTextColor);
-      --mdc-radio-unselected-pressed-icon-color: color-mix(
-        in srgb,
-        var(--whiteColor) 54%,
-        transparent
-      );
       --mat-mdc-radio-ripple-color: var(--whiteColor);
     }
   }
@@ -1834,30 +1498,6 @@ blockquote {
     &.mat-accent {
       .mdc-list-item__start,
       .mdc-list-item__end {
-        --mdc-checkbox-unselected-focus-icon-color: var(--appTextColor);
-        --mdc-checkbox-unselected-hover-icon-color: var(--appTextColor);
-        --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
-        --mdc-checkbox-disabled-unselected-icon-color: var(--appMutedTextColor);
-        --mdc-checkbox-unselected-icon-color: color-mix(
-          in srgb,
-          var(--whiteColor) 54%,
-          transparent
-        );
-        --mdc-checkbox-unselected-pressed-icon-color: color-mix(
-          in srgb,
-          var(--whiteColor) 54%,
-          transparent
-        );
-        --mdc-radio-disabled-selected-icon-color: var(--appTextColor);
-        --mdc-radio-disabled-unselected-icon-color: var(--appTextColor);
-        --mdc-radio-unselected-focus-icon-color: var(--appTextColor);
-        --mdc-radio-unselected-hover-icon-color: var(--appTextColor);
-        --mdc-radio-unselected-icon-color: var(--appMutedTextColor);
-        --mdc-radio-unselected-pressed-icon-color: color-mix(
-          in srgb,
-          var(--whiteColor) 54%,
-          transparent
-        );
         --mat-mdc-radio-ripple-color: var(--appTextColor);
       }
     }
@@ -2072,18 +1712,18 @@ blockquote {
     .mdc-notched-outline {
       .mdc-notched-outline__leading {
         border-start-end-radius: 0;
-        border-start-start-radius: var(--mdc-shape-small, 4px);
-        border-end-start-radius: var(--mdc-shape-small, 4px);
+        border-start-start-radius: var(--cj-radius-xs);
+        border-end-start-radius: var(--cj-radius-xs);
         border-end-end-radius: 0;
       }
     }
 
     .mdc-notched-outline {
       .mdc-notched-outline__trailing {
-        border-start-end-radius: var(--mdc-shape-small, 4px);
+        border-start-end-radius: var(--cj-radius-xs);
         border-start-start-radius: 0;
         border-end-start-radius: 0;
-        border-end-end-radius: var(--mdc-shape-small, 4px);
+        border-end-end-radius: var(--cj-radius-xs);
       }
     }
   }
@@ -2116,7 +1756,7 @@ blockquote {
 
   .mdc-text-field--outlined {
     padding-inline-start: 16px;
-    padding-inline-end: max(16px, var(--mdc-shape-small, 4px));
+    padding-inline-end: max(16px, var(--cj-radius-xs));
   }
 
   // Mat List
@@ -2234,7 +1874,7 @@ blockquote {
       .mat-calendar-arrow {
         margin: {
           inline-end: 0;
-          inline-start: 5px;
+          inline-start: 4px;
         }
       }
     }
@@ -2243,7 +1883,7 @@ blockquote {
   .mat-calendar-arrow {
     margin: {
       inline-end: 0;
-      inline-start: 5px;
+      inline-start: 4px;
     }
   }
 
@@ -2288,7 +1928,7 @@ blockquote {
     .mat-mdc-option .mat-pseudo-checkbox-full {
       margin: {
         inline-start: 0 !important;
-        inline-end: 10px !important;
+        inline-end: 12px !important;
       }
     }
   }
@@ -2297,8 +1937,8 @@ blockquote {
 @media only screen and (max-width: 767px) {
   // Mat Button
   .mdc-button {
-    padding: 12px 25px !important;
-    font-size: 14px !important;
+    padding: 12px 24px !important;
+    font-size: var(--cj-text-md) !important;
   }
 
   .timeline {
@@ -2368,7 +2008,7 @@ blockquote {
 @media only screen and (min-width: 768px) and (max-width: 991px) {
   // Mat Button
   .mdc-button {
-    font-size: 14px !important;
+    font-size: var(--cj-text-md) !important;
   }
 }
 
@@ -2381,7 +2021,7 @@ blockquote {
   border: 1px solid var(--appBorderColor);
   padding: 12px 16px;
   > i {
-    font-size: 16px;
+    font-size: var(--cj-text-base);
     color: var(--appInfoColor);
   }
   &.alert-success > i {
