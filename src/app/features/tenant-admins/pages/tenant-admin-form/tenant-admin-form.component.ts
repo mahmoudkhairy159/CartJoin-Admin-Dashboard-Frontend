@@ -37,7 +37,7 @@ import { TenantAdminAddressType } from '@domain/enums/tenant-admin-address-type'
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
 import { TenantRolesApiService } from '@features/tenant-roles/services/tenant-roles-api.service';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { dateBeforeTodayMax } from '@shared/utils/picker-value';
@@ -143,7 +143,7 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly passwordLabelKey = computed(() =>
     this.isCreate() ? 'tenantAdmins.form.fields.password' : 'tenantAdmins.form.fields.newPassword',
   );
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
   readonly roleSource: EntitySelectSource = (query) => {
     const tenantId = this.form.controls.tenant_id.value;
     if (!tenantId) return of(emptyPaginated<DropdownOption>(query));

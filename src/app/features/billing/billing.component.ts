@@ -32,7 +32,7 @@ import {
   EntitySelectComponent,
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 @Component({
   selector: 'app-billing',
   standalone: true,
@@ -62,7 +62,7 @@ export class BillingComponent {
   readonly i18n = inject(I18nService);
   readonly adminMode = true;
   private readonly tenantsApi = inject(TenantsApiService);
-  readonly tenantSource: EntitySelectSource = (q) => this.tenantsApi.listDropdown(q.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
   readonly planSource: EntitySelectSource = (query) => this.api.plans(query).pipe(
     map((page) => billingPlanOptions(page, (plan) => `${this.planName(plan)} · v${plan.version} · ${plan.price} ${plan.currency_code}`)),
   );

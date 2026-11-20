@@ -13,7 +13,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { User } from '@domain/models/user.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -133,7 +133,7 @@ export class UserListComponent {
       : null,
   );
 
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
   readonly activeLabels = translatedComputed(() => userActiveLabels(this.i18n));
   readonly blockedLabels = translatedComputed(() => userBlockedLabels(this.i18n));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [

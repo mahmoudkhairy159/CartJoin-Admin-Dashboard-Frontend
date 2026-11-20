@@ -148,7 +148,7 @@ export class VendorAdminListComponent implements OnInit {
       (!this.isScoped() && query.vendorId !== undefined),
     );
   });
-  readonly vendorSource: EntitySelectSource = (query) => this.vendorsApi.listDropdown(query.search);
+  readonly vendorSource: EntitySelectSource = (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page);
   readonly roleSource: EntitySelectSource = (query) => this.loadRoleOptions(query);
   readonly activeLabels = translatedComputed(() => vendorAdminActiveLabels(this.i18n));
   readonly ownerLabels = translatedComputed<Readonly<Record<0 | 1, string>>>(() => ({

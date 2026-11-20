@@ -27,7 +27,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantAdminListItem } from '@domain/models/tenant-admin.model';
 import { TenantRolesApiService } from '@features/tenant-roles/services/tenant-roles-api.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -153,7 +153,7 @@ export class TenantAdminListComponent implements OnInit {
       (!this.isScoped() && query.tenantId !== undefined),
     );
   });
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
   readonly roleSource: EntitySelectSource = (query) => this.loadRoleOptions(query);
   readonly activeLabels = translatedComputed(() => tenantAdminActiveLabels(this.i18n));
   readonly blockedLabels = translatedComputed(() => tenantAdminBlockedLabels(this.i18n));

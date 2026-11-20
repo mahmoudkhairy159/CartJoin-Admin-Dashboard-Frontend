@@ -18,7 +18,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { CommissionAdjustment } from '@domain/models/commission.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -160,9 +160,9 @@ export class CommissionAdjustmentListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
     return commissionAdjustmentFilters(this.i18n, {
-      tenant: (query) => this.tenantsApi.listDropdown(query.search),
-      vendor: (query) => this.vendorsApi.listDropdown(query.search),
-      currency: (query) => this.currenciesApi.listDropdown(query.search),
+      tenant: tenantPicker(this.tenantsApi),
+      vendor: (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
+      currency: (query) => this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
     }).filter((filter) => !(filter.key in scoped));
   });
 

@@ -30,7 +30,7 @@ import { WeightUnit } from '@domain/enums/weight-unit';
 import { Product } from '@domain/models/product.model';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
 import { EntityMultiPickerComponent } from '@features/coupons/components/entity-multi-picker/entity-multi-picker.component';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -204,10 +204,9 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     }
   }
 
-  readonly tenantSource = (query: { search?: string }) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
   /** Categories belong to a tenant; the feed follows the chosen owner. */
-  readonly categorySource = (query: { search?: string }) =>
+  readonly categorySource = (query: { search?: string; per_page?: number; page?: number }) =>
     this.categoriesApi.dropdownSource({
       search: query.search,
       tenantId: this.form.controls.tenant_id.value ?? undefined,

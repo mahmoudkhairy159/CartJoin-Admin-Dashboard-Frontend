@@ -22,7 +22,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ContentBlock } from '@domain/models/cms.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableComponent,
@@ -166,8 +166,7 @@ export class ContentBlockListComponent implements OnInit {
 
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
-    return contentBlockFilters(this.i18n, (query) =>
-      this.tenantsApi.listDropdown(query.search),
+    return contentBlockFilters(this.i18n, tenantPicker(this.tenantsApi),
     ).filter((filter) => !(filter.key in scoped));
   });
 

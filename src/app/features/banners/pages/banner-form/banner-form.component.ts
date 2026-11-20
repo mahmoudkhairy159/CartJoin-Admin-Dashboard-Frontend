@@ -26,7 +26,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { BannerPlacement } from '@domain/enums/banner-placement';
 import { Banner } from '@domain/models/banner.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
@@ -157,8 +157,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   readonly currentMobileImageUrl = signal<string | null>(null);
   readonly validateImage = validateBannerImage;
 
-  readonly tenantSource = (query: { search?: string }) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
 
   readonly form = this.fb.group(
     {

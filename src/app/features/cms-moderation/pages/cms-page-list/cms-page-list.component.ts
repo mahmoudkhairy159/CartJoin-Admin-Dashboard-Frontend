@@ -23,7 +23,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { CmsPageStatus } from '@domain/enums/cms-page-status';
 import { CmsPage } from '@domain/models/cms.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableComponent,
@@ -175,7 +175,7 @@ export class CmsPageListComponent implements OnInit {
   /** A filter fixed by an embedding parent is hidden — its control would be dead. */
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
-    return cmsPageFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)).filter(
+    return cmsPageFilters(this.i18n, tenantPicker(this.tenantsApi)).filter(
       (filter) => !(filter.key in scoped),
     );
   });

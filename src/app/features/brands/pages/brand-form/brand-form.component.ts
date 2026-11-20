@@ -24,7 +24,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Brand } from '@domain/models/brand.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -142,8 +142,7 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
     is_active: this.fb.control(true),
   });
 
-  readonly tenantSource = (query: { search?: string }) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('brands.form.locales.en'), dir: 'ltr' },

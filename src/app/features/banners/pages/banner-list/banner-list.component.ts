@@ -23,7 +23,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ToastService } from '@core/notifications/toast.service';
 import { Banner } from '@domain/models/banner.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -142,7 +142,7 @@ export class BannerListComponent implements OnInit {
     bannerColumns(this.i18n, this.locale, this.tenantLookup),
   );
   readonly filterDefinitions = translatedComputed(() =>
-    bannerFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)),
+    bannerFilters(this.i18n, tenantPicker(this.tenantsApi)),
   );
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, BANNER_PERMISSIONS.create)

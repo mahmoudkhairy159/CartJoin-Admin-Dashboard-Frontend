@@ -16,7 +16,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { SeoMeta } from '@domain/models/seo.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
@@ -165,7 +165,7 @@ export class SeoMetaListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
     return seoMetaFilterDefinitions(this.i18n, {
-      tenant: (query) => this.tenantsApi.listDropdown(query.search),
+      tenant: tenantPicker(this.tenantsApi),
     }).filter((filter) => !(filter.key in scoped));
   });
 

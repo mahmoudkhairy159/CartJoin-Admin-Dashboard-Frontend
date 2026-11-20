@@ -24,7 +24,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { TenantWebhook } from '@domain/models/webhook.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 
 import {
   ConfirmDialogComponent,
@@ -170,7 +170,7 @@ export class WebhookListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
     return webhookFilters(this.i18n, {
-      tenant: (query) => this.tenantsApi.listDropdown(query.search),
+      tenant: tenantPicker(this.tenantsApi),
     }).filter((definition) => !(definition.key in scoped));
   });
 

@@ -105,9 +105,9 @@ describe('VendorPayoutAccountDialogComponent', () => {
   it('loads only approved tenants for the fixed vendor in the tenant picker', async () => {
     await create();
 
-    fixture.componentInstance.tenantSource({ search: 'central', per_page: 100 }).subscribe();
+    fixture.componentInstance.tenantSource({ search: 'central', per_page: 15, page: 2 }).subscribe();
 
-    expect(tenantsApi.listApprovedForVendorDropdown).toHaveBeenCalledWith(7, 'central');
+    expect(tenantsApi.listApprovedForVendorDropdown).toHaveBeenCalledWith(7, 'central', 15, 2, undefined);
   });
 
   it('trims the provider and reference before sending them', async () => {

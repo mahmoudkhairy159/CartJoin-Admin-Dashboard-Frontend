@@ -186,11 +186,11 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
   readonly recipientSource: EntitySelectSource = (query) => {
     switch (this.selectedUserType()) {
       case NotificationUserType.TENANT_ADMIN:
-        return this.tenantAdminsApi.listDropdown(query.search);
+        return this.tenantAdminsApi.listDropdown(query.search, query.per_page, query.page);
       case NotificationUserType.ADMIN:
-        return this.adminsApi.listDropdown(query.search);
+        return this.adminsApi.listDropdown(query.search, query.per_page, query.page);
       default:
-        return this.usersApi.listDropdown(query.search);
+        return this.usersApi.listDropdown(query.search, query.per_page, query.page);
     }
   };
 

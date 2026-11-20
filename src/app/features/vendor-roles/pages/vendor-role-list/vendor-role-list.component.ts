@@ -142,7 +142,7 @@ export class VendorRoleListComponent implements OnInit {
             kind: 'entity',
             key: 'vendorId',
             label: this.i18n.instant('vendorRoles.filters.vendor'),
-            source: (query) => this.vendorsApi.listDropdown(query.search),
+            source: (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
           },
         ],
   );

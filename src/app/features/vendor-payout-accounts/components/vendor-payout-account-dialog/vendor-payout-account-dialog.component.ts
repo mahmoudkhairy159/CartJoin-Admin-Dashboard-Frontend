@@ -17,7 +17,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { VendorPayoutAccount } from '@domain/models/vendor-payout-account.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -86,8 +86,7 @@ export class VendorPayoutAccountDialogComponent {
       ? 'vendorPayoutAccounts.dialog.editTitle'
       : 'vendorPayoutAccounts.dialog.createTitle',
   );
-  readonly tenantSource: EntitySelectSource = (query) =>
-    this.tenantsApi.listApprovedForVendorDropdown(this.data.vendorId, query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi, () => this.data.vendorId);
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),

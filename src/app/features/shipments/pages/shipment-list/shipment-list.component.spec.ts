@@ -64,8 +64,9 @@ describe('ShipmentListComponent', () => {
     ).toEqual(['id', 'created_at', 'updated_at']);
   });
 
-  it('exposes exactly the two working filters — tenantId and status', () => {
+  it('exposes the attention, tenant, and status filters supported by the API', () => {
     expect(fixture.componentInstance.filterDefinitions().map((filter) => filter.key)).toEqual([
+      'attentionOnly',
       'tenantId',
       'status',
     ]);

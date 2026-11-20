@@ -13,10 +13,11 @@ import { CmsRevisionState } from '@domain/models/cms.model';
         {{ 'cms.publication.workingRevision' | translate: { revision: record().revision } }}
       </span>
     }
-    @if (record().published_revision != null) {
+    @let publishedRevision = record().published_revision;
+    @if (publishedRevision !== null && publishedRevision !== undefined) {
       <span data-testid="cms-published-revision">
         {{ (visible() ? 'cms.publication.liveRevision' : 'cms.publication.previousRevision')
-          | translate: { revision: record().published_revision } }}
+          | translate: { revision: publishedRevision } }}
       </span>
     }
   `,

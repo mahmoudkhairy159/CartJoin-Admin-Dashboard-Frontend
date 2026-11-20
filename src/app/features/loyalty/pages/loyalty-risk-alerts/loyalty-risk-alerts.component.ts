@@ -22,7 +22,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { LoyaltyRiskAlert } from '@domain/models/loyalty.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -216,7 +216,7 @@ export class LoyaltyRiskAlertsComponent implements OnInit {
   );
 
   readonly filterDefinitions = translatedComputed(() =>
-    loyaltyRiskAlertFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)),
+    loyaltyRiskAlertFilters(this.i18n, tenantPicker(this.tenantsApi)),
   );
 
   /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */

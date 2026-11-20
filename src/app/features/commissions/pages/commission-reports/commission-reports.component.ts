@@ -13,7 +13,7 @@ import {
   CommissionReportVendorRow,
   CommissionReports,
 } from '@domain/models/commission.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -76,7 +76,7 @@ export class CommissionReportsComponent {
   readonly fromControl = new FormControl<string | null>(null);
   readonly toControl = new FormControl<string | null>(null);
 
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
 
   readonly tenantId = signal<number | null>(null);
 

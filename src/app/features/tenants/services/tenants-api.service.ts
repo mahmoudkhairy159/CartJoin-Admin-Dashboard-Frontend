@@ -1,6 +1,6 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -12,6 +12,7 @@ import { TenantOwnersPayload } from '@domain/models/tenant-admin.model';
 import { Tenant, TenantListItem } from '@domain/models/tenant.model';
 import { UpdateWorkingHoursPayload } from '@domain/models/working-hours.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
+import type { EntitySelectQuery, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { validateTenantImportFile } from '@shared/validators/tenant.validators';
 import { TenantListQuery } from '../models/tenant-filters.model';
 import { TenantCreatePayload, TenantUpdatePayload } from '../models/tenant-payload.model';
@@ -44,12 +45,21 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
     });
   }
 
+  override listDropdown(search?: string, perPage = 100, page?: number, id?: number): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
+      params: toQueryParams({ search, per_page: perPage, page, id }),
+    });
+  }
+
   listApprovedForVendorDropdown(
     vendorId: number,
     search?: string,
+    perPage = 100,
+    page?: number,
+    id?: number,
   ): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
-      params: toQueryParams({ search, per_page: 100, vendorId }),
+      params: toQueryParams({ search, per_page: perPage, page, id, vendorId }),
     });
   }
 
@@ -152,4 +162,23 @@ function withoutBlankOptionals<TPayload extends object>(payload: TPayload): TPay
     ...(trimmedCode ? { code: trimmedCode } : {}),
     ...(trimmedEmail ? { email: trimmedEmail } : {}),
   } as TPayload;
+}
+
+export function tenantPicker(
+  api: Pick<TenantsApiService, 'listDropdown' | 'listApprovedForVendorDropdown'>,
+  vendorId?: () => number | null,
+): EntitySelectSource {
+  const request = ({ search, per_page, page }: EntitySelectQuery, id?: number) => {
+    const vendor = vendorId?.();
+    return vendor === undefined || vendor === null
+      ? api.listDropdown(search, per_page, page, id)
+      : api.listApprovedForVendorDropdown(vendor, search, per_page, page, id);
+  };
+
+  return Object.assign(
+    (query: EntitySelectQuery) => request(query),
+    { resolve: (id: number) => request({ per_page: 1, page: 1 }, id).pipe(
+      map((result) => result?.items.find((option) => option.id === id)),
+    ) },
+  );
 }

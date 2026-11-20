@@ -1,6 +1,7 @@
 import { DatePipe, KeyValuePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  OnInit,
   Component,
   DestroyRef,
   computed,
@@ -18,7 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
 
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -61,7 +62,7 @@ import { GiftCardOperationsApiService } from '../../services/gift-card-operation
   templateUrl: './gift-card-operations-desk.component.html',
   styleUrl: './gift-card-operations-desk.component.scss',
 })
-export class GiftCardOperationsDeskComponent {
+export class GiftCardOperationsDeskComponent implements OnInit {
   readonly kind = input.required<GiftCardDeskKind>();
   private readonly api = inject(GiftCardOperationsApiService);
   private readonly tenantApi = inject(TenantsApiService);
@@ -75,7 +76,7 @@ export class GiftCardOperationsDeskComponent {
     value: this.tenantScope.tenantId(),
     disabled: this.tenantScope.isScoped(),
   });
-  readonly tenantSource: EntitySelectSource = ({ search }) => this.tenantApi.listDropdown(search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantApi);
   readonly view = signal<'cases' | 'runs'>('cases');
   readonly statusFilter = new FormControl('', { nonNullable: true });
   readonly severityFilter = new FormControl('', { nonNullable: true });

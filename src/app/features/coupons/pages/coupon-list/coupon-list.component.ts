@@ -25,7 +25,7 @@ import { CouponType } from '@domain/enums/coupon-type';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Coupon } from '@domain/models/coupon.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -169,7 +169,7 @@ export class CouponListComponent implements OnInit {
     );
   }
   readonly filterDefinitions = translatedComputed(() =>
-    couponFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)),
+    couponFilters(this.i18n, tenantPicker(this.tenantsApi)),
   );
 
   readonly exportApi: SyncExportButtonApi = syncExportButtonApi(this.api, () => this.query());

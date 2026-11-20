@@ -17,7 +17,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { OrderListItem } from '@domain/models/order.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 
@@ -163,10 +163,10 @@ export class OrderListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
     return orderFilters(this.i18n, {
-      tenant: (query) => this.tenantsApi.listDropdown(query.search),
-      user: (query) => this.usersApi.listDropdown(query.search),
-      vendor: (query) => this.vendorsApi.listDropdown(query.search),
-      currency: (query) => this.currenciesApi.listDropdown(query.search),
+      tenant: tenantPicker(this.tenantsApi),
+      user: (query) => this.usersApi.listDropdown(query.search, query.per_page, query.page),
+      vendor: (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
+      currency: (query) => this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
     }).filter((filter) => !(filter.key in scoped));
   });
 

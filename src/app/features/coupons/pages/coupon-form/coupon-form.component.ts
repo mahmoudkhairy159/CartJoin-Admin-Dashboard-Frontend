@@ -30,7 +30,7 @@ import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
 import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { ProductsApiService } from '@features/products/services/products-api.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -128,8 +128,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   readonly restrictionsDirty = signal(false);
   readonly productLabels = signal<Readonly<Record<number, string>>>({});
   readonly categoryLabels = signal<Readonly<Record<number, string>>>({});
-  readonly tenantSource = (query: { search?: string }) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
 
   /** Products have no dropdown endpoint — list results adapted to options. */
   readonly productSource = (query: { search?: string; per_page: number }) =>
@@ -232,7 +231,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   readonly isFreeShipping = () => this.form.controls.type.value === CouponType.FREE_SHIPPING;
 
   /** Active-currency dropdown source for the fixed-value denomination. */
-  readonly currencySource = (query: { search?: string }) =>
+  readonly currencySource = (query: { search?: string; per_page?: number; page?: number }) =>
     this.currencyLookup.activeCurrencies({ search: query.search });
 
   /** id → ISO code for the value suffix; a signal so the suffix renders once the list lands. */

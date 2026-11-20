@@ -167,8 +167,8 @@ export class SupportTicketModerationFormComponent {
    */
   readonly assigneeOptions = translatedComputed<readonly MorphActorSelectOption[]>(() => {
     const sources: Record<string, EntitySelectSource> = {
-      admin: (query) => this.adminsApi.listDropdown(query.search),
-      'tenant-admin': (query) => this.tenantAdminsApi.listDropdown(query.search),
+      admin: (query) => this.adminsApi.listDropdown(query.search, query.per_page, query.page),
+      'tenant-admin': (query) => this.tenantAdminsApi.listDropdown(query.search, query.per_page, query.page),
       'vendor-admin': (query) => this.vendorAdminOptions(query),
     };
 

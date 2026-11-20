@@ -330,13 +330,19 @@ describe('LoyaltyRiskAlertsComponent', () => {
       expect(host().textContent).not.toContain('Modules\\');
     });
 
-    it('shows the em dash for the triage columns this surface never populates', () => {
+    it('shows empty values for an unassigned, unresolved alert', () => {
       configure();
 
       expect(fixture.componentInstance.actorLabel(null, null)).toBe('loyalty.emptyValue');
       fixture.componentInstance.toggleDetails(alertRow());
       fixture.detectChanges();
-      expect(host().textContent).toContain('loyalty.riskAlerts.details.noTriage');
+      const details = Array.from(host().querySelectorAll('dt'));
+      for (const field of ['assigned', 'resolver', 'note']) {
+        const label = details.find((term) =>
+          term.textContent?.trim() === 'loyalty.riskAlerts.details.' + field,
+        );
+        expect(label?.nextElementSibling?.textContent?.trim()).toBe('loyalty.emptyValue');
+      }
     });
   });
 

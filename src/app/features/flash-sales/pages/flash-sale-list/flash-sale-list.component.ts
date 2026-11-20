@@ -20,7 +20,7 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { FlashSale } from '@domain/models/flash-sale.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableComponent,
@@ -128,7 +128,7 @@ export class FlashSaleListComponent implements OnInit {
     flashSaleColumns(this.i18n, this.locale, this.tenantLookup),
   );
   readonly filterDefinitions = translatedComputed(() =>
-    flashSaleFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)),
+    flashSaleFilters(this.i18n, tenantPicker(this.tenantsApi)),
   );
 
   ngOnInit(): void {

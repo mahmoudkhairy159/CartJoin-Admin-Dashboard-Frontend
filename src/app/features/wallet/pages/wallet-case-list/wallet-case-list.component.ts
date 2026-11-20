@@ -35,7 +35,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   AccountFreezeDialogComponent,
@@ -146,7 +146,7 @@ export class WalletCaseListComponent implements OnInit {
     walletCaseColumns(this.i18n, this.locale, this.tenantLookup),
   );
 
-  readonly filterDefinitions = translatedComputed(() => walletCaseFilters(this.i18n, query => this.tenantsApi.listDropdown(query.search)));
+  readonly filterDefinitions = translatedComputed(() => walletCaseFilters(this.i18n, tenantPicker(this.tenantsApi)));
 
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 

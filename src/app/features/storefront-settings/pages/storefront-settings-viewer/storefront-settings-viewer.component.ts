@@ -22,7 +22,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { StorefrontSettings } from '@domain/models/storefront-settings.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -156,7 +156,7 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
   /** A `?tenant=` id read from the URL that the dropdown has not confirmed yet. */
   private readonly pendingLinkTenantId = signal<number | null>(null);
 
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
 
   readonly tenantLabel = translatedComputed(() =>
     this.i18n.instant('storefrontSettings.tenant.label'),

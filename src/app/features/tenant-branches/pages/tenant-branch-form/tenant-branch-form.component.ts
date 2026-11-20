@@ -32,7 +32,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { TenantBranch } from '@domain/models/tenant-branch.model';
 import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -191,7 +191,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
    */
   readonly locationLabel = signal<string | null>(null);
 
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('tenantBranches.form.locales.en'), dir: 'ltr' },

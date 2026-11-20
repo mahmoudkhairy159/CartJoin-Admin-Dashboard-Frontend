@@ -22,7 +22,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { TaxListItem } from '@domain/models/tax.model';
 import { GeoLookupService } from '@features/geo/services/geo-lookup.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -183,7 +183,7 @@ export class TaxListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() =>
     taxFilters(
       this.i18n,
-      (query) => this.tenantsApi.listDropdown(query.search),
+      tenantPicker(this.tenantsApi),
       (query) => this.geoLookup.countries(query),
       {
         includeCountry: this.scopedCountryId() === null,

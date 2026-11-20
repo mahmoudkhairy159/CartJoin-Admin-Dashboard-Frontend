@@ -23,7 +23,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ToastService } from '@core/notifications/toast.service';
 import { Category } from '@domain/models/category.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -148,7 +148,7 @@ export class CategoryListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() =>
     categoryListFilters(
       this.i18n,
-      (query) => this.tenantsApi.listDropdown(query.search),
+      tenantPicker(this.tenantsApi),
       categoryParentFilterSource(this.api, () => this.query().tenantId),
     ),
   );

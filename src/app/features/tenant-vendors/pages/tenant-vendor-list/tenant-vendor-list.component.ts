@@ -22,7 +22,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { TenantVendorListItem } from '@domain/models/tenant-vendor.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -171,7 +171,7 @@ export class TenantVendorListComponent implements OnInit {
         kind: 'entity',
         key: 'vendorId',
         label: this.i18n.instant('tenantVendors.filters.vendor'),
-        source: (query) => this.vendorsApi.listDropdown(query.search),
+        source: (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
       },
     ];
 
@@ -180,7 +180,7 @@ export class TenantVendorListComponent implements OnInit {
         kind: 'entity',
         key: 'tenantId',
         label: this.i18n.instant('tenantVendors.filters.tenant'),
-        source: (query) => this.tenantsApi.listDropdown(query.search),
+        source: tenantPicker(this.tenantsApi),
       });
     }
 
