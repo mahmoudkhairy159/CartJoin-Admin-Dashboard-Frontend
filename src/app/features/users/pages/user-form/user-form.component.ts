@@ -22,7 +22,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { User } from '@domain/models/user.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import {
   EntitySelectComponent,
@@ -118,7 +118,7 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
       ? 'users.form.errors.nameMinLengthCreate'
       : 'users.form.errors.nameMinLengthUpdate',
   );
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),

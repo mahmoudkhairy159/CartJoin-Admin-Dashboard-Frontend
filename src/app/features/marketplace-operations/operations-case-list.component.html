@@ -11,7 +11,7 @@
     (queryChange)="list.applyFilters($event)"
   />
   @if (list.status() === 'loading' && !list.page()) {
-    <app-loading-block [label]="'operations.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'operations.loading' | translate" />
   }
   @if (list.status() === 'error') {
     <app-error-state

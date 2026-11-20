@@ -1,0 +1,181 @@
+@if (unsupportedRoot()) {
+  <p class="editor-error" role="alert">{{ copy().invalidRoot }}</p>
+} @else {
+  <ng-container
+    *ngTemplateOutlet="collection; context: { $implicit: rows, kind: rootType, nested: false }"
+  />
+}
+
+<ng-template #collection let-entries let-kind="kind" let-nested="nested">
+  <div class="collection" [class.is-list]="kind === 'list'">
+    @if (entries.length) {
+      <div class="row-head editor-grid" aria-hidden="true">
+        @if (kind === 'object') {
+          <span>{{ copy().key }}</span>
+        }
+        <span>{{ copy().valueType }}</span>
+        <span>{{ copy().value }}</span>
+      </div>
+    } @else if (!nested) {
+      <p class="empty">{{ copy().empty }}</p>
+    }
+
+    @for (row of entries; track row.id; let index = $index) {
+      @let rowIssues = issues.get(row.id);
+      <div class="editor-grid editor-row">
+        @if (kind === 'object') {
+          <label class="editor-field">
+            <span class="field-label">{{ copy().key }}</span>
+            <input
+              #key
+              type="text"
+              [id]="'cj-json-key-' + row.id"
+              class="editor-control editor-key"
+              dir="ltr"
+              [value]="row.key"
+              [disabled]="disabled"
+              [attr.aria-invalid]="rowIssues?.key ? true : null"
+              [attr.aria-describedby]="rowIssues?.key ? 'cj-json-key-error-' + row.id : null"
+              (input)="changeKey(row, key.value)"
+              (blur)="touch()"
+            />
+            @if (rowIssues?.key; as issue) {
+              <span class="editor-error" [id]="'cj-json-key-error-' + row.id">{{
+                copy()[issue]
+              }}</span>
+            }
+          </label>
+        }
+
+        <label class="editor-field">
+          <span class="field-label">{{ copy().valueType }}</span>
+          <select
+            #type
+            class="editor-control"
+            [id]="'cj-json-type-' + row.id"
+            [disabled]="disabled"
+            (change)="changeType(row, type.value)"
+            (blur)="touch()"
+          >
+            @for (choice of types; track choice) {
+              <option [value]="choice" [selected]="row.type === choice">
+                {{ copy()[choice] }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <div class="editor-field">
+          <span class="field-label" aria-hidden="true">{{ copy().value }}</span>
+          @switch (row.type) {
+            @case ('boolean') {
+              <label class="editor-boolean">
+                <input
+                  #boolean
+                  type="checkbox"
+                  role="switch"
+                  [attr.aria-label]="copy().value"
+                  [checked]="row.checked"
+                  [disabled]="disabled"
+                  (change)="changeBoolean(row, boolean.checked)"
+                  (blur)="touch()"
+                />
+                <span>{{ row.checked ? copy().yes : copy().no }}</span>
+              </label>
+            }
+            @case ('null') {
+              <span class="null-value">{{ copy().null }}</span>
+            }
+            @case ('list') {
+              <ng-container *ngTemplateOutlet="expand; context: { $implicit: row }" />
+            }
+            @case ('object') {
+              <ng-container *ngTemplateOutlet="expand; context: { $implicit: row }" />
+            }
+            @case ('text') {
+              <textarea
+                #value
+                [id]="'cj-json-value-' + row.id"
+                class="editor-control editor-text"
+                dir="auto"
+                rows="1"
+                [attr.aria-label]="copy().value"
+                [value]="row.raw"
+                [disabled]="disabled"
+                (input)="changeValue(row, value.value)"
+                (blur)="touch()"
+              ></textarea>
+            }
+            @case ('number') {
+              <input
+                #value
+                [id]="'cj-json-value-' + row.id"
+                type="text"
+                class="editor-control"
+                dir="ltr"
+                inputmode="decimal"
+                [attr.aria-label]="copy().value"
+                [value]="row.raw"
+                [disabled]="disabled"
+                [attr.aria-invalid]="rowIssues?.value ? true : null"
+                [attr.aria-describedby]="rowIssues?.value ? 'cj-json-value-error-' + row.id : null"
+                (input)="changeValue(row, value.value)"
+                (blur)="touch()"
+              />
+            }
+          }
+          @if (rowIssues?.value; as issue) {
+            <span class="editor-error" [id]="'cj-json-value-error-' + row.id">{{
+              copy()[issue]
+            }}</span>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="remove"
+          [disabled]="disabled"
+          [attr.aria-label]="
+            row.key ? copy().remove + ': ' + row.key : copy().remove + ' ' + (index + 1)
+          "
+          (click)="remove(entries, index, kind, addButton)"
+        >
+          <i class="ri-delete-bin-line" aria-hidden="true"></i>
+        </button>
+
+        @if (row.expanded) {
+          <div class="children" [id]="'cj-json-children-' + row.id">
+            <ng-container
+              *ngTemplateOutlet="
+                collection;
+                context: { $implicit: row.children, kind: row.type, nested: true }
+              "
+            />
+          </div>
+        }
+      </div>
+    }
+
+    <button #addButton type="button" class="add" [disabled]="disabled" (click)="add(entries, kind)">
+      <i class="ri-add-line" aria-hidden="true"></i>
+      {{ kind === 'list' ? copy().addItem : copy().addSetting }}
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #expand let-row>
+  <button
+    type="button"
+    class="expand editor-control"
+    [attr.aria-expanded]="row.expanded"
+    [attr.aria-controls]="row.expanded ? 'cj-json-children-' + row.id : null"
+    [attr.aria-describedby]="issues.get(row.id)?.value ? 'cj-json-value-error-' + row.id : null"
+    (click)="row.expanded = !row.expanded"
+  >
+    {{ row.type === 'list' ? copy().list : copy().object }} ({{ row.children.length }})
+    <i
+      [class]="row.expanded ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"
+      aria-hidden="true"
+    ></i>
+  </button>
+</ng-template>

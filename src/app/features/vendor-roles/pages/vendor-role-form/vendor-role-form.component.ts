@@ -99,8 +99,8 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreate() ? 'vendorRoles.actions.save' : 'vendorRoles.actions.update',
   );
   readonly isCustom = signal(true);
-  readonly vendorSource = (query: { search?: string }) =>
-    this.vendorsApi.listDropdown(query.search);
+  readonly vendorSource = (query: { search?: string; per_page?: number; page?: number }) =>
+    this.vendorsApi.listDropdown(query.search, query.per_page, query.page);
   readonly locales = computed<readonly TranslatableLocale[]>(() => {
     this.i18n.catalogueVersion();
     return [

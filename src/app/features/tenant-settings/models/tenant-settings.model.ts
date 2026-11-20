@@ -34,18 +34,21 @@ export interface TenantSettingValues {
 }
 
 export type TenantSettingUpdatePayload = Partial<TenantSettingValues>;
+export type TenantSettingSnapshotValues = Partial<
+  TenantSettingValues & { wallet_spend_limit_percent: number }
+>;
 
 export interface TenantSettingExport {
   version: number | null;
   exported_at: string | null;
   source_tenant_id: number | null;
-  settings: Partial<TenantSettingValues>;
+  settings: TenantSettingSnapshotValues;
 }
 
 export type TenantSettingImportPayload =
   | {
       version?: number | null;
-      settings: Partial<TenantSettingValues>;
+      settings: TenantSettingSnapshotValues;
       source_tenant_id?: never;
     }
   | {

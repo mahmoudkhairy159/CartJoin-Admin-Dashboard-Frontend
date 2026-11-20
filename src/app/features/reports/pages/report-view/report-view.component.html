@@ -187,7 +187,7 @@
       />
     }
     @case ('loading') {
-      <app-loading-block [label]="'reports.loading' | translate" [repeat]="4" />
+      <app-loading-block layout="cards" [label]="'reports.loading' | translate" [repeat]="4" />
     }
     @case ('error') {
       <app-error-state

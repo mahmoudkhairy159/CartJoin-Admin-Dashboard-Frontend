@@ -93,7 +93,7 @@
     </form></mat-card
   >
 }
-<mat-card class="mb-25 discovery-card"
+<mat-card class="mb-25 discovery-card" [attr.aria-busy]="loading() || null"
   ><h3>{{ t('Store requests', 'طلبات المتاجر') }}</h3>
   @for (store of queue()?.stores ?? []; track store.id) {
     <article>
@@ -114,7 +114,11 @@
       </button>
     </article>
   } @empty {
-    <p>{{ t('No store requests on this page.', 'لا توجد طلبات متاجر في هذه الصفحة.') }}</p>
+    @if (loading() && !queue()) {
+      <app-loading-block layout="table" [label]="t('Loading store requests', 'جارٍ تحميل طلبات المتاجر')" />
+    } @else {
+      <p>{{ t('No store requests on this page.', 'لا توجد طلبات متاجر في هذه الصفحة.') }}</p>
+    }
   }
 </mat-card>
 <mat-card class="mb-25 discovery-card"
@@ -155,26 +159,15 @@
       </button>
     </article>
   } @empty {
-    <p>{{ t('No selected offers on this page.', 'لا توجد عروض مختارة في هذه الصفحة.') }}</p>
+    @if (loading() && !queue()) {
+      <app-loading-block layout="table" [label]="t('Loading offers', 'جارٍ تحميل العروض')" />
+    } @else {
+      <p>{{ t('No selected offers on this page.', 'لا توجد عروض مختارة في هذه الصفحة.') }}</p>
+    }
   }
 </mat-card>
-@if (queue(); as data) {
-  @if (data.pagination.last_page > 1) {
-    <nav class="actions" [attr.aria-label]="t('Review pages', 'صفحات المراجعة')">
-      <button
-        mat-button
-        [disabled]="loading() || data.pagination.current_page <= 1"
-        (click)="load(data.pagination.current_page - 1)"
-      >
-        {{ t('Previous', 'السابق') }}</button
-      ><span>{{ data.pagination.current_page }} / {{ data.pagination.last_page }}</span
-      ><button
-        mat-button
-        [disabled]="loading() || data.pagination.current_page >= data.pagination.last_page"
-        (click)="load(data.pagination.current_page + 1)"
-      >
-        {{ t('Next', 'التالي') }}
-      </button>
-    </nav>
-  }
-}
+<app-paginator
+  [data]="queuePage()"
+  [disabled]="loading() || busy()"
+  (pageChange)="load($event.page, $event.per_page)"
+/>

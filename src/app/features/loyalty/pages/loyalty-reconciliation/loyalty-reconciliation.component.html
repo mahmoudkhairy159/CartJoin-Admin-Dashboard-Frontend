@@ -136,7 +136,7 @@
                 @if (row.status) {
                   <span class="ms-2">{{ ('loyalty.runStatus.' + row.status) | translate }}</span>
                 }
-                @if (row.mismatches != null) {
+                @if (row.mismatches !== null && row.mismatches !== undefined) {
                   <span class="ms-2">{{ 'loyalty.mismatchCount' | translate: { count: row.mismatches } }}</span>
                 }
                 <button type="button" mat-button (click)="refreshRun(row)">{{ 'loyalty.refreshRun' | translate }}</button>

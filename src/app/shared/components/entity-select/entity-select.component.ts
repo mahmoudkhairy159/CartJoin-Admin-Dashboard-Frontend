@@ -1,3 +1,5 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import {
   ChangeDetectionStrategy,
@@ -21,7 +23,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, Subscription, finalize, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, Subscription, finalize, map } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -33,29 +35,18 @@ export interface EntitySelectQuery {
   page?: number;
 }
 
-export type EntitySelectSource = (
+export type EntitySelectSource = ((
   query: EntitySelectQuery,
-) => Observable<Paginated<DropdownOption> | undefined>;
+) => Observable<Paginated<DropdownOption> | undefined>) & {
+  resolve?: (id: number) => Observable<DropdownOption | undefined>;
+};
 
 let nextEntitySelectId = 0;
 
-/** First attempt when turning a stored id into a label. */
-const RESOLVE_PAGE_SIZE = 100;
-
-/**
- * Ceiling for the widened second attempt. Reference tables (countries, states)
- * sit well under this; it exists so a picker over a large entity list degrades
- * to an unresolved `#id` rather than downloading the table.
- */
-const RESOLVE_MAX_PAGE_SIZE = 1000;
-
-/**
- * Hard cap on the page-follow pass: at most this many extra requests are made
- * when the stored id sits beyond the widened attempt's window.
- */
-const RESOLVE_MAX_FOLLOW_PAGES = 5;
-
 /** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
+const PREVIOUS_OPTION_PAGE = Symbol('entity-select.previousPage');
+const NEXT_OPTION_PAGE = Symbol('entity-select.nextPage');
+
 const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
 /**
@@ -69,6 +60,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     FieldErrorStateDirective,
     MatAutocompleteModule,
     MatFormFieldModule,
@@ -130,15 +122,21 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
               {{ 'entitySelect.noMatches' | translate }}
             </mat-option>
           }
+          @if (!loading() && optionPage() > 1) {
+            <mat-option [value]="previousOptionPage">{{ 'paginator.previousPage' | translate }}</mat-option>
+          }
           @for (option of options(); track option.id) {
             <mat-option [value]="option">
               <span class="entity-select__option">
                 @if (option.image_url; as imageUrl) {
-                  <img [src]="imageUrl" alt="" />
+                  <img appImage appImagePlaceholder [src]="imageUrl" alt="" />
                 }
                 <span>{{ option.name }}</span>
               </span>
             </mat-option>
+          }
+          @if (!loading() && optionPage() < optionLastPage()) {
+            <mat-option [value]="nextOptionPage">{{ 'paginator.nextPage' | translate }}</mat-option>
           }
         </mat-autocomplete>
 
@@ -258,6 +256,11 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly selectedOptionChange = output<DropdownOption | null>();
 
   readonly options = signal<readonly DropdownOption[]>([]);
+  readonly optionPage = signal(1);
+  readonly optionLastPage = signal(1);
+  readonly previousOptionPage = PREVIOUS_OPTION_PAGE;
+  readonly nextOptionPage = NEXT_OPTION_PAGE;
+  private optionQuery: EntitySelectQuery = { per_page: DEFAULT_PAGE_SIZE };
   readonly loading = signal(false);
   readonly selectedId = signal<number | null>(null);
   readonly searchText = signal('');
@@ -368,7 +371,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.scheduleLoad();
   }
 
-  selectOption(option: DropdownOption): void {
+  selectOption(option: DropdownOption | symbol): void {
+    if (typeof option === 'symbol') {
+      const page = this.optionPage() + (option === NEXT_OPTION_PAGE ? 1 : -1);
+      this.loadOptions({ ...this.optionQuery, page });
+      queueMicrotask(() => this.autocompleteTrigger().openPanel());
+      return;
+    }
+
     this.selectedId.set(option.id);
     this.pendingResolveId = null;
     this.searchText.set(option.name);
@@ -383,7 +393,8 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
    * Options are full {@link DropdownOption} objects — without this mapper the
    * trigger shows `[object Object]` (and leaves the floating label overlapping).
    */
-  readonly displayOption = (value: DropdownOption | string | null): string => {
+  readonly displayOption = (value: DropdownOption | string | symbol | null): string => {
+    if (typeof value === 'symbol') return this.searchText();
     if (value == null || value === '') {
       return '';
     }
@@ -482,16 +493,19 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.searchTimer = setTimeout(() => this.loadOptions(), delay);
   }
 
-  private loadOptions(): void {
+  private loadOptions(query = toEntitySelectQuery(this.searchText())): void {
     this.cancelSearchTimer();
     this.requestSubscription?.unsubscribe();
-
-    const query = toEntitySelectQuery(this.searchText());
+    this.optionQuery = query;
     this.loading.set(true);
     this.requestSubscription = this.source()(query)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (page) => {
+          const actualPage = page?.pagination.current_page ?? 1;
+          this.optionPage.set(actualPage);
+          // Stop at the returned page if an older source omits page support.
+          this.optionLastPage.set(actualPage === (query.page ?? 1) ? page?.pagination.last_page ?? 1 : 1);
           const items = page?.items ?? [];
           this.options.set(items);
           this.applyPendingSelection(items);
@@ -499,99 +513,33 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
         // A failed lookup (tunnel hiccup, 502, renewal race) must not surface
         // as the global "Something went wrong." toast — the picker just shows
         // an empty option list until the next keystroke re-queries.
-        error: () => this.options.set([]),
+        error: () => {
+          this.optionPage.set(1);
+          this.optionLastPage.set(1);
+          this.options.set([]);
+        },
       });
   }
 
-  /**
-   * Turns a stored id into its label for display.
-   *
-   * The first page is usually enough, but a stored value can sit outside it —
-   * a country picker holding Egypt against a ~250-row table resolved to a bare
-   * `#65`, because the id was simply not in the first hundred rows. So when the
-   * first page misses and the total says there is more to look at, widen the
-   * request **once** and try again. One extra call, only in the case that would
-   * otherwise render an id to the operator; the page size is capped so a picker
-   * over a large entity list can never pull the whole table down.
-   */
   private resolveSelectedLabel(id: number): void {
     this.resolveSubscription?.unsubscribe();
     this.loading.set(true);
-    this.resolveSubscription = this.source()({ per_page: RESOLVE_PAGE_SIZE })
-      .pipe(
-        switchMap((page) => {
-          const items = page?.items ?? [];
-          if (items.some((item) => item.id === id)) {
-            return of(page);
-          }
-
-          const total = page?.pagination.total ?? 0;
-          if (total <= RESOLVE_PAGE_SIZE) {
-            return of(page);
-          }
-
-          return this.source()({ per_page: Math.min(total, RESOLVE_MAX_PAGE_SIZE) }).pipe(
-            switchMap((widened) => {
-              const wideItems = widened?.items ?? [];
-              if (wideItems.some((item) => item.id === id)) {
-                return of(widened);
-              }
-
-              // Still missing and rows remain unfetched (the backend can cap
-              // per_page below the requested size): follow the remaining pages,
-              // bounded by RESOLVE_MAX_FOLLOW_PAGES.
-              const perPage = widened?.pagination.per_page ?? RESOLVE_PAGE_SIZE;
-              const totalPages = Math.ceil(total / perPage);
-              const followPages = Math.min(totalPages - 1, RESOLVE_MAX_FOLLOW_PAGES);
-              if (followPages < 1 || !widened) {
-                return of(widened);
-              }
-
-              const requests: Observable<Paginated<DropdownOption> | undefined>[] = [];
-              for (let pageNumber = 2; pageNumber <= followPages + 1; pageNumber++) {
-                requests.push(this.source()({ page: pageNumber, per_page: perPage }));
-              }
-              return forkJoin(requests).pipe(
-                map((extraPages) => {
-                  const seen = new Set(wideItems.map((item) => item.id));
-                  const merged = [...wideItems];
-                  for (const extra of extraPages) {
-                    for (const item of extra?.items ?? []) {
-                      if (!seen.has(item.id)) {
-                        seen.add(item.id);
-                        merged.push(item);
-                      }
-                    }
-                  }
-                  return {
-                    ...widened,
-                    items: merged,
-                    pagination: { ...widened.pagination, total: merged.length },
-                  };
-                }),
-              );
-            }),
-          );
-        }),
-        finalize(() => this.loading.set(false)),
-      )
-      .subscribe({
-        next: (page) => {
-          const items = page?.items ?? [];
-          this.options.set(items);
-          this.applyPendingSelection(items);
-          if (this.pendingResolveId === id && !items.some((item) => item.id === id)) {
-            this.searchText.set(`#${id}`);
-          }
-        },
-        // Same policy as loadOptions(): a failed label resolution degrades to
-        // the bare id instead of an unhandled global error toast.
-        error: () => {
-          if (this.pendingResolveId === id) {
-            this.searchText.set(`#${id}`);
-          }
-        },
-      });
+    const source = this.source();
+    const request = source.resolve
+      ? source.resolve(id)
+      : source({ per_page: DEFAULT_PAGE_SIZE }).pipe(
+          map((page) => page?.items.find((item) => item.id === id)),
+        );
+    this.resolveSubscription = request.pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: (option) => {
+        if (this.pendingResolveId !== id) return;
+        if (option?.id === id) this.applyPendingSelection([option]);
+        else this.searchText.set('#' + id);
+      },
+      error: () => {
+        if (this.pendingResolveId === id) this.searchText.set('#' + id);
+      },
+    });
   }
 
   private applyPendingSelection(items: readonly DropdownOption[]): void {
@@ -618,5 +566,5 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
 function toEntitySelectQuery(searchText: string): EntitySelectQuery {
   const search = searchText.trim();
-  return search ? { search, per_page: 100 } : { per_page: 100 };
+  return search ? { search, per_page: DEFAULT_PAGE_SIZE } : { per_page: DEFAULT_PAGE_SIZE };
 }

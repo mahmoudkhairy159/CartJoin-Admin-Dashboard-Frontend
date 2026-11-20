@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -49,7 +50,7 @@ const MOBILE_BREAKPOINT = 767;
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe, MatExpansionModule],
+  imports: [AppImageComponent, NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe, MatExpansionModule],
   template: `
     <!--
       Mobile-only scrim. Under 767px the collapse flag opens a 250px drawer over
@@ -71,7 +72,7 @@ const MOBILE_BREAKPOINT = 767;
     >
       <div class="logo bg-white">
         <a routerLink="/dashboard" class="logo-link d-flex align-items-center">
-          <img class="logo-mark" src="cartjoin-mark.svg" width="30" height="30" alt="" />
+          <img appImage loading="eager" class="logo-mark" src="cartjoin-mark.svg" width="30" height="30" alt="" />
           <span class="logo-text">{{ 'nav.brand' | translate }}</span>
         </a>
       </div>

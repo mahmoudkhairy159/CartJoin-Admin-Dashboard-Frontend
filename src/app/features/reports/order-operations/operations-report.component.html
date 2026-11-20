@@ -95,8 +95,8 @@
   @if (exportError()) {
     <p role="alert">{{ 'orderOperations.exportError' | translate }}</p>
   }
-  @if (loading()) {
-    <p role="status">{{ 'orderOperations.loading' | translate }}</p>
+  @if (loading() && !snapshot()) {
+    <app-loading-block layout="chart" [label]="'orderOperations.loading' | translate" />
   } @else if (error()) {
     <p role="alert">{{ 'orderOperations.error' | translate }}</p>
   } @else if (snapshot(); as report) {

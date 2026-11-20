@@ -1,3 +1,4 @@
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import {
   ChangeDetectionStrategy,
@@ -24,7 +25,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { PageStatus } from '@shared/utils/page-status';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { FEATURE_FLAG_PERMISSIONS } from '../../feature-flags.permissions';
-import { FeatureFlag } from '../../services/feature-flags-api.service';
+import { FeatureFlag, FeatureFlagPage } from '../../services/feature-flags-api.service';
 import { FeatureFlagsApiService } from '../../services/feature-flags-api.service';
 
 /**
@@ -45,6 +46,7 @@ import { FeatureFlagsApiService } from '../../services/feature-flags-api.service
     EmptyStateComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
+    PaginatorComponent,
   ],
   templateUrl: './feature-flags-page.component.html',
   styleUrl: './feature-flags-page.component.scss',
@@ -61,7 +63,8 @@ export class FeatureFlagsPageComponent {
   readonly permissionsMap = FEATURE_FLAG_PERMISSIONS;
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
-  readonly flags = signal<readonly FeatureFlag[]>([]);
+  readonly page = signal<FeatureFlagPage | null>(null);
+  readonly flags = computed(() => this.page()?.items ?? []);
   /** Keys with an in-flight toggle, so each row disables itself while saving. */
   readonly savingKeys = signal<readonly string[]>([]);
 
@@ -86,10 +89,10 @@ export class FeatureFlagsPageComponent {
   readonly flagStats = computed(() => {
     const flags = this.flags();
     return {
-      total: flags.length,
-      enabled: flags.filter((flag) => flag.is_enabled).length,
-      platform: flags.filter((flag) => flag.scope === 'platform').length,
-      tenant: flags.filter((flag) => flag.scope === 'tenant').length,
+      total: this.page()?.pagination.total ?? 0,
+      enabled: this.page()?.counts?.enabled ?? flags.filter((flag) => flag.is_enabled).length,
+      platform: this.page()?.counts?.platform ?? flags.filter((flag) => flag.scope === 'platform').length,
+      tenant: this.page()?.counts?.tenant ?? flags.filter((flag) => flag.scope === 'tenant').length,
     } as const;
   });
 
@@ -97,14 +100,14 @@ export class FeatureFlagsPageComponent {
     this.reload();
   }
 
-  reload(): void {
+  reload(page = this.page()?.pagination.current_page, perPage = this.page()?.pagination.per_page): void {
     this.status.set('loading');
     this.api
-      .all()
+      .all(page, perPage)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (flags) => {
-          this.flags.set(flags ?? []);
+        next: (result) => {
+          this.page.set(result ?? null);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
@@ -149,7 +152,7 @@ export class FeatureFlagsPageComponent {
     // writes anything back — which is exactly what makes a failed request leave
     // the row lying about its state. Writing it here means the revert below is a
     // real binding change the switch will honour.
-    this.writeEnabled(flag.key, isEnabled);
+    this.writeEnabled(flag, isEnabled);
     this.savingKeys.set([...this.savingKeys(), flag.key]);
 
     this.api
@@ -159,13 +162,13 @@ export class FeatureFlagsPageComponent {
         next: (updated) => {
           this.clearSaving(flag.key);
           if (updated) {
-            this.flags.set(this.flags().map((row) => (row.key === flag.key ? updated : row)));
+            this.writeEnabled(updated, updated.is_enabled);
           }
           this.toast.success('featureFlags.updated');
         },
         error: (error: ApiError) => {
           this.clearSaving(flag.key);
-          this.writeEnabled(flag.key, previous);
+          this.writeEnabled(flag, previous);
           this.toast.error(
             error.statusCode === 422 || error.statusCode < 500
               ? error.message || 'errors.generic'
@@ -175,10 +178,18 @@ export class FeatureFlagsPageComponent {
       });
   }
 
-  private writeEnabled(key: string, isEnabled: boolean): void {
-    this.flags.set(
-      this.flags().map((row) => (row.key === key ? { ...row, is_enabled: isEnabled } : row)),
-    );
+  private writeEnabled(flag: FeatureFlag, isEnabled: boolean): void {
+    this.page.update((page) => {
+      if (!page) return page;
+      const current = page.items.find((row) => row.id === flag.id);
+      if (!current) return page;
+      const difference = Number(isEnabled) - Number(current.is_enabled);
+      return {
+        ...page,
+        items: page.items.map((row) => (row.id === flag.id ? { ...flag, is_enabled: isEnabled } : row)),
+        counts: page.counts ? { ...page.counts, enabled: page.counts.enabled + difference } : undefined,
+      };
+    });
   }
 
   private clearSaving(key: string): void {

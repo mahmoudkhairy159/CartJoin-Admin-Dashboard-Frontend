@@ -1,13 +1,13 @@
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
+import { Paginated } from '@core/models/paginated.model';
 import { GiftCardLiabilityRow } from '@domain/models/gift-card.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -18,32 +18,18 @@ import { StatCardComponent } from '@shared/components/stat-card/stat-card.compon
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { GIFT_CARD_PERMISSIONS } from '../../gift-cards.permissions';
-import { GiftCardsApiService } from '../../services/gift-cards-api.service';
+import { GiftCardOverviewPage, GiftCardsApiService } from '../../services/gift-cards-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableColumn,
   DataTableComponent,
+  DataTablePageEvent,
 } from '@shared/components/data-table/data-table.component';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { I18nService } from '@core/i18n/i18n.service';
 
-/**
- * `GET /gift-card-overview` — outstanding gift-card liability, grouped by
- * `(tenant_id, currency_id)`.
- *
- * Structural consequences of the contract (see `gift-cards.md`):
- *
- * - The controller method takes **no request object**, so there is no filter,
- *   no sort, no pagination and no export. No `ListPageController`, no
- *   `app-data-table` pager, no `app-filter-bar`, no export button.
- * - The response `data` is a **bare array**; the whole report arrives at once
- *   and is rendered at once.
- * - `liability` is `SUM(current_balance)` over a `DECIMAL(10,2)` column — a
- *   money string rendered verbatim. It is never summed across rows: rows are
- *   grouped per currency, so a cross-currency total would be nonsense.
- * - `tenant_id` and `currency_id` are bare ids, resolved through the cached
- *   session lookups and linked to their detail routes.
- */
+const FIRST_PAGE: DataTablePageEvent = { page: 1, per_page: 15 };
+
 @Component({
   selector: 'app-gift-card-overview',
   standalone: true,
@@ -76,13 +62,16 @@ export class GiftCardOverviewComponent {
     { initialValue: new Map<number, string>() },
   );
 
-  private readonly loadRequest = new Subject<void>();
+  private readonly loadRequest = new Subject<DataTablePageEvent>();
+  private query = FIRST_PAGE;
 
   readonly permissions = GIFT_CARD_PERMISSIONS;
 
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly errorMessage = signal('errors.generic');
-  readonly rows = signal<readonly GiftCardLiabilityRow[]>([]);
+  readonly page = signal<Paginated<GiftCardLiabilityRow> | null>(null);
+  readonly summary = signal<GiftCardOverviewPage['summary'] | null>(null);
+  readonly rows = computed(() => this.page()?.items ?? []);
 
   readonly columns = translatedComputed<readonly DataTableColumn<GiftCardLiabilityRow>[]>(() => [
     {
@@ -101,34 +90,30 @@ export class GiftCardOverviewComponent {
     { key: 'liability', header: this.i18n.instant('giftCards.columns.liability'), align: 'end' },
   ]);
 
-  /** Distinct tenants represented in the report — a count, not money. */
-  readonly tenantCount = computed(() => new Set(this.rows().map((row) => row.tenant_id)).size);
-
-  /** Distinct currencies represented — the reason liability is never totalled. */
-  readonly currencyCount = computed(() => new Set(this.rows().map((row) => row.currency_id)).size);
-
-  /**
-   * Total outstanding **cards**. `cards` is `COUNT(*)`, an integer, so summing
-   * it is legitimate — unlike `liability`, which is money and stays a string.
-   * `Number(...)` is applied defensively because a raw `selectRaw` count can
-   * arrive as a numeric string from some drivers; it is never applied to money.
-   */
-  readonly cardCount = computed(() =>
-    this.rows().reduce((total, row) => total + (Number(row.cards) || 0), 0),
-  );
-
   constructor() {
-    this.loadRequest
+    toObservable(this.tenantScope.tenantId)
       .pipe(
-        startWith(undefined),
-        switchMap(() => this.fetch()),
+        switchMap((tenantId) => {
+          this.query = FIRST_PAGE;
+          this.page.set(null);
+          this.summary.set(null);
+          return this.loadRequest.pipe(
+            startWith(this.query),
+            switchMap((query) => this.fetch(query, tenantId ?? undefined)),
+          );
+        }),
         takeUntilDestroyed(),
       )
       .subscribe();
   }
 
+  applyPage(query: DataTablePageEvent): void {
+    this.query = query;
+    this.loadRequest.next(query);
+  }
+
   retry(): void {
-    this.loadRequest.next();
+    this.loadRequest.next(this.query);
   }
 
   tenantName(row: GiftCardLiabilityRow): string {
@@ -147,29 +132,18 @@ export class GiftCardOverviewComponent {
     return this.currencyCodes().get(row.currency_id) ?? null;
   }
 
-  /** Stable key: the response is grouped by exactly this pair. */
-  rowKey(row: GiftCardLiabilityRow): string {
-    return `${row.tenant_id}|${row.currency_id}`;
-  }
-
-  private fetch() {
+  private fetch({ page, per_page: perPage }: DataTablePageEvent, tenantId?: number) {
     this.status.set('loading');
 
-    return this.api.overview().pipe(
-      tap((rows) => {
-        const tenantId = this.tenantScope.tenantId();
-        this.rows.set(
-          (rows ?? []).filter((row) => tenantId === null || row.tenant_id === tenantId),
-        );
+    return this.api.overview(page, perPage, tenantId).pipe(
+      tap((response) => {
+        this.page.set(response ? { items: response.rows, pagination: response.pagination } : null);
+        this.summary.set(response?.summary ?? null);
         this.status.set('ready');
       }),
       catchError((error: ApiError) => {
-        // A 403 is toasted centrally by the error interceptor (and the route is
-        // already gated by `permissionGuard`, which sends an unpermitted admin
-        // to `/forbidden`). Either way a failed report is never a session error
-        // and never signs the admin out. There is no 404 and no 422 here.
         this.errorMessage.set(error.message || 'errors.generic');
-        this.rows.set([]);
+        this.page.set(null);
         this.status.set('error');
         return of(undefined);
       }),

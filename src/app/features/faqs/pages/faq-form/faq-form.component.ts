@@ -24,7 +24,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { FaqDetail } from '@domain/models/faq.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -102,8 +102,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   });
   readonly existingCategoryLabel = signal<string | null>(null);
 
-  readonly tenantSource = (query: { search?: string; per_page?: number }) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
   readonly categorySource = (query: { search?: string; per_page: number }) =>
     this.categoriesApi.dropdown({
       search: query.search,

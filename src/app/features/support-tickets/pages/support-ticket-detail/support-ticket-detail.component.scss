@@ -106,8 +106,9 @@
   border-radius: var(--cj-radius-sm);
 }
 .support-ticket-detail__attachment-image {
-  max-inline-size: 100%;
+  inline-size: min(320px, 100%);
   max-block-size: 200px;
+  aspect-ratio: 16 / 9;
   object-fit: contain;
   margin-block-start: 12px;
 }

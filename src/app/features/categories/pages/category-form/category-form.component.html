@@ -5,7 +5,7 @@
 
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block [label]="'categories.form.loading' | translate" />
+      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'categories.form.loading' | translate" />
     } @else if (status() === 'not-found') {
       <app-not-found-state
         [title]="'categories.detail.notFound.title' | translate"
@@ -69,6 +69,7 @@
               [label]="'categories.form.fields.parent' | translate"
               [placeholder]="'categories.form.placeholders.parent' | translate"
               [source]="parentSource"
+              [selectedOptionHint]="selectedParent()"
               [reloadToken]="selectedTenantId()"
             />
             <p class="category-form__hint">{{ 'categories.form.hints.parent' | translate }}</p>

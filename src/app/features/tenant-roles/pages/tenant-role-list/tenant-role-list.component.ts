@@ -24,7 +24,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { TenantRolePermissionType } from '@domain/enums/tenant-role-permission-type';
 import { TenantRoleListItem } from '@domain/models/tenant-role.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -145,7 +145,7 @@ export class TenantRoleListComponent implements OnInit {
             kind: 'entity',
             key: 'tenantId',
             label: this.i18n.instant('tenantRoles.filters.tenant'),
-            source: (query) => this.tenantsApi.listDropdown(query.search),
+            source: tenantPicker(this.tenantsApi),
           },
         ],
   );

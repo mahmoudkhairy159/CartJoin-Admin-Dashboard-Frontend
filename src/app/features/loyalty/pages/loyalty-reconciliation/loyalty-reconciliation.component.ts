@@ -27,7 +27,7 @@ import {
   LoyaltyReconciliationJob,
   LoyaltyReconciliationQueued,
 } from '@domain/models/loyalty.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
@@ -129,7 +129,7 @@ export class LoyaltyReconciliationComponent {
   );
   readonly isAllTenantsRun = computed(() => this.tenantId() === null);
 
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
 
   readonly jobColumns = translatedComputed<readonly DataTableColumn<LoyaltyReconciliationJob>[]>(
     () => [

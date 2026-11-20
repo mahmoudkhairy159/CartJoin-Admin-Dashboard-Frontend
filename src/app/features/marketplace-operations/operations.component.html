@@ -81,7 +81,7 @@
       </mat-select></mat-form-field
     >
     @if (queueLoading()) {
-      <app-loading-block [label]="'operations.loading' | translate" />
+      <app-loading-block layout="table" [columnCount]="(queueColumns()).length" [label]="'operations.loading' | translate" />
     }
     @if (queueError()) {
       <app-error-state

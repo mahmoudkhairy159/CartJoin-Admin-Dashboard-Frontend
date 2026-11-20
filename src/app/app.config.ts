@@ -20,6 +20,7 @@ import { TranslatedTitleStrategy } from '@core/i18n/translated-title.strategy';
 import { ThemeService } from '@core/preferences/theme.service';
 import { authTokenInterceptor } from '@core/interceptors/auth-token.interceptor';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
+import { httpActivityInterceptor } from '@core/interceptors/http-activity.interceptor';
 import { loadingInterceptor } from '@core/interceptors/loading.interceptor';
 import { localeInterceptor } from '@core/interceptors/locale.interceptor';
 import { tenantScopeInterceptor } from '@core/interceptors/tenant-scope.interceptor';
@@ -37,6 +38,8 @@ export const appConfig: ApplicationConfig = {
         // Query-param only (`?tenantId=`); the chain still never sends X-Tenant-ID.
         tenantScopeInterceptor,
         loadingInterceptor,
+        // Lets a language switch wait for its refetch before un-dimming.
+        httpActivityInterceptor,
         errorInterceptor,
       ]),
     ),

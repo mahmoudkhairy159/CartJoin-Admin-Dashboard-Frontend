@@ -41,7 +41,7 @@ import {
   DashboardTileComponent,
   DashboardTileStatus,
 } from '@features/dashboard/components/dashboard-tile/dashboard-tile.component';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ChartColorRole, chartColors } from '@shared/charts/chart-colors.util';
 import {
   ChartAxisSeries,
@@ -212,9 +212,9 @@ export class WalletOverviewComponent {
   readonly isAllTenants = computed(() => this.tenantId() === null);
   readonly isScoped = computed(() => this.tenantId() !== null || this.currencyId() !== null);
 
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
   readonly currencySource: EntitySelectSource = (query) =>
-    this.currenciesApi.listDropdown(query.search);
+    this.currenciesApi.listDropdown(query.search, query.per_page, query.page);
 
   // ------------------------------------------------------------------
   // Flat totals

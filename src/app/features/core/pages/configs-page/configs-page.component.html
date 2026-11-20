@@ -10,7 +10,7 @@
 
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block [label]="'configs.form.loading' | translate" />
+      <app-loading-block layout="cards" [label]="'configs.form.loading' | translate" />
     } @else if (status() === 'error') {
       <app-error-state
         [title]="'configs.form.error.title' | translate"

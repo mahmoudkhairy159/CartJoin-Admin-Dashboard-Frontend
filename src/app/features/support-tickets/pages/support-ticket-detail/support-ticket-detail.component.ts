@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { personInitials } from '@shared/utils/person-initials';
 import { normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
@@ -71,6 +72,7 @@ interface SupportTicketActorLike {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     RelativeDateComponent,
     DetailSectionComponent,
     SummaryStripComponent,

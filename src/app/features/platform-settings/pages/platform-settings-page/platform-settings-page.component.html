@@ -12,7 +12,7 @@
 
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block [label]="'platformSettings.form.loading' | translate" />
+      <app-loading-block layout="cards" [label]="'platformSettings.form.loading' | translate" />
     } @else if (status() === 'error') {
       <app-error-state
         [title]="'platformSettings.form.error.title' | translate"

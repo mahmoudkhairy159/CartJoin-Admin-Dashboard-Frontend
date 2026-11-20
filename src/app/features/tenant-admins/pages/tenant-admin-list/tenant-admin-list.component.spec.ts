@@ -36,7 +36,7 @@ describe('TenantAdminListComponent', () => {
       restoreAccount: vi.fn(() => of(undefined)),
       destroy: vi.fn(() => of(undefined)),
     };
-    rolesApi = { listAll: vi.fn(() => of(roleCollection())) };
+    rolesApi = { listAll: vi.fn(() => of(rolePage(roleCollection()))) };
     grants = new Set([
       'tenant-admins.show',
       'tenant-admins.create',
@@ -166,7 +166,7 @@ describe('TenantAdminListComponent', () => {
     await firstValueFrom(
       fixture.componentInstance.roleSource({ search: 'support', per_page: 100 }),
     );
-    expect(rolesApi.listAll).toHaveBeenCalledWith(7, 'support');
+    expect(rolesApi.listAll).toHaveBeenCalledWith(7, { search: 'support', per_page: 100 });
     const scopedRequestCount = rolesApi.listAll.mock.calls.length;
 
     fixture.destroy();
@@ -356,4 +356,11 @@ function tenantPage() {
     { id: 7, name: 'Acme' },
     { id: 8, name: 'Globex' },
   ]);
+}
+
+function rolePage<T>(items: T[]) {
+  return {
+    items,
+    pagination: { total: items.length, per_page: 20, current_page: 1, last_page: 1, from: null, to: null },
+  };
 }

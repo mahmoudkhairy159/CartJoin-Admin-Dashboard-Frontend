@@ -15,9 +15,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { Order } from '@domain/models/order.model';
+import { OrderListItem } from '@domain/models/order.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 
@@ -37,7 +37,6 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
-import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import {
   ORDER_FILTER_SPEC,
@@ -51,7 +50,6 @@ import {
   orderColumns,
   orderFilters,
   orderInvoiceLabel,
-  orderItemCount,
   orderPaymentStatusLabels,
   orderPaymentStatusVariant,
   orderShippingStatusLabels,
@@ -100,7 +98,6 @@ export class OrderListComponent implements OnInit {
   private readonly usersApi = inject(UsersApiService);
   private readonly vendorsApi = inject(VendorsApiService);
   private readonly currenciesApi = inject(CurrenciesApiService);
-  readonly tenantLookup = inject(TenantLookup);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -113,10 +110,10 @@ export class OrderListComponent implements OnInit {
   readonly pageSizeOptions = ORDER_PAGE_SIZE_OPTIONS;
   readonly sortableColumns = ORDER_SORTABLE_COLUMNS;
 
-  private list!: ListPageController<Order, OrderFilters>;
+  private list!: ListPageController<OrderListItem, OrderFilters>;
 
   ngOnInit(): void {
-    this.list = new ListPageController<Order, OrderFilters>(
+    this.list = new ListPageController<OrderListItem, OrderFilters>(
       {
         fixedFilters: this.relatedScope ?? undefined,
         fetch: (query: OrderListQuery) => this.api.listRecords(query),
@@ -156,9 +153,7 @@ export class OrderListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
   readonly paymentStatusLabels = translatedComputed(() => orderPaymentStatusLabels(this.i18n));
   readonly shippingStatusLabels = translatedComputed(() => orderShippingStatusLabels(this.i18n));
-  readonly columns = translatedComputed(() =>
-    orderColumns(this.i18n, this.locale, this.tenantLookup),
-  );
+  readonly columns = translatedComputed(() => orderColumns(this.i18n, this.locale));
 
   /**
    * Filter controls whose key is fixed by an embedding detail page are hidden:
@@ -168,21 +163,21 @@ export class OrderListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
     return orderFilters(this.i18n, {
-      tenant: (query) => this.tenantsApi.listDropdown(query.search),
-      user: (query) => this.usersApi.listDropdown(query.search),
-      vendor: (query) => this.vendorsApi.listDropdown(query.search),
-      currency: (query) => this.currenciesApi.listDropdown(query.search),
+      tenant: tenantPicker(this.tenantsApi),
+      user: (query) => this.usersApi.listDropdown(query.search, query.per_page, query.page),
+      vendor: (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
+      currency: (query) => this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
     }).filter((filter) => !(filter.key in scoped));
   });
 
   /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
-  tenantName(row: Order): string {
-    return row.tenant?.name ?? this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+  tenantName(row: OrderListItem): string {
+    return row.tenant?.name?.trim() || `#${row.tenant_id}`;
   }
 
-  customerName(row: Order): string {
+  customerName(row: OrderListItem): string {
     return (
       row.user?.name ?? (row.user_id ? `#${row.user_id}` : this.i18n.instant('orders.emptyValue'))
     );
@@ -193,7 +188,7 @@ export class OrderListComponent implements OnInit {
    * then to the dash for a pre-invoice-module order. The column's `reference`
    * supplies the link; a null `invoice_id` degrades to plain text.
    */
-  invoiceLabel(row: Order): string {
+  invoiceLabel(row: OrderListItem): string {
     return orderInvoiceLabel(row, this.i18n.instant('orders.emptyValue'));
   }
 
@@ -202,12 +197,12 @@ export class OrderListComponent implements OnInit {
    * "tenant / platform-owned" label for a null `vendor_id`. The column's
    * `reference` supplies the link; a null id degrades to plain text.
    */
-  vendorLabel(row: Order): string {
+  vendorLabel(row: OrderListItem): string {
     return orderVendorLabel(row, this.i18n.instant('orders.detail.platformOwned'));
   }
 
-  itemCount(row: Order): number | string {
-    return orderItemCount(row) ?? this.i18n.instant('orders.emptyValue');
+  itemCount(row: OrderListItem): number | string {
+    return row.item_quantity ?? this.i18n.instant('orders.emptyValue');
   }
 
   statusVariant = orderStatusVariant;
@@ -235,9 +230,9 @@ export class OrderListComponent implements OnInit {
   }
 
   /** Row destination for the shared table (the view action is not permission-gated here). */
-  readonly rowLinkFor = (row: Order): (string | number)[] => this.detailLink(row);
+  readonly rowLinkFor = (row: OrderListItem): (string | number)[] => this.detailLink(row);
 
-  detailLink(row: Order): (string | number)[] {
+  detailLink(row: OrderListItem): (string | number)[] {
     return ['/orders', row.id];
   }
 }

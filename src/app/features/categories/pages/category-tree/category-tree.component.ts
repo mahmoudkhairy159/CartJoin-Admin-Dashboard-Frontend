@@ -1,3 +1,6 @@
+import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
+import { Paginated } from '@core/models/paginated.model';
+import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   ChangeDetectionStrategy,
@@ -18,7 +21,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { CategoryTreeNode } from '@domain/models/category.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -55,6 +58,7 @@ import { categoryStatusLabels } from '../category-list-view';
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
+    PaginatorComponent,
   ],
   templateUrl: './category-tree.component.html',
   styleUrl: './category-tree.component.scss',
@@ -73,19 +77,17 @@ export class CategoryTreeComponent {
   readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly tenantId = signal<number | null>(null);
-  readonly tree = signal<CategoryTreeNode[] | null>(null);
+  readonly treePage = signal<Paginated<CategoryTreeNode> | null>(null);
+  readonly tree = computed(() => this.treePage()?.items ?? null);
+  readonly nodeCount = computed(() => this.treePage()?.pagination.total ?? null);
+  private readonly rootQuery = signal<PaginatorPageEvent>({ page: 1, per_page: DEFAULT_PAGE_SIZE });
   /** Node ids currently expanded. */
   readonly expandedIds = signal<ReadonlySet<number>>(new Set());
 
   readonly statusLabels = translatedComputed(() => categoryStatusLabels(this.i18n));
-  readonly tenantSource = (query: { search?: string }) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
 
-  readonly nodeCount = computed(() => {
-    const count = (nodes: readonly CategoryTreeNode[]): number =>
-      nodes.reduce((total, node) => total + 1 + count(node.children ?? []), 0);
-    return count(this.tree() ?? []);
-  });
+
 
   constructor() {
     this.route.queryParamMap
@@ -96,11 +98,16 @@ export class CategoryTreeComponent {
           const nextTenantId =
             this.tenantScope.tenantId() ??
             (Number.isInteger(parsed) && parsed !== null && parsed > 0 ? parsed : null);
+          if (this.tenantId() !== nextTenantId) {
+            this.rootQuery.set({ page: 1, per_page: DEFAULT_PAGE_SIZE });
+            this.treePage.set(null);
+            this.expandedIds.set(new Set());
+          }
           this.tenantId.set(nextTenantId);
 
           if (nextTenantId === null) {
             // No tenant chosen: no request fires (a bare /tree call 500s).
-            this.tree.set(null);
+            this.treePage.set(null);
             this.status.set('ready');
             return EMPTY;
           }
@@ -113,6 +120,17 @@ export class CategoryTreeComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+  }
+
+  readonly branchSource = (parentId: number, query: PaginatorPageEvent) => {
+    const tenantId = this.tenantId();
+    return tenantId ? this.api.tree(tenantId, { ...query, parentId }) : of(undefined);
+  };
+
+  onRootPage(event: PaginatorPageEvent): void {
+    this.rootQuery.set(event);
+    this.expandedIds.set(new Set());
+    this.reload();
   }
 
   reload(): void {
@@ -136,20 +154,6 @@ export class CategoryTreeComponent {
     this.expandedIds.set(ids);
   }
 
-  expandAll(): void {
-    const ids = new Set<number>();
-    const walk = (nodes: readonly CategoryTreeNode[]): void => {
-      for (const node of nodes) {
-        if ((node.children ?? []).length > 0) {
-          ids.add(node.id);
-          walk(node.children ?? []);
-        }
-      }
-    };
-    walk(this.tree() ?? []);
-    this.expandedIds.set(ids);
-  }
-
   collapseAll(): void {
     this.expandedIds.set(new Set());
   }
@@ -166,9 +170,9 @@ export class CategoryTreeComponent {
 
   private load(tenantId: number) {
     this.status.set('loading');
-    return this.api.tree(tenantId).pipe(
+    return this.api.tree(tenantId, this.rootQuery()).pipe(
       tap((tree) => {
-        this.tree.set(tree ?? []);
+        this.treePage.set(tree ?? null);
         this.status.set('ready');
       }),
       catchError((error: ApiError) => {

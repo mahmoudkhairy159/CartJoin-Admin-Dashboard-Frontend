@@ -1,5 +1,6 @@
-import { Component, ChangeDetectionStrategy, DestroyRef, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,10 +11,11 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { BillingCycle } from '@domain/enums/billing-cycle';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { CommercialApiService, PlanDraft } from './commercial-api.service';
-import { BillingPlan, FEATURE_AUDIENCES, FeatureAudience, PackageFeature } from './billing.models';
+import { BillingPage, BillingPlan, FEATURE_AUDIENCES, FeatureAudience, PackageFeature } from './billing.models';
 
 interface PublishPreview {
   draft: PlanDraft;
@@ -35,6 +37,8 @@ interface PublishPreview {
     MatCheckboxModule,
     TranslatePipe,
     HasPermissionDirective,
+    PaginatorComponent,
+    SkeletonComponent,
   ],
   templateUrl: './plans.component.html',
   styleUrl: './billing.component.scss',
@@ -44,7 +48,8 @@ export class PlansComponent {
   private readonly destroyRef = inject(DestroyRef);
   /** Shared confirm → mutate → toast pipeline (§15: destructive + consequential writes). */
   private readonly confirm = createConfirmAction();
-  readonly plans = signal<BillingPlan[]>([]);
+  readonly planPage = signal<BillingPage<BillingPlan> | null>(null);
+  readonly plans = computed(() => this.planPage()?.items ?? []);
   readonly plansLoading = signal(false);
   readonly plansError = signal(false);
   readonly error = signal(false);
@@ -88,15 +93,15 @@ export class PlansComponent {
       featureKeys: [],
     };
   }
-  load(): void {
+  load(page = this.planPage()?.pagination.current_page ?? 1, perPage = this.planPage()?.pagination.per_page ?? 20): void {
     this.plansLoading.set(true);
     this.plansError.set(false);
     this.api
-      .plans()
+      .plans({ page, per_page: perPage })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (p) => {
-          this.plans.set(p ?? []);
+          this.planPage.set(p ?? null);
           this.plansLoading.set(false);
         },
         error: () => {
@@ -131,16 +136,25 @@ export class PlansComponent {
 
   newVersion(plan?: BillingPlan): void {
     if (this.busy()) return;
+    if (!plan) {
+      this.editDraft();
+      return;
+    }
+    this.busy.set(true);
+    this.api.plans({ slug: plan.slug, per_page: 1 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (result) => {
+        this.busy.set(false);
+        this.editDraft(plan, Math.max(plan.version, result?.items[0]?.version ?? 0));
+      },
+      error: () => { this.busy.set(false); this.error.set(true); },
+    });
+  }
+
+  private editDraft(plan?: BillingPlan, lastVersion = 0): void {
     this.draft = plan
       ? {
           slug: plan.slug,
-          version:
-            Math.max(
-              plan.version,
-              ...this.plans()
-                .filter(({ slug }) => slug === plan.slug)
-                .map(({ version }) => version),
-            ) + 1,
+          version: lastVersion + 1,
           nameEn: plan.translations['en']?.name ?? plan.name,
           nameAr: plan.translations['ar']?.name ?? plan.name,
           descriptionEn: plan.translations['en']?.description ?? '',
@@ -175,23 +189,23 @@ export class PlansComponent {
       maxVendors: this.draft.marketplace ? this.draft.maxVendors : 0,
       featureKeys,
     };
-    const previous = this.plans().find(
-      (plan) =>
-        plan.slug === draft.slug &&
-        plan.is_test === draft.isTest &&
-        plan.is_active &&
-        plan.is_published,
-    );
-    const previousKeys = previous?.feature_keys ?? [];
-    const features = this.catalog() ?? [];
-    this.publishErrors.set([]);
-    this.preview.set({
-      draft,
-      previous,
-      added: features.filter(({ key }) => featureKeys.includes(key) && !previousKeys.includes(key)),
-      removed: features.filter(
-        ({ key }) => previousKeys.includes(key) && !featureKeys.includes(key),
-      ),
+    this.busy.set(true);
+    this.api.plans({ slug: draft.slug, is_test: draft.isTest, is_active: true, is_published: true, per_page: 1 })
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (result) => {
+        this.busy.set(false);
+        const previous = result?.items[0];
+        const previousKeys = previous?.feature_keys ?? [];
+        const features = this.catalog() ?? [];
+        this.publishErrors.set([]);
+        this.preview.set({
+          draft,
+          previous,
+          added: features.filter(({ key }) => featureKeys.includes(key) && !previousKeys.includes(key)),
+          removed: features.filter(({ key }) => previousKeys.includes(key) && !featureKeys.includes(key)),
+        });
+      },
+      error: () => { this.busy.set(false); this.error.set(true); },
     });
   }
   save(): void {

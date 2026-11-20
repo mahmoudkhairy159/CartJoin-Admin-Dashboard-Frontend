@@ -48,15 +48,21 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
         }
       </div>
       <div class="app-stat-card__value" [class.app-stat-card__value--money]="money()">
-        <bdi [attr.dir]="valueDir()"
-          >{{ displayValue() }}
-          @if (displayCurrency() && value() !== '—') {
-            <span class="app-money__currency">{{ displayCurrency() }}</span>
-          }
-        </bdi>
+        @if (loading()) {
+          <span class="app-stat-card__placeholder" aria-hidden="true"></span>
+        } @else {
+          <bdi [attr.dir]="valueDir()"
+            >{{ displayValue() }}
+            @if (displayCurrency() && value() !== '—') {
+              <span class="app-money__currency">{{ displayCurrency() }}</span>
+            }
+          </bdi>
+        }
       </div>
       @if (hint()) {
-        <span class="app-stat-card__hint"><bdi dir="auto">{{ hint() }}</bdi></span>
+        <span class="app-stat-card__hint"
+          ><bdi dir="auto">{{ hint() }}</bdi></span
+        >
       }
       <div class="app-stat-card__action"><ng-content /></div>
     </mat-card>
@@ -137,6 +143,19 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       overflow-wrap: normal;
       white-space: nowrap;
     }
+    .app-stat-card__placeholder {
+      display: block;
+      position: relative;
+      inline-size: 4ch;
+      block-size: 1.2em;
+    }
+    .app-stat-card__placeholder::after {
+      position: absolute;
+      inset: 15% 0;
+      border-radius: var(--cj-radius-sm);
+      background: var(--cj-sunken);
+      content: '';
+    }
     .app-stat-card__value .app-money__currency {
       margin-inline-start: var(--cj-space-1);
       color: var(--cj-muted);
@@ -160,6 +179,7 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
 export class StatCardComponent {
   readonly label = input<string>('');
   readonly value = input.required<string>();
+  readonly loading = input(false);
   readonly money = input(false, { transform: booleanAttribute });
   readonly currency = input<string | null>(null);
   private readonly moneyParts = computed(() =>

@@ -42,10 +42,18 @@ export class ReconciliationDetailComponent {
   private readonly reloadVersion = signal(0);
 
   constructor() {
+    let previousSelection: ReconciliationSelection | undefined;
     effect((onCleanup) => {
       const selected = this.selection();
       this.reloadVersion();
-      this.record.set(null);
+      if (
+        previousSelection?.queue !== selected.queue ||
+        previousSelection.id !== selected.id ||
+        previousSelection.tenantId !== selected.tenantId
+      ) {
+        this.record.set(null);
+      }
+      previousSelection = selected;
       this.loading.set(true);
       this.loadError.set(false);
       const request = this.api.reconciliationDetail(selected).subscribe({
@@ -53,6 +61,7 @@ export class ReconciliationDetailComponent {
           if (selected !== this.selection()) return;
           this.loading.set(false);
           if (record?.id !== selected.id || record.tenant_id !== selected.tenantId) {
+            this.record.set(null);
             this.loadError.set(true);
             return;
           }
@@ -61,6 +70,7 @@ export class ReconciliationDetailComponent {
         error: () => {
           if (selected !== this.selection()) return;
           this.loading.set(false);
+          this.record.set(null);
           this.loadError.set(true);
         },
       });

@@ -33,7 +33,7 @@ import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { withCurrencyCode } from '@shared/utils/money-format';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import {
   INVOICE_FILTER_SPEC,
@@ -158,7 +158,7 @@ export class InvoiceListComponent implements OnInit {
    */
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
-    return invoiceFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)).filter(
+    return invoiceFilters(this.i18n, tenantPicker(this.tenantsApi)).filter(
       (filter) => !(filter.key in scoped),
     );
   });

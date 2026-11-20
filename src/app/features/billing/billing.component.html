@@ -7,8 +7,17 @@
     (ngModelChange)="selectTenant($event)"
   />
 </div>
-@if (loading()) {
-  <p role="status">{{ 'billing.loading' | translate }}</p>
+@if (loading() && !overview()) {
+  <div class="billing-grid" aria-busy="true">
+    <mat-card class="billing-card">
+      <cj-skeleton kind="text" [repeat]="5" [label]="'billing.loading' | translate" />
+      <cj-skeleton kind="table-row" [repeat]="3" [columns]="3" />
+    </mat-card>
+    <mat-card class="billing-card">
+      <cj-skeleton kind="text" [repeat]="2" />
+      <cj-skeleton kind="form" [repeat]="2" [columns]="1" />
+    </mat-card>
+  </div>
 }
 @if (error()) {
   <div class="billing-error" role="alert">
@@ -20,7 +29,7 @@
   <p role="status">{{ 'billing.saved' | translate }}</p>
 }
 @if (overview(); as data) {
-  <div class="billing-grid">
+  <div class="billing-grid" [attr.aria-busy]="loading()">
     <div>
       <mat-card class="billing-card">
         <h2>{{ 'billing.title' | translate }}</h2>
@@ -127,23 +136,14 @@
       <mat-card class="billing-card" *appHasPermission="'subscriptions.manage'"
         ><h2>{{ 'billing.choosePlan' | translate }}</h2>
         <p class="billing-caption">{{ 'billing.quoteHelp' | translate }}</p>
-        <mat-form-field class="billing-plan-select"
-          ><mat-label>{{ 'billing.plan' | translate }}</mat-label
-          ><mat-select
-            [(ngModel)]="selectedPlan"
-            [disabled]="busy()"
-            (selectionChange)="quote.set(null)"
-          >
-            @for (plan of plans(); track plan.id) {
-              <mat-option [value]="plan.id"
-                >{{ planName(plan) }} · {{ plan.price }} {{ plan.currency_code }}
-                @if (plan.is_test) {
-                  · {{ 'billing.test' | translate }}
-                }
-              </mat-option>
-            }
-          </mat-select></mat-form-field
-        >
+        <app-entity-select
+          class="billing-plan-select"
+          [source]="planSource"
+          [label]="'billing.plan' | translate"
+          [(ngModel)]="selectedPlan"
+          [disabled]="busy()"
+          (ngModelChange)="quote.set(null)"
+        />
         <div class="billing-actions">
           @if (data.legacy_access) {
             <button mat-flat-button [disabled]="!selectedPlan || busy()" (click)="enroll()">
@@ -294,7 +294,7 @@
       }
     </mat-card>
   }
-  <mat-card class="billing-card"
+  <mat-card class="billing-card" [attr.aria-busy]="invoicesLoading()"
     ><h2>{{ 'billing.invoices' | translate }}</h2>
     <p class="billing-caption">{{ 'billing.invoiceSeparation' | translate }}</p>
     <div class="billing-table-wrap">
@@ -309,6 +309,11 @@
           </tr>
         </thead>
         <tbody>
+          @if (invoicesLoading() && !invoiceResults()) {
+            <tr><td colspan="5">
+              <cj-skeleton kind="table-row" [repeat]="3" [columns]="5" [label]="'billing.loading' | translate" />
+            </td></tr>
+          }
           @for (invoice of invoices(); track invoice.id) {
             <tr>
               <td>
@@ -350,27 +355,17 @@
                 </ng-container>
               </td>
             </tr>
-          } @empty {
+          } @empty { @if (!invoicesLoading()) {
             <tr>
               <td colspan="5">{{ 'billing.noInvoices' | translate }}</td>
             </tr>
-          }
+          } }
         </tbody>
       </table>
     </div>
-    <div class="billing-page-nav">
-      <button mat-button [disabled]="invoicePage() === 1 || loading()" (click)="changePage(-1)">
-        {{ 'billing.previous' | translate }}</button
-      ><span>{{ invoicePage() }} / {{ lastPage() }}</span
-      ><button
-        mat-button
-        [disabled]="invoicePage() === lastPage() || loading()"
-        (click)="changePage(1)"
-      >
-        {{ 'billing.next' | translate }}
-      </button>
-    </div></mat-card
-  >
+    <app-paginator [data]="invoiceResults()" [disabled]="invoicesLoading()"
+      (pageChange)="loadInvoices($event.page, $event.per_page)" />
+  </mat-card>
 }
 
 @if (voidTarget()) {

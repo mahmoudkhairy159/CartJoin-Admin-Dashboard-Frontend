@@ -67,7 +67,7 @@
   </p>
 
   @if (status() === 'loading') {
-    <app-loading-block [label]="'loyalty.overview.loading' | translate" />
+    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'loyalty.overview.loading' | translate" />
   } @else if (status() === 'error') {
     <app-error-state
       [title]="'loyalty.overview.error.title' | translate"

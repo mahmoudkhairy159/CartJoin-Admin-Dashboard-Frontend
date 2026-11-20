@@ -1,5 +1,7 @@
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
+import { Paginated } from '@core/models/paginated.model';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 
@@ -21,18 +23,20 @@ export interface FeatureFlag {
  * FeatureFlagController. PUT body: `{ is_enabled: boolean, tenant_id?: number }`.
  * Unknown keys 422 with an `errors.key` entry.
  */
+export interface FeatureFlagPage extends Paginated<FeatureFlag> {
+  counts?: { enabled: number; platform: number; tenant: number };
+}
+
 @Injectable({ providedIn: 'root' })
 export class FeatureFlagsApiService {
   private readonly resourcePath = 'settings/feature-flags';
 
   private readonly api = inject(ApiClient);
 
-  all(): Observable<readonly FeatureFlag[] | undefined> {
-    return this.api
-      .get<FeatureFlag[] | { feature_flags: readonly FeatureFlag[] }>(this.resourcePath)
-      .pipe(
-        map((response) => (Array.isArray(response) ? response : (response?.feature_flags ?? []))),
-      );
+  all(page?: number, perPage?: number): Observable<FeatureFlagPage | undefined> {
+    return this.api.get<FeatureFlagPage>(this.resourcePath, {
+      params: offsetPageParams(page, perPage),
+    });
   }
 
   update(

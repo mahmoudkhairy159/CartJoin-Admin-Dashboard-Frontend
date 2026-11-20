@@ -86,7 +86,7 @@ describe('NotificationListComponent', () => {
   });
 
   /** A statistics failure must not cost the operator the table. */
-  it('hides the KPI strip when statistics fail but still renders the list', async () => {
+  it('keeps the KPI footprint when statistics fail and still renders the list', async () => {
     TestBed.resetTestingModule();
     await configure();
     api.statistics.mockReturnValue(throwError(() => ({ statusCode: 500, message: 'boom' })));
@@ -97,7 +97,9 @@ describe('NotificationListComponent', () => {
     await local.whenStable();
 
     const host = local.nativeElement as HTMLElement;
-    expect(host.querySelector('[data-testid="notification-statistics"]')).toBeNull();
+    const strip = host.querySelector('[data-testid="notification-statistics"]');
+    expect(strip?.getAttribute('aria-busy')).toBe('false');
+    expect(strip?.textContent).toContain('—');
     expect(host.querySelector('app-data-table')).not.toBeNull();
   });
 

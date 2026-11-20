@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { CmsStorefrontPreviewComponent } from '../../components/cms-storefront-preview/cms-storefront-preview.component';
 import { CmsHistoryComponent } from '../../components/cms-history/cms-history.component';
 import { CmsPublicationStateComponent } from '../../components/cms-publication-state/cms-publication-state.component';
@@ -58,6 +59,7 @@ import { cmsPageStatusLabels, cmsPageStatusVariant } from '../cms-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     CmsHistoryComponent,
     CmsStorefrontPreviewComponent,
     CmsPublicationStateComponent,

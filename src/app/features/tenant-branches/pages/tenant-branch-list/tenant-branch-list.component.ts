@@ -48,7 +48,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { validateTenantBranchImportFile } from '@shared/validators/tenant.validators';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { TENANT_BRANCH_PERMISSIONS } from '../../tenant-branches.permissions';
 import {
   TENANT_BRANCH_FILTER_SPEC,
@@ -157,8 +157,7 @@ export class TenantBranchListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed<readonly FilterDefinition[]>(() =>
     this.isScoped()
       ? []
-      : buildTenantBranchFilterDefinitions(this.i18n, (query) =>
-          this.tenantsApi.listDropdown(query.search),
+      : buildTenantBranchFilterDefinitions(this.i18n, tenantPicker(this.tenantsApi),
         ),
   );
   readonly columns = translatedComputed<readonly DataTableColumn<TenantBranchListItem>[]>(() =>

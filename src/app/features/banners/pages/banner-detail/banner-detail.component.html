@@ -132,9 +132,9 @@
                     >
                       @if (current.image_url; as url) {
                         <img
-                          [src]="url"
+                          appImage appImagePlaceholder appImagePriority
+                          [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px"
                           [alt]="translation(current, 'en', 'title')"
-                          loading="lazy"
                         />
                       } @else {
                         <span class="entity-detail__media-placeholder" aria-hidden="true">
@@ -267,7 +267,7 @@
                     [class.entity-detail__media--empty]="!current.mobile_image_url"
                   >
                     @if (current.mobile_image_url; as url) {
-                      <img [src]="url" [alt]="translation(current, 'en', 'title')" loading="lazy" />
+                      <img appImage appImagePlaceholder [src]="url" [appImageSources]="current.mobile_image_variants" appImageSizes="144px" [alt]="translation(current, 'en', 'title')" />
                     } @else {
                       <span class="entity-detail__media-placeholder" aria-hidden="true">
                         <i class="ri-smartphone-line"></i>

@@ -1,6 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { AdministratorListItem } from '@domain/models/admin.model';
-import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -54,7 +54,7 @@ export function buildAdminColumns(
 
 export function buildAdminFilterDefinitions(
   i18n: I18nService,
-  roleOptions: readonly DropdownOption[],
+  roleSource: EntitySelectSource,
 ): readonly FilterDefinition[] {
   return [
     {
@@ -66,9 +66,10 @@ export function buildAdminFilterDefinitions(
       ],
     },
     {
+      kind: 'entity',
       key: 'roleId',
       label: i18n.instant('admins.filters.role'),
-      options: roleOptions.map((role) => ({ label: role.name, value: role.id })),
+      source: roleSource,
     },
     {
       key: 'blocked',

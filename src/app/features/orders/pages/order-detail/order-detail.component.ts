@@ -50,7 +50,6 @@ import {
 import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { downloadBlob } from '@shared/utils/download-blob';
-import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -124,7 +123,6 @@ export class OrderDetailComponent {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly toast = inject(ToastService);
-  readonly tenantLookup = inject(TenantLookup);
 
   readonly permissions = ORDER_PERMISSIONS;
   readonly packingPermissions = SHIPMENT_PERMISSIONS;
@@ -383,11 +381,7 @@ export class OrderDetailComponent {
   }
 
   tenantName(record: Order): string {
-    return (
-      record.tenant?.name?.trim() ||
-      this.tenantLookup.nameFor(record.tenant_id) ||
-      `#${record.tenant_id}`
-    );
+    return record.tenant?.name?.trim() || `#${record.tenant_id}`;
   }
 
   customerName(record: Order): string {

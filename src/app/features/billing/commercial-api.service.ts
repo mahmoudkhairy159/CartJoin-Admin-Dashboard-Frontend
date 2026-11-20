@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { BillingPage, BillingPlan, PackageFeature } from './billing.models';
 export interface MerchantApplication {
   id: number;
@@ -36,11 +37,25 @@ export interface PlanDraft {
   isTest: boolean;
   featureKeys?: string[];
 }
+export interface BillingPlanQuery {
+  page?: number;
+  per_page?: number;
+  search?: string;
+  id?: number;
+  slug?: string;
+  acquirable?: boolean;
+  marketplace_enabled?: boolean;
+  is_active?: boolean;
+  is_published?: boolean;
+  is_test?: boolean;
+}
 @Injectable({ providedIn: 'root' })
 export class CommercialApiService {
   private readonly api = inject(ApiClient);
-  plans() {
-    return this.api.get<BillingPlan[]>('subscription-plans');
+  plans(query: BillingPlanQuery = {}) {
+    return this.api.get<BillingPage<BillingPlan>>('subscription-plans', {
+      params: { ...query, ...offsetPageParams(query.page, query.per_page) },
+    });
   }
   features() {
     return this.api.get<PackageFeature[]>('subscription-plans/features');
@@ -69,9 +84,9 @@ export class CommercialApiService {
   retire(id: number) {
     return this.api.post(`subscription-plans/${id}/retire`, {});
   }
-  applications(page = 1) {
+  applications(page = 1, perPage?: number) {
     return this.api.get<BillingPage<MerchantApplication>>('merchant-applications', {
-      params: { page },
+      params: offsetPageParams(page, perPage),
     });
   }
   approve(id: number, planId: number, notes: string) {

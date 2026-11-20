@@ -143,12 +143,14 @@ describe('GeoCascadeComponent', () => {
     fixture.detectChanges();
   }
 
-  /** Answers every outstanding dropdown request and reports the URLs seen. */
+  /** Answers active dropdown requests and reports the URLs that were served. */
   function flushDropdowns(): string[] {
     const requests = http.match((request) => request.url.includes('/list-dropdown'));
-    const urls = requests.map((request) => request.request.urlWithParams);
+    const urls: string[] = [];
 
     requests.forEach((request) => {
+      if (request.cancelled) return;
+      urls.push(request.request.urlWithParams);
       request.flush({
         success: true,
         statusCode: 200,

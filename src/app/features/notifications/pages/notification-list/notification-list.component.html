@@ -1,18 +1,18 @@
-@if (statCards().length > 0) {
-  <section
-    class="notification-list__stats"
-    [attr.aria-label]="'notifications.stats.title' | translate"
-    data-testid="notification-statistics"
-  >
-    @for (card of statCards(); track card.key) {
-      <app-stat-card
-        [label]="card.label | translate"
-        [value]="card.value.toString()"
-        [tone]="card.tone"
-      />
-    }
-  </section>
-}
+<section
+  class="notification-list__stats"
+  [attr.aria-label]="'notifications.stats.title' | translate"
+  data-testid="notification-statistics"
+  [attr.aria-busy]="statisticsLoading()"
+>
+  @for (card of statCards(); track card.key) {
+    <app-stat-card
+      [label]="card.label | translate"
+      [value]="card.value?.toString() ?? '—'"
+      [loading]="statisticsLoading() && !statistics()"
+      [tone]="card.tone"
+    />
+  }
+</section>
 
 <app-entity-card
   [title]="'notifications.list.title' | translate"
@@ -69,7 +69,11 @@
   }
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'notifications.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'notifications.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'notifications.list.error.title' | translate"

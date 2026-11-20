@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityReference } from '@shared/utils/entity-destinations';
 import {
@@ -23,7 +24,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule, MatMenuModule, MatButtonModule, EntityLinkComponent, TranslatePipe],
+  imports: [AppImageComponent, MatCardModule, MatMenuModule, MatButtonModule, EntityLinkComponent, TranslatePipe],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -37,7 +38,7 @@ import { TranslatePipe } from '@ngx-translate/core';
                 "
               >
                 @if (visibleImageUrl(); as url) {
-                  <img [src]="url" alt="" decoding="async" (error)="failedImageUrl.set(url)" />
+                  <img appImage [src]="url" alt="" (error)="failedImageUrl.set(url)" />
                 } @else if (initials(); as fallbackInitials) {
                   <span aria-hidden="true">{{ fallbackInitials }}</span>
                 } @else if (icon(); as fallbackIcon) {

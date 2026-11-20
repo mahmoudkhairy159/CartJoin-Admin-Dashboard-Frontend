@@ -21,10 +21,6 @@
   width: 100%;
 }
 
-.notification-edit__field--wide {
-  grid-column: 1 / -1;
-}
-
 .notification-edit__warning {
   display: flex;
   align-items: flex-start;
@@ -53,11 +49,30 @@
   margin-bottom: 12px;
 }
 
-.notification-edit__locale-title {
+.notification-edit__locale-title,
+.notification-edit__data-title {
   margin: 0 0 12px;
   color: var(--appHeadingColor);
   font-size: var(--cj-text-md);
   font-weight: 500;
+}
+
+.notification-edit__data {
+  display: grid;
+  justify-items: start;
+  min-inline-size: 0;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  cj-json-value-editor {
+    justify-self: stretch;
+  }
+
+  .notification-edit__hint {
+    margin: 0;
+  }
 }
 
 .notification-edit__error {

@@ -12,7 +12,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { InvoiceSequenceIntegrityRow } from '@domain/models/invoice.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import {
@@ -142,7 +142,7 @@ export class InvoiceSequenceIntegrityComponent {
   /** "All tenants" badge whenever the report is unscoped (plan §5.2). */
   readonly isAllTenants = computed(() => this.tenantId() === null);
 
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
 
   constructor() {
     // The scope lives in the URL, not in component state, so a narrowed report

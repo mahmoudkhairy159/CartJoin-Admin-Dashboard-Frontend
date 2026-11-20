@@ -35,7 +35,7 @@ describe('VendorAdminFormComponent', () => {
       create: vi.fn(() => of(undefined)),
       update: vi.fn(() => of(undefined)),
     };
-    rolesApi = { listAll: vi.fn(() => of(roleCollection())) };
+    rolesApi = { listAll: vi.fn(() => of(rolePage(roleCollection()))) };
 
     await TestBed.configureTestingModule({
       imports: [VendorAdminFormComponent],
@@ -71,17 +71,15 @@ describe('VendorAdminFormComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.roleAvailability()).toBe('available');
-    expect(rolesApi.listAll).toHaveBeenCalledWith(7);
+    expect(rolesApi.listAll).toHaveBeenCalledWith(7, { per_page: 20 });
   });
 
-  it('fetches the unfiltered role set and never asks the server to scope it', async () => {
+  it('sends the vendor scope and search on the role request', async () => {
     create();
     fixture.componentInstance.form.controls.vendor_id.setValue(7);
     await firstValueFrom(fixture.componentInstance.roleSource({ search: 'x', per_page: 100 }));
 
-    // `/vendor-roles/all` accepts no search term and no vendorId — one argument.
-    expect(rolesApi.listAll).toHaveBeenCalledWith(7);
-    expect(rolesApi.listAll.mock.calls[0]).toHaveLength(1);
+    expect(rolesApi.listAll).toHaveBeenCalledWith(7, { search: 'x', per_page: 100 });
   });
 
   it('labels role options by localized name', async () => {
@@ -93,9 +91,10 @@ describe('VendorAdminFormComponent', () => {
     expect(page?.items.map((option) => option.name)).toEqual(['Operations Staff', 'Owner']);
   });
 
-  it('filters role options locally by name', async () => {
+  it('uses the filtered roles returned by the server', async () => {
     create();
     fixture.componentInstance.form.controls.vendor_id.setValue(7);
+    rolesApi.listAll.mockReturnValueOnce(of(rolePage(roleCollection().filter((role) => role.name === 'Owner'))));
     const page = await firstValueFrom(
       fixture.componentInstance.roleSource({ search: 'Owner', per_page: 100 }),
     );
@@ -107,6 +106,7 @@ describe('VendorAdminFormComponent', () => {
   it('returns no options when the search matches nothing', async () => {
     create();
     fixture.componentInstance.form.controls.vendor_id.setValue(7);
+    rolesApi.listAll.mockReturnValueOnce(of(rolePage([])));
     const page = await firstValueFrom(
       fixture.componentInstance.roleSource({ search: 'no-such-role', per_page: 100 }),
     );
@@ -125,7 +125,7 @@ describe('VendorAdminFormComponent', () => {
   });
 
   it('prompts to create a role when the chosen vendor has none', () => {
-    rolesApi.listAll.mockReturnValue(of([]));
+    rolesApi.listAll.mockReturnValue(of(rolePage([])));
     create();
     fixture.componentInstance.form.controls.vendor_id.setValue(7);
     fixture.detectChanges();
@@ -387,5 +387,12 @@ function adminDetail(): VendorAdmin {
       created_at: '2026-08-01T09:12:44+00:00',
       updated_at: '2026-08-01T09:12:44+00:00',
     },
+  };
+}
+
+function rolePage<T>(items: T[]) {
+  return {
+    items,
+    pagination: { total: items.length, per_page: 20, current_page: 1, last_page: 1, from: null, to: null },
   };
 }

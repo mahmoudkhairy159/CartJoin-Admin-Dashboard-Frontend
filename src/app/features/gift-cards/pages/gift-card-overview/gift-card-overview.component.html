@@ -1,30 +1,35 @@
-@if (status() === 'ready' && rows().length > 0) {
-  <div class="gift-cards__tiles" data-testid="gift-card-overview-tiles">
-    <app-stat-card
-      icon="ri-gift-line"
-      [label]="'giftCards.overview.tiles.cards' | translate"
-      [value]="cardCount().toString()"
-      [hint]="'giftCards.overview.tiles.cardsHint' | translate"
-    />
-    <app-stat-card
-      icon="ri-community-line"
-      [label]="'giftCards.overview.tiles.tenants' | translate"
-      [value]="tenantCount().toString()"
-      [hint]="'giftCards.overview.tiles.tenantsHint' | translate"
-    />
-    <app-stat-card
-      icon="ri-exchange-dollar-line"
-      [label]="'giftCards.overview.tiles.currencies' | translate"
-      [value]="currencyCount().toString()"
-      [hint]="'giftCards.overview.tiles.currenciesHint' | translate"
-    />
-  </div>
-}
+<div
+  class="gift-cards__tiles"
+  data-testid="gift-card-overview-tiles"
+  [attr.aria-busy]="status() === 'loading'"
+>
+  <app-stat-card
+    icon="ri-gift-line"
+    [label]="'giftCards.overview.tiles.cards' | translate"
+    [value]="summary()?.cards?.toString() ?? '—'"
+    [loading]="status() === 'loading' && !summary()"
+    [hint]="'giftCards.overview.tiles.cardsHint' | translate"
+  />
+  <app-stat-card
+    icon="ri-community-line"
+    [label]="'giftCards.overview.tiles.tenants' | translate"
+    [value]="summary()?.tenants?.toString() ?? '—'"
+    [loading]="status() === 'loading' && !summary()"
+    [hint]="'giftCards.overview.tiles.tenantsHint' | translate"
+  />
+  <app-stat-card
+    icon="ri-exchange-dollar-line"
+    [label]="'giftCards.overview.tiles.currencies' | translate"
+    [value]="summary()?.currencies?.toString() ?? '—'"
+    [loading]="status() === 'loading' && !summary()"
+    [hint]="'giftCards.overview.tiles.currenciesHint' | translate"
+  />
+</div>
 
 <app-entity-card
   [subtitle]="'giftCards.overview.description' | translate"
   [title]="'giftCards.overview.heading' | translate"
-  [count]="status() === 'ready' ? rows().length : null"
+  [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-center gift-cards__toolbar">
     <app-action-button
@@ -39,7 +44,11 @@
   </div>
 
   @if (status() === 'loading') {
-    <app-loading-block [label]="'giftCards.overview.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'giftCards.overview.loading' | translate"
+    />
   } @else if (status() === 'error') {
     <app-error-state
       [title]="'giftCards.overview.error.title' | translate"
@@ -47,10 +56,10 @@
       [retryLabel]="'actions.retry' | translate"
       (retry)="retry()"
     />
-  } @else if (rows().length > 0) {
-    <!-- A bare array, not a paginated envelope: no pager, no page-size select. -->
+  } @else if (page()?.pagination.total) {
     <app-data-table
-      [rows]="rows()"
+      [data]="page()"
+      (pageChange)="applyPage($event)"
       [columns]="columns()"
       [compact]="true"
       [tableLabel]="'giftCards.overview.heading' | translate"

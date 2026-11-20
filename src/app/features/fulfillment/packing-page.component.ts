@@ -1,3 +1,4 @@
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { FULFILLMENT_COPY } from './fulfillment-copy';
 import { packingReadinessMessages, packingBlockedMessage } from './packing.model';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
@@ -29,6 +30,7 @@ import { PackingEvent, PackingState } from './packing.model';
   selector: 'app-packing-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LoadingBlockComponent,
     RouterLink,
     MatButtonModule,
     TranslatePipe,

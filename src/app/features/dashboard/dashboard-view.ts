@@ -33,6 +33,7 @@ import {
  * - `error` — anything else: the tile's own inline error and retry.
  */
 export interface DashboardWidgetState {
+  readonly refreshing?: boolean;
   readonly status: DashboardTileStatus;
   readonly widget: DashboardWidget | null;
   readonly errorMessage: string;

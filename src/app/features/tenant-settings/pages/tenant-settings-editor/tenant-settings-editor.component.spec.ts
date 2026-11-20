@@ -28,6 +28,7 @@ describe('TenantSettingsEditorComponent', () => {
   };
   let permissions: { has: ReturnType<typeof vi.fn>; hasAny: ReturnType<typeof vi.fn> };
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let confirmImport: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     paramMap$ = new BehaviorSubject(convertToParamMap({ id: '42' }));
@@ -40,6 +41,7 @@ describe('TenantSettingsEditorComponent', () => {
       importSnapshot: vi.fn(() => of({ imported_keys: ['return_window_days'] })),
     };
     permissions = { has: vi.fn(() => true), hasAny: vi.fn(() => true) };
+    confirmImport = vi.fn(() => of(true));
 
     await TestBed.configureTestingModule({
       imports: [TenantSettingsEditorComponent],
@@ -54,7 +56,7 @@ describe('TenantSettingsEditorComponent', () => {
         { provide: SessionStore, useValue: { admin: () => null, credential: () => null } },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
         { provide: TenantsApiService, useValue: { listDropdown: vi.fn(() => of(undefined)) } },
-        { provide: MatDialog, useValue: { open: vi.fn(() => ({ afterClosed: () => of(true) })) } },
+        { provide: MatDialog, useValue: { open: vi.fn(() => ({ afterClosed: confirmImport })) } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -115,19 +117,100 @@ describe('TenantSettingsEditorComponent', () => {
     expect(settingsApi.importSnapshot).toHaveBeenCalledWith(42, { source_tenant_id: 7 });
   });
 
-  it('accepts either a full export envelope or the settings map in pasted JSON', () => {
+  it('reviews a versioned snapshot and imports just the edited, typed settings after approval', async () => {
     createComponent();
+    const component = fixture.componentInstance;
+    component.importForm.controls.mode.setValue('snapshot');
+    await component.readSnapshot(
+      snapshotFile(
+        JSON.stringify({
+          version: 1,
+          source_tenant_id: 70,
+          settings: { return_window_days: 30, allow_guest_checkout: false },
+        }),
+      ),
+    );
+    fixture.detectChanges();
 
-    fixture.componentInstance.importForm.patchValue({
-      mode: 'snapshot',
-      snapshot: JSON.stringify({ version: 1, settings: { return_window_days: 30 } }),
-    });
-    fixture.componentInstance.confirmImport();
+    const root: HTMLElement = fixture.nativeElement;
+    const days = root.querySelector<HTMLInputElement>(
+      'fieldset[formgroupname="settings"] input[formcontrolname="return_window_days"]',
+    )!;
+    expect(days.value).toBe('30');
+    expect(text()).toContain('settings.json');
+    expect(root.querySelector('textarea[formcontrolname="snapshot"]')).toBeNull();
+    days.value = '45';
+    days.dispatchEvent(new Event('input'));
 
+    confirmImport.mockReturnValueOnce(of(false));
+    component.confirmImport();
+    expect(settingsApi.importSnapshot).not.toHaveBeenCalled();
+    expect(component.snapshotReview()).not.toBeNull();
+
+    component.confirmImport();
     expect(settingsApi.importSnapshot).toHaveBeenCalledWith(42, {
       version: 1,
-      settings: { return_window_days: 30 },
+      settings: { return_window_days: 45, allow_guest_checkout: false },
     });
+    expect(component.snapshotReview()).toBeNull();
+  });
+
+  it('updates an invalid file review without clearing the settings when the API rejects a value', async () => {
+    createComponent();
+    const component = fixture.componentInstance;
+    component.importForm.controls.mode.setValue('snapshot');
+
+    await component.readSnapshot(snapshotFile('{"settings":[]}'));
+    expect(component.snapshotFileError()?.message).toBe(
+      'tenantSettings.import.errors.invalidShape',
+    );
+    expect(component.snapshotReview()).toBeNull();
+    component.confirmImport();
+    expect(settingsApi.importSnapshot).not.toHaveBeenCalled();
+
+    await component.readSnapshot(
+      snapshotFile('{"wallet_spend_limit_percent":25,"shipping_origin_city_id":2}'),
+    );
+    fixture.detectChanges();
+    expect(component.snapshotFileError()).toBeNull();
+    settingsApi.importSnapshot.mockReturnValueOnce(
+      throwError(() => ({
+        statusCode: 422,
+        message: 'Validation error',
+        errors: { 'settings.shipping_origin_city_id': ['Choose a valid city.'] },
+      })),
+    );
+    component.confirmImport();
+    expect(component.importFieldError('settings.shipping_origin_city_id')).toBe(
+      'Choose a valid city.',
+    );
+    expect(component.snapshotReview()?.fileName).toBe('settings.json');
+
+    component.importForm.controls.settings.get('shipping_origin_city_id')?.setValue(3);
+    component.confirmImport();
+    expect(settingsApi.importSnapshot).toHaveBeenLastCalledWith(42, {
+      settings: { wallet_spend_limit_percent: 25, shipping_origin_city_id: 3 },
+    });
+  });
+
+  it('ignores a file that finishes reading after the destination store changes', async () => {
+    createComponent();
+    const component = fixture.componentInstance;
+    component.importForm.controls.mode.setValue('snapshot');
+    let finishReading!: (text: string) => void;
+    const fileText = new Promise<string>((resolve) => {
+      finishReading = resolve;
+    });
+    const reading = component.readSnapshot(snapshotFile(fileText));
+
+    paramMap$.next(convertToParamMap({ id: '43' }));
+    finishReading('{"allow_guest_checkout":true}');
+    await reading;
+
+    expect(component.snapshotReview()).toBeNull();
+    expect(component.snapshotReading()).toBe(false);
+    expect(component.importForm.controls.mode.value).toBe('clone');
+    expect(settingsApi.importSnapshot).not.toHaveBeenCalled();
   });
 
   it('shows not-found on a 404 without treating it as a session failure', () => {
@@ -149,6 +232,12 @@ describe('TenantSettingsEditorComponent', () => {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 });
+
+function snapshotFile(text: string | Promise<string>): File {
+  const file = new File([], 'settings.json', { type: 'application/json' });
+  Object.defineProperty(file, 'text', { value: () => Promise.resolve(text) });
+  return file;
+}
 
 function settingsDetail(): TenantSettingDetail {
   return {

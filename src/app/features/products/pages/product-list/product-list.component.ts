@@ -27,7 +27,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { Product } from '@domain/models/product.model';
 import { BrandsApiService } from '@features/brands/services/brands-api.service';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -162,7 +162,7 @@ export class ProductListComponent implements OnInit {
   readonly columns = translatedComputed(() => productColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() =>
     productFilters(this.i18n, {
-      tenant: (query) => this.tenantsApi.listDropdown(query.search),
+      tenant: tenantPicker(this.tenantsApi),
       brand: (query) =>
         this.brandsApi.dropdown({
           search: query.search,

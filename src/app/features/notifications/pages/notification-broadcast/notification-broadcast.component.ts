@@ -17,6 +17,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
+import {
+  JsonValueEditorComponent,
+  type JsonObject,
+} from '@cartjoin/dashboard-core/json-value-editor';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
@@ -40,7 +44,7 @@ import {
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
-import { fieldError } from '@shared/forms/form-errors';
+import { clearApiErrors, fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import {
@@ -54,7 +58,6 @@ import {
   NOTIFICATION_LOCALES,
   NotificationBroadcastFormValue,
   NotificationLocale,
-  dataJsonValidator,
   hasDeliverableCopy,
   isPartialTranslation,
   toSendNotificationPayload,
@@ -105,6 +108,7 @@ const TITLE_MAX_LENGTH = 255;
     ActionButtonComponent,
     EntityCardComponent,
     EntitySelectComponent,
+    JsonValueEditorComponent,
   ],
   templateUrl: './notification-broadcast.component.html',
   styleUrl: './notification-broadcast.component.scss',
@@ -126,6 +130,7 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
   readonly formError = this.submitState.formError;
 
   readonly locales = NOTIFICATION_LOCALES;
+  readonly language = this.i18n.language;
   readonly channels = NOTIFICATION_CHANNELS;
   readonly userTypes = NotificationUserTypeValues;
   readonly types = NotificationTypeValues;
@@ -143,7 +148,7 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     // The controller's own default, made visible rather than implicit.
     channels: this.fb.control<NotificationChannel[]>(['database', 'fcm']),
     type: this.fb.control<NotificationType | null>(null),
-    data: this.fb.control('', dataJsonValidator),
+    data: this.fb.control<JsonObject | null>(null),
     translated: this.fb.control(false),
     translations: this.fb.group({
       en: this.fb.group({
@@ -181,11 +186,11 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
   readonly recipientSource: EntitySelectSource = (query) => {
     switch (this.selectedUserType()) {
       case NotificationUserType.TENANT_ADMIN:
-        return this.tenantAdminsApi.listDropdown(query.search);
+        return this.tenantAdminsApi.listDropdown(query.search, query.per_page, query.page);
       case NotificationUserType.ADMIN:
-        return this.adminsApi.listDropdown(query.search);
+        return this.adminsApi.listDropdown(query.search, query.per_page, query.page);
       default:
-        return this.usersApi.listDropdown(query.search);
+        return this.usersApi.listDropdown(query.search, query.per_page, query.page);
     }
   };
 
@@ -279,14 +284,6 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     });
   }
 
-  dataError(): string | null {
-    const control = this.form.controls.data;
-    if ((control.touched || control.dirty) && control.hasError('dataJson')) {
-      return 'notifications.broadcast.validation.data';
-    }
-    return this.controlError('data');
-  }
-
   translationError(locale: NotificationLocale): string | null {
     if (!this.form.controls.translated.value) {
       return null;
@@ -310,7 +307,8 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
       return;
     }
 
-    const value = this.form.getRawValue() as NotificationBroadcastFormValue;
+    clearApiErrors(this.form);
+    const value = this.form.getRawValue();
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();

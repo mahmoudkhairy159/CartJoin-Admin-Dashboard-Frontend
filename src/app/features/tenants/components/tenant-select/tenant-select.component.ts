@@ -17,7 +17,7 @@ import {
   EntitySelectComponent,
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
-import { TenantsApiService } from '../../services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '../../services/tenants-api.service';
 
 @Component({
   selector: 'app-tenant-select',
@@ -51,7 +51,7 @@ export class TenantSelectComponent implements ControlValueAccessor {
   readonly placeholder = input('tenants.select.placeholder');
   readonly required = input(false);
 
-  readonly source: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly source: EntitySelectSource = tenantPicker(this.tenantsApi);
 
   writeValue(value: number | null): void {
     this.pendingValue = value;

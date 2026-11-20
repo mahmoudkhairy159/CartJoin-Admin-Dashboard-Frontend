@@ -1,4 +1,6 @@
-import { Component, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
+import { Component, computed, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
@@ -23,7 +25,9 @@ type Selection =
   selector: 'app-discovery',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LoadingBlockComponent,
     FormsModule,
+    PaginatorComponent,
     MatCardModule,
     MatButtonModule,
     MatFormFieldModule,
@@ -40,6 +44,10 @@ export class DiscoveryComponent {
   private readonly destroy = inject(DestroyRef);
   readonly i18n = inject(I18nService);
   readonly queue = signal<DiscoveryReviewQueue | null>(null);
+  readonly queuePage = computed(() => {
+    const page = this.queue();
+    return page ? { items: page.offers, pagination: page.pagination } : null;
+  });
   readonly selected = signal<Selection | null>(null);
   readonly loading = signal(false);
   readonly busy = signal(false);
@@ -74,11 +82,11 @@ export class DiscoveryComponent {
     this.saved.set(false);
     this.error.set('');
   }
-  load(page = 1) {
+  load(page = 1, perPage = this.queue()?.pagination.per_page) {
     this.loading.set(true);
     this.error.set('');
     this.api
-      .queue(page)
+      .queue(page, perPage)
       .pipe(takeUntilDestroyed(this.destroy))
       .subscribe({
         next: (r) => {

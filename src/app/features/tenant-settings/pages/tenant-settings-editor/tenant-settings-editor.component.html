@@ -1,7 +1,7 @@
 @if (status() === 'loading') {
   <mat-card class="mb-25 tagus-card">
     <mat-card-content>
-      <app-loading-block [label]="'tenantSettings.form.loading' | translate" />
+      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'tenantSettings.form.loading' | translate" />
     </mat-card-content>
   </mat-card>
 } @else if (status() === 'not-found') {
@@ -129,7 +129,7 @@
               class="tagus action-button action-button--primary"
               type="submit"
               *appHasPermission="permissionsMap.manage"
-              [disabled]="busy() || form.pristine"
+              [disabled]="busy() || importBusy() || form.pristine"
               [attr.aria-busy]="busy()"
             >
               {{
@@ -206,20 +206,25 @@
         </mat-card>
       </div>
 
-      <div class="col-lg-6">
+      <div class="col-lg-6" *appHasPermission="permissionsMap.import">
         <mat-card class="mb-25 tagus-card">
           <mat-card-header class="border-bottom">
             <h5 class="mb-0">{{ 'tenantSettings.import.title' | translate }}</h5>
           </mat-card-header>
           <mat-card-content>
-            <form class="tenant-settings__form" [formGroup]="importForm">
+            <form class="tenant-settings__form" [formGroup]="importForm" (ngSubmit)="confirmImport()">
               @if (importError(); as summary) {
                 <app-alert tone="danger" data-testid="tenant-settings__summary">{{
                   summary | translate
                 }}</app-alert>
               }
 
-              <mat-radio-group formControlName="mode" class="tenant-settings__mode">
+              <mat-radio-group
+                formControlName="mode"
+                class="tenant-settings__mode"
+                [attr.aria-label]="'tenantSettings.import.title' | translate"
+                [attr.inert]="importBusy() ? '' : null"
+              >
                 <mat-radio-button value="clone">
                   {{ 'tenantSettings.import.modes.clone' | translate }}
                 </mat-radio-button>
@@ -229,39 +234,146 @@
               </mat-radio-group>
 
               @if (importForm.controls.mode.value === 'clone') {
-                <app-tenant-select
-                  formControlName="source_tenant_id"
-                  [label]="'tenantSettings.import.fields.sourceTenant' | translate"
-                  [placeholder]="'tenantSettings.import.placeholders.sourceTenant' | translate"
-                  [required]="true"
-                />
-              } @else {
-                <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill">
-                    <mat-label>{{ 'tenantSettings.import.fields.snapshot' | translate }}</mat-label>
-                    <textarea
-                      id="settings-snapshot"
-                      matInput
-                      rows="8"
-                      formControlName="snapshot"
-                    ></textarea>
-                    @if (fieldError('snapshot', true); as error) {
-                      <mat-error>{{ error | translate }}</mat-error>
-                    }
-                  </mat-form-field>
+                <div [attr.inert]="importBusy() ? '' : null">
+                  <app-tenant-select
+                    formControlName="source_tenant_id"
+                    [label]="'tenantSettings.import.fields.sourceTenant' | translate"
+                    [placeholder]="'tenantSettings.import.placeholders.sourceTenant' | translate"
+                    [required]="true"
+                  />
+                  @if (importFieldError('source_tenant_id'); as error) {
+                    <p class="app-field-error mb-0" role="alert">{{ error | translate }}</p>
+                  }
                 </div>
+              } @else {
+                <input
+                  #snapshotFile
+                  id="settings-snapshot-file"
+                  type="file"
+                  accept=".json,application/json"
+                  hidden
+                  (change)="selectSnapshot(snapshotFile)"
+                />
+                <div>
+                  <div class="d-flex flex-wrap tenant-settings__actions">
+                    <button
+                      mat-flat-button
+                      type="button"
+                      class="gray action-button action-button--secondary"
+                      [disabled]="importBusy() || snapshotReading()"
+                      (click)="snapshotFile.click()"
+                    >
+                      {{
+                        (snapshotReview()
+                          ? 'tenantSettings.import.actions.replaceFile'
+                          : 'tenantSettings.import.actions.chooseFile'
+                        ) | translate
+                      }}
+                    </button>
+                    @if (snapshotReview()) {
+                      <button
+                        mat-button
+                        type="button"
+                        [disabled]="importBusy()"
+                        (click)="clearSnapshot()"
+                      >
+                        {{ 'tenantSettings.import.actions.cancelReview' | translate }}
+                      </button>
+                    }
+                  </div>
+                  @if (snapshotReading()) {
+                    <p class="gray-color mb-0 mt-8" role="status">
+                      {{ 'tenantSettings.import.reading' | translate }}
+                    </p>
+                  }
+                  @if (snapshotFileError(); as error) {
+                    <p class="app-field-error mb-0 mt-8" role="alert">
+                      <app-bidi-translate [key]="error.message" [params]="error.params" />
+                    </p>
+                  }
+                </div>
+
+                @if (snapshotReview(); as review) {
+                  <fieldset
+                    class="tenant-settings__review"
+                    formGroupName="settings"
+                    [attr.inert]="importBusy() ? '' : null"
+                  >
+                    <legend class="fw-semibold">
+                      {{ 'tenantSettings.import.reviewTitle' | translate }}
+                    </legend>
+                    <p class="gray-color mb-0"><bdi>{{ review.fileName }}</bdi></p>
+                    @if (importFieldError('settings'); as error) {
+                      <p class="app-field-error mb-0" role="alert">{{ error | translate }}</p>
+                    }
+                    @for (field of review.fields; track field.key) {
+                      <div class="tagus-form-group without-icon mb-0">
+                        @switch (field.type) {
+                          @case ('currency') {
+                            <app-currency-select
+                              [formControlName]="field.key"
+                              [attr.formcontrolname]="field.key"
+                              [label]="field.label | translate"
+                              [placeholder]="'tenantSettings.placeholders.currency' | translate"
+                            />
+                          }
+                          @case ('boolean') {
+                            <mat-slide-toggle
+                              [formControlName]="field.key"
+                              [attr.formcontrolname]="field.key"
+                            >
+                              {{ field.label | translate }}
+                            </mat-slide-toggle>
+                          }
+                          @case ('number') {
+                            <mat-form-field appearance="fill">
+                              <mat-label>{{ field.label | translate }}</mat-label>
+                              <input
+                                matInput
+                                type="number"
+                                step="1"
+                                dir="ltr"
+                                [min]="field.min"
+                                [attr.max]="field.max"
+                                [required]="field.required ?? false"
+                                [formControlName]="field.key"
+                                [attr.formcontrolname]="field.key"
+                              />
+                              @if (importFieldError('settings.' + field.key); as error) {
+                                <mat-error>{{ error | translate }}</mat-error>
+                              }
+                            </mat-form-field>
+                          }
+                        }
+                        @if (field.type !== 'number') {
+                          @if (importFieldError('settings.' + field.key); as error) {
+                            <p class="app-field-error mb-0" role="alert">{{ error | translate }}</p>
+                          }
+                        }
+                      </div>
+                    }
+                  </fieldset>
+                }
               }
 
               <button
                 mat-flat-button
                 class="tagus action-button action-button--primary"
-                type="button"
-                *appHasPermission="permissionsMap.import"
-                [disabled]="importBusy()"
+                type="submit"
+                [disabled]="
+                  importBusy() ||
+                  busy() ||
+                  snapshotReading() ||
+                  (importForm.controls.mode.value === 'snapshot' && !snapshotReview())
+                "
                 [attr.aria-busy]="importBusy()"
-                (click)="confirmImport()"
               >
-                {{ 'tenantSettings.import.actions.import' | translate }}
+                {{
+                  (importBusy()
+                    ? 'tenantSettings.import.importing'
+                    : 'tenantSettings.import.actions.import'
+                  ) | translate
+                }}
               </button>
             </form>
           </mat-card-content>

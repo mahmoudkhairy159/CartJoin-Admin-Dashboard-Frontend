@@ -8,8 +8,8 @@ import { Subject, of, throwError } from 'rxjs';
 import { ToastService } from '@core/notifications/toast.service';
 import { ApiError } from '@core/models/api-error.model';
 import { provideTranslateStub } from '../../../testing/translate.stub';
-import { BillingPlan, PackageFeature } from './billing.models';
-import { CommercialApiService, PlanDraft } from './commercial-api.service';
+import { BillingPage, BillingPlan, PackageFeature } from './billing.models';
+import { BillingPlanQuery, CommercialApiService, PlanDraft } from './commercial-api.service';
 import { PlansComponent } from './plans.component';
 
 const feature: PackageFeature = {
@@ -40,8 +40,21 @@ const commercial: BillingPlan = {
   translations: {},
 };
 
+const planPage = (items: BillingPlan[] = []): BillingPage<BillingPlan> => ({
+  items,
+  pagination: {
+    current_page: 1,
+    per_page: 20,
+    last_page: 1,
+    total: items.length,
+    from: items.length ? 1 : null,
+    to: items.length || null,
+  },
+});
+
 describe('package publication mode', () => {
   let createPlan: ReturnType<typeof vi.fn>;
+  const plans = vi.fn((_query?: BillingPlanQuery) => of(planPage()));
   let afterClosed$: Subject<boolean | undefined>;
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
 
@@ -52,12 +65,13 @@ describe('package publication mode', () => {
   beforeEach(() => {
     createPlan = vi.fn((_draft: PlanDraft) => of(commercial));
     toast = { success: vi.fn(), error: vi.fn() };
+    plans.mockReset().mockReturnValue(of(planPage()));
     TestBed.configureTestingModule({
       providers: [
         {
           provide: CommercialApiService,
           useValue: {
-            plans: () => of([]),
+            plans,
             features: () => of([]),
             createPlan,
             retire: () => of(undefined),
@@ -102,7 +116,7 @@ describe('package publication mode', () => {
   it('copies the selected version grants and advances beyond all existing versions', () => {
     const editor = makeEditor();
     const source = { ...commercial, version: 2 };
-    editor.plans.set([source, { ...source, id: 12, version: 3 }]);
+    plans.mockReturnValueOnce(of(planPage([{ ...source, id: 12, version: 3 }])));
     editor.newVersion(source);
     expect(editor.draft.version).toBe(4);
     expect(editor.draft.featureKeys).toEqual([feature.key]);
@@ -119,10 +133,9 @@ describe('package publication mode', () => {
 
   it('publishes only the reviewed snapshot after the immediate-publication confirmation', () => {
     const editor = makeEditor();
-    editor.plans.set([
-      { ...commercial, id: 11, version: 2, is_test: true, feature_keys: [] },
-      commercial,
-    ]);
+    plans
+      .mockReturnValueOnce(of(planPage([{ ...commercial, id: 11, version: 2, is_test: true }])))
+      .mockReturnValueOnce(of(planPage([commercial])));
     editor.catalog.set([feature]);
 
     editor.newVersion(commercial);
@@ -274,7 +287,7 @@ describe('plan retirement', () => {
         {
           provide: CommercialApiService,
           useValue: {
-            plans: () => of([]),
+            plans: () => of(planPage()),
             features: () => of([]),
             createPlan: () => of({}),
             retire,

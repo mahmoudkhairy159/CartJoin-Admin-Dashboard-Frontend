@@ -1,3 +1,4 @@
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
@@ -62,12 +63,15 @@ export class VendorRolesApiService extends CrudApiService<VendorRole, number, Ve
     });
   }
 
-  listAll(vendorId: number, search?: string): Observable<VendorRoleListItem[] | undefined> {
-    return this.api
-      .get<VendorRoleListItem[]>(`${this.resourcePath}/all`, {
-        params: toQueryParams({ vendorId, search }),
-      })
-      .pipe(map((roles) => roles?.filter((role) => role.vendor_id === vendorId)));
+  listAll(
+    vendorId: number, query: { page?: number; per_page?: number; search?: string } = {},
+  ): Observable<Paginated<VendorRoleListItem> | undefined> {
+    return this.api.get<Paginated<VendorRoleListItem>>(`${this.resourcePath}/all`, {
+      params: toQueryParams({ vendorId, search: query.search, ...offsetPageParams(query.page, query.per_page) }),
+    })
+      .pipe(map((page) =>
+        page ? { ...page, items: page.items.filter((role) => role.vendor_id === vendorId) } : undefined,
+      ));
   }
 
   override create(

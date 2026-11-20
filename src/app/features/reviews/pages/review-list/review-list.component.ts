@@ -24,7 +24,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ReviewStatus } from '@domain/enums/review-status';
 import { Review } from '@domain/models/review.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
 
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
@@ -196,8 +196,8 @@ export class ReviewListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
     return reviewFilters(this.i18n, {
-      tenant: (query) => this.tenantsApi.listDropdown(query.search),
-      user: (query) => this.usersApi.listDropdown(query.search),
+      tenant: tenantPicker(this.tenantsApi),
+      user: (query) => this.usersApi.listDropdown(query.search, query.per_page, query.page),
     }).filter((filter) => !(filter.key in scoped));
   });
 

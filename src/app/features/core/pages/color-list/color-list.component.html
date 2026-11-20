@@ -28,7 +28,7 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block [label]="'colors.list.loading' | translate" />
+    <app-loading-block layout="cards" [label]="'colors.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'colors.list.error.title' | translate"

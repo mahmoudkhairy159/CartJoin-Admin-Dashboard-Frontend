@@ -1,26 +1,19 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, shareReplay, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { ReferenceDataCache } from '@core/api/reference-data-cache.service';
 import { CoreConfigMap, TermsDocument, normalizeConfigEntry } from '../models/core-config.models';
 
 @Injectable({ providedIn: 'root' })
 export class CoreConfigApiService {
   private readonly api = inject(ApiClient);
-
-  private configsCache$?: Observable<CoreConfigMap | undefined>;
-  private readonly tenantTermsCache = new Map<string, Observable<TermsDocument | undefined>>();
-  private readonly clientTermsCache = new Map<string, Observable<TermsDocument | undefined>>();
+  private readonly cache = inject(ReferenceDataCache);
 
   getConfigs(): Observable<CoreConfigMap | undefined> {
-    if (!this.configsCache$) {
-      this.configsCache$ = this.api.get<CoreConfigMap>('configs').pipe(
-        map((configs) => normalizeConfigMap(configs)),
-        shareReplay({ bufferSize: 1, refCount: false }),
-      );
-    }
-
-    return this.configsCache$;
+    return this.cache.read('configuration', { path: 'configs' }, () =>
+      this.api.get<CoreConfigMap>('configs').pipe(map((configs) => normalizeConfigMap(configs))),
+    );
   }
 
   saveConfigs(patch: Record<string, unknown>): Observable<void | undefined> {
@@ -28,34 +21,21 @@ export class CoreConfigApiService {
   }
 
   getTenantTerms(locale = 'default'): Observable<TermsDocument | undefined> {
-    return this.cachedTerms(this.tenantTermsCache, locale, 'configs/tenant-terms');
+    return this.cachedTerms(locale, 'configs/tenant-terms');
   }
 
   getClientTerms(locale = 'default'): Observable<TermsDocument | undefined> {
-    return this.cachedTerms(this.clientTermsCache, locale, 'configs/client-terms');
+    return this.cachedTerms(locale, 'configs/client-terms');
   }
 
   invalidate(): void {
-    this.configsCache$ = undefined;
-    this.tenantTermsCache.clear();
-    this.clientTermsCache.clear();
+    this.cache.invalidate('configuration');
   }
 
-  private cachedTerms(
-    cache: Map<string, Observable<TermsDocument | undefined>>,
-    locale: string,
-    path: string,
-  ): Observable<TermsDocument | undefined> {
-    const cached = cache.get(locale);
-    if (cached) {
-      return cached;
-    }
-
-    const request = this.api
-      .get<TermsDocument>(path)
-      .pipe(shareReplay({ bufferSize: 1, refCount: false }));
-    cache.set(locale, request);
-    return request;
+  private cachedTerms(locale: string, path: string): Observable<TermsDocument | undefined> {
+    return this.cache.read('configuration', { path, termLocale: locale }, () =>
+      this.api.get<TermsDocument>(path),
+    );
   }
 }
 

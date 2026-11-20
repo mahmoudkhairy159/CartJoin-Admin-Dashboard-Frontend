@@ -30,7 +30,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { TaxDetail } from '@domain/models/tax.model';
 import { GeoLookupService } from '@features/geo/services/geo-lookup.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -108,8 +108,7 @@ export class TaxFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreateMode() ? 'taxes.form.createTitle' : 'taxes.form.editTitle',
   );
 
-  readonly tenantSource = (query: { search?: string; per_page?: number }) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
   readonly countrySource = (query: { search?: string; per_page: number }) =>
     this.geoLookup.countries(query);
 

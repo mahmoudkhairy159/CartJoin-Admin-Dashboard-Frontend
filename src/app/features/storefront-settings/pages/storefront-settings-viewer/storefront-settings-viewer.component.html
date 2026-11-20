@@ -293,10 +293,10 @@
                           rel="noopener noreferrer"
                         >
                           <img
+                            appImage
                             class="storefront-settings__thumbnail"
                             [src]="source"
                             [alt]="'storefrontSettings.assets.' + key + '.alt' | translate"
-                            loading="lazy"
                             (error)="onAssetLoadError(key)"
                           />
                           <bdi

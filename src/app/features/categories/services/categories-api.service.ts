@@ -1,3 +1,4 @@
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -53,6 +54,8 @@ export class CategoriesApiService extends CrudApiService<Category, number, Categ
       params: toQueryParams({
         search: query.search,
         per_page: query.per_page,
+        page: query.page,
+        excludeSubtreeId: query.excludeSubtreeId,
         tenantId: query.tenantId,
         parentId: query.parentId,
         isActive: query.isActive,
@@ -67,16 +70,11 @@ export class CategoriesApiService extends CrudApiService<Category, number, Categ
     return this.dropdown(query);
   }
 
-  /**
-   * `GET /category/categories/tree?tenant_id=…` — a flat, unpaginated array of
-   * roots with recursive `children`. The parameter is **snake_case
-   * `tenant_id`** (a bare `$request->validate()` in the controller — the only
-   * non-camelCase filter on this surface) and mandatory: without it the
-   * endpoint 500s. Never call this without a tenant id.
-   */
-  tree(tenantId: number): Observable<CategoryTreeNode[] | undefined> {
-    return this.api.get<CategoryTreeNode[]>(`${this.resourcePath}/tree`, {
-      params: toQueryParams({ tenant_id: tenantId }),
+  tree(
+    tenantId: number, query: { parentId?: number; page?: number; per_page?: number } = {},
+  ): Observable<Paginated<CategoryTreeNode> | undefined> {
+    return this.api.get<Paginated<CategoryTreeNode>>(`${this.resourcePath}/tree`, {
+      params: toQueryParams({ tenant_id: tenantId, parent_id: query.parentId, ...offsetPageParams(query.page, query.per_page) }),
     });
   }
 

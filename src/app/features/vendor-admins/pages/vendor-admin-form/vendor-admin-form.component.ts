@@ -1,3 +1,5 @@
+import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
+import { Paginated } from '@core/models/paginated.model';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,7 +18,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subscription, distinctUntilChanged, of, startWith } from 'rxjs';
+import { Subscription, distinctUntilChanged, map, of, startWith } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -47,7 +49,6 @@ import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import {
   emptyPaginated,
-  localPaginated,
   positiveIntegerQueryValue,
 } from '@shared/utils/list-query';
 import { PageStatus } from '@shared/utils/page-status';
@@ -116,7 +117,8 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly roleAvailability = signal<'needs-vendor' | 'loading' | 'available' | 'empty' | 'error'>(
     'needs-vendor',
   );
-  readonly roleOptions = signal<readonly DropdownOption[]>([]);
+  readonly selectedRole = signal<DropdownOption | null>(null);
+  private readonly rolePage = signal<Paginated<DropdownOption> | undefined>(undefined);
   readonly vendorLocked = signal(false);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
@@ -130,11 +132,16 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly passwordLabelKey = computed(() =>
     this.isCreate() ? 'vendorAdmins.form.fields.password' : 'vendorAdmins.form.fields.newPassword',
   );
-  readonly vendorSource: EntitySelectSource = (query) => this.vendorsApi.listDropdown(query.search);
+  readonly vendorSource: EntitySelectSource = (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page);
   readonly roleSource: EntitySelectSource = (query) => {
     const vendorId = this.form.controls.vendor_id.value;
-    if (!vendorId) return of(emptyPaginated<DropdownOption>({ per_page: query.per_page }));
-    return of(localPaginated(this.roleOptions(), query));
+    if (!vendorId) return of(emptyPaginated<DropdownOption>(query));
+    const initial = this.rolePage();
+    if (initial && !query.search && (query.page ?? 1) === 1 &&
+        query.per_page === initial.pagination.per_page) {
+      return of(initial);
+    }
+    return this.readRolePage(vendorId, query);
   };
 
   readonly form = this.fb.group({
@@ -314,23 +321,27 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   private loadRoleOptions(vendorId: number | null): void {
     this.roleOptionsSubscription?.unsubscribe();
     this.roleOptionsSubscription = null;
-    this.roleOptions.set([]);
+    this.rolePage.set(undefined);
     if (!vendorId) {
       this.roleAvailability.set('needs-vendor');
       return;
     }
     this.roleAvailability.set('loading');
-    this.roleOptionsSubscription = this.rolesApi
-      .listAll(vendorId)
+    this.roleOptionsSubscription = this.readRolePage(vendorId, { per_page: DEFAULT_PAGE_SIZE })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (roles) => {
-          const options = vendorRoleOptions(roles ?? [], this.i18n);
-          this.roleOptions.set(options);
-          this.roleAvailability.set(options.length > 0 ? 'available' : 'empty');
+        next: (page) => {
+          this.rolePage.set(page);
+          this.roleAvailability.set(page?.items.length ? 'available' : 'empty');
         },
         error: () => this.roleAvailability.set('error'),
       });
+  }
+
+  private readRolePage(vendorId: number, query: Parameters<EntitySelectSource>[0]) {
+    return this.rolesApi.listAll(vendorId, query).pipe(
+      map((page) => page ? { ...page, items: vendorRoleOptions(page.items, this.i18n) } : undefined),
+    );
   }
 
   private configurePasswordValidators(): void {
@@ -352,6 +363,7 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patchAdmin(admin: VendorAdmin): void {
+    this.selectedRole.set(admin.role?.name ? { id: admin.role.id, name: admin.role.name } : null);
     this.patching = true;
     this.form.reset({
       vendor_id: admin.vendor_id,

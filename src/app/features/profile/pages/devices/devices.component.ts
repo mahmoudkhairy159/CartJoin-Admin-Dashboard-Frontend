@@ -65,7 +65,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
         </div>
 
         @if (status() === 'loading') {
-          <app-loading-block [label]="'profile.devices.loading' | translate" />
+          <app-loading-block layout="cards" [label]="'profile.devices.loading' | translate" />
         } @else if (status() === 'error') {
           <app-error-state
             [title]="'profile.devices.loadFailed' | translate"

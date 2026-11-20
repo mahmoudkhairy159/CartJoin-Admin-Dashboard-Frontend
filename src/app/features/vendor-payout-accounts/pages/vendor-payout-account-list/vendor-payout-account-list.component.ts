@@ -26,7 +26,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { ToastService } from '@core/notifications/toast.service';
 import {
   VendorPayoutAccount,
@@ -143,10 +143,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
   );
   readonly isFiltered = computed(() => this.list.isFiltered());
   /** Feeds the tenant filter with tenants approved for this fixed vendor only. */
-  readonly tenantSource: EntitySelectSource = (query) =>
-    this.vendorId() !== null
-      ? this.tenantsApi.listApprovedForVendorDropdown(this.vendorId()!, query.search)
-      : this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi, this.vendorId);
   readonly verifiedLabels = translatedComputed(() => vendorPayoutAccountVerifiedLabels(this.i18n));
   readonly columns = translatedComputed(() =>
     vendorPayoutAccountColumns(this.i18n, this.tenantLookup),

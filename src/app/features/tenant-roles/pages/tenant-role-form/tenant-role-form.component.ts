@@ -28,7 +28,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { TenantRolePermissionType } from '@domain/enums/tenant-role-permission-type';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { TenantRole } from '@domain/models/tenant-role.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -99,8 +99,7 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreate() ? 'tenantRoles.actions.save' : 'tenantRoles.actions.update',
   );
   readonly isCustom = signal(true);
-  readonly tenantSource = (query: { search?: string }) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
   readonly locales = computed<readonly TranslatableLocale[]>(() => {
     this.i18n.catalogueVersion();
     return [

@@ -9,7 +9,7 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { FEATURE_FLAG_PERMISSIONS } from '../../feature-flags.permissions';
-import { FeatureFlag, FeatureFlagsApiService } from '../../services/feature-flags-api.service';
+import { FeatureFlag, FeatureFlagPage, FeatureFlagsApiService } from '../../services/feature-flags-api.service';
 import { FeatureFlagsPageComponent } from './feature-flags-page.component';
 
 /** `noUncheckedIndexedAccess` is on; every spec here works on a seeded list. */
@@ -25,7 +25,7 @@ describe('FeatureFlagsPageComponent', () => {
   let fixture: ComponentFixture<FeatureFlagsPageComponent>;
   const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
   const api = {
-    all: vi.fn<() => Observable<readonly FeatureFlag[] | undefined>>(),
+    all: vi.fn<() => Observable<FeatureFlagPage | undefined>>(),
     update: vi.fn<(key: string, payload: unknown) => Observable<FeatureFlag | undefined>>(),
   };
 
@@ -57,7 +57,7 @@ describe('FeatureFlagsPageComponent', () => {
     toast.error.mockClear();
     api.all.mockReset();
     api.update.mockReset();
-    api.all.mockReturnValue(of([flag()]));
+    api.all.mockReturnValue(of(flagPage([flag()])));
 
     TestBed.configureTestingModule({
       imports: [NoopAnimationsModule],
@@ -76,10 +76,10 @@ describe('FeatureFlagsPageComponent', () => {
 
   it('renders each flag with its key, scope and per-scope counts', () => {
     api.all.mockReturnValue(
-      of([
+      of(flagPage([
         flag(),
         flag({ id: 2, key: 'loyalty.tiers', tenant_id: 7, scope: 'tenant', is_enabled: true }),
-      ]),
+      ])),
     );
 
     const component = create();
@@ -101,7 +101,7 @@ describe('FeatureFlagsPageComponent', () => {
     expect(component.status()).toBe('error');
     expect(component.loadError()).toBe('Boom');
 
-    api.all.mockReturnValueOnce(of([flag()]));
+    api.all.mockReturnValueOnce(of(flagPage([flag()])));
     component.reload();
     fixture.detectChanges();
 
@@ -182,7 +182,7 @@ describe('FeatureFlagsPageComponent', () => {
   });
 
   it('renders the empty state when the platform has no persisted flags', () => {
-    api.all.mockReturnValue(of([]));
+    api.all.mockReturnValue(of(flagPage([])));
 
     const component = create();
 
@@ -190,3 +190,10 @@ describe('FeatureFlagsPageComponent', () => {
     expect(fixture.nativeElement.querySelector('app-empty-state')).not.toBeNull();
   });
 });
+
+function flagPage(items: FeatureFlag[]): FeatureFlagPage {
+  return {
+    items,
+    pagination: { total: items.length, current_page: 1, last_page: 1, per_page: 20, from: 1, to: items.length },
+  };
+}

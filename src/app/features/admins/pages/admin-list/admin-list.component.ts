@@ -6,9 +6,7 @@ import {
   Signal,
   computed,
   inject,
-  signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -25,7 +23,7 @@ import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { AdministratorListItem } from '@domain/models/admin.model';
-import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { RolesApiService } from '@features/roles/services/roles-api.service';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog.component';
@@ -153,7 +151,8 @@ export class AdminListComponent {
   readonly page = this.list.page;
   readonly errorMessage = this.list.errorMessage;
   readonly sortState = this.list.sortState;
-  readonly roleOptions = signal<readonly DropdownOption[]>([]);
+  readonly roleSource: EntitySelectSource = (query) =>
+    this.rolesApi.listDropdown(query.search, query.per_page, query.page);
 
   readonly filterQuery: Signal<FilterBarQuery> = this.list.filterQuery;
   readonly isFiltered = this.list.isFiltered;
@@ -164,15 +163,11 @@ export class AdminListComponent {
   );
   readonly activeLabels = translatedComputed(() => adminActiveLabels(this.i18n));
   readonly filterDefinitions = translatedComputed<readonly FilterDefinition[]>(() =>
-    buildAdminFilterDefinitions(this.i18n, this.roleOptions()),
+    buildAdminFilterDefinitions(this.i18n, this.roleSource),
   );
   readonly columns = translatedComputed<readonly DataTableColumn<AdministratorListItem>[]>(() =>
     buildAdminColumns(this.i18n, this.locale, this.activeLabels()),
   );
-
-  constructor() {
-    this.loadRoleOptions();
-  }
 
   applyFilters(query: FilterBarQuery): void {
     this.list.applyFilters(query);
@@ -240,16 +235,6 @@ export class AdminListComponent {
       () => this.adminsApi.toggleStatus(admin.id),
       'admins.statusActions.toggle.success',
     );
-  }
-
-  private loadRoleOptions(): void {
-    this.rolesApi
-      .listDropdown()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => this.roleOptions.set(page?.items ?? []),
-        error: () => this.roleOptions.set([]),
-      });
   }
 
   private confirmStatusAction(

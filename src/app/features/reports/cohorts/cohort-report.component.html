@@ -94,8 +94,8 @@
   @if (exportError()) {
     <p role="alert">{{ 'cohortReports.exportError' | translate }}</p>
   }
-  @if (loading()) {
-    <p role="status">{{ 'cohortReports.loading' | translate }}</p>
+  @if (loading() && !snapshot()) {
+    <app-loading-block layout="chart" [label]="'cohortReports.loading' | translate" />
   } @else if (error()) {
     <p role="alert">{{ 'cohortReports.error' | translate }}</p>
   } @else if (snapshot(); as report) {

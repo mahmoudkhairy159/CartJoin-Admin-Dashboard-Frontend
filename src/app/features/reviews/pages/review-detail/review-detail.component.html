@@ -261,27 +261,27 @@
           <ul class="review-detail__images" data-testid="review-images">
             @for (image of images(); track image.id) {
               <li class="review-detail__image">
-                @if (image.path && !imageIsBroken(image)) {
+                @let source = image.url || image.path;
+                @if (source && !imageIsBroken(image)) {
                   <!-- A gallery thumbnail, not a lightbox: the click opens the
                        full image in a new tab. The muted `#id` caption is the
                        canonical label (no alt text exists on the resource). -->
                   <a
                     class="review-detail__image-link"
-                    [href]="image.path"
+                    [href]="source"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     <img
-                      [src]="image.path"
+                      appImage
+                      [src]="source"
+                      [appImageSources]="image.variants"
+                      appImageSizes="auto, 200px"
                       [alt]="'reviews.images.alt' | translate: { id: image.id }"
-                      loading="lazy"
-                      (error)="onImageError(image)"
+                      (appImageFailed)="onImageError(image)"
                     />
                   </a>
                 } @else {
-                  <!-- `ReviewImageResource` emits the raw `path` with no URL
-                       accessor, so it may not resolve. A caption beats a
-                       broken-image glyph. -->
                   <span class="review-detail__image-fallback">
                     <i class="ri-image-line" aria-hidden="true"></i>
                     {{ 'reviews.images.unavailable' | translate }}

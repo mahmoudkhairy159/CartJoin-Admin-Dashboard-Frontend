@@ -6,7 +6,7 @@ import { of } from 'rxjs';
 import { OrderStatus } from '@domain/enums/order-status';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
-import { Order } from '@domain/models/order.model';
+import { OrderListItem } from '@domain/models/order.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
@@ -83,7 +83,7 @@ describe('OrderListComponent', () => {
     expect(host.textContent).not.toContain('orders.actions.create');
   });
 
-  it('resolves the owning tenant name from the cached lookup', () => {
+  it('renders the owning tenant name embedded in the order row', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acme');
   });
 
@@ -100,8 +100,9 @@ describe('OrderListComponent', () => {
     expect(host.querySelector('th.mat-mdc-table-sticky, td.mat-mdc-table-sticky')).toBeNull();
   });
 
-  it('falls back to the raw tenant id when the lookup misses', () => {
-    expect(fixture.componentInstance.tenantName({ tenant_id: 999 } as Order)).toBe('#999');
+  it('falls back to the raw tenant id when the row has no name', () => {
+    const row = { ...orderRow(), tenant_id: 999, tenant: null };
+    expect(fixture.componentInstance.tenantName(row)).toBe('#999');
   });
 
   it('shows the all-tenants badge only when tenantId is absent', () => {
@@ -122,7 +123,7 @@ describe('OrderListComponent', () => {
     });
   });
 
-  it('sums item quantities for the units column', () => {
+  it('renders the server quantity aggregate for the units column', () => {
     expect(fixture.componentInstance.itemCount(orderRow())).toBe(4);
   });
 
@@ -299,10 +300,11 @@ function page<T>(items: readonly T[]) {
   };
 }
 
-function orderRow(): Order {
+function orderRow(): OrderListItem {
   return {
     id: 9001,
     tenant_id: 4,
+    tenant: { id: 4, name: 'Acme' },
     user_id: 118,
     // One vendor per order: the FK plus the embedded summary both surfaces load.
     vendor_id: 12,
@@ -310,59 +312,17 @@ function orderRow(): Order {
     status: OrderStatus.CONFIRMED,
     payment_status: OrderPaymentStatus.PAID,
     shipping_status: ShippingStatus.PROCESSING,
-    subtotal: '420.00',
-    discount_total: '20.00',
-    coupon_discount: '20.00',
-    coupon_code: 'SUMMER20',
-    tax_total: '25.20',
-    shipping_total: '15.00',
     grand_total: '440.20',
-    payable_total: '440.20',
-    gift_card_total: '50.00',
-    wallet_total: '30.00',
-    external_payment_due: '360.20',
     currency_id: 1,
-    currency: { id: 1, name: 'Egyptian Pound', code: 'EGP', symbol: 'E£' },
+    currency: { id: 1, name: 'Egyptian Pound' },
     // 079-multi-vendor-checkout: index eager-loads `invoice`, so a row carries
     // both the FK and the human-readable number.
     invoice_id: 5501,
     invoice_number: 'INV-2026-000031',
     placed_at: '2026-08-01T10:04:11.000000Z',
     created_at: '2026-08-01T10:03:58.000000Z',
-    updated_at: '2026-08-02T08:12:40.000000Z',
-    user: { id: 118, name: 'Sara N.', email: 's@example.com', phone: '+9715' },
-    vendor: { id: 12, name: 'Nile Textiles', slug: 'nile-textiles' },
-    items: [
-      {
-        id: 1,
-        order_id: 9001,
-        variant_id: 77,
-        product_id: 310,
-        product_name: 'Linen Shirt',
-        variant_name: 'M / Sand',
-        sku: 'LS-M-SAND',
-        unit_price: '140.00',
-        unit_discount: '0.00',
-        tax_amount: '8.40',
-        quantity: 3,
-        line_total: '420.00',
-        image_url: null,
-      },
-      {
-        id: 2,
-        order_id: 9001,
-        variant_id: null,
-        product_id: null,
-        product_name: 'Gift wrap',
-        variant_name: null,
-        sku: null,
-        unit_price: '10.00',
-        unit_discount: '0.00',
-        tax_amount: '0.00',
-        quantity: 1,
-        line_total: '10.00',
-        image_url: null,
-      },
-    ],
+    user: { id: 118, name: 'Sara N.' },
+    vendor: { id: 12, name: 'Nile Textiles' },
+    item_quantity: 4,
   };
 }

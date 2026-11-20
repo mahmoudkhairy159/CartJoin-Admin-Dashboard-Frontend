@@ -2,12 +2,11 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { OrderStatus } from '@domain/enums/order-status';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
-import { Order } from '@domain/models/order.model';
+import { Order, OrderListItem } from '@domain/models/order.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
-import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   orderPaymentStatusLabels,
   orderShippingStatusLabels,
@@ -29,7 +28,7 @@ export {
   orderShippingStatusVariant,
 } from '../order-display.util';
 
-/** Sum of the item quantities the list row carries; `null` when unloaded. */
+/** Sum of the item quantities on a loaded order detail. */
 export function orderItemCount(order: Order): number | null {
   return order.items ? order.items.reduce((total, item) => total + (item.quantity ?? 0), 0) : null;
 }
@@ -43,7 +42,10 @@ export function orderItemCount(order: Order): number | null {
  * `app-entity-link` drops the anchor for a null id, so nothing links to
  * `/invoices/null`.
  */
-export function orderInvoiceLabel(order: Order, dash: string): string {
+export function orderInvoiceLabel(
+  order: Pick<OrderListItem, 'invoice_id' | 'invoice_number'>,
+  dash: string,
+): string {
   return order.invoice_number?.trim() || (order.invoice_id ? `#${order.invoice_id}` : dash);
 }
 
@@ -54,15 +56,17 @@ export function orderInvoiceLabel(order: Order, dash: string): string {
  * tenant/platform-owned products, so it reads `platformOwned` (never `#null`)
  * and `app-entity-link` drops the anchor for the null id.
  */
-export function orderVendorLabel(order: Order, platformOwned: string): string {
+export function orderVendorLabel(
+  order: Pick<OrderListItem, 'vendor_id' | 'vendor'>,
+  platformOwned: string,
+): string {
   return order.vendor?.name?.trim() || (order.vendor_id ? `#${order.vendor_id}` : platformOwned);
 }
 
 export function orderColumns(
   i18n: I18nService,
   locale: string,
-  tenantLookup: TenantLookup,
-): readonly DataTableColumn<Order>[] {
+): readonly DataTableColumn<OrderListItem>[] {
   const dash = i18n.instant('orders.emptyValue');
   const platformOwned = i18n.instant('orders.detail.platformOwned');
 
@@ -86,9 +90,7 @@ export function orderColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('orders.columns.tenant'),
-      // Embedded `tenant` first (ORDER-OPEN-4); the session-wide lookup covers
-      // a `whenLoaded` elision.
-      cell: (row) => row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      cell: (row) => row.tenant?.name?.trim() || `#${row.tenant_id}`,
     },
     {
       // One vendor per order (079-multi-vendor-checkout). `vendor` is embedded
@@ -112,7 +114,7 @@ export function orderColumns(
       key: 'items',
       header: i18n.instant('orders.columns.items'),
       align: 'end',
-      cell: (row) => orderItemCount(row) ?? dash,
+      cell: (row) => row.item_quantity ?? dash,
     },
     { key: 'grand_total', header: i18n.instant('orders.columns.grandTotal'), align: 'end' },
     {

@@ -18,7 +18,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -62,10 +62,9 @@ export class TenantVendorFormComponent implements CanLeaveWithUnsavedChanges {
   readonly status = signal<PageStatus>('ready');
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
-  readonly tenantSource = (query: { search?: string }) =>
-    this.tenantsApi.listDropdown(query.search);
-  readonly vendorSource = (query: { search?: string }) =>
-    this.vendorsApi.listDropdown(query.search);
+  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly vendorSource = (query: { search?: string; per_page?: number; page?: number }) =>
+    this.vendorsApi.listDropdown(query.search, query.per_page, query.page);
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),

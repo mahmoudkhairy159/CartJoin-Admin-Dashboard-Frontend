@@ -1,3 +1,4 @@
+import { of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -18,14 +19,19 @@ describe('CategoryTreeNodeComponent', () => {
     signInWith(['categories.show']);
   });
 
-  it('collapses an expanded branch and clears its descendant expansion state', () => {
+  it('loads a bounded child page only when a branch expands', () => {
     fixture = TestBed.createComponent(CategoryTreeNodeComponent);
     fixture.componentRef.setInput('node', branch());
     fixture.componentRef.setInput('statusLabels', { 0: 'Inactive', 1: 'Active' });
-    fixture.componentRef.setInput('expandedIds', new Set([1, 2]));
+    const branchSource = vi.fn(() => of({
+      items: [{ ...branch(), id: 2, parent_id: 1, name: 'Mobile Phones', children_count: 0 }],
+      pagination: { total: 26, per_page: 20, current_page: 1, last_page: 2, from: 1, to: 20 },
+    }));
+    fixture.componentRef.setInput('branchSource', branchSource);
+    fixture.componentRef.setInput('expandedIds', new Set());
     fixture.detectChanges();
 
-    expect(query('[role="group"]')).not.toBeNull();
+    expect(branchSource).not.toHaveBeenCalled();
 
     let emitted: ReadonlySet<number> | undefined;
     fixture.componentInstance.expandedIdsChange.subscribe((ids) => {
@@ -34,11 +40,14 @@ describe('CategoryTreeNodeComponent', () => {
 
     query<HTMLButtonElement>('.category-tree-node__toggle')!.click();
 
-    expect([...emitted!]).toEqual([]);
+    expect([...emitted!]).toEqual([1]);
+    expect(branchSource).toHaveBeenCalledExactlyOnceWith(1, { page: 1, per_page: 20 });
 
     fixture.componentRef.setInput('expandedIds', emitted!);
     fixture.detectChanges();
-    expect(query('[role="group"]')).toBeNull();
+    expect(query('[role="group"]')).not.toBeNull();
+    expect(query('app-paginator')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Mobile Phones');
   });
 
   function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
@@ -60,38 +69,6 @@ function branch(): CategoryTreeNode {
     is_active: 1,
     updated_at: null,
     created_at: null,
-    children: [
-      {
-        id: 2,
-        parent_id: 1,
-        name: 'Mobile Phones',
-        slug: 'mobile-phones',
-        description: null,
-        image_url: null,
-        icon_url: null,
-        sort_order: 1,
-        tenant_id: 51,
-        is_active: 1,
-        updated_at: null,
-        created_at: null,
-        children: [
-          {
-            id: 3,
-            parent_id: 2,
-            name: 'Smartphones',
-            slug: 'smartphones',
-            description: null,
-            image_url: null,
-            icon_url: null,
-            sort_order: 1,
-            tenant_id: 51,
-            is_active: 1,
-            updated_at: null,
-            created_at: null,
-            children: [],
-          },
-        ],
-      },
-    ],
+    children_count: 26,
   };
 }

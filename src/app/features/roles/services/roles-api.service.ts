@@ -1,3 +1,4 @@
+import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -39,8 +40,12 @@ export class RolesApiService extends CrudApiService<Role> {
     });
   }
 
-  listAll(): Observable<Role[] | undefined> {
-    return this.api.get<Role[]>(`${this.resourcePath}/list`);
+  listAll(
+    query: { page?: number; per_page?: number; search?: string } = {},
+  ): Observable<Paginated<Role> | undefined> {
+    return this.api.get<Paginated<Role>>(`${this.resourcePath}/list`, {
+      params: toQueryParams({ search: query.search, ...offsetPageParams(query.page, query.per_page) }),
+    });
   }
 
   override show(id: number): Observable<RoleDetail | undefined> {

@@ -135,6 +135,7 @@ describe('RefundListComponent', () => {
     });
 
     it('falls back to the CurrencyLookup name when the row carries no embed', () => {
+      signInWith([]);
       const row = { ...refundRow(), currency: null };
       expect(fixture.componentInstance.currencyLabel(row)).toBe('Egyptian Pound');
       expect(currencyColumn().cell!(row)).toBe('Egyptian Pound');

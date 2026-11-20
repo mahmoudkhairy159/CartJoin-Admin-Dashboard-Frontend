@@ -18,7 +18,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { PriceList } from '@domain/models/price-list.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
 import { UserGroupsApiService } from '@features/user-groups/services/user-groups-api.service';
 
@@ -166,8 +166,8 @@ export class PriceListListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
     return priceListFilters(this.i18n, {
-      tenant: (query) => this.tenantsApi.listDropdown(query.search),
-      currency: (query) => this.currenciesApi.listDropdown(query.search),
+      tenant: tenantPicker(this.tenantsApi),
+      currency: (query) => this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
       userGroup: this.canPickUserGroup()
         ? (query) =>
             this.userGroupsApi.listOptions({ search: query.search, per_page: query.per_page })

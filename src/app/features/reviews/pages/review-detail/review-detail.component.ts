@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
@@ -83,6 +84,7 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AppImageComponent,
     AlertComponent,
     RelativeDateComponent,
     DetailSectionComponent,
@@ -233,11 +235,7 @@ export class ReviewDetailComponent {
     return this.brokenImages().has(image.id);
   }
 
-  /**
-   * `ReviewImageResource` emits the raw `path` with no URL accessor, so it may
-   * not resolve to a fetchable image. A failed load swaps the `<img>` for a
-   * readable caption rather than leaving a browser's broken-image glyph.
-   */
+  /** Show the unavailable caption after the available image sources fail. */
   onImageError(image: ReviewImage): void {
     this.brokenImages.update((current) => new Set(current).add(image.id));
   }

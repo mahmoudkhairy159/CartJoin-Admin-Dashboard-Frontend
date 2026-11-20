@@ -1,3 +1,4 @@
+import type { JsonObject, JsonValue } from '@cartjoin/dashboard-core/json-value-editor';
 import { NotificationTarget } from '@domain/enums/notification-target';
 import { NotificationType } from '@domain/enums/notification-type';
 import { NotificationUserType } from '@domain/enums/notification-user-type';
@@ -113,6 +114,8 @@ export interface NotificationTranslationRow {
   message: string | null;
 }
 
+export type NotificationData = JsonObject | JsonValue[];
+
 /**
  * `Modules/Notification/App/resources/Admin/Notification/NotificationResource.php`.
  *
@@ -136,6 +139,8 @@ export interface AdminNotification {
   target: NotificationTarget | null;
   target_label: string | null;
   user_type: NotificationUserType;
+  /** The edit request can opt into this field. An absent field means it was withheld. */
+  data?: NotificationData | null;
   /**
    * **LIM-OPEN-1 — known wrong.** The resource reads
    * `$this->recipients_count ?? 0` while the repository counts `users_count`,
@@ -206,7 +211,7 @@ export interface SendNotificationPayload {
   message?: string;
   channels?: readonly NotificationChannel[];
   type?: NotificationType;
-  data?: Record<string, unknown>;
+  data?: JsonObject;
   translations?: NotificationTranslationsPayload;
 }
 
@@ -227,7 +232,7 @@ export interface UpdateNotificationPayload {
   type?: NotificationType | string;
   channel?: NotificationChannel;
   status?: NotificationStatus;
-  data?: Record<string, unknown>;
+  data?: NotificationData;
   translations?: NotificationTranslationsPayload;
 }
 

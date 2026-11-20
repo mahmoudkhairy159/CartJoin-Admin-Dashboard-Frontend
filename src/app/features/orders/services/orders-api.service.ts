@@ -6,7 +6,7 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
-import { Order } from '@domain/models/order.model';
+import { Order, OrderListItem } from '@domain/models/order.model';
 import { OrderListQuery } from '../models/order-filters.model';
 import { orderListParams } from './order-query.util';
 
@@ -47,14 +47,14 @@ const DROPDOWN_PAGE_SIZE = 100;
  * endpoint.
  */
 @Injectable({ providedIn: 'root' })
-export class OrdersApiService extends CrudApiService<Order, number, Order> {
+export class OrdersApiService extends CrudApiService<Order, number, OrderListItem> {
   constructor() {
     const api = inject(ApiClient);
 
     super(api, 'orders');
   }
 
-  listRecords(query: OrderListQuery = {}): Observable<Paginated<Order> | undefined> {
+  listRecords(query: OrderListQuery = {}): Observable<Paginated<OrderListItem> | undefined> {
     return this.list(orderListParams(query));
   }
 
