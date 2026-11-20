@@ -92,6 +92,7 @@
                   mat-menu-item
                   type="button"
                   (click)="verify(account)"
+                  [disabled]="loadingId() !== null"
                 >
                   <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
                   <span>{{ 'vendorPayoutAccounts.actions.verify' | translate }}</span>

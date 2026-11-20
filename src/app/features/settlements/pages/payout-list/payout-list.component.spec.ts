@@ -219,6 +219,10 @@ describe('PayoutListComponent', () => {
 
       expect(can(PayoutStatus.PENDING)).toBe(true);
       expect(can(PayoutStatus.PROCESSING)).toBe(true);
+      expect(can(PayoutStatus.OUTCOME_UNKNOWN)).toBe(true);
+      expect(fixture.componentInstance.canHold({
+        ...payoutRow(), status: PayoutStatus.HELD, hold_origin: 'tenant',
+      })).toBe(true);
       expect(can(PayoutStatus.HELD)).toBe(false);
       expect(can(PayoutStatus.PAID)).toBe(false);
       expect(can(PayoutStatus.FAILED)).toBe(false);
@@ -382,8 +386,7 @@ describe('PayoutListComponent', () => {
 
       fixture.componentInstance.confirmRelease(heldRow());
 
-      expect(api.release).toHaveBeenCalledWith(77);
-      expect(api.release.mock.calls[0]!.length).toBe(1);
+      expect(api.release).toHaveBeenCalledWith(77, { revision: payoutRow().updated_at });
       expect(toast.success).toHaveBeenCalledWith('payouts.release.success');
       expect(api.listRecords.mock.calls.length).toBe(before + 1);
     });

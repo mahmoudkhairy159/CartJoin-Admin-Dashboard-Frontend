@@ -9,11 +9,16 @@ export interface VendorPayoutAccountCreatePayload {
   tenant_id: number;
   provider: string;
   external_account_reference: string;
-  is_verified?: 0 | 1 | null;
 }
 
 /** `UpdateVendorPayoutAccountRequest` — every rule is `sometimes`. */
 export type VendorPayoutAccountUpdatePayload = Partial<VendorPayoutAccountCreatePayload>;
 
+export interface VendorPayoutAccountVerificationPayload {
+  destination_revision: number;
+  evidence_reference: string;
+}
+
+export const VENDOR_PAYOUT_VERIFICATION_REFERENCE_MAX_LENGTH = 191;
 export const VENDOR_PAYOUT_PROVIDER_MAX_LENGTH = 100;
 export const VENDOR_PAYOUT_REFERENCE_MAX_LENGTH = 1000;

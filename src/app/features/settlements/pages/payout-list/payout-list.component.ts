@@ -253,9 +253,13 @@ export class PayoutListComponent implements OnInit {
   statusIsKnown = payoutStatusIsKnown;
   statusVariant = payoutStatusVariant;
 
-  /** `hold()` is legal only from `pending` or `processing`; anything else is a 409. */
   canHold(row: Payout): boolean {
-    return row.status === PayoutStatus.PENDING || row.status === PayoutStatus.PROCESSING;
+    return (
+      row.status === PayoutStatus.PENDING ||
+      row.status === PayoutStatus.PROCESSING ||
+      row.status === PayoutStatus.OUTCOME_UNKNOWN ||
+      (row.status === PayoutStatus.HELD && row.hold_origin === 'tenant')
+    );
   }
 
   /** `release()` is legal only from `held`. */
@@ -342,7 +346,7 @@ export class PayoutListComponent implements OnInit {
         },
         confirmLabel: 'payouts.actions.release',
       },
-      () => this.api.release(row.id),
+      () => this.api.release(row.id, { revision: row.updated_at }),
       {
         success: 'payouts.release.success',
         onSuccess: () => this.list.reload(),

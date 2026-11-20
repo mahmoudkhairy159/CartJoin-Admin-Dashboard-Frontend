@@ -1,3 +1,4 @@
+import { webcrypto } from 'node:crypto';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -27,6 +28,8 @@ describe('PayoutsApiService', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
+    vi.stubGlobal('crypto', webcrypto);
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -35,7 +38,14 @@ describe('PayoutsApiService', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.unstubAllGlobals();
+  });
+
+  function transitionRequest(path: string) {
+    return vi.waitFor(() => http.expectOne(apiUrl(path)));
+  }
 
   it('lists on /payouts with GET, defaulting to page 1 and the controller default per_page', () => {
     service.listRecords().subscribe();
@@ -152,35 +162,36 @@ describe('PayoutsApiService', () => {
   });
 
   describe('hold', () => {
-    it('POSTs {reason} to /payouts/{id}/hold', () => {
+    it('POSTs {reason} and an idempotency key to /payouts/{id}/hold', async () => {
       service.hold(77, { reason: 'Suspected duplicate transfer' }).subscribe();
 
-      const request = http.expectOne(apiUrl('/payouts/77/hold'));
+      const request = await transitionRequest('/payouts/77/hold');
       expect(request.request.method).toBe('POST');
       expect(request.request.body).toEqual({ reason: 'Suspected duplicate transfer' });
+      expect(request.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/);
       request.flush({ success: true, statusCode: 200, data: payoutRow() });
     });
 
-    it('sends only `reason` — HoldPayoutRequest validates nothing else', () => {
+    it('sends only `reason` — HoldPayoutRequest validates nothing else', async () => {
       service.hold(77, { reason: 'Fraud review' }).subscribe();
 
-      const request = http.expectOne(apiUrl('/payouts/77/hold'));
+      const request = await transitionRequest('/payouts/77/hold');
       expect(Object.keys(request.request.body as object)).toEqual(['reason']);
       request.flush({ success: true, statusCode: 200, data: payoutRow() });
     });
 
-    it('forwards the form write context so a 403 is rendered inline, not toasted twice', () => {
+    it('forwards the form write context so a 403 is rendered inline, not toasted twice', async () => {
       service.hold(77, { reason: 'Fraud review' }, formWriteOptions()).subscribe();
 
-      const request = http.expectOne(apiUrl('/payouts/77/hold'));
+      const request = await transitionRequest('/payouts/77/hold');
       expect(request.request.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
       request.flush({ success: true, statusCode: 200, data: payoutRow() });
     });
 
-    it('never attaches X-Tenant-ID — hold targets payouts cross-tenant via findAny()', () => {
+    it('never attaches X-Tenant-ID — hold targets payouts cross-tenant via findAny()', async () => {
       service.hold(77, { reason: 'Fraud review' }).subscribe();
 
-      const request = http.expectOne(apiUrl('/payouts/77/hold'));
+      const request = await transitionRequest('/payouts/77/hold');
       expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
       request.flush({ success: true, statusCode: 200, data: payoutRow() });
     });
@@ -192,7 +203,7 @@ describe('PayoutsApiService', () => {
     it('propagates InvalidPayoutTransitionException as a 409 with the server message', async () => {
       const result = firstValueFrom(service.hold(77, { reason: 'Fraud review' }));
 
-      http.expectOne(apiUrl('/payouts/77/hold')).flush(
+      (await transitionRequest('/payouts/77/hold')).flush(
         {
           success: false,
           statusCode: 409,
@@ -211,9 +222,7 @@ describe('PayoutsApiService', () => {
     it('propagates an unknown payout as a 404 — findAny() is unscoped, so 404 means gone', async () => {
       const result = firstValueFrom(service.hold(4242, { reason: 'Fraud review' }));
 
-      http
-        .expectOne(apiUrl('/payouts/4242/hold'))
-        .flush(
+      (await transitionRequest('/payouts/4242/hold')).flush(
           { success: false, statusCode: 404, message: 'Not found.' },
           { status: 404, statusText: 'Not Found' },
         );
@@ -227,19 +236,33 @@ describe('PayoutsApiService', () => {
      * `Admin\PayoutController::release()` takes no FormRequest and reads
      * nothing off the request — sending a body would be inventing a payload.
      */
-    it('POSTs to /payouts/{id}/release with no body', () => {
+    it('POSTs to /payouts/{id}/release with no body', async () => {
       service.release(77).subscribe();
 
-      const request = http.expectOne(apiUrl('/payouts/77/release'));
+      const request = await transitionRequest('/payouts/77/release');
       expect(request.request.method).toBe('POST');
       expect(request.request.body).toBeNull();
       request.flush({ success: true, statusCode: 200, data: payoutRow() });
     });
 
-    it('never attaches X-Tenant-ID', () => {
+    it('keeps the release key after an ambiguous transport error', async () => {
+      const options = { revision: '2026-11-20T09:00:00Z' };
+      service.release(77, options).subscribe({ error: () => undefined });
+
+      const first = await transitionRequest('/payouts/77/release');
+      const key = first.request.headers.get('Idempotency-Key');
+      first.error(new ProgressEvent('error'));
+
+      service.release(77, options).subscribe();
+      const retry = await transitionRequest('/payouts/77/release');
+      expect(retry.request.headers.get('Idempotency-Key')).toBe(key);
+      retry.flush({ success: true, statusCode: 200, data: payoutRow() });
+    });
+
+    it('never attaches X-Tenant-ID', async () => {
       service.release(77).subscribe();
 
-      const request = http.expectOne(apiUrl('/payouts/77/release'));
+      const request = await transitionRequest('/payouts/77/release');
       expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
       request.flush({ success: true, statusCode: 200, data: payoutRow() });
     });
@@ -247,7 +270,7 @@ describe('PayoutsApiService', () => {
     it('propagates a 409 when the payout is no longer held', async () => {
       const result = firstValueFrom(service.release(77));
 
-      http.expectOne(apiUrl('/payouts/77/release')).flush(
+      (await transitionRequest('/payouts/77/release')).flush(
         {
           success: false,
           statusCode: 409,
@@ -264,12 +287,14 @@ describe('PayoutsApiService', () => {
     });
   });
 
-  it('declares list + the two transitions as its entire own surface', () => {
+  it('exposes payout reads and the two platform hold transitions', () => {
     expect(Object.getOwnPropertyNames(PayoutsApiService.prototype).sort()).toEqual([
       'constructor',
+      'history',
       'hold',
       'listRecords',
       'release',
+      'transition',
     ]);
   });
 });

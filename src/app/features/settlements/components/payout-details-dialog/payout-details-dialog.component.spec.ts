@@ -1,6 +1,7 @@
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { PayoutsApiService } from '../../services/payouts-api.service';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -41,6 +42,7 @@ describe('PayoutDetailsDialogComponent', () => {
         provideTranslateStub(),
         provideRouter([]),
         { provide: MAT_DIALOG_DATA, useValue: { payout } },
+        { provide: PayoutsApiService, useValue: { history: () => of(undefined) } },
         { provide: MatDialogRef, useValue: { close } },
         {
           provide: TenantsApiService,

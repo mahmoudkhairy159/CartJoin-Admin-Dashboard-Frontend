@@ -2908,8 +2908,11 @@
       }
     },
     "verify": {
-      "title": "Verify payout account?",
-      "prompt": "Verify payout account #{{id}}?",
+      "title": "Verify payout account",
+      "prompt": "Compare this destination and its owner with an independent bank or provider record before confirming.",
+      "evidenceLabel": "Verification evidence reference",
+      "evidenceHint": "Enter the record ID or case reference. Keep bank account details in the source record.",
+      "revisionUnavailable": "The destination revision is unavailable. Refresh the account before trying again.",
       "success": "Payout account verified"
     },
     "unverify": {
@@ -2931,9 +2934,11 @@
       "subtitle": "This payout account belongs to {{vendor}}",
       "created": "Payout account added",
       "updated": "Payout account updated",
-      "referenceHint": "Stored encrypted, and shown masked everywhere except this form"
+      "referenceHint": "The account reference is stored encrypted. It is shown in full only when reviewing the destination.",
+      "destinationChangeHint": "Changing the destination clears verification and requires a new review before payout."
     },
     "fields": {
+      "vendor": "Vendor",
       "tenant": "Store",
       "provider": "Provider",
       "reference": "Account reference",
@@ -6731,7 +6736,10 @@
         "Chargeback": "Chargeback",
         "Fee": "Fee",
         "Manual Adjustment": "Manual adjustment",
-        "Carry Forward": "Carry forward"
+        "Carry Forward": "Carry forward",
+        "Payout Return": "Returned payout credit",
+        "Chargeback Reversal": "Chargeback reversal",
+        "Cod Custody": "Cash on delivery custody"
       }
     }
   },
@@ -6761,7 +6769,8 @@
       "held": "On hold",
       "paid": "Paid",
       "failed": "Failed",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "outcomeUnknown": "Transfer outcome unknown"
     },
     "list": {
       "title": "Payouts",
@@ -6819,6 +6828,8 @@
       "cancelledAt": "Cancelled",
       "createdAt": "Created",
       "holdReason": "Hold reason",
+      "holdOrigin": "Hold placed by",
+      "evidenceOutcome": "Bank evidence outcome",
       "failureCode": "Failure code",
       "failureReason": "Failure reason",
       "note": "Note",
@@ -6844,9 +6855,17 @@
       "destinationMasked": "Account details are masked. Full account details are never stored with the payout.",
       "filterBySettlement": "Show every payout of this settlement"
     },
+    "evidence": {
+      "paid": "Transfer confirmed",
+      "not_executed": "Non-execution confirmed"
+    },
     "hold": {
       "title": "Hold this payout",
-      "prompt": "Holding pauses this payout until someone releases it. Check the store and the amount below before you continue.",
+      "prompt": "A hold blocks payout actions in CartJoin. Check with the bank or provider if a transfer may already have been sent.",
+      "origins": {
+        "platform": "Platform Finance",
+        "tenant": "Tenant Finance"
+      },
       "reasonLabel": "Reason for the hold",
       "reasonHint": "Recorded on the payout's audit trail. Between {{min}} and {{max}} characters.",
       "holding": "Holding",
@@ -6859,7 +6878,7 @@
     },
     "release": {
       "title": "Release this payout?",
-      "body": "Payout {{number}} for {{tenant}}, vendor {{vendor}}, worth {{amount}}, will return to pending and can be paid again",
+      "body": "Release payout {{number}} for {{tenant}}, vendor {{vendor}}, worth {{amount}}. An unstarted payout returns to pending. An in-flight transfer goes to outcome review and stays blocked from resending.",
       "success": "Payout released"
     },
     "errors": {

@@ -38,6 +38,9 @@ describe('SettlementDetailsDialogComponent', () => {
           provide: SettlementsApiService,
           useValue: {
             getSettlement: () => detailResponse,
+            statementExportSource: () => ({
+              start: () => of(undefined), status: () => of(undefined), download: () => of(new Blob()),
+            }),
             listSettlementLines: () =>
               of({
                 items: [],
@@ -104,6 +107,13 @@ describe('SettlementDetailsDialogComponent', () => {
     expect(host.textContent).not.toContain('#12');
     expect(host.textContent).toContain('Egyptian Pound');
     expect(host.textContent).not.toContain('#1');
+  });
+
+  it('offers private statement export for an authorized closed settlement', async () => {
+    await create(settlementRow(), ['settlements.show-all']);
+    expect(fixture.nativeElement.querySelector('app-export-button')).not.toBeNull();
+    await create(settlementRow(), []);
+    expect(fixture.nativeElement.querySelector('app-export-button')).toBeNull();
   });
 
   it('uses the cached vendor name when the payload carries no name', async () => {

@@ -43,6 +43,7 @@ export function payoutStatusLabels(i18n: I18nService): Readonly<Record<string | 
     [PayoutStatus.PAID]: i18n.instant('payouts.status.paid'),
     [PayoutStatus.FAILED]: i18n.instant('payouts.status.failed'),
     [PayoutStatus.CANCELLED]: i18n.instant('payouts.status.cancelled'),
+    [PayoutStatus.OUTCOME_UNKNOWN]: i18n.instant('payouts.status.outcomeUnknown'),
   });
 }
 
@@ -76,6 +77,7 @@ export function payoutStatusVariant(status: Payout['status']): StatusChipVariant
     case PayoutStatus.PROCESSING:
       return 'warning';
     case PayoutStatus.HELD:
+    case PayoutStatus.OUTCOME_UNKNOWN:
       return 'warning';
     case PayoutStatus.PAID:
       return 'success';

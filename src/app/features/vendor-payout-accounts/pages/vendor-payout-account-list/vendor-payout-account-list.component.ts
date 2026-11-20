@@ -60,6 +60,7 @@ import {
   VendorPayoutAccountDialogComponent,
   VendorPayoutAccountDialogData,
 } from '../../components/vendor-payout-account-dialog/vendor-payout-account-dialog.component';
+import { VendorPayoutAccountVerificationDialogComponent } from '../../components/vendor-payout-account-verification-dialog/vendor-payout-account-verification-dialog.component';
 import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '../../vendor-payout-accounts.permissions';
 import {
   vendorPayoutAccountColumns,
@@ -217,16 +218,25 @@ export class VendorPayoutAccountListComponent implements OnInit {
   }
 
   verify(account: VendorPayoutAccountListItem): void {
-    this.confirm.run(
-      {
-        title: 'vendorPayoutAccounts.verify.title',
-        body: 'vendorPayoutAccounts.verify.prompt',
-        bodyParams: { id: account.id },
-        confirmLabel: 'vendorPayoutAccounts.actions.verify',
-      },
-      () => this.payoutApi.verify(account.id),
-      { success: 'vendorPayoutAccounts.verify.success', onSuccess: () => this.list.reload() },
-    );
+    this.loadAccount(account.id, (destination) => {
+      if (!destination.destination_revision) {
+        this.toast.error('vendorPayoutAccounts.verify.revisionUnavailable');
+        return;
+      }
+
+      this.dialog
+        .open(VendorPayoutAccountVerificationDialogComponent, {
+          data: destination,
+          width: '560px',
+          maxWidth: '95vw',
+          autoFocus: 'dialog',
+        })
+        .afterClosed()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((verified) => {
+          if (verified) this.list.reload();
+        });
+    });
   }
 
   unverify(account: VendorPayoutAccountListItem): void {
@@ -256,9 +266,15 @@ export class VendorPayoutAccountListComponent implements OnInit {
    * form with a masked string the operator would unknowingly save back.
    */
   openEdit(row: VendorPayoutAccountListItem): void {
-    this.loadingId.set(row.id);
+    this.loadAccount(row.id, (account) => this.openWith(account));
+  }
+
+  private loadAccount(id: number, onLoaded: (account: VendorPayoutAccount) => void): void {
+    if (this.loadingId() !== null) return;
+
+    this.loadingId.set(id);
     this.payoutApi
-      .show(row.id)
+      .show(id)
       .pipe(
         finalize(() => this.loadingId.set(null)),
         takeUntilDestroyed(this.destroyRef),
@@ -266,7 +282,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
       .subscribe({
         next: (account: VendorPayoutAccount | undefined) => {
           if (account) {
-            this.openWith(account);
+            onLoaded(account);
           }
         },
         error: (error: ApiError) => this.toast.error(error.message || 'errors.generic'),

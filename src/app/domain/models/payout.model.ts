@@ -54,6 +54,9 @@ export interface Payout {
   failure_code: string | null;
   failure_reason: string | null;
   hold_reason: string | null;
+  hold_origin?: 'platform' | 'tenant' | null;
+  evidence_outcome?: 'paid' | 'not_executed' | null;
+  evidence_verified_at?: string | null;
   processing_at: string | null;
   transferred_at: string | null;
   paid_at: string | null;

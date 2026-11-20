@@ -69,19 +69,11 @@
         </p>
       </div>
 
-      <!-- Marking an account verified is the same grant as the verify action. -->
-      <div
-        class="tagus-form-group without-icon app-dialog-toggle"
-        *appHasPermission="verifyPermission"
-      >
-        <mat-slide-toggle
-          data-testid="vendor-payout-verified"
-          [checked]="form.controls.is_verified.value === 1"
-          (change)="form.controls.is_verified.setValue($event.checked ? 1 : 0)"
-        >
-          {{ 'vendorPayoutAccounts.fields.verified' | translate }}
-        </mat-slide-toggle>
-      </div>
+      @if (isEdit()) {
+        <p class="app-field-hint">
+          {{ 'vendorPayoutAccounts.dialog.destinationChangeHint' | translate }}
+        </p>
+      }
     </div>
 
     <mat-dialog-actions align="end">

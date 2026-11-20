@@ -12,6 +12,7 @@ export const PayoutStatus = {
   PAID: 4,
   FAILED: 5,
   CANCELLED: 6,
+  OUTCOME_UNKNOWN: 7,
 } as const;
 
 export type PayoutStatus = (typeof PayoutStatus)[keyof typeof PayoutStatus];
@@ -29,6 +30,7 @@ export const PayoutStatusLabels: Record<PayoutStatus, string> = {
   [PayoutStatus.PAID]: 'Paid',
   [PayoutStatus.FAILED]: 'Failed',
   [PayoutStatus.CANCELLED]: 'Cancelled',
+  [PayoutStatus.OUTCOME_UNKNOWN]: 'Outcome Unknown',
 };
 
 export function isPayoutStatus(value: unknown): value is PayoutStatus {

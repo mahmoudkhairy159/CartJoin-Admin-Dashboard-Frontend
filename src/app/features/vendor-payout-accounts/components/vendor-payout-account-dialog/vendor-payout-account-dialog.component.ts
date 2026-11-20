@@ -12,10 +12,8 @@ import {
 } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { VendorPayoutAccount } from '@domain/models/vendor-payout-account.model';
@@ -28,7 +26,6 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { VendorPayoutAccountsApiService } from '../../services/vendor-payout-accounts-api.service';
-import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '../../vendor-payout-accounts.permissions';
 import {
   VENDOR_PAYOUT_PROVIDER_MAX_LENGTH,
   VENDOR_PAYOUT_REFERENCE_MAX_LENGTH,
@@ -67,9 +64,7 @@ export interface VendorPayoutAccountDialogData {
     MatDialogContent,
     MatFormFieldModule,
     MatInputModule,
-    MatSlideToggleModule,
     EntitySelectComponent,
-    HasPermissionDirective,
   ],
   templateUrl: './vendor-payout-account-dialog.component.html',
 })
@@ -83,7 +78,6 @@ export class VendorPayoutAccountDialogComponent {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly data = inject<VendorPayoutAccountDialogData>(MAT_DIALOG_DATA);
-  readonly verifyPermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.verify;
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly isEdit = computed(() => !!this.data.account);
@@ -102,7 +96,6 @@ export class VendorPayoutAccountDialogComponent {
       '',
       [Validators.required, Validators.maxLength(VENDOR_PAYOUT_REFERENCE_MAX_LENGTH)],
     ],
-    is_verified: this.fb.control<0 | 1>(0),
   });
 
   constructor() {
@@ -112,7 +105,6 @@ export class VendorPayoutAccountDialogComponent {
         tenant_id: account.tenant_id,
         provider: account.provider,
         external_account_reference: account.external_account_reference,
-        is_verified: account.is_verified ? 1 : 0,
       });
     } else {
       this.tenantsApi
@@ -185,7 +177,6 @@ export class VendorPayoutAccountDialogComponent {
       tenant_id: value.tenant_id as number,
       provider: value.provider.trim(),
       external_account_reference: value.external_account_reference.trim(),
-      is_verified: value.is_verified,
     };
   }
 }

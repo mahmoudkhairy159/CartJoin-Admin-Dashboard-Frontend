@@ -96,7 +96,6 @@ describe('VendorPayoutAccountDialogComponent', () => {
         tenant_id: 11,
         provider: 'stripe',
         external_account_reference: 'acct_123',
-        is_verified: 0,
       },
       expect.anything(),
     );
@@ -155,8 +154,8 @@ describe('VendorPayoutAccountDialogComponent', () => {
     expect(fixture.componentInstance.formError()).toBe('Duplicate payout account.');
   });
 
-  it('hides the verified toggle from an operator without the verify grant', async () => {
-    await create(['vendor-payout-accounts.create']);
+  it('reserves verification for its dedicated workflow regardless of grants', async () => {
+    await create(['vendor-payout-accounts.create', 'vendor-payout-accounts.verify']);
 
     expect(query('[data-testid="vendor-payout-verified"]')).toBeNull();
   });
@@ -174,7 +173,7 @@ describe('VendorPayoutAccountDialogComponent', () => {
       expect(value.provider).toBe('stripe');
       // The full reference, not the masked list form.
       expect(value.external_account_reference).toBe('acct_1234567890');
-      expect(value.is_verified).toBe(1);
+      expect(value).not.toHaveProperty('is_verified');
     });
 
     it('updates the existing record rather than creating a second one', async () => {
@@ -183,6 +182,7 @@ describe('VendorPayoutAccountDialogComponent', () => {
       fixture.componentInstance.submit();
 
       expect(accountsApi.update).toHaveBeenCalledWith(3, expect.anything(), expect.anything());
+      expect(accountsApi.update.mock.calls[0]?.[1]).not.toHaveProperty('is_verified');
       expect(accountsApi.create).not.toHaveBeenCalled();
       expect(toast.success).toHaveBeenCalledWith('vendorPayoutAccounts.dialog.updated');
     });
@@ -201,7 +201,6 @@ describe('VendorPayoutAccountDialogComponent', () => {
       tenant_id: 11,
       provider: 'stripe',
       external_account_reference: 'acct_123',
-      is_verified: 0,
     });
   }
 

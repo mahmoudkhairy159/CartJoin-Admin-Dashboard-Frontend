@@ -15,6 +15,7 @@ import { VendorPayoutAccountListQuery } from '../models/vendor-payout-account-fi
 import {
   VendorPayoutAccountCreatePayload,
   VendorPayoutAccountUpdatePayload,
+  VendorPayoutAccountVerificationPayload,
 } from '../models/vendor-payout-account-payload.model';
 
 export interface VendorPayoutAccountWriteOptions {
@@ -82,8 +83,12 @@ export class VendorPayoutAccountsApiService extends CrudApiService<
     return this.api.put<VendorPayoutAccount>(`${this.resourcePath}/${id}`, payload, options);
   }
 
-  verify(id: number): Observable<void | undefined> {
-    return this.api.post<void>(`${this.resourcePath}/${id}/verify`);
+  verify(
+    id: number,
+    payload: VendorPayoutAccountVerificationPayload,
+    options: VendorPayoutAccountWriteOptions = {},
+  ): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/verify`, payload, options);
   }
 
   unverify(id: number): Observable<void | undefined> {

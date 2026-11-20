@@ -12,6 +12,8 @@ export interface VendorPayoutAccountListItem {
   provider: string;
   external_account_reference_masked: string;
   is_verified: boolean;
+  destination_revision?: number;
+  verified_at?: string | null;
   created_at: string;
   updated_at: string;
 }

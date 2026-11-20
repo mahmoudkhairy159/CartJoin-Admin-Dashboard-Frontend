@@ -33,11 +33,12 @@ describe('VendorPayoutAccountsApiService', () => {
     request.flush(pageEnvelope());
   });
 
-  it('verifies and unverifies with bodyless POST routes', () => {
-    service.verify(4).subscribe();
+  it('sends the reviewed destination revision and evidence only to the verify route', () => {
+    const evidence = { destination_revision: 8, evidence_reference: 'BANK-CASE-42' };
+    service.verify(4, evidence).subscribe();
     let request = http.expectOne(apiUrl('/vendor-payout-accounts/4/verify'));
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toBeNull();
+    expect(request.request.body).toEqual(evidence);
     request.flush({ success: true, statusCode: 200, message: 'verified' });
 
     service.unverify(4).subscribe();

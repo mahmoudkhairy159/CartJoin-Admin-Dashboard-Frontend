@@ -17,9 +17,13 @@ import {
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { SettlementStatus } from '@domain/enums/settlement-status';
 import { Settlement } from '@domain/models/settlement.model';
+import { ExportButtonComponent } from '@shared/components/export-button/export-button.component';
+import { SettlementsApiService } from '../../services/settlements-api.service';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -46,6 +50,7 @@ export interface SettlementDetailsDialogData {
   imports: [
     SettlementStatementComponent,
     DialogShellComponent,
+    ExportButtonComponent,
     TranslatePipe,
     MatButtonModule,
     MatDialogActions,
@@ -191,6 +196,9 @@ export interface SettlementDetailsDialogData {
       </div>
 
       <mat-dialog-actions align="end">
+        @if (statementExport(); as source) {
+          <app-export-button [api]="source" filenamePrefix="settlement-ledger" />
+        }
         <button
           mat-flat-button
           class="gray action-button action-button--secondary"
@@ -230,7 +238,17 @@ export class SettlementDetailsDialogComponent {
   private readonly currencyLookup = inject(CurrencyLookup);
   private readonly vendorLookup = inject(VendorLookup);
 
+  private readonly settlementsApi = inject(SettlementsApiService);
   readonly currentSettlement = signal(this.data.settlement);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  readonly statementExport = computed(() => {
+    const row = this.settlement;
+    return row.closed_at && this.permissions.has(this.session.admin()?.role, 'settlements.show-all')
+      ? this.settlementsApi.statementExportSource(row)
+      : null;
+  });
+
   get settlement(): Settlement {
     return this.currentSettlement();
   }

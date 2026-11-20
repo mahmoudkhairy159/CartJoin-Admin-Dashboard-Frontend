@@ -4,7 +4,11 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Paginated } from '@core/models/paginated.model';
+import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
+import { PayoutHistoryEvent, PayoutsApiService } from '../../services/payouts-api.service';
 import { MatButtonModule } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
@@ -63,6 +67,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DialogShellComponent,
+    PaginatorComponent,
     RelativeDateComponent,
     RouterLink,
     TranslatePipe,
@@ -101,6 +106,19 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
                   }
                 </dd>
               </div>
+
+              @if (payout.hold_origin && payout.status === heldStatus) {
+                <div>
+                  <dt>{{ 'payouts.fields.holdOrigin' | translate }}</dt>
+                  <dd>{{ 'payouts.hold.origins.' + payout.hold_origin | translate }}</dd>
+                </div>
+              }
+              @if (payout.evidence_outcome) {
+                <div>
+                  <dt>{{ 'payouts.fields.evidenceOutcome' | translate }}</dt>
+                  <dd>{{ 'payouts.evidence.' + payout.evidence_outcome | translate }}</dd>
+                </div>
+              }
 
               <div>
                 <dt>{{ 'payouts.columns.amount' | translate }}</dt>
@@ -233,7 +251,14 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
                   }
                 </li>
               }
-            </ol></app-info-card
+            </ol>
+            @if (historyPage(); as events) {
+              <app-paginator [data]="events" (pageChange)="loadHistory($event)" />
+            }
+            @if (historyUnavailable()) {
+              <button mat-button type="button" (click)="loadHistory()">{{ 'actions.retry' | translate }}</button>
+            }
+            </app-info-card
           >
 
           @if (payout.note || noteRows().length > 0) {
@@ -401,6 +426,7 @@ export class PayoutDetailsDialogComponent {
   readonly payout = this.data.payout;
   readonly empty = this.i18n.instant('payouts.emptyValue');
 
+  protected readonly heldStatus = PayoutStatus.HELD;
   readonly statusLabels = computed(() => payoutStatusLabels(this.i18n));
   readonly statusText = computed(() => payoutStatusText(this.payout, this.i18n));
   readonly chipStatus = computed<PayoutStatus | null>(() =>
@@ -448,7 +474,26 @@ export class PayoutDetailsDialogComponent {
     };
   });
 
-  readonly timelineRows = computed(() =>
+  private readonly historyApi = inject(PayoutsApiService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly historyPage = signal<Paginated<PayoutHistoryEvent> | null>(null);
+  readonly historyUnavailable = signal(false);
+
+  constructor() {
+    this.loadHistory();
+  }
+
+  loadHistory({ page, per_page }: PaginatorPageEvent = { page: 1, per_page: 15 }): void {
+    this.historyUnavailable.set(false);
+    this.historyApi.history(this.payout.id, page, per_page)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (events) => this.historyPage.set(events ?? null),
+        error: () => this.historyUnavailable.set(true),
+      });
+  }
+
+  private readonly legacyTimelineRows = computed(() =>
     (
       [
         ['payouts.fields.processingAt', this.payout.processing_at],
@@ -475,6 +520,18 @@ export class PayoutDetailsDialogComponent {
       }))
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
   );
+
+  readonly timelineRows = computed(() => {
+    const history = this.historyPage();
+    if (!history) return this.legacyTimelineRows();
+
+    return history.items.map((entry) => ({
+      key: String(entry.id),
+      label: entry.event_type_label,
+      date: entry.occurred_at,
+      reason: entry.reason,
+    }));
+  });
 
   readonly noteRows = computed(() =>
     (

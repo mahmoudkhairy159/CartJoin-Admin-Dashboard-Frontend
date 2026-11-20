@@ -54,9 +54,8 @@ export type PayoutHoldDialogResult =
  *
  * The mutation runs while the dialog is open so that:
  * - **422** maps onto the `reason` field in place, keeping the typed text;
- * - **409** (`InvalidPayoutTransitionException` — the payout left `pending`/
- *   `processing` since the list was fetched) closes with `conflict`, so the
- *   caller toasts the server message and refreshes the row's real status;
+ * - **409** closes with `conflict`, so the caller can refresh the row's
+ *   status and display the server message;
  * - **404** (unknown payout, any tenant) closes with `not-found`. Neither is a
  *   session error and neither ever logs out.
  */
@@ -277,7 +276,10 @@ export class PayoutHoldDialogComponent {
     }
 
     this.api
-      .hold(this.payout.id, { reason: this.form.controls.reason.value.trim() }, formWriteOptions())
+      .hold(this.payout.id, { reason: this.form.controls.reason.value.trim() }, {
+        ...formWriteOptions(),
+        revision: this.payout.updated_at,
+      })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (payout) => {
