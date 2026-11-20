@@ -10,7 +10,7 @@
   </div>
 </app-detail-header>
 <p class="packing-intro">{{ 'packing.intro' | translate }}</p>
-@if (loading()) {
+@if (loading() && !state()) {
   <app-loading-block layout="cards" [label]="'packing.loading' | translate" />
 }
 @if (error()) {

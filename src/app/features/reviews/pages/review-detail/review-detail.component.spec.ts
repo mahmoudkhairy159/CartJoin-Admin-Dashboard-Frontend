@@ -320,6 +320,47 @@ describe('ReviewDetailComponent', () => {
       expect(host.querySelector('.review-detail__image-fallback')).not.toBeNull();
       expect(host.querySelectorAll('.review-detail__image-caption')).toHaveLength(2);
     });
+
+    it('prefers the signed image and tries the original before showing the fallback', async () => {
+      const original = 'https://media.example/review.jpg?signature=test';
+      const variant = 'https://media.example/thumb.webp?signature=test';
+      const scoped = await create(
+        {
+          ...reviewRecord(),
+          images: [
+            {
+              id: 9,
+              path: 'reviews/501/a.jpg',
+              url: original,
+              variants: [{ url: variant, width: 320 }],
+              sort_order: 1,
+              created_at: null,
+            },
+          ],
+        },
+        ALL_PERMISSIONS,
+        undefined,
+        { tab: 'images' },
+      );
+      const host = scoped.nativeElement as HTMLElement;
+      const link = host.querySelector('.review-detail__image-link')!;
+      const thumbnail = link.querySelector('img')!;
+
+      expect(link.getAttribute('href')).toBe(original);
+      expect(thumbnail.getAttribute('src')).toBe(original);
+      expect(thumbnail.getAttribute('srcset')).toBe(`${variant} 320w`);
+      expect(thumbnail.getAttribute('sizes')).toBe('auto, 200px');
+
+      thumbnail.dispatchEvent(new Event('error'));
+      scoped.detectChanges();
+      expect(thumbnail.getAttribute('srcset')).toBeNull();
+      expect(thumbnail.getAttribute('src')).toBe(original);
+      expect(host.querySelector('.review-detail__image-fallback')).toBeNull();
+
+      thumbnail.dispatchEvent(new Event('error'));
+      scoped.detectChanges();
+      expect(host.querySelector('.review-detail__image-fallback')).not.toBeNull();
+    });
   });
 });
 
