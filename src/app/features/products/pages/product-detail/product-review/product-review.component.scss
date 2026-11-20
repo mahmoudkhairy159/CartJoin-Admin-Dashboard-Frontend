@@ -5,7 +5,8 @@
 .review-alert {
   padding: 16px;
   margin-block: 16px;
-  border-inline-start: 3px solid var(--heraBlueColor);
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius-sm);
   background: var(--appHoverSurfaceColor);
   overflow-wrap: anywhere;
 }
@@ -47,7 +48,7 @@ td {
 }
 th span {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--cj-text-xs);
   color: var(--heraBlueColor);
 }
 summary {

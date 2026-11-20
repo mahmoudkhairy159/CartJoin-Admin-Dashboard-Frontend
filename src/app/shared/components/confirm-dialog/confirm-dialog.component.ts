@@ -82,16 +82,10 @@ export interface ConfirmDialogData {
        side by side. Specificity outranks the global .tagus.mat-unthemed
        token mapping. */
     .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--appDangerFillColor);
       --mat-button-filled-container-color: var(--appDangerFillColor);
       --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
-      --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
 
       &:hover {
-        --mdc-filled-button-container-color: var(--appDangerFillColor);
-        --mat-button-filled-container-color: var(--appDangerFillColor);
-        --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
-        --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
       }
     }
   `,

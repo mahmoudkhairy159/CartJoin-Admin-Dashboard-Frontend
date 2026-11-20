@@ -1,6 +1,7 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .category-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
 }
 
 .category-detail__overview {
@@ -36,7 +37,7 @@
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appTintSurfaceColor);
 
   img {
@@ -44,7 +45,7 @@
     width: 100%;
     height: 100%;
     max-height: 320px;
-    padding: 18px;
+    padding: 20px;
     object-fit: contain;
   }
 
@@ -52,11 +53,11 @@
     position: absolute;
     inset-inline: 10px auto;
     inset-block-end: 10px;
-    padding: 4px 10px;
-    border-radius: 12px;
+    padding: 4px 12px;
+    border-radius: var(--cj-radius-md);
     background: var(--appElevatedSurfaceColor);
     color: var(--paragraphColor);
-    font-size: 12px;
+    font-size: var(--cj-text-xs);
     font-weight: 500;
     box-shadow: var(--appCardShadow);
   }
@@ -72,12 +73,12 @@
   place-items: center;
   width: 72px;
   height: 72px;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
 
   i {
-    font-size: 34px;
+    font-size: var(--cj-text-3xl);
     line-height: 1;
   }
 }
@@ -98,21 +99,21 @@
   gap: 8px;
   padding: 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appTintFillColor);
 
   dt {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     margin: 0;
     color: var(--paragraphColor);
-    font-size: 12.5px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
 
     i {
       color: var(--heraBlueColor);
-      font-size: 17px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
   }
@@ -120,7 +121,7 @@
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
     line-height: 1.5;
     overflow-wrap: anywhere;
@@ -141,15 +142,15 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appTintFillColor);
 }
 
 .category-detail__locale-header {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 16px 18px;
+  gap: 12px;
+  padding: 16px 20px;
   border-block-end: 1px solid var(--appBorderColor);
   background-color: var(--appRaisedSurfaceColor);
 
@@ -160,14 +161,14 @@
   h3 {
     margin: 0 0 3px;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
   }
 
   p {
     margin: 0;
     color: var(--paragraphColor);
-    font-size: 12.5px;
+    font-size: var(--cj-text-sm);
     overflow-wrap: anywhere;
   }
 }
@@ -178,20 +179,20 @@
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appAccentFillColor);
-  color: var(--whiteColor);
-  font-size: 12px;
+  color: var(--cj-on-accent);
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   letter-spacing: 0;
 }
 
 .category-detail__locale-fields {
   margin: 0;
-  padding: 2px 18px;
+  padding: 2px 20px;
 
   > div {
-    padding-block: 14px;
+    padding-block: 16px;
     border-block-end: 1px solid var(--appBorderColor);
 
     &:last-child {
@@ -200,23 +201,23 @@
   }
 
   dt {
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     color: var(--paragraphColor);
-    font-size: 12.5px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
   }
 
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 }
 
-@media (max-width: 1199px) {
+@include cj.cj-down(xl) {
   .category-detail__media-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -226,7 +227,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .category-detail__locales {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -240,7 +241,7 @@
   }
 }
 
-@media (max-width: 480px) {
+@include cj.cj-down(sm) {
   .category-detail__media-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -251,10 +252,10 @@
 
   .category-detail__fact,
   .category-detail__locale-header {
-    padding: 14px;
+    padding: 16px;
   }
 
   .category-detail__locale-fields {
-    padding-inline: 14px;
+    padding-inline: 16px;
   }
 }

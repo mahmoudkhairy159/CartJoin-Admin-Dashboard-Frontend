@@ -25,7 +25,7 @@ describe('ContentBlockListComponent', () => {
       listRecords: vi.fn(() => of(paginated([blockRow()]))),
       moderate: vi.fn(() => of(undefined)),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of('Policy review') })) };
 
     await TestBed.configureTestingModule({
       imports: [ContentBlockListComponent],
@@ -122,9 +122,9 @@ describe('ContentBlockListComponent', () => {
     fixture.componentInstance.confirmModerate(blockRow());
 
     const data = dialog.open.mock.calls[0]![1].data;
-    expect(data.destructive).toBe(true);
-    expect(data.body).toBe('cms.blocks.moderate.prompt');
-    expect(api.moderate).toHaveBeenCalledWith(7);
+    expect(data.release).toBe(false);
+    expect(data.release).toBe(false);
+    expect(api.moderate).toHaveBeenCalledWith(7, 'Policy review');
     expect(api.listRecords.mock.calls.length).toBe(before + 1);
   });
 

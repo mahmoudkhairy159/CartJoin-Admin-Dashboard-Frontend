@@ -122,10 +122,10 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       min-width: 16px;
       height: 16px;
       padding: 0 4px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background-color: var(--appDangerFillColor);
       color: var(--appOnPrimaryColor);
-      font-size: 11px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       line-height: 16px;
       text-align: center;
@@ -144,7 +144,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
     .notification-bell__row:focus-visible {
       outline: 2px solid var(--heraBlueColor);
       outline-offset: 2px;
-      border-radius: 6px;
+      border-radius: var(--cj-radius-sm);
     }
 
     .notification-bell__row.is-unread h6 {
@@ -156,7 +156,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       display: block;
       overflow: hidden;
       color: var(--paragraphColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       line-height: 1.6;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -170,7 +170,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       border: 0;
       background: transparent;
       color: var(--heraBlueColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       cursor: pointer;
     }
@@ -178,7 +178,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
     .notification-bell__mark-all:focus-visible {
       outline: 2px solid var(--heraBlueColor);
       outline-offset: 2px;
-      border-radius: 4px;
+      border-radius: var(--cj-radius-xs);
     }
   `,
 })

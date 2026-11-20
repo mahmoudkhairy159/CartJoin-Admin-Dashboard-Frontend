@@ -4,16 +4,16 @@
 // paragraphs this form needs.
 
 .wallet-lifecycle-dialog__help {
-  margin-block-start: 6px;
+  margin-block-start: 8px;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   line-height: 1.6;
 }
 
 .wallet-lifecycle-dialog__field-error {
-  margin-block-start: 6px;
+  margin-block-start: 8px;
   color: var(--dangerColor, var(--appNegativeColor));
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 // The 409 hint sits between the server message and the fields, so it reads as
@@ -22,11 +22,11 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
+  padding: 12px 12px;
+  border-radius: var(--cj-radius-sm);
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
-  color: var(--headingColor);
+  color: var(--cj-ink);
   background: var(--appWarningTintColor);
 
   i {

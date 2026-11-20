@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .tenant-vendor-form__form {
   display: grid;
   gap: 20px;
@@ -10,7 +11,7 @@
 }
 
 .tenant-vendor-form__actions {
-  gap: 10px;
+  gap: 12px;
 }
 
 .tenant-vendor-form__actions--sticky {
@@ -22,7 +23,7 @@
   border-block-start: 1px solid var(--appActionBarBorderColor);
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .tenant-vendor-form__grid {
     grid-template-columns: 1fr;
   }

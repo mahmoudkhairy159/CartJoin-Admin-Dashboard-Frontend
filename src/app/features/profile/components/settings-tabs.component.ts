@@ -39,6 +39,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     </nav>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     /* Ported from Tagus pages/account/account.component.scss (nav block).
        Tagus ships .component-dark-theme / .component-rtl-enabled wrappers; the
        ported ThemeService toggles body classes instead, and logical properties
@@ -64,7 +65,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       padding: 10px 25px;
       color: var(--paragraphColor);
       background-color: var(--appMutedFillColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       font: {
         size: var(--fontSize);
         weight: 500;
@@ -81,7 +82,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       &:hover,
       &.active {
         background-color: var(--appAccentFillColor);
-        color: var(--whiteColor);
+        color: var(--cj-on-accent);
       }
     }
 
@@ -93,14 +94,14 @@ import { TranslatePipe } from '@ngx-translate/core';
         &:hover,
         &.active {
           background-color: var(--appAccentFillColor);
-          color: var(--whiteColor);
+          color: var(--cj-on-accent);
         }
       }
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       a {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
       }
     }
   `,

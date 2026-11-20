@@ -87,7 +87,7 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       gap: 2px;
       padding: 3px;
       background-color: var(--appMutedFillColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
     }
 
     .language-switcher button {
@@ -95,8 +95,8 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       color: var(--paragraphColor);
       background: transparent;
       border: none;
-      border-radius: 8px;
-      font-size: 13.5px;
+      border-radius: var(--cj-radius-sm);
+      font-size: var(--cj-text-md);
       font-weight: 500;
       cursor: pointer;
       transition:

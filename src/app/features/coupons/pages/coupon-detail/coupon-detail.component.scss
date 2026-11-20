@@ -2,7 +2,7 @@
 
 .coupon-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
 }
 
 .coupon-detail__facts {
@@ -11,12 +11,12 @@
 
 .coupon-detail__restrictions {
   display: grid;
-  gap: 18px;
+  gap: 20px;
 
   h3 {
     margin: 0 0 8px;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
   }
 }
@@ -32,16 +32,16 @@
   align-items: center;
   padding: 4px 12px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appMutedSurfaceColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 /* Empty-state for the Products/Categories tabs (mirrors related-list empty). */
 .coupon-detail__empty {
   display: grid;
   justify-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 48px 24px;
   text-align: center;
 
@@ -50,16 +50,16 @@
     place-items: center;
     width: 56px;
     height: 56px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     border-radius: 50%;
     background-color: color-mix(in srgb, var(--heraBlueColor) 10%, transparent);
     color: var(--heraBlueColor);
-    font-size: 26px;
+    font-size: var(--cj-text-2xl);
   }
 
   h3 {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
     color: var(--appHeadingColor);
   }
@@ -67,6 +67,6 @@
   p {
     margin: 0;
     color: var(--paragraphColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
   }
 }

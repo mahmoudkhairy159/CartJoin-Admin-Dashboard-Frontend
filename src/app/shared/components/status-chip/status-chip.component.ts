@@ -1,4 +1,4 @@
-import { chipColor } from './enum-chip-colors';
+import { chipTone } from './enum-chip-colors';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 /** Legacy variants remain an override for flags without a generated enum. */
@@ -11,9 +11,10 @@ export type StatusChipVariant =
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class]': '"app-status-chip app-status-chip--" + resolvedVariant()',
     '[class.app-status-chip--outline]': 'outline()',
-    '[style.--chip-color]': 'color()',
+    '[class]': '"app-status-chip app-status-chip--" + resolvedVariant() + " app-status-chip--tone-" + tone()',
+    '[style.--chip-color]': "'var(--chip-' + tone() + ')'",
+    '[style.--chip-fill]': "'var(--chip-' + tone() + '-soft)'",
   },
   template: `<span
     class="badge app-status-chip__badge"
@@ -27,38 +28,46 @@ export type StatusChipVariant =
   </span>`,
   styles: `
     :host {
+      --chip-success: var(--cj-success);
+      --chip-success-soft: var(--cj-success-soft);
+      --chip-warning: var(--cj-warning);
+      --chip-warning-soft: var(--cj-warning-soft);
+      --chip-danger: var(--cj-danger);
+      --chip-danger-soft: var(--cj-danger-soft);
+      --chip-info: var(--cj-info);
+      --chip-info-soft: var(--cj-info-soft);
+      --chip-neutral: var(--cj-text);
+      --chip-neutral-soft: var(--cj-sunken);
       display: inline-flex;
       max-width: 100%;
       vertical-align: middle;
     }
 
-    /* Tagus table-cell badge (styles.scss .tagus-mat-table … .badge), applied
-       here so the chip renders identically outside table cells. */
-    /* background/color carry !important: the Tagus table stylesheet pins
-       in-table badges via a nine-class selector
-       (.mat-mdc-card.tagus-card … .mdc-data-table__cell .badge) that no
-       component selector can outrank. The chip is the one component whose
-       entire point is its color, so it wins the cascade deliberately. */
+    /* Soft fill + strong text + dot (DESIGN.md §6). background/color keep
+       !important: the Tagus table stylesheet pins in-table badges via a
+       nine-class selector that no component selector can outrank. */
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: var(--cj-space-2);
       max-width: 100%;
-      padding: 4px 8px;
+      min-block-size: 24px;
+      padding: 0 10px;
       border: 1px solid transparent;
-      border-radius: var(--appRadiusBadge);
-      background: color-mix(in srgb, var(--chip-color) 11%, transparent) !important;
+      border-radius: var(--cj-radius-full);
+      background: var(--chip-fill) !important;
       color: var(--chip-color) !important;
-      font-size: 12px;
-      font-weight: 500;
+      font-family: var(--cj-font-sans);
+      font-size: var(--cj-text-xs);
+      font-weight: var(--cj-weight-medium);
       line-height: 1.35;
       white-space: nowrap;
     }
 
     .badge::before {
       content: '';
-      inline-size: 4px;
-      block-size: 4px;
+      inline-size: 6px;
+      block-size: 6px;
       flex: none;
       border-radius: 50%;
       background: currentColor;
@@ -67,7 +76,7 @@ export type StatusChipVariant =
       display: none;
     }
     .badge i {
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       line-height: 1;
     }
 
@@ -78,7 +87,7 @@ export type StatusChipVariant =
 
     :host(.app-status-chip--outline) .badge {
       background: transparent !important;
-      border-color: currentColor;
+      border-color: var(--cj-border);
     }
   `,
 })
@@ -93,7 +102,7 @@ export class StatusChipComponent {
   /** Bordered, unfilled chip for scope/meta markers rather than record states. */
   readonly outline = input(false);
 
-  readonly color = computed(() => chipColor(this.value(), this.labelMap(), this.variant()));
+  readonly tone = computed(() => chipTone(this.value(), this.labelMap(), this.variant()));
 
   readonly resolvedVariant = computed<StatusChipVariant>(
     () => this.variant() ?? derivedVariant(this.value()),

@@ -1,8 +1,9 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .vendor-admin-list__toolbar {
-  gap: 10px;
+  gap: 12px;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .vendor-admin-list__toolbar {
     align-items: stretch !important;
     flex-direction: column;

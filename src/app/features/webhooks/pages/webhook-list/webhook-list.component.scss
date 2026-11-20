@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Ported from the Refunds/Payments list port of the Tagus table screen
 // (`/tagus/src/app/tables/**` + `styles/_tables.scss`). The only additions are
 // the event chips and the two-state chip stack — both composed from the Tagus
@@ -6,17 +7,17 @@
 .webhook-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
 .webhook-list__deliveries-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
   color: var(--heraBlueColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
@@ -44,12 +45,7 @@
 
 // Tagus table-cell badge, one size down: event names are dense and repeat.
 .webhook-list__event {
-  padding: 2px 8px 3px;
-  border-radius: 4px;
-  color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
-  font-size: 12px;
-  line-height: 1.5;
+  font-family: var(--cj-font-mono);
 }
 
 .webhook-list__states {
@@ -66,11 +62,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .webhook-list__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 
@@ -79,7 +75,7 @@
 .webhook-list__unblock-action {
   width: 38px;
   height: 38px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   color: var(--paragraphColor);
   background-color: var(--appMutedFillColor);
   box-shadow: inset 0 0 0 1px var(--appBorderColor);
@@ -90,13 +86,13 @@
     transform var(--app-motion-duration) var(--app-motion-ease);
 
   i {
-    font-size: 18px;
+    font-size: var(--cj-text-lg);
     line-height: 1;
   }
 
   &:hover,
   &:focus-visible {
-    color: var(--whiteColor);
+    color: var(--cj-on-accent);
     background-color: var(--appAccentFillColor);
     box-shadow:
       inset 0 0 0 1px var(--heraBlueColor),
@@ -140,7 +136,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .webhook-list__toolbar {
     justify-content: stretch;
   }

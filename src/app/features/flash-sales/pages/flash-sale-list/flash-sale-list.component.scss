@@ -1,7 +1,8 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .flash-sale-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
   min-width: 0;
 }
@@ -11,27 +12,11 @@
 }
 
 .flash-sale-list__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 
-.flash-sale-list__name {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.flash-sale-list__thumb {
-  width: 32px;
-  height: 24px;
-  flex: 0 0 auto;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--appBorderColor);
-}
-
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .flash-sale-list__toolbar {
     justify-content: stretch;
   }

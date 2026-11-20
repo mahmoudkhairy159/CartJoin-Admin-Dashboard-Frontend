@@ -16,7 +16,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { NavItem } from '@core/models/nav-item.model';
-import { ThemeService } from '@core/preferences/theme.service';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 
@@ -68,9 +67,6 @@ const MOBILE_BREAKPOINT = 767;
     <aside
       class="sidebar-area bg-white box-shadow"
       [class.active]="collapse.collapsed()"
-      [class.dark-sidebar]="theme.state().sidebarDark"
-      [class.right-sidebar]="theme.state().sidebarRight"
-      [class.hide-sidebar]="theme.state().sidebarHidden"
       [attr.aria-label]="'nav.primary' | translate"
     >
       <div class="logo bg-white">
@@ -190,15 +186,16 @@ const MOBILE_BREAKPOINT = 767;
     </ng-template>
   `,
   styles: `
+    @use '../../../styles/cartjoin-tokens' as cj;
     /* ngx-scrollbar replacement: plain scrolling area over the fixed logo. */
     .sidebar-scroll-area {
-      height: 100vh;
+      height: 100dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
     }
 
     .logo-link {
-      gap: 10px;
+      gap: 12px;
       min-width: 0;
     }
 
@@ -223,9 +220,8 @@ const MOBILE_BREAKPOINT = 767;
       line-height: 1.25;
     }
 
-    :host-context([dir='rtl']) .logo-text,
-    :host-context(.rtl-enabled) .logo-text {
-      font-size: 20px;
+    :host-context([dir='rtl']) .logo-text {
+      font-size: var(--cj-text-xl);
       letter-spacing: 0;
     }
 
@@ -251,7 +247,7 @@ const MOBILE_BREAKPOINT = 767;
       transition: opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
-    @media only screen and (width <= 767px) {
+    @include cj.cj-down(md) {
       .sidebar-scrim.visible {
         display: block;
         opacity: 1;
@@ -267,7 +263,6 @@ const MOBILE_BREAKPOINT = 767;
 })
 export class SidebarComponent {
   readonly items = input<readonly NavItem[]>(NAV_ITEMS);
-  readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
 
   private readonly permissions = inject(PermissionService);

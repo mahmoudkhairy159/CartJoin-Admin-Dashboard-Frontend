@@ -93,7 +93,7 @@
           <!-- DECIMAL strings, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="amount" let-row>
             @if (row.order_payment; as context) {
-              @if (context.invoice_total !== null && context.invoice_total !== undefined) {
+              @if ((context.invoice_total ?? null) !== null) {
                 <div class="d-flex flex-wrap justify-content-end gap-2">
                   <span>{{ 'payments.orderContext.invoiceTotal' | translate }}</span>
                   <bdi dir="ltr" class="app-money">{{ context.invoice_total }}</bdi>
@@ -140,13 +140,8 @@
           </ng-template>
 
           <ng-template appDataTableCell="refunded_amount" let-row>
-            @if (
-              row.order_payment?.invoice_amount !== null &&
-              row.order_payment?.invoice_amount !== undefined
-            ) {
-              <span class="d-block muted-color">{{
-                'payments.orderContext.invoiceRefunded' | translate
-              }}</span>
+            @if ((row.order_payment?.invoice_amount ?? null) !== null) {
+              <span class="d-block muted-color">{{ 'payments.orderContext.invoiceRefunded' | translate }}</span>
             }
             <bdi dir="ltr" class="app-money">{{ row.refunded_amount }}</bdi>
           </ng-template>

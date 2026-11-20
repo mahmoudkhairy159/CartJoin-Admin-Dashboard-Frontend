@@ -1,3 +1,5 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
+
 /* Sectioned form: five bordered cards (basics, limits, schedule,
    translations, restrictions) on the shared section-card composition —
    mirrors banner/flash-sale forms; the entity-detail hooks come from
@@ -12,7 +14,7 @@
 .coupon-form__section {
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appElevatedSurfaceColor);
 }
 
@@ -28,11 +30,11 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px 20px;
 
-  @media (max-width: 1100px) {
+  @include cj.cj-down(lg) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 640px) {
+  @include cj.cj-down(md) {
     grid-template-columns: 1fr;
   }
 }
@@ -41,7 +43,7 @@
 .coupon-form__grid--two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  @media (max-width: 767px) {
+  @include cj.cj-down(md) {
     grid-template-columns: 1fr;
   }
 }
@@ -53,11 +55,11 @@
 .coupon-form__grid--basics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 
-  @media (max-width: 1100px) {
+  @include cj.cj-down(lg) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 640px) {
+  @include cj.cj-down(md) {
     grid-template-columns: 1fr;
   }
 }
@@ -73,15 +75,15 @@
 .coupon-form__cell--wide {
   grid-column: span 2;
 
-  @media (max-width: 640px) {
+  @include cj.cj-down(md) {
     grid-column: auto;
   }
 }
 
 .coupon-form__hint {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .coupon-form__field-error {
@@ -106,7 +108,7 @@
 .coupon-form__switches {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 20px;
 }
 
 .coupon-form__actions {
@@ -114,7 +116,7 @@
   gap: 8px;
 }
 
-@media (max-width: 575px) {
+@include cj.cj-down(sm) {
   .coupon-form__section-body {
     padding: 16px;
   }

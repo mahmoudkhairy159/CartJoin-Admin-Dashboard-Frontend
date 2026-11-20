@@ -15,6 +15,7 @@ import {
   Signal,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -152,6 +153,19 @@ export class LoyaltyRiskAlertsComponent implements OnInit {
    * refetching would be a request this API cannot serve.
    */
   readonly selected = signal<LoyaltyRiskAlert | null>(null);
+  readonly triageBusy = signal(false);
+  readonly triageFailed = signal(false);
+  readonly triageStatuses = [LoyaltyRiskAlertStatus.INVESTIGATING, LoyaltyRiskAlertStatus.RESOLVED, LoyaltyRiskAlertStatus.DISMISSED];
+
+  triage(alert: LoyaltyRiskAlert, status: LoyaltyRiskAlertStatus, reason: string): void {
+    if (!alert.public_id || this.triageBusy() || reason.trim().length < 10 || reason.length > 255) return;
+    this.triageBusy.set(true);
+    this.triageFailed.set(false);
+    this.api.updateRiskAlert(alert.public_id, status, reason.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.triageBusy.set(false); this.retry(); },
+      error: () => { this.triageBusy.set(false); this.triageFailed.set(true); },
+    });
+  }
 
   ngOnInit(): void {
     this.list = new ListPageController<LoyaltyRiskAlert, LoyaltyRiskAlertFilters>(

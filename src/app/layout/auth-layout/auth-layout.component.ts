@@ -5,7 +5,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
 
 /**
  * Dedicated host for the Tagus `blank-page` surfaces (plan §8.2): no sidebar,
- * header, footer or customizer — the shell is hidden by routing rather than by
+ * header or footer — the shell is hidden by routing rather than by
  * Tagus's `router.url` check. The auth screens themselves render Tagus's
  * centered `.tagus-form` card (`h-100vh pt-50 pb-50` + `d-table` pattern).
  */
@@ -33,7 +33,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
+      min-height: 100dvh;
       min-height: 100dvh;
       padding: 40px 20px;
     }

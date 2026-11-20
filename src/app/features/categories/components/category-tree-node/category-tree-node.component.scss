@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /*
  * Tagus accordion tokens (see the FAQ preview panel): var(--appTintSurfaceColor) panel, 8px
  * radius, heraBlue chevron, `padding-inline-start` so RTL mirrors.
@@ -21,7 +22,7 @@
   gap: 8px;
   padding: 8px 12px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background: var(--appRaisedSurfaceColor);
   transition: border-color var(--app-motion-duration) var(--app-motion-ease);
 
@@ -39,11 +40,11 @@
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--cj-radius-sm);
   background: transparent;
   color: var(--appMutedTextColor);
   cursor: pointer;
-  font-size: 20px;
+  font-size: var(--cj-text-xl);
   line-height: 1;
 
   &:focus-visible {
@@ -94,14 +95,14 @@
   max-width: 220px;
   overflow: hidden;
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .category-tree-node__order {
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .category-tree-node__children {
@@ -115,7 +116,7 @@
   list-style: none;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .category-tree-node__slug {
     display: none;
   }

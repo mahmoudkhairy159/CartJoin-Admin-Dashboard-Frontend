@@ -1,3 +1,4 @@
+@use '../../../../styles/cartjoin-tokens' as cj;
 :host {
   display: block;
 }
@@ -61,7 +62,7 @@
 
 .settings-form__tab-flag {
   color: var(--dangerColor);
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   line-height: 1;
 }
 
@@ -72,8 +73,8 @@
   margin-block-end: 20px;
   border: 1px solid var(--appBorderColor);
   border-block-start: 0;
-  border-end-start-radius: 8px;
-  border-end-end-radius: 8px;
+  border-end-start-radius: var(--cj-radius-sm);
+  border-end-end-radius: var(--cj-radius-sm);
   background-color: var(--appSurfaceColor);
 }
 
@@ -98,7 +99,7 @@
 .settings-form__toggle {
   padding: 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appMutedSurfaceColor);
 }
 
@@ -106,7 +107,7 @@
   min-height: 97px;
   padding: 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appMutedSurfaceColor);
 }
 
@@ -121,7 +122,7 @@
 .settings-form__hint {
   margin: 8px 0 0;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.5;
 }
 
@@ -160,7 +161,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .settings-form__locale-panel {
     padding: 16px;
   }
@@ -178,9 +179,9 @@
 }
 
 .settings-form__error {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--dangerColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 :host,
@@ -235,7 +236,7 @@
   display: block;
   margin-block-end: 8px;
   color: var(--paragraphColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 400;
 }
 .settings-form__field {

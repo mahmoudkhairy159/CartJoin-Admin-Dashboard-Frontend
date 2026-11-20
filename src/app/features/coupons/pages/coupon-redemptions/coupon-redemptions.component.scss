@@ -1,7 +1,8 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .coupon-redemptions__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
   min-width: 0;
 }
@@ -12,7 +13,7 @@
 }
 
 .coupon-redemptions__code {
-  margin-inline-end: 10px;
+  margin-inline-end: 12px;
   font-family: var(--fontFamily);
   font-weight: 500;
   letter-spacing: 0;
@@ -23,7 +24,7 @@
   position: relative;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .coupon-redemptions__toolbar {
     justify-content: stretch;
   }
@@ -35,7 +36,7 @@
 
 /* Secondary line under a linked user/order — name and order total. */
 .coupon-redemptions__sub {
-  font-size: 0.75rem;
+  font-size: var(--cj-text-xs);
   opacity: 0.7;
   margin-top: 2px;
 }

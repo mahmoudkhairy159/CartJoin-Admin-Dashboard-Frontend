@@ -19,6 +19,10 @@
       icon="ri-menu-2-line"
     >
       <ng-container detailHeaderChips>
+        <app-cms-publication-state
+          [record]="current"
+          [visible]="current.is_active === 1 && !current.moderation_held_at"
+        />
         <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
       </ng-container>
 
@@ -46,6 +50,16 @@
             {{ 'cms.menus.actions.moderate' | translate }}
           </app-action-button>
         }
+        @if (current.moderation_held_at) {
+          <span>{{ 'cms.hold.active' | translate }} <bdi dir="auto">{{ current.moderation_reason }}</bdi></span>
+          <app-action-button
+            *appHasPermission="permissions.moderate"
+            variant="secondary"
+            icon="ri-lock-unlock-line"
+            [disabled]="moderatingId() !== null"
+            (clicked)="confirmRelease(current)"
+          >{{ 'cms.hold.release' | translate }}</app-action-button>
+        }
       </ng-container>
     </app-detail-header>
   }
@@ -54,6 +68,7 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="tabs()" testId="cms-menu-tabs">
       <ng-template appDetailTabContent="overview">
+        <app-cms-storefront-preview kind="navigation-menus" [recordId]="current.id" />
         <app-summary-strip
           [recordId]="current.id"
           [label]="'detailPresentation.summary' | translate"
@@ -211,3 +226,7 @@
     </ng-container>
   </app-info-card>
 </ng-template>
+
+@if (record(); as current) {
+  <app-cms-history resource="navigation-menus" [recordId]="current.id" />
+}

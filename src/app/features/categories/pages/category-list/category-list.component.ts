@@ -62,12 +62,14 @@ import {
   categorySortDefinition,
   categoryStatusLabels,
 } from '../category-list-view';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
 @Component({
   selector: 'app-category-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UserInfoComponent,
     RouterLink,
     TranslatePipe,
     MatButtonModule,

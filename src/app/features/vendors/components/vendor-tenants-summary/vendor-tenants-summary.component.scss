@@ -10,7 +10,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .vendor-tenants-summary__identity {
@@ -23,7 +23,7 @@
 
 .vendor-tenants-summary__id {
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 :host {

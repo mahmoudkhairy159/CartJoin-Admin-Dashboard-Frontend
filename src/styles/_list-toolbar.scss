@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 // Shared list-card toolbar layout.
 //
 // `app-filter-bar` uses `display: contents` so its pill row and its active-chip
@@ -62,30 +63,8 @@
   gap: 8px;
 }
 
-// Scope / meta markers ("All tenants", an enum label beside a code). Tagus's
-// ui-kit `.text-bg-light` is a Bootstrap white pill with black `!important`
-// text — unreadable against the dark card. Restated here as the muted outline
-// chip the status-chip uses, so every `badge text-bg-light` in a list toolbar
-// or table cell reads as descriptive metadata, in both themes.
-.badge.text-bg-light {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusBadge);
-  background-color: var(--appMutedSoftColor) !important;
-  color: var(--appTextColor) !important;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.35;
-  white-space: nowrap;
-
-  i {
-    font-size: 14px;
-    line-height: 1;
-  }
-}
+// Scope / meta markers ("All tenants", a code beside an enum) use the
+// neutral tone of the shared `.badge` chip recipe in styles/_ui-kit.scss.
 
 // Every list body dims while a refetch is in flight so the stale page stays
 // readable but not interactive. One rule replaces the per-feature
@@ -106,7 +85,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .tagus-card-header-actions > .d-flex {
     justify-content: stretch;
   }
@@ -134,7 +113,7 @@
   background: var(--appControlSurfaceColor) !important;
   color: var(--appTextColor) !important;
   font-family: var(--fontFamily);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 400;
   line-height: 20px;
   white-space: nowrap;
@@ -160,7 +139,7 @@
     max-inline-size: 72ch;
     margin: 0;
     color: var(--appMutedTextColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     line-height: 1.5;
   }
 }
@@ -176,16 +155,16 @@
   block-size: 44px;
   padding: 0 12px;
   border: 1px solid var(--appControlBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background: var(--appControlSurfaceColor);
   color: var(--appTextColor);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 400;
   cursor: pointer;
   i {
     color: var(--appMutedTextColor);
-    font-size: 16px;
+    font-size: var(--cj-text-base);
   }
   &[aria-pressed='true'] {
     background: var(--appRaisedSurfaceColor);

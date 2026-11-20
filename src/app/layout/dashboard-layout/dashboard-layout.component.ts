@@ -6,9 +6,6 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { ThemeService } from '@core/preferences/theme.service';
-import { CustomizerComponent } from '@layout/customizer/customizer.component';
-import { CustomizerStateService } from '@layout/customizer/customizer-state.service';
 import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
@@ -20,7 +17,6 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   providers: [
-    CustomizerStateService,
     MatDialog,
     { provide: MatPaginatorIntl, useClass: AppPaginatorIntl },
   ],
@@ -31,20 +27,14 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     FooterComponent,
     PageHeaderComponent,
     TranslatePipe,
-    CustomizerComponent,
   ],
   template: `
     <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
-    <div
-      [class.card-borderd-theme]="theme.state().cardBorder"
-      [class.card-border-radius]="!theme.state().cardRounded"
-    >
+    <div>
       <app-sidebar />
       <div
         class="main-content d-flex flex-column"
         [class.active]="collapse.collapsed()"
-        [class.right-sidebar]="theme.state().sidebarRight"
-        [class.hide-sidebar]="theme.state().sidebarHidden"
       >
         <app-header />
         <main id="app-main-content" tabindex="-1" class="flex-grow-1">
@@ -53,28 +43,28 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         </main>
         <app-footer />
       </div>
-      <app-customizer />
     </div>
     <div class="cdk-visually-hidden" aria-live="polite" aria-atomic="true">
       {{ routeFocus.announcement() }}
     </div>
   `,
   styles: `
+    @use '../../../styles/cartjoin-tokens' as cj;
     /*
      * Ported from Tagus's root app.scss: the shell is a padded content column
      * beside a fixed sidebar; the burger collapse (".active"), right-sidebar and
      * hide-sidebar states change its inline padding only. Logical properties
-     * collapse Tagus's mirrored ".rtl-enabled" copy into these single rules.
+     * replace Tagus's mirrored RTL copy with these single rules.
      */
     .skip-link {
       position: fixed;
       inset-block-start: -100vh;
       inset-inline-start: 25px;
       z-index: 9999;
-      padding: 10px 20px;
+      padding: 12px 20px;
       color: var(--blackColor);
       background: var(--whiteColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       text-decoration: none;
     }
 
@@ -84,7 +74,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
 
     .main-content {
       overflow: hidden;
-      min-height: 100vh;
+      min-height: 100dvh;
       transition:
         color var(--app-motion-duration) var(--app-motion-ease),
         background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -95,82 +85,46 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       padding: {
         block-start: 114px;
         inline-start: 285px;
-        inline-end: 25px;
+        inline-end: 24px;
       }
 
       &.active {
         padding-inline-start: 85px;
       }
 
-      &.right-sidebar {
-        padding: {
-          inline-start: 25px;
-          inline-end: 285px;
-        }
 
-        &.active {
-          padding-inline-end: 85px;
-        }
-      }
-
-      &.hide-sidebar {
-        padding-inline-start: 85px;
-
-        &.right-sidebar {
-          padding: {
-            inline-start: 25px;
-            inline-end: 85px;
-          }
-        }
-      }
     }
 
     /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
-    @media only screen and (max-width: 1199px) {
+    @include cj.cj-down(xl) {
       .main-content {
         padding: {
           block-start: 114px;
-          inline: 25px;
+          inline: 24px;
         }
 
-        &.active,
-        &.hide-sidebar {
-          padding-inline: 25px;
+        &.active {
+          padding-inline: 24px;
         }
 
-        &.right-sidebar {
-          padding-inline: 25px;
-
-          &.active {
-            padding-inline: 25px;
-          }
-        }
       }
     }
 
-    @media only screen and (max-width: 767px) {
+    @include cj.cj-down(md) {
       .main-content {
         padding: {
           block-start: 145px;
-          inline: 15px;
+          inline: 16px;
         }
 
-        &.active,
-        &.hide-sidebar {
-          padding-inline: 15px;
+        &.active {
+          padding-inline: 16px;
         }
 
-        &.right-sidebar {
-          padding-inline: 15px;
-
-          &.active {
-            padding-inline: 15px;
-          }
-        }
       }
     }
 
-    @media only screen and (min-width: 1200px) and (max-width: 1399px) {
+    @include cj.cj-up(xl) { @include cj.cj-down(2xl) {
       .main-content {
         padding-inline-start: 265px;
 
@@ -178,62 +132,22 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
           padding-inline-start: 85px;
         }
 
-        &.right-sidebar {
-          padding: {
-            inline-start: 25px;
-            inline-end: 265px;
-          }
 
-          &.active {
-            padding-inline-end: 85px;
-          }
-        }
-
-        &.hide-sidebar {
-          padding-inline-start: 85px;
-
-          &.right-sidebar {
-            padding: {
-              inline-start: 25px;
-              inline-end: 85px;
-            }
-          }
-        }
       }
-    }
+    }}
 
-    @media only screen and (min-width: 1600px) {
+    @include cj.cj-up(2xl) {
       .main-content {
         padding: {
           inline-start: 325px;
-          inline-end: 25px;
+          inline-end: 24px;
         }
 
         &.active {
           padding-inline-start: 85px;
         }
 
-        &.right-sidebar {
-          padding: {
-            inline-start: 25px;
-            inline-end: 325px;
-          }
 
-          &.active {
-            padding-inline-end: 85px;
-          }
-        }
-
-        &.hide-sidebar {
-          padding-inline-start: 85px;
-
-          &.right-sidebar {
-            padding: {
-              inline-start: 25px;
-              inline-end: 85px;
-            }
-          }
-        }
       }
     }
   `,
@@ -245,6 +159,5 @@ export class DashboardLayoutComponent {
     this.routeFocus.start();
   }
 
-  readonly theme = inject(ThemeService);
   readonly collapse = inject(SidebarCollapseService);
 }

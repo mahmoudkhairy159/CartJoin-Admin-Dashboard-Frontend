@@ -9,7 +9,6 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { NavItem } from '@core/models/nav-item.model';
 import { ThemeService } from '@core/preferences/theme.service';
-import { CustomizerTriggerComponent } from '@layout/customizer/customizer-trigger.component';
 import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
@@ -39,19 +38,12 @@ import { personInitials } from '@shared/utils/person-initials';
     NavSearchComponent,
     NotificationBellComponent,
     TenantScopePickerComponent,
-    CustomizerTriggerComponent,
   ],
   template: `
     <header
       class="header-area bg-white border-bottom-radius box-shadow"
       [class.active]="collapse.collapsed()"
-      [class.right-sidebar]="theme.state().sidebarRight"
-      [class.hide-sidebar]="theme.state().sidebarHidden"
-      [class.dark-header]="theme.state().headerDark"
       [class.component-dark-theme]="theme.state().appearance === 'dark'"
-      [class.card-borderd-theme]="theme.state().cardBorder"
-      [class.card-border-radius]="!theme.state().cardRounded"
-      [class.rtl-enabled]="i18n.direction() === 'rtl'"
     >
       <div class="header-toolbar">
         <div class="header-left-side d-flex align-items-center">
@@ -143,7 +135,6 @@ import { personInitials } from '@shared/utils/person-initials';
             </button>
           </li>
 
-          <li><app-customizer-trigger /></li>
 
           <li class="header-tenant-scope">
             <app-tenant-scope-picker />

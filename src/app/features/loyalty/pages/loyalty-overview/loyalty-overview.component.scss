@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Ported from the invoice sequence-integrity screen, itself a port of the
 // Tagus card + `.tagus-mat-table` treatment. No new palette, no new radii.
 
@@ -10,14 +11,14 @@
 .loyalty-overview__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
 }
 
 .loyalty-overview__description,
 .loyalty-overview__footnote {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin: 0 0 16px;
 }
 
@@ -42,11 +43,11 @@
   align-items: center;
   gap: 4px;
   margin-inline-start: 8px;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .loyalty-overview__toolbar {
     justify-content: stretch;
     width: 100%;

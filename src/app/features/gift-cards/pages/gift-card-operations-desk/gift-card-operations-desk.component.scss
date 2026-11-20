@@ -1,0 +1,46 @@
+.desk-toolbar,
+.desk-filters,
+.desk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.desk-filters app-entity-select {
+  min-inline-size: 12rem;
+}
+
+.desk-table {
+  overflow-x: auto;
+}
+
+.desk-detail {
+  display: block;
+  margin-block-start: 1rem;
+}
+
+.desk-reference {
+  overflow-wrap: anywhere;
+}
+
+.desk-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 0.75rem;
+}
+
+.desk-panel {
+  padding-block: 0.75rem;
+  border-block-start: 1px solid var(--appBorderColor);
+}
+
+.desk-reason {
+  inline-size: min(100%, 32rem);
+}
+
+.desk-movement {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}

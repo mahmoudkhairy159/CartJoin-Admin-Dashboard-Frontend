@@ -47,6 +47,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     </div>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     /* One elevated surface for the whole form. Tagus's demo leaves the heading
        and submit button on the bare page with only the inputs on white, which
        reads as an unfinished fragment on a wide viewport; the card tokens
@@ -54,8 +55,8 @@ import { I18nService } from '@core/i18n/i18n.service';
     .tagus-form {
       padding: 35px;
       background-color: var(--whiteColor);
-      border-radius: 12px;
-      box-shadow: var(--boxShadow);
+      border-radius: var(--cj-radius-md);
+      box-shadow: var(--cj-elevation-2);
     }
 
     .auth-card__brand {
@@ -72,7 +73,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     .auth-card__wordmark {
       color: var(--blackColor);
       font-family: var(--headingFontFamily);
-      font-size: 17px;
+      font-size: var(--cj-text-base);
       font-weight: 500;
       letter-spacing: 0;
     }
@@ -82,12 +83,12 @@ import { I18nService } from '@core/i18n/i18n.service';
       margin-bottom: 28px;
 
       h2 {
-        font-size: 26px;
+        font-size: var(--cj-text-2xl);
       }
 
       p {
         margin-block: 8px 0;
-        font-size: 15px;
+        font-size: var(--cj-text-md);
         line-height: 1.6;
       }
     }
@@ -102,7 +103,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       }
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       .tagus-form {
         padding: 25px 20px;
       }
@@ -115,11 +116,11 @@ import { I18nService } from '@core/i18n/i18n.service';
         margin-bottom: 20px;
 
         h2 {
-          font-size: 21px;
+          font-size: var(--cj-text-xl);
         }
 
         p {
-          font-size: 14px;
+          font-size: var(--cj-text-md);
         }
       }
     }

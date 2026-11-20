@@ -132,7 +132,15 @@
               [compact]="true"
               [tableLabel]="'loyalty.reconciliation.resultsHeading' | translate"
               ><ng-template appDataTableCell="job_id" let-row
-                ><code dir="ltr">{{ row.job_id }}</code></ng-template
+                ><code dir="ltr">{{ row.job_id }}</code>
+                @if (row.status) {
+                  <span class="ms-2">{{ ('loyalty.runStatus.' + row.status) | translate }}</span>
+                }
+                @if (row.mismatches != null) {
+                  <span class="ms-2">{{ 'loyalty.mismatchCount' | translate: { count: row.mismatches } }}</span>
+                }
+                <button type="button" mat-button (click)="refreshRun(row)">{{ 'loyalty.refreshRun' | translate }}</button>
+              </ng-template
               ></app-data-table
             >
           </details>

@@ -1,3 +1,4 @@
+@use '../../../../styles/cartjoin-tokens' as cj;
 /*
  * Shared detail chrome for the three CMS moderation records.
  *
@@ -10,7 +11,7 @@
 .cms-detail__layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 25px;
+  gap: 24px;
   align-items: start;
 }
 
@@ -41,7 +42,7 @@
 
 .cms-detail__section-title {
   margin-block-end: 8px;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   color: var(--blackColor);
 }
@@ -50,7 +51,7 @@
 .cms-detail__media {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -65,14 +66,14 @@
   block-size: 90px;
   object-fit: cover;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appMutedSurfaceColor);
 }
 
 .cms-detail__media-name {
   display: block;
   margin-block-start: 4px;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -81,15 +82,15 @@
 
 .cms-detail__notice {
   margin-block-start: 12px;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--appSubtleBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appPrimarySoftColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   color: var(--paragraphColor);
 }
 
-@media (max-width: 1199px) {
+@include cj.cj-down(xl) {
   .cms-detail__layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -104,7 +105,7 @@
  * the shared entity-card padding).
  */
 .cms-detail__aside app-entity-card + app-entity-card {
-  margin-block-start: 25px;
+  margin-block-start: 24px;
 }
 
 /* Aside fact rows: the 115px label column truncated "Meta description";

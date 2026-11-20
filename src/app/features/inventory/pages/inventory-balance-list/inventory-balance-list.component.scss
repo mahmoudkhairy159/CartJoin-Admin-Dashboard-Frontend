@@ -1,7 +1,8 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .inventory-balance-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
   min-width: 0;
 }
@@ -9,7 +10,7 @@
 .inventory-balance-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
@@ -17,7 +18,7 @@
   position: relative;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .inventory-balance-list__toolbar {
     justify-content: stretch;
   }

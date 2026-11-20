@@ -1,7 +1,8 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .recovery-fields {
   display: grid;
-  gap: 22px;
-  margin-block-end: 26px;
+  gap: 24px;
+  margin-block-end: 28px;
 }
 
 .recovery-fields mat-form-field {
@@ -9,15 +10,15 @@
 }
 
 .resend {
-  margin-top: 15px;
+  margin-top: 16px;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .recovery-fields {
-    margin-block-end: 22px;
+    margin-block-end: 24px;
   }
 
   .resend {
-    margin-top: 10px;
+    margin-top: 12px;
   }
 }

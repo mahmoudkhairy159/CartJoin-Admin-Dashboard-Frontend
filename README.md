@@ -39,6 +39,8 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 - **Shared-component discipline** — detail pages, data tables, filter bars, dialogs and status chips are one component each; pages compose them instead of re-styling
 - **Detail-page pattern** — every entity gets the same fact-card overview + related-tabs anatomy (orders under a product, statement lines under a settlement)
 
+CMS page, content-block and menu details offer a read-only storefront preview in English and Arabic at desktop and mobile widths. The storefront frame receives the record after a handshake with the configured tenant preview origin.
+
 ## Run locally and try the demo
 
 Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend#running-locally) first. Use Node.js 24.15+ (24.x) and npm with the checked-in lockfile.

@@ -7,9 +7,9 @@
 -->
 <header class="dashboard-header mb-25">
   <div class="dashboard-header__copy">
-    <h2 class="mb-0" id="dashboard-title">
+    <h1 class="mb-0" id="dashboard-title">
       {{ 'page.dashboard.title' | translate }}
-    </h2>
+    </h1>
     <p class="gray-color mb-0" data-testid="dashboard-generated">
       {{ 'page.dashboard.widgets.period.' + period() | translate }}
       <span aria-hidden="true"> &middot; </span>
@@ -94,7 +94,7 @@
           [skeletonRows]="2"
           (retry)="retry('overview')"
         >
-          <!-- bcmath 2dp string, projected verbatim: never parsed, never locale-formatted. -->
+          <!-- bcmath 2dp string, digit-grouped as text: never parsed into a number. -->
           <app-stat-card
             money
             class="dashboard-kpi"
@@ -323,7 +323,7 @@
               </ng-template>
               <!-- Money string, verbatim. -->
               <ng-template appDataTableCell="grand_total" let-row>
-                <bdi dir="ltr" class="app-money">{{ row.grand_total }}</bdi>
+                <bdi dir="ltr" class="app-money">{{ money(row.grand_total) }}</bdi>
               </ng-template>
             </app-data-table>
           } @else {
@@ -408,7 +408,7 @@
                       />
                     </span>
                     <bdi dir="ltr" class="dashboard-ranking__value app-money">{{
-                      row.revenue
+                      money(row.revenue)
                     }}</bdi>
                   </div>
                   <mat-progress-bar mode="determinate" [value]="share(row, topTenants())" />
@@ -452,7 +452,7 @@
                       />
                     </span>
                     <bdi dir="ltr" class="dashboard-ranking__value app-money">{{
-                      row.revenue
+                      money(row.revenue)
                     }}</bdi>
                   </div>
                   <mat-progress-bar mode="determinate" [value]="share(row, topVendors())" />

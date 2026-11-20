@@ -29,7 +29,7 @@
 
 /* Same treatment the invoice detail's accordion headers already use. */
 .payment-detail__section-count {
-  margin-inline-start: 6px;
+  margin-inline-start: 8px;
   color: var(--paragraphColor);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -39,11 +39,11 @@
 .payment-detail__empty {
   margin-bottom: 0;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .payment-detail__hint {
-  margin-block-end: 10px;
+  margin-block-end: 12px;
 }
 
 /* Labelled counts of the outstanding refund legs (pending / failed). The

@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /* Ported from the Tagus card/fact-grid treatment the other read-only detail
    pages already use (`styles/_entity-detail.scss`), extended only with the
    tokens in `styles/_tokens.scss`. Logical properties everywhere so RTL needs
@@ -5,19 +6,19 @@
 
 .review-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
 }
 
 .review-detail__status,
 .review-detail__verified {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .review-detail__status-icon {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   line-height: 1;
   color: var(--paragraphColor);
 }
@@ -30,7 +31,7 @@
 }
 
 .review-detail__status-actor {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
 }
 
@@ -45,14 +46,14 @@
 /* The review text is the record, so it gets the most reading room on the page,
    alone in its card before the metadata cards. */
 .review-detail__quote {
-  padding: 16px 18px;
+  padding: 16px 20px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--appRadiusControl);
   background-color: var(--appMutedSurfaceColor);
 }
 
 .review-detail__quote-title {
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   color: var(--appHeadingColor);
 }
@@ -70,7 +71,7 @@
 .review-detail__rating {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .review-detail__stars {
@@ -78,7 +79,7 @@
   /* Stars read left-to-right as a quantity in both directions. */
   direction: ltr;
   unicode-bidi: isolate;
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   line-height: 1;
   color: var(--appInactiveIconColor);
 
@@ -99,7 +100,7 @@
 .review-detail__image {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 /* Gallery thumbnail: square cover crop inside the shared control radius, with
@@ -144,25 +145,25 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   aspect-ratio: 1;
   border: 1px dashed var(--appSubtleBorderColor);
   border-radius: var(--appRadiusControl);
   background-color: var(--appMutedSurfaceColor);
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   text-align: center;
 
   i {
-    font-size: 22px;
+    font-size: var(--cj-text-xl);
     line-height: 1;
   }
 }
 
 .review-detail__image-caption {
   color: var(--appMutedTextColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .review-detail__responses {
@@ -174,9 +175,9 @@
 }
 
 .review-detail__response {
-  padding: 14px 16px;
+  padding: 16px 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appMutedSurfaceColor);
 }
 
@@ -184,9 +185,9 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-block-end: 6px;
+  margin-block-end: 8px;
   font-weight: 500;
   color: var(--appHeadingColor);
 
@@ -203,7 +204,7 @@
   white-space: pre-line;
 }
 
-@media (max-width: 575px) {
+@include cj.cj-down(sm) {
   .review-detail__images {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }

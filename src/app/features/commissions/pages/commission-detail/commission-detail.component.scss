@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .commission-detail__content {
   display: grid;
   gap: 24px;
@@ -7,13 +8,13 @@
 .commission-detail__rate-kind {
   margin-inline-start: 8px;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .commission-detail__hint {
   margin-block-end: 16px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .commission-detail__trace {
@@ -46,11 +47,11 @@
 .commission-calculation > div > span,
 .commission-calculation__operator {
   color: var(--appMutedTextColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 400;
 }
 .commission-calculation .app-money {
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -60,7 +61,7 @@
 :host-context([dir='rtl']) .commission-calculation__operator {
   transform: scaleX(-1);
 }
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .commission-calculation {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

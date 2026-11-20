@@ -113,7 +113,7 @@ export interface TranslatableInputField {
 
     .translatable-input__tab-flag {
       color: var(--dangerColor);
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
 
@@ -125,8 +125,8 @@ export interface TranslatableInputField {
       padding: 16px;
       border: 1px solid var(--appBorderColor);
       border-block-start: 0;
-      border-end-start-radius: 8px;
-      border-end-end-radius: 8px;
+      border-end-start-radius: var(--cj-radius-sm);
+      border-end-end-radius: var(--cj-radius-sm);
       background-color: var(--appSurfaceColor);
     }
 

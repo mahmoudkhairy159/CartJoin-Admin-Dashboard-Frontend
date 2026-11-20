@@ -181,18 +181,18 @@
                     <bdi>{{ stage.journeys }}</bdi>
                   </td>
                   <td>
-                    {{
+                    <bdi dir="auto">{{
                       stage.rate_from_view === null
                         ? ('shoppingFunnel.notAvailable' | translate)
                         : stage.rate_from_view + '%'
-                    }}
+                    }}</bdi>
                   </td>
                   <td>
-                    {{
+                    <bdi dir="auto">{{
                       stage.rate_from_previous === null
                         ? ('shoppingFunnel.notAvailable' | translate)
                         : stage.rate_from_previous + '%'
-                    }}
+                    }}</bdi>
                   </td>
                 </tr>
               }

@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // The shared report field recipe owns labels, 44px controls and subscript spacing.
 .report-view__toolbar {
   display: grid;
@@ -57,7 +58,7 @@
 
 .report-view__job {
   color: var(--paragraphColor);
-  font-size: 0.875rem;
+  font-size: var(--cj-text-md);
 }
 
 .report-view__job--alert {
@@ -68,22 +69,22 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-block: 0 18px;
-  padding: 7px 14px;
-  border-radius: 8px;
+  margin-block: 0 20px;
+  padding: 8px 16px;
+  border-radius: var(--cj-radius-sm);
   background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
-  color: var(--headingColor);
-  font-size: 13px;
+  color: var(--cj-ink);
+  font-size: var(--cj-text-sm);
   font-weight: 500;
 }
 
 .report-view__kpis {
-  margin-block-end: 5px;
+  margin-block-end: 4px;
 }
 
 .report-view__buckets {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   margin: 0;
   padding: 0;
@@ -97,7 +98,7 @@
   gap: 12px;
   padding: 12px 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appMutedSurfaceColor);
   transition: border-color var(--app-motion-duration) var(--app-motion-ease);
 
@@ -113,11 +114,11 @@
 }
 
 .report-view__bucket-count {
-  color: var(--headingColor);
+  color: var(--cj-ink);
   font-weight: 500;
 }
 
-@media (max-width: 991px) {
+@include cj.cj-down(lg) {
   .report-view__toolbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -128,7 +129,7 @@
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .report-view__toolbar {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -144,6 +145,6 @@
 .report-view__hint {
   margin-block: 0 24px;
   color: var(--appMutedTextColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
 }

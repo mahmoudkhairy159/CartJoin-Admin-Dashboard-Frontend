@@ -1,18 +1,17 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
 
-/** List/form loading placeholder: Tagus muted status copy plus token skeleton. */
+/** List/form loading placeholder: token skeleton with a screen-reader status label. */
 @Component({
   selector: 'app-loading-block',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [SkeletonComponent],
   template: `
     <div class="app-loading-block" role="status">
-      <cj-page-loader aria-hidden="true"></cj-page-loader>
-      <p class="muted-color mb-15 text-center">{{ label() }}</p>
+      <!-- Skeleton is the visual; the label is for assistive tech (DESIGN.md §6). -->
+      <p class="cdk-visually-hidden">{{ label() }}</p>
       <app-skeleton [repeat]="repeat()" />
     </div>
   `,

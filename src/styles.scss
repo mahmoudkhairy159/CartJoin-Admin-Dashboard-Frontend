@@ -5,20 +5,23 @@
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 @use 'sass:meta';
+@use './styles/cartjoin-material-palettes' as cjp;
+@use './styles/cartjoin-tokens' as cj;
+@use 'sass:map';
 
 html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$yellow-palette,
-        tertiary: mat.$green-palette,
+        primary: cjp.$cj-primary-palette,
+        tertiary: cjp.$cj-tertiary-palette,
       ),
       typography: (
-        plain-family: 'Public Sans',
-        brand-family: 'Public Sans',
+        plain-family: 'IBM Plex Sans',
+        brand-family: 'IBM Plex Sans',
         regular-weight: 400,
         medium-weight: 500,
-        bold-weight: 500,
+        bold-weight: 600,
       ),
       density: 0,
     )
@@ -26,25 +29,21 @@ html {
 } /* You can add global styles to this file, and also import other style files */
 
 :root {
-  /* Self-hosted bilingual UI pairing; geometry remains the Tagus port. */
-  --appFontSans:
-    'Public Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --appFontDisplay: 'Fraunces', 'IBM Plex Sans Arabic', Georgia, serif;
-  --appFontArabic: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  /* IBM Plex superfamily for every UI word (DESIGN.md §3). Fraunces is kept
+     for the brand mark and auth screens only. */
+  --appFontSans: var(--cj-font-sans);
+  --appFontDisplay: var(--cj-font-display);
+  --appFontArabic: var(--cj-font-arabic);
   --fontFamily: var(--appFontSans);
   --headingFontFamily: var(--appFontSans);
-  --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --fontSize: 15px;
+  --fontFamilyMono: var(--cj-font-mono);
+  --fontSize: var(--cj-text-md);
   --transition:
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
     border-color var(--app-motion-duration) var(--app-motion-ease);
-  --borderBoxShadow:
-    color-mix(in srgb, var(--appShadowBaseColor) 5%, transparent) 0px 6px 24px 0px,
-    color-mix(in srgb, var(--appShadowBaseColor) 8%, transparent) 0px 0px 0px 1px;
-  --borderWhiteBoxShadow:
-    color-mix(in srgb, var(--whiteColor) 5%, transparent) 0px 6px 24px 0px,
-    color-mix(in srgb, var(--whiteColor) 8%, transparent) 0px 0px 0px 1px;
+  --borderBoxShadow: var(--cj-elevation-1), 0 0 0 1px var(--cj-hairline);
+  --borderWhiteBoxShadow: var(--cj-elevation-1), 0 0 0 1px var(--cj-hairline);
 }
 
 *,
@@ -77,6 +76,7 @@ h4,
 h5,
 h6 {
   color: var(--blackColor);
+  text-wrap: balance;
   font: {
     weight: 500;
     family: var(--headingFontFamily) !important;
@@ -84,7 +84,7 @@ h6 {
 
   margin: {
     top: 0;
-    bottom: 15px;
+    bottom: var(--cj-space-4);
   }
 
   &:last-child {
@@ -94,32 +94,34 @@ h6 {
 
 .h1,
 h1 {
-  font-size: 38px;
+  font-size: var(--cj-text-2xl);
+  font-weight: var(--cj-weight-semibold);
+  letter-spacing: -0.01em;
 }
 
 .h2,
 h2 {
-  font-size: 30px;
+  font-size: var(--cj-text-xl);
 }
 
 .h3,
 h3 {
-  font-size: 26px;
+  font-size: var(--cj-text-lg);
 }
 
 .h4,
 h4 {
-  font-size: 22px;
+  font-size: var(--cj-text-lg);
 }
 
 .h5,
 h5 {
-  font-size: 18px;
+  font-size: var(--cj-text-base);
 }
 
 .h6,
 h6 {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 
 a {
@@ -153,34 +155,34 @@ img {
 
 p {
   color: var(--paragraphColor);
+  text-wrap: pretty;
   font-size: var(--fontSize);
-  line-height: 1.8;
+  line-height: var(--cj-leading-normal);
   margin: {
     top: 0;
-    bottom: 15px;
+    bottom: var(--cj-space-4);
   }
 
   &:last-child {
     margin-bottom: 0;
   }
-} /* Arabic typography. `I18nService` sets both `<html lang>` and the Tagus
-   `body.rtl-enabled` hook, so either alone selects the Arabic stack.
+} /* Arabic typography. `I18nService` sets `<html lang>`, which selects the
+   Arabic stack.
 
    The active stacks are re-pointed on <html>, not <body>: `_ui-kit.scss`
    declares every Material `--mat-*-font` token on `html` as
    `var(--fontFamily)`, and a `var()` resolves where it is *declared*, so a
    body-level override would restyle Tagus markup but leave form fields,
-   selects, chips, dialogs and tooltips on Public Sans. `html:has()` is
+   selects, chips, dialogs and tooltips on the Latin stack. `html:has()` is
    supported by every browser in Angular's default target set. */
 
-html[lang='ar'],
-html:has(body.rtl-enabled) {
+html[lang='ar'] {
   --fontFamily: var(--appFontArabic);
   --headingFontFamily: var(--appFontArabic);
 } /* Metrics that belong on the text itself rather than the stack:
    - Arabic headings are the same face as
      body at 600/700, which is how Plex Sans Arabic is meant to be paired.
-   - Line-height rises to 1.7: Arabic ascenders/descenders and diacritics
+   - Line-height rises to 1.65: Arabic ascenders/descenders and diacritics
      need the extra leading that Latin 1.5 does not.
    - Letter-spacing is forced to 0 everywhere. Arabic is a connected script;
      tracking (even the +0.02em on small uppercase labels) breaks the joins,
@@ -189,9 +191,8 @@ html:has(body.rtl-enabled) {
    - Tabular figures for tables/KPIs are unaffected: `font-variant-numeric`
      is set on the cells themselves and Plex Sans Arabic honours `tnum`. */
 
-body.rtl-enabled,
 html[lang='ar'] body {
-  line-height: 1.7;
+  line-height: var(--cj-leading-relaxed);
 
   &,
   * {
@@ -235,10 +236,11 @@ button {
 // Default BTN
 .default-btn {
   border: 0;
-  font-size: 13.5px;
-  border-radius: 8px;
-  color: var(--whiteColor);
-  padding: 11px 31px 11px 15px;
+  font-size: var(--cj-text-md);
+  border-radius: var(--cj-radius-sm);
+  color: var(--cj-on-accent);
+  padding-block: 12px;
+  padding-inline: 16px 31px;
   transition:
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -256,7 +258,7 @@ button {
 
   &:hover {
     background-color: var(--appAccentHoverFillColor);
-    color: var(--whiteColor);
+    color: var(--cj-on-accent);
   }
 }
 
@@ -282,7 +284,7 @@ button {
       width: 330px;
       min-width: unset;
       max-width: unset;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -291,18 +293,18 @@ button {
 
       .menu-header {
         background-color: var(--appAccentFillColor);
-        border-radius: 8px 8px 0 0;
-        padding: 15px;
+        border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
+        padding: 16px;
 
         h5 {
-          color: var(--whiteColor);
-          font-size: 18px;
+          color: var(--cj-on-accent);
+          font-size: var(--cj-text-lg);
         }
 
         button {
-          color: var(--whiteColor);
+          color: var(--cj-on-accent);
           cursor: pointer;
-          font-size: 14px;
+          font-size: var(--cj-text-md);
         }
       }
 
@@ -320,7 +322,8 @@ button {
             color var(--app-motion-duration) var(--app-motion-ease),
             background-color var(--app-motion-duration) var(--app-motion-ease),
             border-color var(--app-motion-duration) var(--app-motion-ease);
-          padding: 15px 35px 15px 15px;
+          padding-block: 16px;
+          padding-inline: 16px 35px;
 
           img {
             width: 50px;
@@ -333,13 +336,13 @@ button {
             h6 {
               margin: 0 0 4px;
               font: {
-                size: 15px;
+                size: var(--cj-text-md);
                 weight: 500;
               }
             }
 
             span {
-              font-size: 13px;
+              font-size: var(--cj-text-sm);
               position: relative;
               padding-inline-start: 18px;
               color: var(--paragraphColor);
@@ -375,7 +378,7 @@ button {
 
           .icon {
             position: relative;
-            font-size: 30px;
+            font-size: var(--cj-text-3xl);
             top: 2px;
           }
 
@@ -401,12 +404,12 @@ button {
 
           span {
             margin-top: 4px;
-            font-size: 14px;
+            font-size: var(--cj-text-md);
           }
 
           i {
             display: block;
-            font-size: 28px;
+            font-size: var(--cj-text-2xl);
             line-height: 1;
             color: var(--heraBlueColor);
           }
@@ -418,7 +421,7 @@ button {
 
         .d-flex {
           &.flex-wrap {
-            padding: 7px;
+            padding: 8px;
           }
         }
       }
@@ -427,12 +430,12 @@ button {
         border-top: 1px solid var(--appBorderColor);
         text-align: center;
         padding: {
-          top: 15px;
+          top: 16px;
           bottom: 16px;
         }
 
         a {
-          font-size: 14px;
+          font-size: var(--cj-text-md);
           padding-inline-end: 18px;
           color: var(--heraBlueColor);
 
@@ -467,7 +470,7 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -481,9 +484,10 @@ button {
         li {
           a {
             display: block;
-            font-size: 15px;
+            font-size: var(--cj-text-md);
             position: relative;
-            padding: 7px 13px 7px 37px;
+            padding-block: 8px;
+            padding-inline: 37px 12px;
             color: var(--paragraphColor);
 
             i {
@@ -501,7 +505,7 @@ button {
       }
 
       .mat-mdc-menu-content {
-        padding: 10px 0;
+        padding: 12px 0;
       }
     }
   }
@@ -514,7 +518,7 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: {
         y: auto;
@@ -533,7 +537,8 @@ button {
             display: block;
             cursor: pointer;
             text-align: start;
-            padding: 9px 13px 9px 42px;
+            padding-block: 8px;
+            padding-inline: 42px 12px;
             color: var(--paragraphColor);
             transition:
               color var(--app-motion-duration) var(--app-motion-ease),
@@ -541,7 +546,7 @@ button {
               border-color var(--app-motion-duration) var(--app-motion-ease);
             background-color: transparent;
             font: {
-              size: 15px;
+              size: var(--cj-text-md);
               weight: 500;
               family: var(--headingFontFamily);
             }
@@ -562,7 +567,7 @@ button {
       }
 
       .mat-mdc-menu-content {
-        padding: 10px 0;
+        padding: 12px 0;
       }
     }
   }
@@ -575,7 +580,7 @@ button {
       min-width: unset;
       max-width: unset;
       min-height: auto;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       border: 1px solid var(--appBorderColor);
       background-color: var(--whiteColor);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
@@ -594,7 +599,7 @@ button {
           height: auto;
           line-height: 1.3;
           padding: 8px 18px;
-          font-size: 14px;
+          font-size: var(--cj-text-md);
           color: var(--paragraphColor);
           background-color: transparent;
           border: none;
@@ -613,7 +618,7 @@ button {
 
           i {
             color: var(--appMutedTextColor);
-            font-size: 16px;
+            font-size: var(--cj-text-base);
             line-height: 1;
             transition:
               color var(--app-motion-duration) var(--app-motion-ease),
@@ -689,7 +694,7 @@ button {
       min-width: unset;
       max-width: calc(100vw - 32px);
       min-height: auto;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       border: 1px solid var(--appBorderColor);
       box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
       overflow: hidden;
@@ -704,13 +709,13 @@ button {
 
 .filter-bar-select-panel {
   &.mat-mdc-select-panel {
-    border-radius: 12px;
+    border-radius: var(--cj-radius-md);
     box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
     border: 1px solid var(--appBorderColor);
 
     .mat-mdc-option {
       min-height: 40px;
-      font-size: 14px;
+      font-size: var(--cj-text-md);
 
       &:hover:not(.mdc-list-item--disabled),
       &.mat-mdc-option-active {
@@ -727,17 +732,25 @@ button {
 
 // Mat Card CSS
 .mat-mdc-card {
+  // CartJoin card (DESIGN.md §6): surface + hairline + elevation-1, radius md, padding 20.
   &.tagus-card {
-    box-shadow: var(--appCardShadow);
-    background-color: var(--whiteColor) !important;
-    border-radius: 12px !important;
+    box-shadow: var(--cj-elevation-1), var(--cj-inset-highlight);
+    background-color: var(--cj-surface) !important;
+    border-radius: var(--cj-radius-md) !important;
     display: block !important;
-    border: none !important;
-    padding: 25px;
+    border: 1px solid var(--cj-hairline) !important;
+    padding: var(--cj-space-5);
 
     .mat-mdc-card-header {
       padding: 0;
-      margin-bottom: 20px;
+      margin-bottom: var(--cj-space-4);
+
+      h1, h2, h3, h4, h5, .mat-mdc-card-title {
+        color: var(--cj-ink);
+        font-size: var(--cj-text-xl);
+        font-weight: var(--cj-weight-semibold);
+        line-height: 1.3;
+      }
       align-items: center;
       justify-content: space-between;
 
@@ -750,7 +763,8 @@ button {
         height: auto !important;
         min-width: unset !important;
         color: var(--paragraphColor);
-        padding: 0 0 2px 23px !important;
+        padding-block: 0 2px !important;
+        padding-inline: 23px 0 !important;
         font-size: var(--fontSize) !important;
 
         &::before {
@@ -763,7 +777,7 @@ button {
           font: {
             family: remixicon;
             weight: normal;
-            size: 14px;
+            size: var(--cj-text-md);
           }
         }
 
@@ -784,7 +798,7 @@ button {
         max-height: unset;
         padding: 0 !important;
         height: auto !important;
-        font-size: 25px !important;
+        font-size: var(--cj-text-2xl) !important;
         min-width: unset !important;
         color: var(--paragraphColor);
         transition:
@@ -808,10 +822,11 @@ button {
       }
 
       .default-btn {
-        padding: 14px 25px 14px 46px !important;
+        padding-block: 14px !important;
+        padding-inline: 46px 24px !important;
         font: {
           weight: 500 !important;
-          size: 14px !important;
+          size: var(--cj-text-md) !important;
         }
 
         .mdc-button__label {
@@ -825,17 +840,18 @@ button {
           inset-inline-end: auto;
           margin-top: 0;
           line-height: 1;
-          font-size: 18px;
+          font-size: var(--cj-text-lg);
           position: absolute;
           transform: translateY(-50%);
         }
 
         &.small {
-          padding: 11px 20px 11px 39px !important;
+          padding-block: 12px !important;
+          padding-inline: 39px 20px !important;
 
           i {
             inset-inline-start: 18px;
-            font-size: 16px;
+            font-size: var(--cj-text-base);
           }
         }
       }
@@ -845,9 +861,9 @@ button {
 
         .input-search {
           background-color: var(--appMutedSurfaceColor);
-          padding: 0 15px 2px 15px;
+          padding: 0 16px 2px 16px;
           color: var(--blackColor);
-          border-radius: 8px;
+          border-radius: var(--cj-radius-sm);
           height: 41px;
           width: 100%;
           border: 0;
@@ -875,7 +891,7 @@ button {
           line-height: 1;
           cursor: pointer;
           position: absolute;
-          font-size: 22px !important;
+          font-size: var(--cj-text-xl) !important;
           transform: translateY(-50%);
           color: var(--heraBlueColor);
           background-color: transparent;
@@ -900,7 +916,7 @@ button {
       }
 
       .filter-bar {
-        gap: 10px;
+        gap: 12px;
 
         .tagus-form-group {
           margin-bottom: 0;
@@ -924,10 +940,8 @@ button {
               }
               overflow: unset;
               border: none;
-              padding: {
-                top: 16px;
-                bottom: 16px;
-              }
+              padding: var(--cj-space-3) var(--cj-space-4);
+              font-size: var(--cj-text-xs);
 
               .mat-mdc-checkbox {
                 .mdc-checkbox {
@@ -948,7 +962,7 @@ button {
             .mdc-data-table__row {
               .mdc-data-table__cell {
                 overflow: unset;
-                padding: 15px 20px;
+                padding: var(--cj-space-3) var(--cj-space-4);
                 text-align: start;
 
                 &.app-datatable__cell--end {
@@ -956,25 +970,7 @@ button {
                 }
                 white-space: nowrap;
                 color: var(--paragraphColor);
-                border-bottom-color: var(--appTintSurfaceColor);
-
-                .badge {
-                  font-size: 14px;
-                  border-radius: 4px;
-                  padding: 4px 13px 5px;
-                  color: var(--heraBlueColor);
-                  background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
-
-                  &.delivered {
-                    background: color-mix(in srgb, var(--appPositiveColor) 10%, transparent);
-                    color: var(--appPositiveColor);
-                  }
-
-                  &.outOfStock {
-                    color: var(--appNegativeColor);
-                    background: color-mix(in srgb, var(--appNegativeColor) 10%, transparent);
-                  }
-                }
+                border-bottom-color: var(--cj-hairline);
 
                 .mat-mdc-checkbox {
                   .mdc-checkbox {
@@ -995,9 +991,9 @@ button {
                   padding: 0 !important;
                   height: 30px !important;
                   color: var(--blackColor);
-                  font-size: 18px !important;
+                  font-size: var(--cj-text-lg) !important;
                   min-width: unset !important;
-                  border-radius: 4px !important;
+                  border-radius: var(--cj-radius-xs) !important;
                   display: inline-block !important;
                   background-color: var(--appMutedFillColor) !important;
                 }
@@ -1098,13 +1094,13 @@ button {
         }
 
         &::-webkit-scrollbar-thumb {
-          border-radius: 12px;
+          border-radius: var(--cj-radius-md);
           border: 2px solid var(--whiteColor);
           background-color: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent);
         }
 
         &::-webkit-scrollbar-track {
-          border-radius: 12px;
+          border-radius: var(--cj-radius-md);
           background-color: var(--whiteColor);
         }
       }
@@ -1148,7 +1144,7 @@ button {
     color: var(--blackColor);
     font: {
       family: var(--fontFamily) !important;
-      size: 14px;
+      size: var(--cj-text-md);
     }
   }
 
@@ -1156,7 +1152,7 @@ button {
     color: var(--paragraphColor);
     font: {
       family: var(--fontFamily) !important;
-      size: 14px;
+      size: var(--cj-text-md);
     }
   }
 
@@ -1169,11 +1165,11 @@ button {
   }
 
   .apexcharts-legend-marker {
-    margin-inline-end: 5px;
+    margin-inline-end: 4px;
   }
 
   .apexcharts-legend-series {
-    margin: 0 10px !important;
+    margin: 0 12px !important;
   }
 
   .apexcharts-tooltip {
@@ -1183,14 +1179,14 @@ button {
       box-shadow: var(--appCardShadow);
 
       .apexcharts-tooltip-title {
-        padding: 8px 10px;
+        padding: 8px 12px;
         border-bottom: none;
         margin-bottom: 3px;
         background: var(--appTintSurfaceColor);
         color: var(--blackColor);
         font: {
           weight: 500;
-          size: 14px !important;
+          size: var(--cj-text-md) !important;
           family: var(--fontFamily) !important;
         }
       }
@@ -1198,7 +1194,7 @@ button {
       .apexcharts-tooltip-text {
         color: var(--paragraphColor);
         font: {
-          size: 14px !important;
+          size: var(--cj-text-md) !important;
           family: var(--fontFamily) !important;
         }
 
@@ -1226,7 +1222,7 @@ button {
       color: var(--blackColor);
       font: {
         weight: 500;
-        size: 14px !important;
+        size: var(--cj-text-md) !important;
         family: var(--fontFamily) !important;
       }
     }
@@ -1248,7 +1244,7 @@ quill-editor {
   .ql-toolbar {
     &.ql-snow {
       border-color: var(--appControlBorderColor);
-      border-radius: 12px 12px 0 0;
+      border-radius: var(--cj-radius-md) var(--cj-radius-md) 0 0;
       font-family: var(--fontFamily);
     }
   }
@@ -1261,7 +1257,7 @@ quill-editor {
 
     &.ql-snow {
       border-color: var(--appControlBorderColor);
-      border-radius: 0 0 12px 12px;
+      border-radius: 0 0 var(--cj-radius-md) var(--cj-radius-md);
     }
   }
 
@@ -1324,13 +1320,13 @@ quill-editor {
       display: inline-block;
       position: relative;
       font: {
-        size: 14px;
+        size: var(--cj-text-md);
         family: var(--headingFontFamily);
       }
 
       margin: {
-        inline-start: 10px;
-        inline-end: 10px;
+        inline-start: 12px;
+        inline-end: 12px;
       }
 
       &::before {
@@ -1362,12 +1358,12 @@ quill-editor {
 
         a {
           position: relative;
-          padding-inline-start: 22px;
+          padding-inline-start: 24px;
 
           i {
             inset-inline-start: 0;
             top: 50%;
-            font-size: 16px;
+            font-size: var(--cj-text-base);
             position: absolute;
             transform: translateY(-50%);
           }
@@ -1385,14 +1381,14 @@ quill-editor {
 .create-dialog-box {
   .title {
     background: var(--appMutedSurfaceColor);
-    padding: 25px;
+    padding: 24px;
 
     .close-btn {
       transition:
         color var(--app-motion-duration) var(--app-motion-ease),
         background-color var(--app-motion-duration) var(--app-motion-ease),
         border-color var(--app-motion-duration) var(--app-motion-ease);
-      font-size: 18px !important;
+      font-size: var(--cj-text-lg) !important;
       cursor: pointer;
       line-height: 1;
 
@@ -1403,14 +1399,14 @@ quill-editor {
   }
 
   form {
-    padding: 25px;
+    padding: 24px;
 
     .form-group {
-      margin-bottom: 25px;
+      margin-bottom: 24px;
 
       label {
         color: var(--blackColor);
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
 
       .input-control {
@@ -1418,7 +1414,7 @@ quill-editor {
         height: 55px;
         display: block;
         box-shadow: unset;
-        border-radius: 12px;
+        border-radius: var(--cj-radius-md);
         color: var(--blackColor);
         font-size: var(--fontSize);
         border: 1px solid var(--appControlBorderColor);
@@ -1459,36 +1455,37 @@ quill-editor {
         color var(--app-motion-duration) var(--app-motion-ease),
         background-color var(--app-motion-duration) var(--app-motion-ease),
         border-color var(--app-motion-duration) var(--app-motion-ease);
-      padding: 15px 28px 15px 50px;
-      color: var(--whiteColor);
+      padding-block: 16px;
+      padding-inline: 50px 28px;
+      color: var(--cj-on-accent);
       display: inline-block;
       position: relative;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       cursor: pointer;
       border: 0;
       font: {
         weight: 500;
-        size: 14px !important;
+        size: var(--cj-text-md) !important;
       }
 
       i {
         top: 50%;
         inset-inline-start: 25px;
         line-height: 1;
-        font-size: 18px;
+        font-size: var(--cj-text-lg);
         position: absolute;
         transform: translateY(-50%);
       }
 
       &:hover {
-        color: var(--whiteColor);
+        color: var(--cj-on-accent);
         background-color: var(--appAccentHoverFillColor);
       }
 
       &.gray {
         background-color: var(--appMutedSurfaceColor);
         color: var(--blackColor);
-        margin-inline-end: 15px;
+        margin-inline-end: 16px;
 
         &:hover {
           background-color: var(--appMutedSurfaceColor);
@@ -1555,7 +1552,6 @@ quill-editor {
 
   // Mat Card
   .mat-mdc-card {
-    --mdc-elevated-card-container-color: var(--appSurfaceColor);
 
     .mat-mdc-card-subtitle {
       color: var(--appMutedTextColor);
@@ -1851,14 +1847,6 @@ quill-editor {
     }
   }
 
-  // Borderd Card Theme
-  &.card-borderd-theme {
-    .mat-mdc-card {
-      &.tagus-card {
-        box-shadow: var(--borderWhiteBoxShadow);
-      }
-    }
-  }
 
   // Menu Dropdown CSS
   .menu-dropdown {
@@ -2108,499 +2096,63 @@ quill-editor {
   }
 }
 
-// Borderd Card Theme
-.card-borderd-theme {
-  .mat-mdc-card {
-    &.tagus-card {
-      box-shadow: var(--borderBoxShadow);
-    }
-  }
-}
 
-// Border Radius Card Theme
-.card-border-radius {
-  .mat-mdc-card {
-    border-radius: 0 !important;
 
-    &.tagus-card {
-      border-radius: 0 !important;
-    }
-  }
-}
 
-// RTL CSS
-.rtl-enabled {
-  direction: rtl;
-  text-align: start;
+/* Max width 767px */
 
-  // Default BTN
-  .default-btn {
-    padding: {
-      inline-end: 31px;
-      inline-start: 15px;
-    }
-
-    i {
-      inset-inline-start: auto;
-      inset-inline-end: 15px;
-    }
-  }
-
-  // Mat Card CSS
-  .mat-mdc-card {
-    &.tagus-card {
-      .mat-mdc-card-header {
-        .btn {
-          padding: {
-            inline-end: 0 !important;
-            inline-start: 23px !important;
-          }
-
-          &::before {
-            inset-inline-end: auto;
-            inset-inline-start: 0;
-          }
-        }
-
-        .default-btn {
-          padding: {
-            inline-end: 25px !important;
-            inline-start: 46px !important;
-          }
-
-          i {
-            inset-inline-end: auto;
-            inset-inline-start: 22px;
-          }
-
-          &.small {
-            padding: {
-              inline-end: 20px !important;
-              inline-start: 39px !important;
-            }
-
-            i {
-              inset-inline-end: auto;
-              inset-inline-start: 18px;
-            }
-          }
-        }
-
-        .search-box {
-          button {
-            inset-inline-start: auto;
-            inset-inline-end: 20px;
-          }
-        }
-      }
-
-      .mat-mdc-card-content {
-        .tagus-mat-table {
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                .mat-mdc-checkbox {
-                  .mdc-checkbox {
-                    margin: {
-                      inline-start: -10px;
-                      inline-end: 10px;
-                    }
-                  }
-                }
-              }
-            }
-
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  .mat-mdc-checkbox {
-                    .mdc-checkbox {
-                      margin: {
-                        inline-end: 10px;
-                        inline-start: -10px;
-                      }
-                    }
-                  }
-
-                  .colors {
-                    span {
-                      &:first-child {
-                        margin-inline-start: 0;
-                        margin-inline-end: 2px;
-                      }
-
-                      &:last-child {
-                        margin-inline-end: 0;
-                        margin-inline-start: 2px;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Chart CSS
-  .chart {
-    .apexcharts-legend-marker {
-      margin: {
-        inline-start: 0;
-        inline-end: 5px;
-      }
-    }
-
-    .apexcharts-tooltip {
-      &.apexcharts-theme-light {
-        .apexcharts-tooltip-marker {
-          margin: {
-            inline-start: 0;
-            inline-end: 6px;
-          }
-        }
-      }
-    }
-
-    .apexcharts-toolbar {
-      inset-inline-start: auto !important;
-      inset-inline-end: 0;
-    }
-
-    .apexcharts-radar-series {
-      direction: ltr;
-    }
-  }
-
-  // Col
-  .col {
-    margin: {
-      inline-start: 0 !important;
-      inline-end: 25px !important;
-    }
-
-    &:last-child {
-      margin-inline-end: 0 !important;
-
-      .col {
-        margin: {
-          inline-start: 0 !important;
-          inline-end: 25px !important;
-        }
-
-        &:last-child {
-          margin-inline-end: 0 !important;
-
-          .col {
-            margin: {
-              inline-start: 0 !important;
-              inline-end: 25px !important;
-            }
-
-            &:last-child {
-              margin-inline-end: 0 !important;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Breadcrumb CSS
-  .breadcrumb-card {
-    .breadcrumb {
-      .breadcrumb-item {
-        &::before {
-          inset-inline-start: -13px;
-          inset-inline-end: auto;
-        }
-
-        &:first-child {
-          margin: {
-            inline-end: 10px;
-            inline-start: 0;
-          }
-
-          a {
-            padding: {
-              inline-end: 0;
-              inline-start: 22px;
-            }
-
-            i {
-              inset-inline-end: auto;
-              inset-inline-start: 0;
-            }
-          }
-        }
-
-        &:last-child {
-          margin: {
-            inline-start: 10px;
-            inline-end: 0;
-          }
-        }
-      }
-    }
-  }
-
-  // Editor
-  .ql-editor {
-    text-align: start;
-  }
-
-  .ql-snow {
-    .ql-picker {
-      &:not(.ql-color-picker) {
-        &:not(.ql-icon-picker) {
-          svg {
-            inset-inline-start: auto;
-            inset-inline-end: 0;
-          }
-        }
-      }
-    }
-  }
-
-  // Menu Dropdown CSS
-  .menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        direction: rtl;
-
-        .menu-body {
-          padding-inline-start: 0;
-
-          li {
-            padding: {
-              inline-start: 15px;
-              inline-end: 35px;
-            }
-
-            .title {
-              margin: {
-                inline-end: 0;
-                inline-start: 14px;
-              }
-
-              span {
-                padding: {
-                  inline-end: 0;
-                  inline-start: 18px;
-                }
-
-                i {
-                  inset-inline-end: auto;
-                  inset-inline-start: 0;
-                }
-              }
-            }
-
-            .close-btn {
-              inset-inline-start: auto;
-              inset-inline-end: 15px;
-            }
-          }
-        }
-
-        .menu-footer {
-          a {
-            padding: {
-              inline-start: 0;
-              inline-end: 18px;
-            }
-
-            i {
-              inset-inline-start: auto;
-              inset-inline-end: 0;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          direction: rtl;
-          padding-inline-start: 0;
-
-          li {
-            a {
-              padding: {
-                inline-end: 13px;
-                inline-start: 37px;
-              }
-
-              i {
-                inset-inline-end: auto;
-                inset-inline-start: 15px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .language-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          direction: rtl;
-          padding-inline-start: 0;
-
-          li {
-            button {
-              padding: {
-                inline-end: 13px;
-                inline-start: 42px;
-              }
-
-              img {
-                inset-inline-end: auto;
-                inset-inline-start: 13px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .monthMenu {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        .mat-mdc-menu-content {
-          direction: rtl;
-
-          a,
-          button {
-            text-align: start;
-          }
-        }
-
-        &.dotMenu {
-          .mat-mdc-menu-content {
-            a,
-            button {
-              padding: {
-                inline-end: 18px;
-                inline-start: 40px;
-              }
-
-              i {
-                inset-inline-end: auto;
-                inset-inline-start: 15px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Create Dialog Box
-  .create-dialog-box {
-    direction: rtl;
-
-    form {
-      button {
-        padding: {
-          inline-end: 28px;
-          inline-start: 50px;
-        }
-
-        i {
-          inset-inline-end: auto;
-          inset-inline-start: 25px;
-        }
-
-        &.gray {
-          margin: {
-            inline-end: 15px;
-            inline-start: 0;
-          }
-        }
-      }
-    }
-  }
-}
-
-// Keyframes CSS
-@keyframes ripple {
-  0%,
-  35% {
-    transform: scale(0);
-    opacity: 1;
-  }
-
-  50% {
-    transform: scale(1.5);
-    opacity: 0.8;
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(4);
-  }
-} /* Max width 767px */
-
-@media only screen and (max-width: 767px) {
+@include cj.cj-down(md) {
   body {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   p {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   input {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   .h1,
   h1 {
-    font-size: 36px;
+    font-size: var(--cj-text-3xl);
   }
 
   .h2,
   h2 {
-    font-size: 28px;
+    font-size: var(--cj-text-2xl);
   }
 
   .h3,
   h3 {
-    font-size: 24px;
+    font-size: var(--cj-text-2xl);
   }
 
   .h4,
   h4 {
-    font-size: 20px;
+    font-size: var(--cj-text-xl);
   }
 
   .h5,
   h5 {
-    font-size: 16px;
+    font-size: var(--cj-text-base);
   }
 
   .h6,
   h6 {
-    font-size: 12px;
+    font-size: var(--cj-text-xs);
   }
 
   button {
-    font-size: 14px !important;
+    font-size: var(--cj-text-md) !important;
   }
 
   // Default BTN
   .default-btn {
-    font-size: 13px;
-    padding: 11px 31px 11px 15px;
+    font-size: var(--cj-text-sm);
+    padding-block: 12px;
+    padding-inline: 16px 31px;
 
     i {
       margin-top: 2px;
@@ -2612,25 +2164,26 @@ quill-editor {
   .menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
-        border-radius: 8px 8px 0 0;
+        border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
         width: 250px;
 
         .menu-header {
-          border-radius: 8px 8px 0 0;
+          border-radius: var(--cj-radius-sm) var(--cj-radius-sm) 0 0;
           padding: 12px;
 
           h5 {
-            font-size: 15px;
+            font-size: var(--cj-text-md);
           }
 
           button {
-            font-size: 13px;
+            font-size: var(--cj-text-sm);
           }
         }
 
         .menu-body {
           li {
-            padding: 10px 28px 10px 12px;
+            padding-block: 12px;
+            padding-inline: 12px 28px;
 
             img {
               width: 45px;
@@ -2640,11 +2193,11 @@ quill-editor {
               margin-inline-start: 12px;
 
               h6 {
-                font-size: 13.5px;
+                font-size: var(--cj-text-md);
               }
 
               span {
-                font-size: 12px;
+                font-size: var(--cj-text-xs);
                 padding-inline-start: 16px;
 
                 i {
@@ -2658,38 +2211,38 @@ quill-editor {
             }
 
             .icon {
-              font-size: 25px;
+              font-size: var(--cj-text-2xl);
             }
           }
 
           .dropdown-item {
             padding: {
-              top: 5px;
-              bottom: 5px;
+              top: 4px;
+              bottom: 4px;
             }
 
             span {
               margin-top: 3px;
-              font-size: 13px;
+              font-size: var(--cj-text-sm);
             }
           }
 
           .d-flex {
             &.flex-wrap {
-              padding: 5px;
+              padding: 4px;
             }
           }
         }
 
         .menu-footer {
           padding: {
-            top: 11px;
+            top: 12px;
             bottom: 12px;
           }
 
           a {
-            font-size: 13px;
-            padding-inline-end: 15px;
+            font-size: var(--cj-text-sm);
+            padding-inline-end: 16px;
           }
         }
       }
@@ -2704,8 +2257,9 @@ quill-editor {
         ul {
           li {
             a {
-              font-size: 14px;
-              padding: 6px 10px 6px 31px;
+              font-size: var(--cj-text-md);
+              padding-block: 6px;
+              padding-inline: 31px 12px;
 
               i {
                 inset-inline-start: 10px;
@@ -2715,7 +2269,7 @@ quill-editor {
         }
 
         .mat-mdc-menu-content {
-          padding: 5px 0;
+          padding: 4px 0;
         }
       }
     }
@@ -2729,8 +2283,9 @@ quill-editor {
         ul {
           li {
             button {
-              padding: 8px 15px 8px 40px;
-              font-size: 14px;
+              padding-block: 8px;
+              padding-inline: 40px 16px;
+              font-size: var(--cj-text-md);
 
               img {
                 width: 18px;
@@ -2750,8 +2305,8 @@ quill-editor {
 
         .mat-mdc-menu-content {
           button {
-            padding: 5px 15px;
-            font-size: 14px;
+            padding: 4px 16px;
+            font-size: var(--cj-text-md);
           }
         }
 
@@ -2770,40 +2325,42 @@ quill-editor {
   // Mat Card CSS
   .mat-mdc-card {
     &.tagus-card {
-      padding: 15px;
+      padding: 16px;
 
       .mat-mdc-card-header {
-        margin-bottom: 15px;
+        margin-bottom: 16px;
 
         .btn {
-          padding: 0 0 2px 18px !important;
-          font-size: 14px !important;
+          padding-block: 0 2px !important;
+          padding-inline: 18px 0 !important;
+          font-size: var(--cj-text-md) !important;
 
           &::before {
-            font-size: 12px;
+            font-size: var(--cj-text-xs);
             margin-top: -1px;
           }
         }
 
         .dot-btn {
           top: 1px;
-          font-size: 22px !important;
+          font-size: var(--cj-text-xl) !important;
         }
 
         &.border-bottom {
-          padding-bottom: 15px;
+          padding-bottom: 16px;
           border-bottom: 1px solid var(--appBorderColor);
         }
 
         .default-btn {
-          padding: 12px 18px 12px 35px !important;
+          padding-block: 12px !important;
+          padding-inline: 35px 18px !important;
           font: {
-            size: 13px !important;
+            size: var(--cj-text-sm) !important;
           }
 
           i {
             inset-inline-start: 15px;
-            font-size: 15px;
+            font-size: var(--cj-text-md);
           }
         }
       }
@@ -2819,7 +2376,7 @@ quill-editor {
           .mat-mdc-table {
             .mdc-data-table__header-row {
               .mdc-data-table__header-cell {
-                padding: 12px 15px;
+                padding: 12px 16px;
                 white-space: nowrap;
 
                 &::after {
@@ -2831,27 +2388,23 @@ quill-editor {
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
-                  font-size: 13.5px;
-                  padding: 12px 15px;
+                  font-size: var(--cj-text-md);
+                  padding: 12px 16px;
                   white-space: nowrap;
-
-                  .badge {
-                    font-size: 13px;
-                  }
                 }
               }
             }
           }
 
           .mat-mdc-paginator-outer-container {
-            margin-top: 5px;
+            margin-top: 4px;
 
             .mat-mdc-paginator-container {
               .mat-mdc-icon-button {
                 &.mat-mdc-button-base {
                   width: 38px;
                   height: 38px;
-                  padding: 5px;
+                  padding: 4px;
                 }
               }
             }
@@ -2866,13 +2419,13 @@ quill-editor {
     .apexcharts-datalabel,
     .apexcharts-xaxis-label {
       font: {
-        size: 13px;
+        size: var(--cj-text-sm);
       }
     }
 
     .apexcharts-text {
       font: {
-        size: 13px;
+        size: var(--cj-text-sm);
       }
     }
 
@@ -2880,13 +2433,13 @@ quill-editor {
       &.apexcharts-theme-light {
         .apexcharts-tooltip-title {
           font: {
-            size: 13px !important;
+            size: var(--cj-text-sm) !important;
           }
         }
 
         .apexcharts-tooltip-text {
           font: {
-            size: 13px !important;
+            size: var(--cj-text-sm) !important;
           }
         }
       }
@@ -2896,7 +2449,7 @@ quill-editor {
     .apexcharts-yaxistooltip {
       .apexcharts-xaxistooltip-text {
         font: {
-          size: 14px !important;
+          size: var(--cj-text-md) !important;
         }
       }
     }
@@ -2912,25 +2465,25 @@ quill-editor {
   // Create Dialog Box
   .create-dialog-box {
     .title {
-      padding: 15px;
+      padding: 16px;
 
       .close-btn {
-        font-size: 14px !important;
+        font-size: var(--cj-text-md) !important;
       }
     }
 
     form {
-      padding: 15px;
+      padding: 16px;
 
       .form-group {
-        margin-bottom: 15px;
+        margin-bottom: 16px;
 
         .input-control {
           height: 48px;
-          font-size: 14px;
+          font-size: var(--cj-text-md);
           padding: {
-            inline-start: 15px;
-            inline-end: 15px;
+            inline-start: 16px;
+            inline-end: 16px;
           }
 
           &[type='file'] {
@@ -2940,12 +2493,13 @@ quill-editor {
       }
 
       button {
-        padding: 14px 22px 14px 41px;
-        font-size: 13px !important;
+        padding-block: 14px;
+        padding-inline: 41px 24px;
+        font-size: var(--cj-text-sm) !important;
 
         i {
           inset-inline-start: 20px;
-          font-size: 16px;
+          font-size: var(--cj-text-base);
         }
       }
     }
@@ -2959,237 +2513,23 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Default BTN
-    .default-btn {
-      padding: {
-        inline-end: 11px;
-        inline-start: 15px;
-      }
-
-      i {
-        inset-inline-start: auto;
-        inset-inline-end: 15px;
-      }
-    }
-
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-header {
-          .btn {
-            padding: {
-              inline-end: 0 !important;
-              inline-start: 18px !important;
-            }
-          }
-
-          .default-btn {
-            padding: {
-              inline-end: 18px !important;
-              inline-start: 35px !important;
-            }
-
-            i {
-              inset-inline-end: auto;
-              inset-inline-start: 15px;
-            }
-          }
-        }
-
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Col
-    .col {
-      margin: {
-        inline-start: 0 !important;
-        inline-end: 0 !important;
-      }
-
-      &:last-child {
-        margin-inline-end: 0 !important;
-
-        .col {
-          margin: {
-            inline-start: 0 !important;
-            inline-end: 0 !important;
-          }
-
-          &:last-child {
-            margin-inline-end: 0 !important;
-
-            .col {
-              margin: {
-                inline-start: 0 !important;
-                inline-end: 0 !important;
-              }
-
-              &:last-child {
-                margin-inline-end: 0 !important;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Menu Dropdown CSS
-    .menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          .menu-body {
-            li {
-              padding: {
-                inline-end: 28px;
-                inline-start: 12px;
-              }
-
-              .title {
-                margin: {
-                  inline-end: 0;
-                  inline-start: 12px;
-                }
-
-                span {
-                  padding: {
-                    inline-end: 0;
-                    inline-start: 16px;
-                  }
-                }
-              }
-
-              .close-btn {
-                inset-inline-start: auto;
-                inset-inline-end: 10px;
-              }
-            }
-          }
-
-          .menu-footer {
-            a {
-              padding: {
-                inline-start: 0;
-                inline-end: 15px;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    .profile-menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          ul {
-            li {
-              a {
-                padding: {
-                  inline-end: 10px;
-                  inline-start: 31px;
-                }
-
-                i {
-                  inset-inline-end: auto;
-                  inset-inline-start: 10px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    .language-menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          ul {
-            li {
-              button {
-                padding: {
-                  inline-end: 15px;
-                  inline-start: 40px;
-                }
-
-                img {
-                  inset-inline-end: auto;
-                  inset-inline-start: 15px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    .monthMenu {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          &.dotMenu {
-            .mat-mdc-menu-content {
-              a,
-              button {
-                padding: {
-                  inline-end: 18px;
-                  inline-start: 35px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Create Dialog Box
-    .create-dialog-box {
-      form {
-        button {
-          padding: {
-            inline-end: 22px;
-            inline-start: 41px;
-          }
-
-          i {
-            inset-inline-end: auto;
-            inset-inline-start: 20px;
-          }
-        }
-      }
-    }
-  }
-} /* Min width 576px to Max width 767px */
-
-@media only screen and (min-width: 576px) and (max-width: 767px) {
 } /* Min width 768px to Max width 991px */
 
-@media only screen and (min-width: 768px) and (max-width: 991px) {
+@include cj.cj-up(md) { @include cj.cj-down(lg) {
   body {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   p {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   input {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 
   button {
-    font-size: 14px !important;
+    font-size: var(--cj-text-md) !important;
   }
 
   // Menu Dropdown CSS
@@ -3198,11 +2538,11 @@ quill-editor {
       &.mat-mdc-menu-panel {
         .menu-header {
           h5 {
-            font-size: 16px;
+            font-size: var(--cj-text-base);
           }
 
           button {
-            font-size: 13px;
+            font-size: var(--cj-text-sm);
           }
         }
 
@@ -3212,7 +2552,7 @@ quill-editor {
               margin-inline-start: 12px;
 
               h6 {
-                font-size: 14px;
+                font-size: var(--cj-text-md);
               }
 
               span {
@@ -3233,7 +2573,7 @@ quill-editor {
         ul {
           li {
             a {
-              font-size: 14px;
+              font-size: var(--cj-text-md);
             }
           }
         }
@@ -3247,7 +2587,7 @@ quill-editor {
         ul {
           li {
             button {
-              font-size: 14px;
+              font-size: var(--cj-text-md);
             }
           }
         }
@@ -3264,18 +2604,19 @@ quill-editor {
         margin-bottom: 20px;
 
         .btn {
-          padding: 0 0 2px 23px !important;
-          font-size: 14px !important;
+          padding-block: 0 2px !important;
+          padding-inline: 23px 0 !important;
+          font-size: var(--cj-text-md) !important;
 
           &::before {
             font: {
-              size: 14px;
+              size: var(--cj-text-md);
             }
           }
         }
 
         &.border-bottom {
-          padding-bottom: 15px;
+          padding-bottom: 16px;
         }
       }
 
@@ -3290,7 +2631,7 @@ quill-editor {
           .mat-mdc-table {
             .mdc-data-table__header-row {
               .mdc-data-table__header-cell {
-                padding: 15px 20px;
+                padding: 16px 20px;
                 white-space: nowrap;
 
                 &::after {
@@ -3302,7 +2643,7 @@ quill-editor {
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
-                  padding: 15px 20px;
+                  padding: 16px 20px;
                   white-space: nowrap;
                 }
               }
@@ -3313,90 +2654,9 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-header {
-          .btn {
-            padding: {
-              inline-end: 0 !important;
-              inline-start: 23px !important;
-            }
-          }
-        }
+}} /* Min width 992px to Max width 1199px */
 
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Col
-    .col {
-      margin: {
-        inline-start: 0 !important;
-        inline-end: 0 !important;
-      }
-
-      &:last-child {
-        margin-inline-end: 0 !important;
-
-        .col {
-          margin: {
-            inline-start: 0 !important;
-            inline-end: 0 !important;
-          }
-
-          &:last-child {
-            margin-inline-end: 0 !important;
-
-            .col {
-              margin: {
-                inline-start: 0 !important;
-                inline-end: 0 !important;
-              }
-
-              &:last-child {
-                margin-inline-end: 0 !important;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Menu Dropdown CSS
-    .menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          .menu-body {
-            li {
-              .title {
-                margin: {
-                  inline-end: 0;
-                  inline-start: 12px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-} /* Min width 992px to Max width 1199px */
-
-@media only screen and (min-width: 992px) and (max-width: 1199px) {
+@include cj.cj-up(lg) { @include cj.cj-down(xl) {
   // Mat Card CSS
   .mat-mdc-card {
     &.tagus-card {
@@ -3428,72 +2688,9 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-header {
-          .btn {
-            padding: {
-              inline-end: 0 !important;
-              inline-start: 23px !important;
-            }
-          }
-        }
+}} /* Min width 1200px to Max width 1399px */
 
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Col
-    .col {
-      margin: {
-        inline-start: 0 !important;
-        inline-end: 0 !important;
-      }
-
-      &:last-child {
-        margin-inline-end: 0 !important;
-
-        .col {
-          margin: {
-            inline-start: 0 !important;
-            inline-end: 0 !important;
-          }
-
-          &:last-child {
-            margin-inline-end: 0 !important;
-
-            .col {
-              margin: {
-                inline-start: 0 !important;
-                inline-end: 0 !important;
-              }
-
-              &:last-child {
-                margin-inline-end: 0 !important;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-} /* Min width 1200px to Max width 1399px */
-
-@media only screen and (min-width: 1200px) and (max-width: 1399px) {
+@include cj.cj-up(xl) { @include cj.cj-down(2xl) {
   // Mat Card CSS
   .mat-mdc-card {
     &.tagus-card {
@@ -3525,33 +2722,14 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-} /* Min width 1600px */
+}} /* Min width 1600px */
 
-@media only screen and (min-width: 1600px) {
+@include cj.cj-up(2xl) {
   // Default BTN
   .default-btn {
-    font-size: 14px;
-    padding: 11px 42px 11px 22px;
+    font-size: var(--cj-text-md);
+    padding-block: 12px;
+    padding-inline: 24px 42px;
 
     i {
       inset-inline-end: 22px;
@@ -3577,39 +2755,6 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Default BTN
-    .default-btn {
-      padding: {
-        inline-end: 42px;
-        inline-start: 22px;
-      }
-
-      i {
-        inset-inline-start: auto;
-        inset-inline-end: 22px;
-      }
-    }
-
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -3635,18 +2780,20 @@ body.dark-theme {
 // exclusions MUST be top-level: nesting them under `:focus-visible` compiles
 // to `:focus-visible input:focus-visible`, which demands a focused ANCESTOR
 // and never matches the focused input itself.
-:focus-visible {
-  outline: 2px solid var(--heraBlueColor) !important; // Override Tagus outline resets.
-  outline-offset: 2px;
-}
-
+// The single focus ring lives in styles/_motion.scss.
 input:not([type='checkbox']):not([type='radio']):not([type='file']):focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 .mat-mdc-input-element:focus-visible,
 .mat-mdc-select:focus-visible,
 .mat-mdc-select-trigger:focus-visible {
-  outline: none !important;
+  outline: none;
+}
+
+// Native selects match the 14px Material select trigger.
+select {
+  font-family: inherit;
+  font-size: var(--cj-text-md);
 }
 
 // App table additions: server-side pagination toolbar + mobile stacked-card fallback
@@ -3674,12 +2821,17 @@ strong {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--cj-space-1);
+  margin-block-end: var(--cj-space-6);
 
-  h5 {
-    font-family: var(--appFontDisplay) !important;
-    font-size: 28px;
-    font-weight: 500;
+  // Page title: real <h1>, Plex Sans 24/600 (DESIGN.md §3). No serif on titles.
+  h1 {
+    color: var(--cj-ink);
+    font-family: var(--cj-font-sans);
+    font-size: var(--cj-text-2xl);
+    font-weight: var(--cj-weight-semibold);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
   }
 
   .breadcrumb {
@@ -3691,10 +2843,10 @@ strong {
   }
 }
 
+// Fraunces is reserved for the brand mark (DESIGN.md §1).
 .sidebar-area .logo a,
-.sidebar-area .logo-text,
-.dashboard-header h2 {
-  font-family: var(--appFontDisplay) !important;
+.sidebar-area .logo-text {
+  font-family: var(--appFontDisplay);
   font-weight: 500;
 }
 
@@ -3723,14 +2875,11 @@ html[lang='ar'] {
   }
 }
 
-body.dark-theme,
-.dark-header,
-.dark-sidebar {
-  --borderWhiteBoxShadow: none;
-  --borderBoxShadow: none;
+// Dark mode lifts cards with surface steps and a 1px inset highlight, not shadow.
+body.dark-theme {
   .mat-mdc-card.tagus-card,
   .box-shadow {
-    box-shadow: none !important;
+    box-shadow: var(--cj-inset-highlight) !important;
   }
 }
 
@@ -3765,7 +2914,7 @@ body.dark-theme,
   font-size: max(12px, 0.85em);
 }
 
-@media (pointer: coarse), (max-width: 575px) {
+@media (pointer: coarse), (max-width: #{map.get(cj.$cj-breakpoints, md) - 0.02px}) {
   .dot-btn,
   .app-datatable__actions button,
   .tagus-mat-table .mat-mdc-icon-button,
@@ -3778,7 +2927,7 @@ body.dark-theme,
   }
 }
 
-@media (min-width: 768px) and (max-width: 1399px) {
+@include cj.cj-up(md) { @include cj.cj-down(2xl) {
   .header-area {
     .profile-btn {
       max-width: 136px;
@@ -3793,9 +2942,9 @@ body.dark-theme,
       min-width: 100px;
     }
   }
-}
+}}
 
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .header-area .header-toolbar {
     gap: 0;
   }
@@ -3933,25 +3082,25 @@ body.dark-theme,
       border-block-end: 2px solid var(--appPrintTextColor) !important;
       border-radius: 0 !important;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 0 0 10px !important;
+      padding: 0 0 12px !important;
       margin: 0 0 14px !important;
     }
 
     .invoice-parties__masthead-label {
       color: var(--appPrintMutedColor) !important;
-      font-size: 11px !important;
+      font-size: var(--cj-text-xs) !important;
     }
 
     .invoice-parties__masthead-value {
       color: var(--appPrintTextColor) !important;
-      font-size: 13px !important;
+      font-size: var(--cj-text-sm) !important;
     }
 
     .invoice-parties__card {
       border: none;
       border-radius: 0;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 0 0 10px;
+      padding: 0 0 12px;
     }
 
     .invoice-parties__role {
@@ -3960,12 +3109,12 @@ body.dark-theme,
 
     .invoice-parties__name {
       color: var(--appPrintTextColor) !important;
-      font-size: 15px !important;
+      font-size: var(--cj-text-md) !important;
     }
 
     .invoice-parties__line {
       color: var(--appPrintTextColor) !important;
-      font-size: 11.5px !important;
+      font-size: var(--cj-text-xs) !important;
     }
 
     .tagus-mat-table,
@@ -3982,7 +3131,7 @@ body.dark-theme,
       width: 100% !important;
       max-width: 100% !important;
       table-layout: fixed !important;
-      font-size: 11px !important;
+      font-size: var(--cj-text-xs) !important;
       color: var(--appPrintTextColor) !important;
       border-collapse: collapse !important;
     }
@@ -3998,13 +3147,13 @@ body.dark-theme,
       border-block-end: 1.5px solid var(--appPrintTextColor) !important;
       color: var(--appPrintTextColor) !important;
       background: var(--appPrintSurfaceColor) !important;
-      padding: 5px 6px !important;
+      padding: 4px 6px !important;
       white-space: nowrap !important;
     }
 
     tbody td {
       border-block-end: 1px solid var(--appPrintBorderColor) !important;
-      padding: 5px 6px !important;
+      padding: 4px 6px !important;
       background: var(--appPrintSurfaceColor) !important;
       color: var(--appPrintTextColor) !important;
     }
@@ -4026,8 +3175,8 @@ body.dark-theme,
 
     .invoice-summary {
       width: 62mm !important;
-      margin: 10px 0 0 auto !important;
-      font-size: 11px;
+      margin: 12px 0 0 auto !important;
+      font-size: var(--cj-text-xs);
       break-inside: avoid;
     }
 
@@ -4045,7 +3194,7 @@ body.dark-theme,
     }
 
     .invoice-summary__row--total dd {
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .invoice-summary__due {
@@ -4065,21 +3214,52 @@ body.dark-theme,
   }
 }
 
-// Match Material's semantic roles to the same runtime theme tokens.
+// Every Material system role reads a CartJoin role. Declared on <body>, where
+// `body.dark-theme` swaps the --cj-* values, so one map serves both themes.
 body {
   @include mat.theme-overrides(
     (
-      primary: var(--appLinkColor),
-      on-primary: var(--appMaterialOnPrimaryColor),
-      primary-container: var(--appPrimarySoftColor),
-      on-primary-container: var(--appLinkColor),
-      surface: var(--appSurfaceColor),
-      on-surface: var(--appHeadingColor),
-      on-surface-variant: var(--appTextColor),
-      outline: var(--appControlBorderColor),
-      tertiary: var(--appPositiveColor),
-      error: var(--appNegativeColor),
-      on-error: var(--appMaterialOnErrorColor),
+      primary: var(--cj-accent),
+      on-primary: var(--cj-on-accent),
+      primary-container: var(--cj-accent-soft),
+      on-primary-container: var(--cj-accent-text),
+      inverse-primary: var(--cj-gold-300),
+      primary-fixed: var(--cj-accent-soft),
+      primary-fixed-dim: var(--cj-gold-200),
+      on-primary-fixed: var(--cj-ink),
+      on-primary-fixed-variant: var(--cj-accent-text),
+      secondary: var(--cj-text),
+      on-secondary: var(--cj-surface),
+      secondary-container: var(--cj-sunken),
+      on-secondary-container: var(--cj-ink),
+      tertiary: var(--cj-success),
+      on-tertiary: var(--cj-surface),
+      tertiary-container: var(--cj-success-soft),
+      on-tertiary-container: var(--cj-success),
+      error: var(--cj-danger),
+      on-error: var(--cj-surface),
+      error-container: var(--cj-danger-soft),
+      on-error-container: var(--cj-danger),
+      background: var(--cj-canvas),
+      on-background: var(--cj-ink),
+      surface: var(--cj-surface),
+      surface-bright: var(--cj-elevated),
+      surface-dim: var(--cj-sunken),
+      surface-container-lowest: var(--cj-surface),
+      surface-container-low: var(--cj-surface),
+      surface-container: var(--cj-elevated),
+      surface-container-high: var(--cj-elevated),
+      surface-container-highest: var(--cj-sunken),
+      surface-variant: var(--cj-sunken),
+      on-surface: var(--cj-ink),
+      on-surface-variant: var(--cj-text),
+      inverse-surface: var(--cj-ink),
+      inverse-on-surface: var(--cj-surface),
+      outline: var(--cj-control),
+      outline-variant: var(--cj-border),
+      scrim: var(--cj-stone-1000),
+      shadow: var(--cj-stone-1000),
+      surface-tint: transparent,
     )
   );
 }
@@ -4156,6 +3336,8 @@ button.rounded-circle,
   border-radius: var(--appRadiusControl) !important;
 }
 // Seven header controls remain 44px targets at the narrowest phone width.
+// Deliberately below the token scale: cj-down(sm) would also take the
+// floating header full-bleed at 390px, which has room for the inset.
 @media (max-width: 375px) {
   .header-area {
     --header-edge: 0px;
@@ -4164,4 +3346,151 @@ button.rounded-circle,
       min-inline-size: 44px;
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// CartJoin component layer (design-unification/DESIGN.md §6). Material reads
+// these --mat-* tokens; values come from --cj-* roles so both themes follow.
+// ---------------------------------------------------------------------------
+body {
+  // Buttons: 40px, radius sm, 14/500. Filled = gold (primary role); outlined =
+  // hairline secondary; text = ghost.
+  --mat-button-filled-container-height: var(--cj-size-control);
+  --mat-button-outlined-container-height: var(--cj-size-control);
+  --mat-button-protected-container-height: var(--cj-size-control);
+  --mat-button-text-container-height: var(--cj-size-control);
+  --mat-button-filled-container-shape: var(--cj-radius-sm);
+  --mat-button-outlined-container-shape: var(--cj-radius-sm);
+  --mat-button-protected-container-shape: var(--cj-radius-sm);
+  --mat-button-text-container-shape: var(--cj-radius-sm);
+  --mat-button-filled-label-text-size: var(--cj-text-md);
+  --mat-button-outlined-label-text-size: var(--cj-text-md);
+  --mat-button-protected-label-text-size: var(--cj-text-md);
+  --mat-button-text-label-text-size: var(--cj-text-md);
+  --mat-button-filled-label-text-weight: var(--cj-weight-medium);
+  --mat-button-outlined-label-text-weight: var(--cj-weight-medium);
+  --mat-button-protected-label-text-weight: var(--cj-weight-medium);
+  --mat-button-text-label-text-weight: var(--cj-weight-medium);
+  --mat-button-outlined-outline-color: var(--cj-border);
+  --mat-button-outlined-label-text-color: var(--cj-ink);
+  --mat-button-text-label-text-color: var(--cj-text);
+  --mat-button-protected-container-elevation-shadow: none;
+  --mat-icon-button-container-shape: var(--cj-radius-sm);
+
+  // Dialogs: elevated surface, radius lg, elevation 3.
+  --mat-dialog-container-shape: var(--cj-radius-lg);
+  --mat-dialog-container-color: var(--cj-elevated);
+  --mat-dialog-container-elevation-shadow: var(--cj-elevation-3);
+  --mat-dialog-subhead-color: var(--cj-ink);
+  --mat-dialog-subhead-size: var(--cj-text-xl);
+  --mat-dialog-subhead-weight: var(--cj-weight-semibold);
+  --mat-dialog-supporting-text-color: var(--cj-text);
+  --mat-dialog-supporting-text-size: var(--cj-text-md);
+
+  // Menus and selects float on the elevated surface.
+  --mat-menu-container-shape: var(--cj-radius-md);
+  --mat-menu-container-color: var(--cj-elevated);
+  --mat-select-panel-background-color: var(--cj-elevated);
+  --mat-autocomplete-background-color: var(--cj-elevated);
+
+  // Form fields: one outline system; the control edge is --cj-control.
+  --mat-form-field-outlined-outline-color: var(--cj-control);
+  --mat-form-field-outlined-hover-outline-color: var(--cj-ink);
+  --mat-form-field-outlined-focus-outline-color: var(--cj-accent);
+  --mat-form-field-outlined-container-shape: var(--cj-radius-sm);
+  --mat-form-field-container-text-size: var(--cj-text-md);
+  // Selects default to Material's 16px body-large; pin every trigger,
+  // option and native <select> to the 14px dashboard body (DESIGN.md §3).
+  --mat-select-trigger-text-size: var(--cj-text-md);
+  --mat-select-trigger-text-line-height: 20px;
+  --mat-option-label-text-size: var(--cj-text-md);
+  --mat-form-field-container-text-line-height: 20px;
+
+  // Tabs: accent indicator, ink active label.
+  --mat-tab-active-indicator-color: var(--cj-accent);
+  --mat-tab-active-label-text-color: var(--cj-ink);
+  --mat-tab-inactive-label-text-color: var(--cj-muted);
+  --mat-tab-active-focus-label-text-color: var(--cj-ink);
+  --mat-tab-active-hover-label-text-color: var(--cj-ink);
+  --mat-tab-label-text-size: var(--cj-text-md);
+  --mat-tab-label-text-weight: var(--cj-weight-medium);
+
+  // Material chips (removable selections) share the neutral status-chip
+  // look: pill, sunken fill, 12px medium text, no outline.
+  --mat-chip-container-shape-radius: var(--cj-radius-full);
+  --mat-chip-container-height: 28px;
+  --mat-chip-elevated-container-color: var(--cj-sunken);
+  --mat-chip-outline-width: 0;
+  --mat-chip-label-text-color: var(--cj-text);
+  --mat-chip-label-text-font: var(--cj-font-sans);
+  --mat-chip-label-text-size: var(--cj-text-xs);
+  --mat-chip-label-text-weight: var(--cj-weight-medium);
+  --mat-chip-with-trailing-icon-trailing-icon-color: var(--cj-muted);
+
+  // Tooltips: ink on surface inverse.
+  --mat-tooltip-container-color: var(--cj-ink);
+  --mat-tooltip-supporting-text-color: var(--cj-surface);
+  --mat-tooltip-container-shape: var(--cj-radius-xs);
+}
+
+// Press feedback on every Material button (DESIGN.md §8).
+.mat-mdc-button-base {
+  transition:
+    background-color var(--cj-duration-fast) var(--cj-ease-out),
+    border-color var(--cj-duration-fast) var(--cj-ease-out),
+    color var(--cj-duration-fast) var(--cj-ease-out),
+    transform var(--cj-duration-fast) var(--cj-ease-out);
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+
+.mat-mdc-outlined-button:not(:disabled):hover {
+  --mat-button-outlined-outline-color: var(--cj-control);
+}
+
+.mat-mdc-button:not(:disabled):hover {
+  --mat-button-text-label-text-color: var(--cj-ink);
+  background-color: var(--cj-sunken);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mat-mdc-button-base:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+// Programmatic focus targets (headings, <main>, alerts focused with tabindex="-1")
+// are not interactive: Chrome reports script-moved focus as :focus-visible, which
+// drew a ring around the sign-in heading on load. Never ring a non-tabbable target.
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+// Long owner "name — email" chips truncate instead of widening the card.
+.mat-mdc-chip.mat-mdc-standard-chip {
+  max-inline-size: 100%;
+  .mdc-evolution-chip__cell--primary,
+  .mdc-evolution-chip__action--primary,
+  .mdc-evolution-chip__text-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// Browser surfaces carry the palette (selection, caret, scrollbars).
+::selection {
+  background: var(--cj-accent-soft);
+  color: var(--cj-ink);
+}
+html {
+  scrollbar-color: var(--cj-border) transparent;
+}
+input,
+textarea,
+[contenteditable] {
+  caret-color: var(--cj-accent);
 }

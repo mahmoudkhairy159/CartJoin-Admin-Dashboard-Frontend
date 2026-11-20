@@ -78,7 +78,7 @@ type LabelStyle = {
     }
 
     /* The canvas keeps LTR geometry in Arabic; see the class doc. */
-    :host-context(body.rtl-enabled) ::ng-deep .apexcharts-canvas {
+    :host-context([dir='rtl']) ::ng-deep .apexcharts-canvas {
       direction: ltr;
     }
   `,

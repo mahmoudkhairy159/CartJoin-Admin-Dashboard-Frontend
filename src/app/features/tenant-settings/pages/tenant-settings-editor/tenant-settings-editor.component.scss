@@ -1,12 +1,13 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .tenant-settings__subtitle {
   color: var(--paragraphColor);
-  font-size: 13px;
-  margin-top: 6px;
+  font-size: var(--cj-text-sm);
+  margin-top: 8px;
 }
 
 .tenant-settings__form {
   display: grid;
-  gap: 25px;
+  gap: 24px;
 }
 
 .tenant-settings__derived {
@@ -18,7 +19,7 @@
 .tenant-settings__derived div,
 .tenant-settings__toggle {
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   padding: 16px;
 }
 
@@ -28,13 +29,13 @@
 }
 
 .tenant-settings__derived strong {
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--blackColor);
-  font-size: 16px;
+  font-size: var(--cj-text-base);
 }
 
 .tenant-settings__actions {
-  gap: 10px;
+  gap: 12px;
 }
 
 .tenant-settings__snapshot {
@@ -55,7 +56,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .tenant-settings__derived {
     grid-template-columns: 1fr;
   }

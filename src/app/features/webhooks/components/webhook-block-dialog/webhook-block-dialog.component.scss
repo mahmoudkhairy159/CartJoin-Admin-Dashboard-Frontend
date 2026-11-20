@@ -5,18 +5,18 @@
 
 .webhook-block-dialog__target {
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appNeutralSoftColor);
-  color: var(--headingColor);
-  font-size: 13px;
+  color: var(--cj-ink);
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
   word-break: break-all;
 }
 
 .webhook-block-dialog__help {
-  margin-block-start: 6px;
+  margin-block-start: 8px;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   line-height: 1.6;
 }
 
@@ -25,11 +25,11 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
+  padding: 12px 12px;
+  border-radius: var(--cj-radius-sm);
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
-  color: var(--headingColor);
+  color: var(--cj-ink);
   background: var(--appWarningTintColor);
 
   i {
@@ -43,15 +43,9 @@
 // `--dangerColor` is the Bootstrap alert red the token sheet forbids for
 // buttons — the two reds must never sit side by side.
 .app-dialog .mat-mdc-unelevated-button.webhook-block-dialog__submit {
-  --mdc-filled-button-container-color: var(--appDangerFillColor);
   --mat-button-filled-container-color: var(--appDangerFillColor);
   --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
-  --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
 
   &:hover {
-    --mdc-filled-button-container-color: var(--appDangerFillColor);
-    --mat-button-filled-container-color: var(--appDangerFillColor);
-    --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
-    --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
   }
 }

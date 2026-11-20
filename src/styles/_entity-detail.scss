@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 /**
  * Shared entity-detail composition: the card/grid of icon "fact" tiles beside
  * a media figure, plus the EN/AR locale articles used by every translatable
@@ -18,15 +19,16 @@
 /* Tagus profile statistics and invoice definition rows. Projected content is
  * styled here because Angular's emulated boundary belongs to its consumer. */
 .app-detail-header__title {
-  font-family: var(--appFontDisplay) !important;
-  font-weight: 500 !important;
-  font-size: 24px;
+  /* Dashboards set every title in Plex Sans (DESIGN.md §1); Fraunces is the brand mark only. */
+  font-family: var(--cj-font-sans) !important;
+  font-weight: var(--cj-weight-semibold) !important;
+  font-size: var(--cj-text-2xl);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
 .app-detail-section-heading {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   line-height: 1.5;
   font-weight: 500;
 }
@@ -41,14 +43,14 @@
   dt {
     margin-block-end: 8px;
     color: var(--appTextColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
   }
 
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-size: 20px;
+    font-size: var(--cj-text-xl);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
@@ -81,7 +83,7 @@
 
 .app-money-summary__total,
 .app-money-summary > [class*='--strong'] {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   font-weight: 500;
 }
 
@@ -112,10 +114,10 @@
 }
 
 .app-detail-layout h2 {
-  font-size: 16px;
+  font-size: var(--cj-text-base);
 }
 .app-detail-layout h3 {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 
 .app-technical-details bdi[dir='ltr'] {
@@ -160,7 +162,7 @@
   }
   dt {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     color: var(--appTextColor);
   }
   dd {
@@ -170,7 +172,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .app-info-card__rows > dl > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -207,7 +209,7 @@
   block-size: 144px;
   margin: 0;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appMutedSurfaceColor);
 
   img {
@@ -220,7 +222,7 @@
 
   figcaption {
     color: var(--appMutedTextColor);
-    font-size: 12px;
+    font-size: var(--cj-text-xs);
     line-height: 16px;
     text-align: center;
   }
@@ -234,7 +236,7 @@
   color: var(--appMutedTextColor);
 
   i {
-    font-size: 20px;
+    font-size: var(--cj-text-xl);
     line-height: 1;
   }
 }
@@ -264,12 +266,12 @@
     gap: 8px;
     margin: 0;
     color: var(--appTextColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
 
     i {
       color: var(--heraBlueColor);
-      font-size: 17px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
   }
@@ -277,7 +279,7 @@
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
     line-height: 1.5;
     overflow-wrap: break-word;
@@ -302,7 +304,7 @@
 .entity-detail__locale-header {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   padding: 16px 18px;
   border-block-end: 1px solid var(--appBorderColor);
   background-color: var(--appTintSurfaceColor);
@@ -314,14 +316,14 @@
   :is(h3, h6) {
     margin: 0 0 3px;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
   }
 
   p {
     margin: 0;
     color: var(--appTextColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     overflow-wrap: anywhere;
   }
 }
@@ -334,8 +336,8 @@
   height: 40px;
   border-radius: var(--appRadiusCard);
   background-color: var(--appAccentFillColor);
-  color: var(--whiteColor);
-  font-size: 12px;
+  color: var(--cj-on-accent);
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -356,27 +358,27 @@
   dt {
     margin: 0 0 6px;
     color: var(--appTextColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
   }
 
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 } /* Responsive */
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .entity-detail__locales {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 480px) {
+@include cj.cj-down(sm) {
   .entity-detail__fact,
   .entity-detail__locale-header {
     padding: 14px;
@@ -437,8 +439,8 @@ app-permission-matrix {
   }
   .mdc-label {
     margin: 0;
-    padding-block: 10px;
-    font-size: 14px;
+    padding-block: 12px;
+    font-size: var(--cj-text-md);
     font-weight: 400;
     line-height: 20px;
     overflow-wrap: anywhere;
@@ -449,9 +451,6 @@ app-permission-matrix {
     }
     .mat-mdc-checkbox {
       --mat-checkbox-disabled-label-color: var(--appTextColor);
-      --mdc-checkbox-disabled-selected-icon-color: var(--appMutedTextColor);
-      --mdc-checkbox-disabled-unselected-icon-color: var(--appBorderColor);
-      --mdc-checkbox-disabled-selected-checkmark-color: var(--appSurfaceColor);
     }
   }
 }
@@ -485,7 +484,7 @@ app-permission-matrix {
 }
 .app-summary-strip__fact:has(app-relative-date) dd {
   font-family: var(--fontFamily);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 .app-definition-list dd {
   word-break: normal;
@@ -493,7 +492,7 @@ app-permission-matrix {
 }
 
 // Record pages already have their entity H1; retain the route breadcrumb only.
-.main-content:has(app-detail-header) app-page-header .app-page-heading > h5 {
+.main-content:has(app-detail-header) app-page-header .app-page-heading > h1 {
   display: none;
 }
 .app-detail-header__avatar {
@@ -559,7 +558,7 @@ app-permission-matrix {
   align-items: center;
   gap: 4px;
   color: var(--appMutedTextColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   margin-inline-start: 8px;
 }
 .app-detail-verified.is-unverified {
@@ -568,9 +567,9 @@ app-permission-matrix {
 .app-detail-record-note {
   margin: 0;
   color: var(--appMutedTextColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
-@media (min-width: 1200px) {
+@include cj.cj-up(xl) {
   .app-detail-columns {
     grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
   }

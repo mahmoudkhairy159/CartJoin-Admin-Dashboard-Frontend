@@ -347,7 +347,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-field-error {
       margin: 8px 0 0;
       color: var(--dangerColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .app-dialog__template {
@@ -358,14 +358,14 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       margin: 0;
       padding: 12px 15px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       color: var(--paragraphColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .app-dialog__template i {
       color: var(--heraBlueColor);
-      font-size: 1.125rem;
+      font-size: var(--cj-text-lg);
       line-height: 1;
     }
 
@@ -397,7 +397,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       padding: 20px 25px;
       text-align: center;
       border: 1px dashed var(--appControlBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       transition:
         border-color var(--app-motion-duration) var(--app-motion-ease),
         background var(--app-motion-duration) var(--app-motion-ease);
@@ -405,7 +405,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 
     .app-dialog__drop i {
       color: var(--heraBlueColor);
-      font-size: 1.75rem;
+      font-size: var(--cj-text-2xl);
       line-height: 1;
     }
 
@@ -430,14 +430,14 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     .app-dialog__prompt {
       margin: 0;
       color: var(--blackColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
       font-weight: 500;
     }
 
     .app-dialog__hint {
       margin: 0;
       color: var(--paragraphColor);
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
     }
 
     .app-dialog__chosen {
@@ -445,7 +445,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       align-items: center;
       gap: 10px;
       margin: 12px 0 0;
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
     }
 
     .app-dialog__chosen-name {
@@ -493,9 +493,9 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       flex-wrap: wrap;
       padding: 12px 15px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       color: var(--paragraphColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .app-dialog__status i {
@@ -507,13 +507,13 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       gap: 8px;
       padding: 15px 20px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
     }
 
     .app-dialog__preview h3 {
       margin: 0;
       color: var(--blackColor);
-      font-size: 0.9375rem;
+      font-size: var(--cj-text-md);
       font-weight: 500;
     }
 
@@ -546,10 +546,10 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       margin: 0;
       padding: 12px 15px;
       border: 1px solid color-mix(in srgb, var(--appAccentFillColor) 45%, transparent);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       color: var(--heraBlueColor);
       background: color-mix(in srgb, var(--appAccentFillColor) 9%, transparent);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
     }
 
     .app-dialog__spinner {

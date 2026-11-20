@@ -7,7 +7,7 @@
 .role-admins-tab__row-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   color: var(--heraBlueColor);
   font-weight: 500;
   text-decoration: none;
@@ -19,7 +19,7 @@
   }
 
   i {
-    font-size: 16px;
+    font-size: var(--cj-text-base);
     line-height: 1;
   }
 }

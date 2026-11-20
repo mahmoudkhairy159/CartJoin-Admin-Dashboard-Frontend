@@ -35,12 +35,14 @@ interface CmsPageMedia {
   sort_order: number | null;
 }
 
-/**
- * `CmsPage::$translatedAttributes` (`CmsPage.php:40-57`). **`slug` is not in
- * here** even though `cms_page_translations` stores one — the model omits it on
- * purpose, so there is no per-locale slug to display.
- */
+export interface CmsRevisionState {
+  revision?: number;
+  published_revision?: number | null;
+  has_unpublished_changes?: boolean;
+}
+
 export interface CmsPageTranslationFields {
+  slug?: string | null;
   title: string | null;
   content: string | null;
   meta_title: string | null;
@@ -52,7 +54,9 @@ export interface CmsPageTranslationFields {
  * (`CmsPageResource.php:15-20`), used for **both** index and show
  * (`CmsPageController.php:48-56`) — there is no list/detail split here.
  */
-export interface CmsPage {
+export interface CmsPage extends CmsRevisionState {
+  moderation_held_at?: string | null;
+  moderation_reason?: string | null;
   id: number;
   /** Int only; see the file header for why there is no nested tenant object. */
   tenant_id: number;
@@ -79,13 +83,16 @@ export interface CmsPage {
   updated_at: string | null;
 }
 
-/** `ContentBlock::$translatedAttributes` — content only. */
 interface ContentBlockTranslationFields {
   content: string | null;
+  cta_label?: string | null;
+  image_alt?: string | null;
 }
 
 /** `Admin\ContentBlock\ContentBlockResource` over `BaseContentBlockResource.php:13-26`. */
-export interface ContentBlock {
+export interface ContentBlock extends CmsRevisionState {
+  moderation_held_at?: string | null;
+  moderation_reason?: string | null;
   id: number;
   tenant_id: number;
   /** Unique per tenant. */
@@ -102,6 +109,12 @@ export interface ContentBlock {
    * a guarantee about the markup, so escaping is unconditional.
    */
   content: string | null;
+  image_url?: string | null;
+  image_alt?: string | null;
+  cta_label?: string | null;
+  link_url?: string | null;
+  product_ids?: readonly number[];
+  products?: ReadonlyArray<{ id: number; title: string | null }>;
   translations?: TranslationMap<ContentBlockTranslationFields>;
   created_at: string | null;
   updated_at: string | null;
@@ -125,24 +138,19 @@ export interface NavigationMenuItem {
   /** Derived at read time from `entity_type` + `url` (`NavigationMenuItemLinkType.php:60-75`). */
   link_type: NavigationMenuItemLinkType | null;
   link_type_label: string | null;
-  /** Raw column; `null` ⇒ external link or a plain label. Only `1`/`2` persist. */
+  /** Internal page, category, or product type. A null value means an external link or plain label. */
   entity_type: number | null;
   entity_id: number | null;
   url: string | null;
-  /**
-   * Resolved destination — **only populated on `show`**.
-   * `NavigationMenuController::show()` is hand-written specifically so it can
-   * run `resolveItemTargets()` first (`NavigationMenuController.php:79-95`);
-   * `index()` delegates to `handleIndex` and never does
-   * (`NavigationMenuController.php:74-77`). On a *detail* response a `null`
-   * here with `link_type ∈ {1,2}` means the linked entity was deleted —
-   * that is the broken-link signal a moderator wants.
-   */
+  /** Detail payloads resolve destinations against the current storefront visibility rules. */
   link_target: string | null;
+  href?: string | null;
 }
 
 /** `Admin\NavigationMenu\NavigationMenuResource` over `BaseNavigationMenuResource.php:13-32`. */
-export interface NavigationMenu {
+export interface NavigationMenu extends CmsRevisionState {
+  moderation_held_at?: string | null;
+  moderation_reason?: string | null;
   id: number;
   tenant_id: number;
   /**

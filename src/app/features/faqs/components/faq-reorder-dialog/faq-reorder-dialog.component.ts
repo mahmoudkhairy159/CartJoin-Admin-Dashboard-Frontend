@@ -192,6 +192,7 @@ const REORDER_PAGE_SIZE = 1000;
     </app-dialog-shell>
   `,
   styles: `
+    @use '../../../../../styles/cartjoin-tokens' as cj;
     .faq-reorder-dialog__description {
       margin: 0 0 18px;
       line-height: 1.7;
@@ -209,7 +210,7 @@ const REORDER_PAGE_SIZE = 1000;
       line-height: 1.7;
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       .faq-reorder-dialog__scope {
         grid-template-columns: 1fr;
       }

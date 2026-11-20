@@ -444,6 +444,7 @@ const TENANT_FILTER_KEY = 'tenantId';
     </mat-menu>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     /* Participate in the parent list toolbar flex so chips can sit on a
        full-width row under Filters/Search + Export/Create (see _list-toolbar.scss). */
     :host {
@@ -488,19 +489,15 @@ const TENANT_FILTER_KEY = 'tenantId';
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appTextColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 400;
       line-height: 1;
       cursor: pointer;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--app-transition-control);
     }
 
     .filter-bar__pill i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
 
@@ -517,21 +514,17 @@ const TENANT_FILTER_KEY = 'tenantId';
       min-width: 18px;
       height: 18px;
       padding-inline: 5px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background-color: var(--appAccentFillColor);
-      color: var(--whiteColor);
-      font-size: 11px;
+      color: var(--cj-on-accent);
+      font-size: var(--cj-text-xs);
       font-weight: 500;
     }
 
     .filter-bar__chevron {
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       margin-inline-end: -4px;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--app-transition-control);
     }
 
     .filter-bar__pill.is-open .filter-bar__chevron {
@@ -574,34 +567,27 @@ const TENANT_FILTER_KEY = 'tenantId';
 
     .filter-bar__search-input {
       width: 100%;
-      height: var(--appTouchTarget);
-      padding-inline: 38px 14px;
+      height: var(--cj-size-control);
+      padding-inline: 40px 12px;
       background-color: var(--appControlSurfaceColor);
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appHeadingColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       outline: 0;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--app-transition-control);
     }
 
     .filter-bar__search-input::placeholder {
       color: var(--appMutedTextColor);
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--app-transition-control);
     }
 
     .filter-bar__search-input:focus-visible {
-      border-color: var(--heraBlueColor);
-      /* Same halo as the boxed form-field ring in _form.scss. */
-      box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
+      /* The app-wide 2px accent ring with 2px offset (styles/_motion.scss). */
+      border-color: var(--cj-accent);
+      outline: 2px solid var(--cj-focus);
+      outline-offset: 2px;
     }
 
     .filter-bar__search-icon {
@@ -614,14 +600,10 @@ const TENANT_FILTER_KEY = 'tenantId';
       border: 0;
       background-color: transparent;
       color: var(--appMutedTextColor);
-      font-size: 17px;
+      font-size: var(--cj-text-base);
       line-height: 1;
       cursor: pointer;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--app-transition-control);
     }
 
     .filter-bar__search-icon:hover {
@@ -640,17 +622,13 @@ const TENANT_FILTER_KEY = 'tenantId';
       block-size: 36px;
       padding: 0;
       border: 0;
-      border-radius: 4px;
+      border-radius: var(--cj-radius-xs);
       background: transparent;
       color: var(--appMutedTextColor);
-      font-size: 15px;
+      font-size: var(--cj-text-md);
       line-height: 1;
       cursor: help;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--app-transition-control);
     }
 
     .filter-bar__search-hint-icon:hover {
@@ -685,14 +663,10 @@ const TENANT_FILTER_KEY = 'tenantId';
       border-radius: var(--appRadiusControl);
       background-color: var(--appControlSurfaceColor);
       color: var(--appTextColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       line-height: 1.2;
       cursor: pointer;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--app-transition-control);
     }
 
     .filter-bar__chip span {
@@ -721,7 +695,7 @@ const TENANT_FILTER_KEY = 'tenantId';
     }
 
     .filter-bar__chip--static i {
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       line-height: 1;
     }
 
@@ -751,13 +725,13 @@ const TENANT_FILTER_KEY = 'tenantId';
       align-items: center;
       column-gap: 8px;
       color: var(--appHeadingColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       line-height: 1;
     }
 
     .filter-bar__header-title i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       color: var(--heraBlueColor);
     }
 
@@ -768,10 +742,10 @@ const TENANT_FILTER_KEY = 'tenantId';
       min-width: 18px;
       height: 18px;
       padding-inline: 5px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background-color: var(--appAccentFillColor);
-      color: var(--whiteColor);
-      font-size: 11px;
+      color: var(--cj-on-accent);
+      font-size: var(--cj-text-xs);
       font-weight: 500;
     }
 
@@ -797,7 +771,7 @@ const TENANT_FILTER_KEY = 'tenantId';
     .filter-bar__label {
       margin: 0;
       color: var(--appHeadingColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       font-weight: 500;
       line-height: 1.2;
     }
@@ -822,7 +796,7 @@ const TENANT_FILTER_KEY = 'tenantId';
     .filter-bar__control {
       .mat-mdc-text-field-wrapper {
         border: none;
-        border-radius: 8px;
+        border-radius: var(--cj-radius-sm);
         background-color: color-mix(in srgb, var(--appBorderColor) 30%, transparent);
         transition:
           background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -857,14 +831,10 @@ const TENANT_FILTER_KEY = 'tenantId';
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
       color: var(--appTextColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 500;
       cursor: pointer;
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+      transition: var(--app-transition-control);
     }
 
     .filter-bar__chip-label {
@@ -877,7 +847,7 @@ const TENANT_FILTER_KEY = 'tenantId';
     }
 
     .filter-bar__clear i {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
 
@@ -891,7 +861,7 @@ const TENANT_FILTER_KEY = 'tenantId';
       cursor: not-allowed;
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       .filter-bar {
         flex: 1 1 100%;
         width: 100%;

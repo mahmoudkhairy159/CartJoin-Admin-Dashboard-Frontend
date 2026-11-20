@@ -21,8 +21,10 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
  * through a JS `number` (CLAUDE.md hard rule 6). The caller formats; this
  * component only presents.
  *
- * The tile is not actionable. Figures share primary ink; money uses the receipt face.
- * Legacy icon/tone inputs remain compatible with existing callers.
+ * The tile is not actionable. Counts and money share one figure style: Plex Sans
+ * 30/600 tabular (DESIGN.md §3). `icon` renders in a tone-tinted square and
+ * `tone` colours the icon and the hint (the delta line), so a "failed payments"
+ * tile reads differently from revenue.
  *
  * Set `flat` when the card is already inside another card — the dashboard
  * nests one of these per KPI tile — so it drops its own shadow and bottom
@@ -35,8 +37,16 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCardModule],
   template: `
-    <mat-card class="tagus-card app-stat-card" [class.app-stat-card--flat]="flat()">
-      <span class="app-stat-card__label">{{ label() }}</span>
+    <mat-card
+      class="tagus-card app-stat-card app-stat-card--tone-{{ tone() }}"
+      [class.app-stat-card--flat]="flat()"
+    >
+      <div class="app-stat-card__head">
+        <span class="app-stat-card__label">{{ label() }}</span>
+        @if (icon(); as iconClass) {
+          <span class="app-stat-card__icon" aria-hidden="true"><i [class]="iconClass"></i></span>
+        }
+      </div>
       <div class="app-stat-card__value" [class.app-stat-card__value--money]="money()">
         <bdi [attr.dir]="valueDir()"
           >{{ displayValue() }}
@@ -46,7 +56,7 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
         </bdi>
       </div>
       @if (hint()) {
-        <span class="app-stat-card__hint">{{ hint() }}</span>
+        <span class="app-stat-card__hint"><bdi dir="auto">{{ hint() }}</bdi></span>
       }
       <div class="app-stat-card__action"><ng-content /></div>
     </mat-card>
@@ -58,32 +68,80 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       block-size: auto;
     }
     .app-stat-card {
+      --stat-tone: var(--cj-muted);
+      --stat-tone-soft: var(--cj-sunken);
       display: flex !important;
       flex-direction: column;
-      gap: var(--appSpace2);
+      gap: var(--cj-space-2);
       block-size: auto;
       min-block-size: 0;
-      padding: var(--appSpace5) !important;
+      padding: var(--cj-space-5) !important;
       margin: 0;
+      container-type: inline-size;
     }
-    .app-stat-card__label,
+    .app-stat-card--tone-success {
+      --stat-tone: var(--cj-success);
+      --stat-tone-soft: var(--cj-success-soft);
+    }
+    .app-stat-card--tone-warning {
+      --stat-tone: var(--cj-warning);
+      --stat-tone-soft: var(--cj-warning-soft);
+    }
+    .app-stat-card--tone-danger {
+      --stat-tone: var(--cj-danger);
+      --stat-tone-soft: var(--cj-danger-soft);
+    }
+    .app-stat-card__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--cj-space-3);
+      min-inline-size: 0;
+    }
+    .app-stat-card__label {
+      color: var(--cj-muted);
+      font-size: var(--cj-text-sm);
+      line-height: var(--cj-leading-normal);
+    }
+    .app-stat-card__icon {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      inline-size: 32px;
+      block-size: 32px;
+      border-radius: var(--cj-radius-sm);
+      background: var(--stat-tone-soft);
+      color: var(--stat-tone);
+      font-size: var(--cj-text-lg);
+      line-height: 1;
+    }
     .app-stat-card__hint {
-      color: var(--appMutedTextColor);
-      font-size: var(--appTextSmall);
-      line-height: 1.5;
+      color: var(--cj-muted);
+      font-size: var(--cj-text-xs);
+      font-weight: var(--cj-weight-medium);
+      line-height: var(--cj-leading-normal);
     }
-    .app-stat-card__value {
-      color: var(--appHeadingColor);
-      font-family: var(--fontFamily);
-      font-size: var(--appStatSize);
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.25;
-      overflow-wrap: anywhere;
+    .app-stat-card:not(.app-stat-card--tone-neutral) .app-stat-card__hint {
+      color: var(--stat-tone);
     }
+    .app-stat-card__value,
     .app-stat-card__value--money {
-      font-family: var(--appFontMono);
-      font-size: var(--appSalesSize);
+      color: var(--cj-ink);
+      font-family: var(--cj-font-sans);
+      /* 30px KPI figure (DESIGN.md §3) that steps down inside narrow cards
+         instead of breaking a number across lines (break-ui: 98765432.10). */
+      font-size: clamp(var(--cj-text-xl), 13cqi, var(--cj-text-3xl));
+      font-weight: var(--cj-weight-semibold);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+    .app-stat-card__value .app-money__currency {
+      margin-inline-start: var(--cj-space-1);
+      color: var(--cj-muted);
+      font-size: var(--cj-text-sm);
+      font-weight: var(--cj-weight-medium);
     }
     .app-stat-card__action {
       margin-block-start: 0;

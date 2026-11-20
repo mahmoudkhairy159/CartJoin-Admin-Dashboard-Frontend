@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 /*
  * App additions for the shared data-table on top of Tagus's .tagus-mat-table
  * (plan §8.6: below Tagus's mobile breakpoint, table rows collapse into
@@ -28,14 +29,14 @@
   }
 }
 
-@media only screen and (max-width: 767px) {
+@include cj.cj-down(md) {
   .tagus-table-cards {
     .tagus-table-card {
       background-color: var(--appSurfaceColor);
       border-radius: var(--appRadiusCard);
       box-shadow: var(--appCardShadow);
-      padding: 15px;
-      margin-bottom: 15px;
+      padding: 16px;
+      margin-bottom: 16px;
       text-align: start;
 
       &:last-child {
@@ -44,7 +45,7 @@
 
       .tagus-table-card-label {
         display: block;
-        font-size: 13px;
+        font-size: var(--cj-text-sm);
         color: var(--paragraphColor);
         margin-bottom: 2px;
       }
@@ -55,7 +56,7 @@
         overflow-wrap: break-word;
         white-space: normal;
         color: var(--blackColor);
-        margin-bottom: 10px;
+        margin-bottom: 12px;
 
         &:last-child {
           margin-bottom: 0;
@@ -72,53 +73,148 @@ body.dark-theme {
     }
   }
 } /*
- * products-customers identity cell, lifted out of Tagus's nested table
- * selectors so list/detail screens can share the same chrome.
+ * products-customers identity cell (`app-user-info` / `app-media-cell`),
+ * lifted out of Tagus's nested table selectors so every list, mobile card and
+ * detail summary shares one media + text cell.
  */
 
-.user-info {
+.app-media-cell {
+  display: flex;
+  align-items: center;
   gap: 12px;
-  padding-inline-end: 15px;
   min-width: 0;
-  color: var(--blackColor);
+  max-width: 100%;
+  padding-inline-end: 16px;
+  text-align: start;
+  color: var(--cj-ink);
   font: {
-    size: 16px;
+    size: var(--cj-text-md);
     weight: 500;
-    family: var(--headingFontFamily);
+    family: var(--cj-font-sans);
+  }
+}
+
+/*
+ * The row always follows the document direction, so the media slot (first in
+ * DOM) stays at the inline-start edge. Guards against a stray dir="auto"
+ * ancestor (e.g. a link label around Latin text in Arabic) flipping the row.
+ */
+html[dir='rtl'] .app-media-cell,
+html[dir='rtl'] .user-info {
+  direction: rtl;
+}
+html[dir='ltr'] .app-media-cell,
+html[dir='ltr'] .user-info {
+  direction: ltr;
+}
+
+/* Fixed-size slot, rendered for every row (image, initials, or icon). */
+.app-media-cell__media {
+  // Media cell (DESIGN.md §5): people = circle on accent-soft; things = radius-sm
+  // square with a hairline on sunken.
+  --appMediaCellSize: var(--cj-avatar-md);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: var(--appMediaCellSize);
+  block-size: var(--appMediaCellSize);
+  overflow: hidden;
+  border-radius: var(--cj-radius-full);
+  border: 0;
+  background: var(--cj-accent-soft);
+  color: var(--cj-accent-text);
+  font-size: var(--cj-text-sm);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.app-media-cell__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.app-media-cell__icon {
+  color: var(--cj-muted);
+  font-size: calc(var(--appMediaCellSize) * 0.46);
+  line-height: 1;
+}
+
+.app-media-cell--rounded .app-media-cell__media {
+  border-radius: var(--cj-radius-sm);
+  background: var(--cj-sunken);
+  color: var(--cj-muted);
+  box-shadow: inset 0 0 0 1px var(--cj-hairline);
+}
+
+.app-media-cell__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: start;
+  white-space: normal;
+}
+
+.app-media-cell__title {
+  display: block;
+  font-size: var(--cj-text-md);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--cj-ink);
+}
+
+.app-media-cell__title + .app-media-cell__subtitle {
+  margin-top: 3px;
+}
+
+.app-media-cell__subtitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cj-muted);
+  font: {
+    size: var(--cj-text-sm);
+    weight: 400;
+    family: var(--cj-font-sans);
+  }
+}
+
+/* break-ui: in an auto-layout table the identity cell's min-content collapsed
+   to one glyph per line (overflow-wrap: anywhere) whenever a long email took
+   the width. Reserve a readable column and clamp very long names to two lines;
+   the full name stays on the detail page and in the link title. */
+td .app-media-cell {
+  min-inline-size: 13rem;
+}
+td .app-media-cell__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
+/* Dense catalog rows (products, brands, categories, banners, flash sales). */
+.app-media-cell--sm {
+  gap: 12px;
+  padding-inline-end: 0;
+
+  .app-media-cell__media {
+    --appMediaCellSize: 36px;
+    font-size: var(--cj-text-sm);
   }
 
-  img,
-  .user-info__initials {
-    width: 47px;
-    height: 47px;
-    flex: 0 0 auto;
-    border-radius: 50%;
-    object-fit: cover;
+  .app-media-cell__title {
+    font-size: var(--cj-text-md);
   }
 
-  .user-info__initials {
-    display: grid;
-    place-items: center;
-    color: var(--appTextColor);
-    background: var(--appMutedSoftColor);
-    font-weight: 500;
+  .app-media-cell__subtitle {
+    font-size: var(--cj-text-sm);
   }
+}
 
-  .title {
-    min-width: 0;
-    overflow-wrap: break-word;
-    white-space: normal;
-  }
-
-  .title h5 {
-    font-size: 16px;
-  }
-
-  .title span {
-    font-size: 14px;
-    font-family: var(--fontFamily);
-  }
-} /*
+/*
  * products-customers in-cell overflow trigger. Tagus also styles this nested
  * under `.tagus-mat-table`; these rules cover the same look when the button
  * sits in a projected cell or stacked mobile card.
@@ -134,8 +230,8 @@ body.dark-theme {
   align-items: center;
   justify-content: center;
   color: var(--blackColor);
-  font-size: 18px !important;
-  border-radius: 8px !important;
+  font-size: var(--cj-text-lg) !important;
+  border-radius: var(--cj-radius-sm) !important;
   border: 1px solid transparent !important;
   background-color: var(--appMutedFillColor) !important;
 
@@ -149,7 +245,7 @@ body.dark-theme {
 
 .tagus-card-header-actions {
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
 } /*
  * Shared toolbar action buttons (`app-action-button`). Primary = Create
  * (Tagus `.default-btn.tagus.small`); secondary = Export / Import gray pills.
@@ -158,452 +254,75 @@ body.dark-theme {
  */
 
 .action-button.mat-mdc-unelevated-button {
-  --mat-button-filled-container-height: 44px;
+  // CartJoin button (DESIGN.md §6): 40px, radius sm, 14/500, press .98.
+  --mat-button-filled-container-height: var(--cj-size-control);
+  --mat-button-filled-container-shape: var(--cj-radius-sm);
   box-sizing: border-box;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  block-size: 44px !important;
+  gap: var(--cj-space-2);
+  block-size: var(--cj-size-control) !important;
+  min-block-size: var(--cj-size-control);
   padding-block: 0 !important;
-  font-size: 14px !important;
+  padding-inline: var(--cj-space-4) !important;
+  border: 1px solid transparent;
+  border-radius: var(--cj-radius-sm) !important;
+  font-size: var(--cj-text-md) !important;
+  font-weight: var(--cj-weight-medium) !important;
   line-height: 20px;
   white-space: nowrap;
-  &.action-button--secondary,
-  &.gray.small {
-    --mdc-filled-button-container-color: var(--appControlSurfaceColor);
-    --mdc-filled-button-label-text-color: var(--appHeadingColor);
-    --mat-button-filled-container-color: var(--appControlSurfaceColor);
-    --mat-button-filled-label-text-color: var(--appHeadingColor);
-    min-block-size: 44px !important;
-    padding-inline: 12px !important;
-    border-radius: var(--appRadiusButton) !important;
-    font-weight: 500 !important;
-    border: 1px solid var(--appControlBorderColor);
-
-    i {
-      font-size: 16px;
-      line-height: 1;
-      margin-inline-end: 8px;
-      vertical-align: -2px;
-    }
-
-    &:hover:not(:disabled) {
-      --mdc-filled-button-container-color: var(--appHoverSurfaceColor);
-      --mat-button-filled-container-color: var(--appHoverSurfaceColor);
-      border-color: var(--appMutedTextColor);
-    }
-  }
-
-  &.action-button--primary,
-  &.default-btn.tagus.small {
-    --mdc-filled-button-container-color: var(--appAccentFillColor);
-    --mdc-filled-button-label-text-color: var(--whiteColor);
-    --mat-button-filled-container-color: var(--appAccentFillColor);
-    --mat-button-filled-label-text-color: var(--whiteColor);
-    display: inline-flex !important;
-    align-items: center;
-    min-block-size: 44px !important;
-    padding-inline: 12px !important;
-    border-radius: var(--appRadiusButton) !important;
-    font-weight: 500 !important;
-
-    i {
-      position: static;
-      transform: none;
-      margin-top: 0;
-      margin-inline-end: 8px;
-      font-size: 16px;
-      line-height: 1;
-      vertical-align: -2px;
-    }
-
-    &:hover:not(:disabled) {
-      --mdc-filled-button-container-color: var(--appAccentHoverFillColor);
-      --mat-button-filled-container-color: var(--appAccentHoverFillColor);
-    }
-  }
-
-  &.action-button--danger {
-    --mdc-filled-button-container-color: transparent;
-    --mdc-filled-button-label-text-color: var(--appNegativeColor);
-    --mat-button-filled-container-color: transparent;
-    --mat-button-filled-label-text-color: var(--appNegativeColor);
-    display: inline-flex !important;
-    align-items: center;
-    min-block-size: 44px !important;
-    padding-inline: 12px !important;
-    border-radius: var(--appRadiusButton) !important;
-    font-weight: 500 !important;
-    border: 1px solid var(--appNegativeColor);
-    background-color: transparent !important;
-
-    i {
-      position: static;
-      transform: none;
-      margin-top: 0;
-      margin-inline-end: 8px;
-      font-size: 16px;
-      line-height: 1;
-      vertical-align: -2px;
-      color: var(--appNegativeColor);
-    }
-
-    &:hover:not(:disabled) {
-      --mdc-filled-button-container-color: var(--appNegativeSoftColor);
-      --mat-button-filled-container-color: var(--appNegativeSoftColor);
-      background-color: var(--appNegativeSoftColor) !important;
-    }
-  }
-}
-
-.app-loading-block {
-  padding: 25px;
-}
-
-.app-inline-state {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 48px 24px;
-
-  > i {
-    inline-size: 24px;
-    block-size: 24px;
-    background: transparent;
-    color: var(--appMutedTextColor);
-    font-size: 24px;
-    line-height: 1;
-  }
-  h5 {
-    margin: 0;
-    color: var(--appHeadingColor);
-    font-family: var(--fontFamily);
-    font-size: 16px;
-    font-weight: 500;
-    line-height: 24px;
-  }
-  p {
-    max-inline-size: 48ch;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-} /*
- * Shared detail-screen vocabulary, composed from Tagus profile identity,
- * personal-info, stats and ui-kit tabs. Logical properties keep the same
- * rules valid in LTR and `.rtl-enabled` mode.
- */
-
-.app-detail-page.is-refreshing {
-  .app-detail-header,
-  .app-detail-page__body {
-    opacity: 0.65;
-    pointer-events: none;
-    transition: opacity var(--app-motion-duration) var(--app-motion-ease);
-  }
-}
-
-.app-detail-header {
-  .app-detail-header__identity {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-  }
-
-  .app-detail-header__person {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    min-width: 0;
-    flex: 1 1 300px;
-  }
-
-  .app-detail-header__avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: 64px;
-    height: 64px;
-    overflow: hidden;
-    border-radius: 50%;
-    background-color: var(--appMutedSoftColor);
-    color: var(--appTextColor);
-    font-size: 22px;
-    font-weight: 500;
-    line-height: 1;
-    text-transform: none;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    &.app-detail-header__avatar--icon {
-      width: var(--appIconSize);
-      height: var(--appIconSize);
-      border-radius: 0;
-      background: transparent;
-      color: var(--appMutedTextColor);
-      i {
-        font-size: var(--appIconSize);
-        line-height: 1;
-      }
-    }
-  }
-
-  .app-detail-header__headline {
-    min-width: 0;
-
-    h4 {
-      color: var(--appHeadingColor);
-      font-size: 18px;
-      overflow-wrap: break-word;
-    }
-  }
-
-  .app-detail-header__subtitle {
-    margin-block: 5px 10px;
-    font-size: 13.5px;
-    overflow-wrap: break-word;
-  }
-
-  .app-detail-header__chips,
-  .app-detail-header__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .app-detail-header__actions {
-    justify-content: flex-end;
-    flex: 0 1 auto;
-  }
-}
-
-.app-detail-header__meta-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 11px;
-  border-radius: var(--appRadiusPill);
-  background-color: var(--appMutedFillColor);
-  color: var(--appTextColor);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 20px;
+  transition:
+    background-color var(--cj-duration-fast) var(--cj-ease-out),
+    border-color var(--cj-duration-fast) var(--cj-ease-out),
+    color var(--cj-duration-fast) var(--cj-ease-out),
+    transform var(--cj-duration-fast) var(--cj-ease-out);
 
   i {
-    font-size: 15px;
-    line-height: 1;
-  }
-}
-
-.app-detail-header__status {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  padding-inline-end: 14px;
-  border-inline-end: 1px solid var(--appBorderColor);
-
-  .app-detail-header__status-label {
-    color: var(--appTextColor);
-    font-size: 13.5px;
-    font-weight: 500;
-    line-height: 1;
-    white-space: nowrap;
-  }
-}
-
-.app-detail-tabs {
-  mat-card-content {
-    padding-block-start: 0;
-  }
-
-  .app-detail-tabs__icon {
-    margin-inline-end: 8px;
-    font-size: 16px;
+    position: static;
+    transform: none;
+    margin: 0;
+    font-size: var(--cj-text-base);
     line-height: 1;
   }
 
-  .app-detail-tabs__count {
-    margin-inline-start: 8px;
-    padding: 1px 8px;
-    border-radius: var(--appRadiusPill);
-    background-color: var(--appNeutralSoftColor);
-    color: var(--heraBlueColor);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 18px;
-  }
-}
+  // Secondary: surface + hairline border.
+  &.action-button--secondary,
+  &.gray.small {
+    --mat-button-filled-container-color: var(--cj-surface);
+    --mat-button-filled-label-text-color: var(--cj-ink);
+    border-color: var(--cj-border);
 
-.app-detail-tabs__panel {
-  padding-block-start: 25px;
-} /* pages/profile/stats — shared by detail pages with record metrics. */
-
-.single-stats-box {
-  .title {
-    margin-inline-start: 18px;
-    min-width: 0;
-
-    h3 {
-      margin-block: 6px 0;
-      font-size: 20px;
-      font-family: var(--fontFamily) !important;
-      overflow-wrap: break-word;
+    &:hover:not(:disabled) {
+      border-color: var(--cj-control);
     }
   }
 
-  .icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: 60px;
-    height: 60px;
-    border-radius: var(--appRadiusCard);
-    background: var(--appNeutralSoftColor);
-    color: var(--heraBlueColor);
-    font-size: 35px;
+  // Primary: gold fill.
+  &.action-button--primary,
+  &.default-btn.tagus.small {
+    --mat-button-filled-container-color: var(--cj-accent);
+    --mat-button-filled-label-text-color: var(--cj-on-accent);
+
+    &:hover:not(:disabled) {
+      --mat-button-filled-container-color: var(--cj-accent-hover);
+    }
+  }
+
+  // Danger: soft fill + strong text.
+  &.action-button--danger {
+    --mat-button-filled-container-color: var(--cj-danger-soft);
+    --mat-button-filled-label-text-color: var(--cj-danger);
 
     i {
-      line-height: 1;
-    }
-  } /* Stat tiles are not actionable: no hover inversion (motion rule). Tone
-     is carried by the icon well and the figure, never by pointer state. */
-
-  .is-warning .icon,
-  .app-stat-card--warning .icon {
-    background: var(--appWarningSoftColor);
-    color: var(--appWarningColor);
-  }
-
-  .app-stat-card--danger .icon {
-    background: var(--appNegativeSoftColor);
-    color: var(--appNegativeColor);
-  }
-
-  .app-stat-card--success .icon {
-    background: var(--appPositiveSoftColor);
-    color: var(--appPositiveColor);
-  }
-}
-
-.app-detail-stat-note {
-  margin-block-start: 2px;
-  font-size: 12.5px;
-} /*
- * Tagus personal-info `.list`: hairline-separated definition rows.
- *
- * Tagus pins the label to a fixed leading column (115px, 150px at >=1600px)
- * and lets the value sit right beside it — not pushed to the far edge. A grid
- * reproduces that without the `span:nth-child(1) { width }` hack, and collapses
- * to stacked rows below the template's mobile breakpoint.
- */
-
-.tagus-dl {
-  margin: 0;
-
-  > div {
-    display: grid;
-    grid-template-columns: 140px minmax(0, 1fr);
-    align-items: baseline;
-    column-gap: 16px;
-    padding-block: 12px;
-    border-block-end: 1px solid var(--appHairlineColor);
-    font-size: 14px;
-
-    &:first-child {
-      padding-block-start: 0;
+      color: currentColor;
     }
 
-    &:last-child {
-      border-block-end: none;
-      padding-block-end: 0;
+    &:hover:not(:disabled) {
+      border-color: var(--cj-danger);
     }
   }
-
-  dt {
-    margin: 0;
-  }
-
-  dd {
-    margin: 0;
-    overflow-wrap: break-word;
-    text-align: start;
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-    transition: color var(--app-motion-duration) var(--app-motion-ease);
-
-    &:hover,
-    &:focus-visible {
-      color: var(--heraBlueColor);
-      text-decoration: underline;
-    }
-  }
-} /* Info-card owns the personal-info emphasis for projected custom rows too:
-   quiet muted label, prominent value — the data is the visual primary. */
-
-.app-info-card__rows {
-  > div > dt {
-    color: var(--appMutedTextColor);
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  > div > dd {
-    color: var(--appHeadingColor);
-    font-weight: 500;
-  }
-
-  /* Wider label track than the Tagus default so the longest fact labels
-     ("Provider reference") never squeeze values on narrow cards. Declared
-     after .tagus-dl so it wins the cascade tie. */
-  > div {
-    grid-template-columns: 140px minmax(0, 1fr);
-  }
 }
-
-/* Overview grids read as one balanced row of equal-height cards instead of
-   ragged, content-height boxes (info-card hosts are unstyled inline by
-   default, so the mat-card inside never filled the track). */
-app-info-card {
-  display: block;
-}
-
-app-info-card > mat-card.tagus-card {
-  height: 100%;
-}
-
-@media only screen and (max-width: 767px) {
-  .tagus-dl > div {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 4px;
-    padding-block: 10px;
-    font-size: 13.5px;
-  }
-}
-
-@media only screen and (min-width: 1600px) {
-  .tagus-dl > div {
-    grid-template-columns: 140px minmax(0, 1fr);
-    padding-block: 15px;
-    font-size: var(--fontSize);
-  }
-
-  .app-info-card__rows > div {
-    grid-template-columns: 140px minmax(0, 1fr);
-  }
-} /* Dark theme: surfaces, borders and text roles come from the tokens; only
-   the white-on-dark glyph colour of the overflow trigger needs restating. */
 
 body.dark-theme {
   .dot-btn {
@@ -611,24 +330,6 @@ body.dark-theme {
     border-color: transparent !important;
   }
 
-  .action-button.mat-mdc-unelevated-button.action-button--secondary,
-  .action-button.mat-mdc-unelevated-button.gray.small {
-    --mdc-filled-button-label-text-color: var(--appTextColor);
-    --mat-button-filled-label-text-color: var(--appTextColor);
-
-    &:hover:not(:disabled) {
-      --mdc-filled-button-label-text-color: var(--heraBlueColor);
-      --mat-button-filled-label-text-color: var(--heraBlueColor);
-    }
-  }
-
-  .action-button.mat-mdc-unelevated-button.action-button--danger {
-    border-color: color-mix(in srgb, var(--appNegativeColor) 55%, transparent);
-
-    &:hover:not(:disabled) {
-      border-color: var(--appNegativeColor);
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -638,7 +339,7 @@ body.dark-theme {
   }
 }
 
-@media only screen and (max-width: 991px) {
+@include cj.cj-down(lg) {
   .app-detail-header .app-detail-header__actions {
     width: 100%;
     justify-content: flex-start;
@@ -650,7 +351,7 @@ body.dark-theme {
   }
 }
 
-@media only screen and (max-width: 767px) {
+@include cj.cj-down(md) {
   .app-detail-header {
     .app-detail-header__person {
       gap: 14px;
@@ -659,17 +360,17 @@ body.dark-theme {
     .app-detail-header__avatar {
       width: 54px;
       height: 54px;
-      font-size: 19px;
+      font-size: var(--cj-text-xl);
 
       &.app-detail-header__avatar--icon {
         width: 52px;
         height: 52px;
-        border-radius: 12px;
+        border-radius: var(--cj-radius-md);
       }
     }
 
     .app-detail-header__headline h4 {
-      font-size: 16px;
+      font-size: var(--cj-text-base);
     }
   }
 
@@ -681,22 +382,25 @@ body.dark-theme {
     .icon {
       width: 50px;
       height: 50px;
-      border-radius: 8px;
-      font-size: 25px;
+      border-radius: var(--cj-radius-sm);
+      font-size: var(--cj-text-2xl);
     }
 
     .title {
-      margin-inline-start: 15px;
+      margin-inline-start: 16px;
 
       h3 {
-        font-size: 17px;
+        font-size: var(--cj-text-base);
       }
     }
   }
 }
 
-/* Receipt figures and order references keep a stable scan line in either direction. */
-.app-money,
+/* Money is Plex Sans with tabular figures (DESIGN.md §3); only document
+   references and ids use mono. Both keep a stable scan line. */
+.app-money {
+  font-variant-numeric: tabular-nums;
+}
 .app-order-summary .app-summary-strip__id,
 .app-order-reference,
 .order-list__number,
@@ -735,11 +439,15 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
     padding-inline: var(--appSpace4);
     font-variant-numeric: tabular-nums;
   }
+  // Sunken header, 12/500 muted (DESIGN.md §6).
   .mat-mdc-header-cell {
+    font-size: var(--cj-text-xs);
     font-weight: 500 !important;
-    color: var(--appMutedTextColor) !important;
-    background: var(--appRaisedSurfaceColor);
+    color: var(--cj-muted) !important;
+    background: var(--cj-sunken);
+    border-block-end: 1px solid var(--cj-hairline);
     border-inline: none !important;
+    white-space: nowrap;
 
     &::before,
     &::after {
@@ -773,8 +481,11 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
   }
 }
 
-.app-money app-entity-link,
-.app-order-reference app-entity-link {
+/* Only document references (order/invoice/payment numbers) and unresolved
+   ids are set in mono; a store or customer NAME linked from a reference
+   column keeps the sans face (DESIGN.md §3: mono only for IDs). */
+.app-order-reference app-entity-link.app-entity-link--reference,
+.app-order-reference app-entity-link.app-entity-link--unnamed {
   font-family: var(--appFontMono);
   font-variant-numeric: tabular-nums;
   a {
@@ -875,36 +586,40 @@ app-definition-list {
   .mdc-tab__text-label {
     gap: 8px;
     white-space: nowrap;
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 400;
   }
   .app-detail-tabs--single > .mat-mdc-tab-header {
     display: none;
   }
 }
+// Empty state (DESIGN.md §6): neutral icon on a sunken disc, 16/600 title, muted copy.
 app-empty-state .app-inline-state {
-  padding: 48px 24px;
-  gap: 12px;
+  padding: var(--cj-space-12) var(--cj-space-6);
+  gap: var(--cj-space-3);
   > i {
-    inline-size: 24px;
-    block-size: 24px;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--cj-size-control-lg);
+    block-size: var(--cj-size-control-lg);
     padding: 0;
     border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--appMutedTextColor);
-    font-size: 24px;
+    border-radius: var(--cj-radius-full);
+    background: var(--cj-sunken);
+    color: var(--cj-muted);
+    font-size: var(--cj-text-2xl);
   }
-  > h5 {
-    font-family: var(--fontFamily);
-    font-size: 16px;
-    font-weight: 500;
+  > .app-inline-state__title {
+    color: var(--cj-ink);
+    font-family: var(--cj-font-sans);
+    font-size: var(--cj-text-base);
+    font-weight: var(--cj-weight-semibold);
     line-height: 24px;
   }
   > p {
     max-inline-size: 48ch;
     color: var(--appMutedTextColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     line-height: 1.5;
   }
 }
@@ -957,7 +672,7 @@ app-empty-state .app-inline-state {
 .app-detail-tabs__mobile-select {
   display: none;
 }
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .app-detail-tabs__subnav {
     display: none;
   }
@@ -968,7 +683,7 @@ app-empty-state .app-inline-state {
     margin-block: 16px;
     padding-inline: 12px;
     border: 1px solid var(--appControlBorderColor);
-    border-radius: 8px;
+    border-radius: var(--cj-radius-sm);
     background: var(--appControlSurfaceColor);
     color: var(--appTextColor);
     font: inherit;

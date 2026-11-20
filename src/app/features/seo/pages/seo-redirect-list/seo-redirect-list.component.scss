@@ -1,10 +1,11 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /* Same toolbar recipe as the other cross-tenant oversight lists, so the SEO
    screens read as part of that family rather than as new chrome. */
 
 .seo-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
@@ -20,7 +21,7 @@
   min-width: 0;
   color: inherit;
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: var(--cj-radius-sm);
   transition: color var(--app-motion-duration) var(--app-motion-ease);
 }
 
@@ -44,7 +45,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .seo-list__toolbar {
     justify-content: stretch;
   }

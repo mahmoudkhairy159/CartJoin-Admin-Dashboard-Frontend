@@ -1,14 +1,15 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /* Shared composition (entity-detail hooks) comes from src/styles/_entity-detail.scss. */
 
 .order-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
 }
 
 .order-detail__hint {
-  margin: 0 0 15px;
+  margin: 0 0 16px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .order-detail__overview-sections {
@@ -17,7 +18,7 @@
 
   .mat-expansion-panel {
     border: 1px solid var(--appBorderColor);
-    border-radius: 12px !important;
+    border-radius: var(--cj-radius-md) !important;
     box-shadow: none;
   }
 
@@ -27,39 +28,39 @@
 
   .mat-expansion-panel-header-title {
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     color: var(--appHeadingColor);
     font-weight: 500;
 
     i {
       color: var(--heraBlueColor);
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
     }
   }
 }
 
 .order-detail__section-count {
   min-width: 22px;
-  padding: 2px 7px;
-  border-radius: 8px;
+  padding: 2px 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
-  font-size: 11px;
+  font-size: var(--cj-text-xs);
   line-height: 18px;
   text-align: center;
 }
 
 .order-detail__totals {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
 
   > div {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 15px;
-    padding-block: 6px;
+    gap: 16px;
+    padding-block: 8px;
     border-bottom: 1px solid var(--appBorderColor);
   }
 
@@ -84,7 +85,7 @@
   dt,
   dd {
     color: var(--appHeadingColor);
-    font-size: 1rem;
+    font-size: var(--cj-text-base);
     font-weight: 500;
   }
 }
@@ -98,7 +99,7 @@
 .order-detail__variant {
   display: block;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 /* --- addresses --------------------------------------------------------- */
@@ -110,22 +111,22 @@
 }
 
 .order-detail__address {
-  padding: 18px 20px;
+  padding: 20px 20px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appMutedSurfaceColor);
 
   h3 {
-    margin: 0 0 10px;
+    margin: 0 0 12px;
     color: var(--appHeadingColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     font-weight: 500;
   }
 
   p {
     margin: 0 0 4px;
     color: var(--paragraphColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
   }
 }
 
@@ -140,13 +141,13 @@
 
 .order-detail__timeline-time {
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .order-detail__note-actor {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .order-detail__notes {
@@ -155,9 +156,9 @@
 }
 
 .order-detail__note {
-  padding: 14px 18px;
+  padding: 16px 20px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
 }
 
 .order-detail__note-head {
@@ -165,25 +166,25 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .order-detail__note-body {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   color: var(--appHeadingColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   white-space: pre-wrap;
 }
 
 .order-detail__empty {
   margin: 0;
-  padding: 30px 0;
+  padding: 32px 0;
   color: var(--paragraphColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   text-align: center;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .order-detail__addresses {
     grid-template-columns: minmax(0, 1fr);
   }

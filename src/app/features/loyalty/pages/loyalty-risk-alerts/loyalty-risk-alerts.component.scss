@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Ported from the payments list (toolbar, refreshing veil) plus the Tagus
 // definition-list treatment already used by the detail screens.
 
@@ -10,13 +11,13 @@
 .loyalty-alerts__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
 }
 
 .loyalty-alerts__description {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin: 0 0 16px;
 }
 
@@ -28,7 +29,7 @@
 
 .loyalty-alerts__reference {
   font-family: var(--appFontMono);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .loyalty-alerts__caret {
@@ -39,7 +40,7 @@
 .loyalty-alerts__details {
   margin-block-start: 20px;
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   border: 1px solid var(--appBorderColor);
   background: var(--appNeutralTintColor);
 }
@@ -75,16 +76,16 @@
 .loyalty-alerts__triage-note {
   margin: 0 0 12px;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 /* Sits under the evidence viewer; same quiet register as the triage note. */
 .loyalty-alerts__evidence-note {
   margin: 12px 0 0;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .loyalty-alerts__toolbar {
     justify-content: stretch;
     width: 100%;
@@ -133,7 +134,7 @@
   font-weight: 400 !important;
   color: var(--appMutedTextColor);
 }
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .loyalty-alerts__facts > div {
     grid-template-columns: 1fr;
     gap: 4px;

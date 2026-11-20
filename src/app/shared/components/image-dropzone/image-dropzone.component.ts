@@ -66,7 +66,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       min-block-size: 160px;
       box-sizing: border-box;
       border: 1px dashed var(--appControlBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       background: var(--appMutedSurfaceColor);
     }
     .image-dropzone.is-dragging,
@@ -96,19 +96,19 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       padding: 12px;
       color: var(--appTextColor);
       cursor: pointer;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
     }
     .image-dropzone__target:hover {
       background: var(--appHoverSurfaceColor);
     }
     .image-dropzone__target i {
-      font-size: 24px;
+      font-size: var(--cj-text-2xl);
       color: var(--appMutedTextColor);
     }
     p {
       margin: 8px 0 0;
       color: var(--appMutedTextColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       line-height: 1.6;
     }
     .image-dropzone__previews {
@@ -127,7 +127,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       inline-size: 100%;
       block-size: 100%;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       border: 1px solid var(--appBorderColor);
     }
     .image-dropzone__remove {
@@ -139,7 +139,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
       display: grid;
       place-items: center;
       border: 1px solid var(--appBorderColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background: var(--appElevatedSurfaceColor);
       color: var(--appTextColor);
       cursor: pointer;

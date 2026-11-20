@@ -1,0 +1,437 @@
+<app-entity-card
+  [title]="
+    (kind() === 'security'
+      ? 'giftCards.securityAlerts.heading'
+      : 'giftCards.reconciliation.heading'
+    ) | translate
+  "
+  [subtitle]="
+    (kind() === 'security'
+      ? 'giftCards.operations.securityDescription'
+      : 'giftCards.operations.reconciliationDescription'
+    ) | translate
+  "
+>
+  <div entityCardActions class="desk-toolbar">
+    @if (kind() === 'reconciliation') {
+      <app-action-button
+        [variant]="view() === 'cases' ? 'primary' : 'secondary'"
+        (clicked)="setView('cases')"
+      >
+        {{ 'giftCards.operations.cases' | translate }}
+      </app-action-button>
+      <app-action-button
+        [variant]="view() === 'runs' ? 'primary' : 'secondary'"
+        (clicked)="setView('runs')"
+      >
+        {{ 'giftCards.operations.runs' | translate }}
+      </app-action-button>
+    }
+    <app-action-button
+      icon="ri-refresh-line"
+      [disabled]="listState() === 'loading'"
+      (clicked)="refresh()"
+    >
+      {{ 'giftCards.actions.refresh' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (kind() === 'security') {
+    @if (migration(); as migrationStatus) {
+      <div class="desk-metrics">
+        <span
+          >{{ 'giftCards.operations.quarantineCount' | translate }}
+          <bdi>{{ migrationStatus.quarantined_cards }}</bdi></span
+        >
+        <span
+          >{{ 'giftCards.operations.plaintextRows' | translate }}
+          <bdi>{{ migrationStatus.raw_code_rows_pending_cleanup }}</bdi></span
+        >
+        <span
+          >{{ 'giftCards.operations.asOf' | translate }}
+          <bdi>{{ migrationStatus.checked_at | date: 'medium' }}</bdi></span
+        >
+      </div>
+    } @else if (migrationUnavailable()) {
+      <p role="status">{{ 'giftCards.operations.migrationUnavailable' | translate }}</p>
+    }
+  }
+
+  <div class="desk-filters">
+    <app-entity-select
+      [compact]="true"
+      [formControl]="tenantControl"
+      [label]="'giftCards.reconciliation.filters.tenant' | translate"
+      [placeholder]="'giftCards.reconciliation.filters.allTenants' | translate"
+      [source]="tenantSource"
+    />
+    @if (view() === 'cases') {
+      <mat-form-field appearance="fill" subscriptSizing="dynamic">
+        <mat-label>{{ 'giftCards.operations.status' | translate }}</mat-label>
+        <mat-select [formControl]="statusFilter">
+          <mat-option value="">{{ 'giftCards.operations.all' | translate }}</mat-option>
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{
+              'giftCards.operations.statuses.' + status | translate
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="fill" subscriptSizing="dynamic">
+        <mat-label>{{ 'giftCards.operations.severity' | translate }}</mat-label>
+        <mat-select [formControl]="severityFilter">
+          <mat-option value="">{{ 'giftCards.operations.all' | translate }}</mat-option>
+          @for (severity of severities; track severity) {
+            <mat-option [value]="severity">{{
+              'giftCards.operations.severities.' + severity | translate
+            }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    } @else if (canStartRun()) {
+      <app-action-button
+        variant="primary"
+        icon="ri-play-line"
+        [disabled]="writing() || tenantControl.value === null"
+        (clicked)="startRun()"
+      >
+        {{ 'giftCards.operations.startRun' | translate }}
+      </app-action-button>
+    }
+  </div>
+
+  @if (view() === 'runs' && listState() === 'ready') {
+    <p class="desk-metrics">
+      <span
+        >{{ 'giftCards.operations.lastSuccessfulRun' | translate }}
+        <bdi>{{
+          (lastSuccess() | date: 'medium') ?? ('giftCards.operations.none' | translate)
+        }}</bdi>
+      </span>
+    </p>
+    @if (mutationError() && !selectedCase()) {
+      <p role="alert">{{ 'giftCards.operations.commandError' | translate }}</p>
+    }
+  }
+
+  @if (listState() === 'loading') {
+    <app-loading-block [label]="'giftCards.operations.loading' | translate" />
+  } @else if (listState() === 'error') {
+    <app-error-state
+      [title]="'giftCards.operations.loadError' | translate"
+      [message]="'errors.generic' | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="refresh()"
+    />
+  } @else if (total() === 0) {
+    <app-empty-state
+      [title]="
+        (view() === 'cases' ? 'giftCards.operations.emptyCases' : 'giftCards.operations.emptyRuns')
+          | translate
+      "
+    />
+  } @else {
+    <div class="desk-table">
+      @if (view() === 'cases') {
+        <table class="table" [attr.aria-label]="'giftCards.operations.cases' | translate">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'giftCards.operations.rule' | translate }}</th>
+              <th scope="col">{{ 'giftCards.columns.tenant' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.status' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.severity' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.lastSeen' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of cases(); track item.public_id) {
+              <tr>
+                <td>
+                  <app-action-button
+                    [disabled]="writing()"
+                    (clicked)="selectCase(item.public_id)"
+                    >{{ label(item.rule) }}</app-action-button
+                  >
+                </td>
+                <td>
+                  <app-entity-link type="tenant" [id]="item.tenant_id"
+                    >#{{ item.tenant_id }}</app-entity-link
+                  >
+                </td>
+                <td>{{ 'giftCards.operations.statuses.' + item.status | translate }}</td>
+                <td>{{ 'giftCards.operations.severities.' + item.severity | translate }}</td>
+                <td>
+                  <bdi>{{ item.last_seen_at | date: 'medium' }}</bdi>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <table class="table" [attr.aria-label]="'giftCards.operations.runs' | translate">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'giftCards.operations.asOf' | translate }}</th>
+              <th scope="col">{{ 'giftCards.columns.tenant' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.status' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.cardsChecked' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.findings' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of runs(); track item.public_id) {
+              <tr>
+                <td>
+                  <app-action-button [disabled]="writing()" (clicked)="selectRun(item.public_id)"
+                    ><bdi>{{ item.as_of | date: 'medium' }}</bdi></app-action-button
+                  >
+                </td>
+                <td>
+                  <app-entity-link type="tenant" [id]="item.tenant_id"
+                    >#{{ item.tenant_id }}</app-entity-link
+                  >
+                </td>
+                <td>{{ 'giftCards.operations.statuses.' + item.status | translate }}</td>
+                <td>{{ item.cards_checked }}</td>
+                <td>{{ item.finding_count }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page() - 1"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[25, 50, 100]"
+      (page)="switchPage($event)"
+    />
+  }
+</app-entity-card>
+
+@if (detailBusy()) {
+  <app-loading-block [label]="'giftCards.operations.loading' | translate" />
+} @else if (detailError()) {
+  <p class="desk-detail" role="alert">{{ 'giftCards.operations.loadError' | translate }}</p>
+} @else if (selectedCase(); as item) {
+  <app-entity-card class="desk-detail" [title]="label(item.rule)" [subtitle]="item.public_id">
+    <app-action-button
+      entityCardActions
+      icon="ri-close-line"
+      [disabled]="writing()"
+      (clicked)="closeDetail()"
+    >
+      {{ 'giftCards.operations.close' | translate }}
+    </app-action-button>
+    <div class="desk-metrics">
+      <span
+        >{{ 'giftCards.operations.status' | translate }} ·
+        {{ 'giftCards.operations.statuses.' + item.status | translate }}</span
+      >
+      <span
+        >{{ 'giftCards.operations.severity' | translate }} ·
+        {{ 'giftCards.operations.severities.' + item.severity | translate }}</span
+      >
+      @if (item.expected_amount !== null || item.actual_amount !== null) {
+        <span
+          >{{ 'giftCards.operations.expected' | translate }}
+          <bdi>{{ item.expected_amount ?? '—' }}</bdi></span
+        >
+        <span
+          >{{ 'giftCards.operations.actual' | translate }}
+          <bdi>{{ item.actual_amount ?? '—' }}</bdi></span
+        >
+        @if (item.currency_id) {
+          <app-entity-link type="currency" [id]="item.currency_id"
+            >#{{ item.currency_id }}</app-entity-link
+          >
+        }
+      }
+      @if (item.order_id) {
+        <app-entity-link type="order" [id]="item.order_id"
+          >{{ 'giftCards.operations.order' | translate }} #{{ item.order_id }}</app-entity-link
+        >
+      }
+      @if (item.refund_id) {
+        <app-entity-link type="refund" [id]="item.refund_id"
+          >{{ 'giftCards.operations.refund' | translate }} #{{ item.refund_id }}</app-entity-link
+        >
+      }
+      @if (item.assignee_id) {
+        @if (item.assignee_type === 'admin') {
+          <app-entity-link type="admin" [id]="item.assignee_id"
+            >{{ 'giftCards.operations.assignee' | translate }} #{{
+              item.assignee_id
+            }}</app-entity-link
+          >
+        } @else {
+          <app-entity-link type="tenant-admin" [id]="item.assignee_id"
+            >{{ 'giftCards.operations.assignee' | translate }} #{{
+              item.assignee_id
+            }}</app-entity-link
+          >
+        }
+      }
+    </div>
+    @if (item.card_public_id) {
+      <p class="desk-reference">
+        {{ 'giftCards.operations.cardReference' | translate }} <bdi>{{ item.card_public_id }}</bdi>
+      </p>
+    }
+    @if (caseEvidence().length) {
+      <div class="desk-panel">
+        <h3>{{ 'giftCards.operations.evidence' | translate }}</h3>
+        <dl class="desk-metrics">
+          @for (entry of caseEvidence(); track entry.key) {
+            <div>
+              <dt>{{ label(entry.key) }}</dt>
+              <dd>
+                <bdi>{{ entry.value }}</bdi>
+              </dd>
+            </div>
+          }
+        </dl>
+      </div>
+    }
+    @if (item.can_manage) {
+      <div class="desk-panel">
+        <mat-form-field appearance="fill" class="desk-reason">
+          <mat-label>{{ 'giftCards.operations.reason' | translate }}</mat-label>
+          <textarea matInput rows="2" maxlength="500" [formControl]="reason"></textarea>
+          <mat-hint>{{ 'giftCards.operations.reasonHint' | translate }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'giftCards.operations.assigneeId' | translate }}</mat-label>
+          <input matInput type="number" min="1" [formControl]="assignee" />
+        </mat-form-field>
+        <div class="desk-actions">
+          @for (action of possibleActions(); track action) {
+            <app-action-button
+              [disabled]="writing() || (needsReason(action) && !reason.value.trim())"
+              [variant]="action === 'dismiss' ? 'danger' : 'secondary'"
+              (clicked)="runCommand(action)"
+              >{{ 'giftCards.operations.commands.' + action | translate }}</app-action-button
+            >
+          }
+        </div>
+        @if (mutationError()) {
+          <p role="alert">{{ 'giftCards.operations.commandError' | translate }}</p>
+        }
+      </div>
+    }
+    <div class="desk-panel">
+      <h3>{{ 'giftCards.operations.history' | translate }}</h3>
+      @for (event of item.history ?? []; track $index) {
+        <p>
+          <strong>{{ label(event.action) }}</strong> ·
+          <bdi>{{ event.created_at | date: 'medium' }}</bdi>
+          @if (event.actor_id && event.actor_type === 'admin') {
+            <app-entity-link type="admin" [id]="event.actor_id"
+              >#{{ event.actor_id }}</app-entity-link
+            >
+          } @else if (event.actor_id && event.actor_type === 'tenant_admin') {
+            <app-entity-link type="tenant-admin" [id]="event.actor_id"
+              >#{{ event.actor_id }}</app-entity-link
+            >
+          }
+          @if (event.reason) {
+            <br /><bdi dir="auto">{{ event.reason }}</bdi>
+          }
+        </p>
+      }
+    </div>
+  </app-entity-card>
+} @else if (selectedRun(); as run) {
+  <app-entity-card
+    class="desk-detail"
+    [title]="'giftCards.operations.runDetails' | translate"
+    [subtitle]="run.public_id"
+  >
+    <div entityCardActions class="desk-toolbar">
+      <app-action-button
+        icon="ri-refresh-line"
+        (clicked)="selectRun(run.public_id, run.findings?.pagination?.current_page)"
+      >
+        {{ 'giftCards.actions.refresh' | translate }}
+      </app-action-button>
+      <app-action-button icon="ri-close-line" (clicked)="closeDetail()">{{
+        'giftCards.operations.close' | translate
+      }}</app-action-button>
+    </div>
+    <div class="desk-metrics">
+      <span>{{ 'giftCards.operations.statuses.' + run.status | translate }}</span>
+      <span
+        >{{ 'giftCards.operations.asOf' | translate }}
+        <bdi>{{ run.as_of | date: 'medium' }}</bdi></span
+      >
+      <span
+        >{{ 'giftCards.operations.cardsChecked' | translate }}
+        <bdi>{{ run.cards_checked }}</bdi></span
+      >
+    </div>
+    @if (run.liability.currencies?.length) {
+      <h3>{{ 'giftCards.operations.liability' | translate }}</h3>
+      <p>
+        <bdi>{{ run.liability.period_start | date: 'mediumDate' : 'UTC' }} UTC</bdi>
+      </p>
+      <div class="desk-table">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'giftCards.columns.currency' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.opening' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.closing' | translate }}</th>
+              <th scope="col">{{ 'giftCards.operations.movements' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (currency of run.liability.currencies; track currency.currency_id) {
+              <tr>
+                <td>
+                  <app-entity-link type="currency" [id]="currency.currency_id"
+                    >#{{ currency.currency_id }}</app-entity-link
+                  >
+                </td>
+                <td>
+                  <bdi>{{ currency.opening }}</bdi>
+                </td>
+                <td>
+                  <bdi>{{ currency.closing }}</bdi>
+                </td>
+                <td>
+                  <ul class="desk-movement">
+                    @for (movement of currency.movements | keyvalue; track movement.key) {
+                      <li>
+                        {{ label(movement.key) }} <bdi>{{ movement.value }}</bdi>
+                      </li>
+                    }
+                  </ul>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @if (run.findings; as findings) {
+      <h3>{{ 'giftCards.operations.findings' | translate }} · {{ findings.pagination.total }}</h3>
+      <div class="desk-actions">
+        @for (finding of findings.items; track finding.case_public_id) {
+          <app-action-button (clicked)="openFinding(finding.case_public_id)">{{
+            label(finding.rule)
+          }}</app-action-button>
+        }
+      </div>
+      @if (findings.pagination.last_page > 1) {
+        <mat-paginator
+          [length]="findings.pagination.total"
+          [pageSize]="findings.pagination.per_page"
+          [pageIndex]="findings.pagination.current_page - 1"
+          [hidePageSize]="true"
+          (page)="selectRun(run.public_id, $event.pageIndex + 1)"
+        />
+      }
+    }
+  </app-entity-card>
+}

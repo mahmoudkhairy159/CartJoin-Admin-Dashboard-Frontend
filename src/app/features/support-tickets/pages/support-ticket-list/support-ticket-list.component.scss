@@ -1,7 +1,8 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .support-ticket-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
   min-width: 0;
 }
@@ -9,13 +10,13 @@
 .support-ticket-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
 .support-ticket-list__scope-note {
   margin-block: 0 16px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
 }
 
@@ -36,17 +37,17 @@
 }
 
 .support-ticket-list__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 
 .support-ticket-list__view-action {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  color: var(--paragraphColor);
-  background-color: var(--appMutedFillColor);
-  box-shadow: inset 0 0 0 1px var(--appBorderColor);
+  width: var(--cj-size-control);
+  height: var(--cj-size-control);
+  border-radius: var(--cj-radius-sm);
+  color: var(--cj-muted);
+  background-color: transparent;
+  box-shadow: none;
   transition:
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -54,17 +55,15 @@
     transform var(--app-motion-duration) var(--app-motion-ease);
 
   i {
-    font-size: 18px;
+    font-size: var(--cj-text-lg);
     line-height: 1;
   }
 
   &:hover,
   &:focus-visible {
-    color: var(--whiteColor);
-    background-color: var(--appAccentFillColor);
-    box-shadow:
-      inset 0 0 0 1px var(--heraBlueColor),
-      var(--appAccentShadow);
+    color: var(--cj-ink);
+    background-color: var(--cj-sunken);
+    box-shadow: none;
     transform: none;
   }
 
@@ -74,8 +73,8 @@
   }
 
   &:active {
-    transform: translateY(0);
-    box-shadow: var(--appCardShadow);
+    transform: scale(0.98);
+    box-shadow: none;
   }
 }
 
@@ -86,7 +85,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .support-ticket-list__toolbar {
     justify-content: stretch;
   }

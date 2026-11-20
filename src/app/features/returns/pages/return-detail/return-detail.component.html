@@ -156,9 +156,16 @@
             </bdi>
           </ng-template>
           <ng-template appDataTableCell="received_at" let-row>
-            <bdi dir="ltr">
-              <app-relative-date [value]="row.received_at" [empty]="emptyValue()" />
-            </bdi>
+            @if (row.missing_at) {
+              <span>{{ 'returns.detail.shipments.missing' | translate }}</span>
+              @if (row.missing_reason) {
+                <div class="muted-color"><bdi dir="auto">{{ row.missing_reason }}</bdi></div>
+              }
+            } @else {
+              <bdi dir="ltr">
+                <app-relative-date [value]="row.received_at" [empty]="emptyValue()" />
+              </bdi>
+            }
           </ng-template>
         </app-data-table>
       } @else {

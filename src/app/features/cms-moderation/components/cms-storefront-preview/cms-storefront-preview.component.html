@@ -1,0 +1,85 @@
+<section
+  class="cms-storefront-preview"
+  [attr.aria-label]="'cms.storefrontPreview.title' | translate"
+>
+  @if (state() === 'closed') {
+    <app-action-button variant="secondary" icon="ri-eye-line" (clicked)="open()">
+      {{ 'cms.storefrontPreview.open' | translate }}
+    </app-action-button>
+  } @else {
+    <div class="cms-storefront-preview__toolbar">
+      <h3>{{ 'cms.storefrontPreview.title' | translate }}</h3>
+      <app-action-button variant="secondary" (clicked)="close()">
+        {{ 'cms.storefrontPreview.close' | translate }}
+      </app-action-button>
+    </div>
+    <div class="cms-storefront-preview__controls">
+      <fieldset>
+        <legend>{{ 'cms.storefrontPreview.language' | translate }}</legend>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          [class.active]="locale() === 'en'"
+          [attr.aria-pressed]="locale() === 'en'"
+          (click)="selectLanguage('en')"
+        >
+          English
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          [class.active]="locale() === 'ar'"
+          [attr.aria-pressed]="locale() === 'ar'"
+          (click)="selectLanguage('ar')"
+          lang="ar"
+        >
+          العربية
+        </button>
+      </fieldset>
+      <fieldset>
+        <legend>{{ 'cms.storefrontPreview.device' | translate }}</legend>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          [class.active]="device() === 'desktop'"
+          [attr.aria-pressed]="device() === 'desktop'"
+          (click)="device.set('desktop')"
+        >
+          {{ 'cms.storefrontPreview.desktop' | translate }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          [class.active]="device() === 'mobile'"
+          [attr.aria-pressed]="device() === 'mobile'"
+          (click)="device.set('mobile')"
+        >
+          {{ 'cms.storefrontPreview.mobile' | translate }}
+        </button>
+      </fieldset>
+    </div>
+    @if (busy()) {
+      <p role="status">{{ 'cms.storefrontPreview.loading' | translate }}</p>
+    }
+    @if (state() === 'unconfigured') {
+      <p role="status">{{ 'cms.storefrontPreview.unconfigured' | translate }}</p>
+    }
+    @if (state() === 'failed') {
+      <p role="alert">{{ 'cms.storefrontPreview.failed' | translate }}</p>
+      <app-action-button variant="secondary" (clicked)="load()">
+        {{ 'actions.retry' | translate }}
+      </app-action-button>
+    }
+    @if (connection(); as current) {
+      <iframe
+        #previewFrame
+        class="cms-storefront-preview__frame"
+        [class.cms-storefront-preview__frame--mobile]="device() === 'mobile'"
+        [src]="current.src"
+        [title]="'cms.storefrontPreview.title' | translate"
+        sandbox="allow-scripts allow-same-origin"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    }
+  }
+</section>

@@ -271,9 +271,17 @@
               </div>
             </dl>
 
-            <p class="loyalty-alerts__triage-note">
-              {{ 'loyalty.riskAlerts.details.noTriage' | translate }}
-            </p>
+            @if (alert.status === 1 || alert.status === 2) {
+              <div *appHasPermission="permissions.reconcile" class="loyalty-alerts__triage-note">
+                <label for="loyalty-triage-reason">{{ 'loyalty.triageReason' | translate }}</label>
+                <textarea #reason id="loyalty-triage-reason" maxlength="255" class="form-control"></textarea>
+                @for (target of triageStatuses; track target) {
+                  <button type="button" class="btn btn-outline-secondary me-2 mt-2" [disabled]="triageBusy()"
+                    (click)="triage(alert, target, reason.value)">{{ statusLabels()[target] }}</button>
+                }
+                @if (triageFailed()) { <p role="alert">{{ 'errors.generic' | translate }}</p> }
+              </div>
+            }
 
             <!--
               `evidence` is untyped JSON: the reconciliation key set is labelled,

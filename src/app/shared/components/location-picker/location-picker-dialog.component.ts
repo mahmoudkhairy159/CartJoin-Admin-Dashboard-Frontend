@@ -247,7 +247,7 @@ const PICKED_ZOOM = 15;
       inset-inline-start: 13px;
       transform: translateY(-50%);
       color: var(--appMutedTextColor);
-      font-size: 17px;
+      font-size: var(--cj-text-base);
       line-height: 1;
     }
 
@@ -257,9 +257,9 @@ const PICKED_ZOOM = 15;
       padding-inline: 38px 14px;
       background-color: var(--whiteColor);
       border: 1px solid var(--appControlBorderColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       color: var(--blackColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       outline: 0;
       transition:
         color var(--app-motion-duration) var(--app-motion-ease),
@@ -289,7 +289,7 @@ const PICKED_ZOOM = 15;
       display: block;
       margin-bottom: 6px;
       color: var(--paragraphColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
     }
 
     .location-picker-dialog__manual-input {
@@ -298,9 +298,9 @@ const PICKED_ZOOM = 15;
       padding-inline: 12px;
       background-color: var(--whiteColor);
       border: 1px solid var(--appControlBorderColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       color: var(--blackColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       outline: 0;
     }
 
@@ -314,7 +314,7 @@ const PICKED_ZOOM = 15;
     .location-picker-dialog__state {
       margin: 12px 0 0;
       color: var(--paragraphColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     .location-picker-dialog__address {
@@ -329,12 +329,12 @@ const PICKED_ZOOM = 15;
     .location-picker-dialog__address i {
       flex: 0 0 auto;
       color: var(--dangerColor);
-      font-size: 15px;
+      font-size: var(--cj-text-md);
     }
 
     .location-picker-dialog__coords {
       margin: 0;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       opacity: 0.75;
     }
 

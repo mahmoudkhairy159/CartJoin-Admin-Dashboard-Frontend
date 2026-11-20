@@ -9,5 +9,5 @@
 .audit-log-detail__facts {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  column-gap: 25px;
+  column-gap: 24px;
 }

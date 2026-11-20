@@ -1,7 +1,7 @@
 /* Responsive card grid shared with the Commissions detail skeleton. */
 .return-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
@@ -15,7 +15,7 @@
 .return-detail__fact-meta {
   display: block;
   margin-block-start: 2px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   color: var(--paragraphColor);
 }
 
@@ -23,7 +23,7 @@
 .return-detail__line-meta {
   display: block;
   margin-block-start: 2px;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
 }
 
@@ -33,14 +33,14 @@
 
 .return-detail__card-hint {
   margin: 0 0 12px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   color: var(--paragraphColor);
 }
 
 .return-detail__refunds {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .return-detail__refund {
@@ -59,7 +59,7 @@
   margin-block-start: 4px;
   white-space: normal;
   padding-top: 0;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   color: var(--paragraphColor);
   border-top: none;
 

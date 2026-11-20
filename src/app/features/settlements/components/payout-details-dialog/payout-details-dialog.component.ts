@@ -335,6 +335,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
     </app-dialog-shell>
   `,
   styles: `
+    @use '../../../../../styles/cartjoin-tokens' as cj;
     .payout-timeline {
       list-style: none;
       padding: 0;
@@ -367,7 +368,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
     .payout-details__settlement:hover {
       text-decoration: underline;
     }
-    @media (max-width: 575px) {
+    @include cj.cj-down(md) {
       .payout-timeline li {
         grid-template-columns: 1fr;
       }
@@ -401,7 +402,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
       align-items: flex-start;
       gap: 8px;
       margin-block-start: 12px;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       color: var(--paragraphColor);
     }
   `,

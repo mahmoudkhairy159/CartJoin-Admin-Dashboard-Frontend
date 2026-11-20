@@ -44,18 +44,18 @@
 }
 
 .shipment-parties__card {
-  padding: 16px 18px;
+  padding: 16px 20px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
 }
 
 .shipment-parties__role {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 10px;
+  gap: 8px;
+  margin: 0 0 12px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -69,7 +69,7 @@
 .shipment-parties__line {
   margin: 0 0 2px;
   color: var(--paragraphColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 
 /* --- overview sections ------------------------------------------------- */
@@ -86,11 +86,11 @@
 
 .shipment-detail__section-count {
   padding: 1px 8px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--whiteColor);
   border: 1px solid var(--appBorderColor);
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -98,7 +98,7 @@
 .shipment-detail__empty {
   margin: 0 0 12px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .shipment-detail__amount {

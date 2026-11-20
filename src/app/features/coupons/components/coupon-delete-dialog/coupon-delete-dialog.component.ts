@@ -86,16 +86,14 @@ export type CouponDeleteDialogResult = { kind: 'deleted' } | { kind: 'not-found'
     .coupon-delete-dialog__error {
       margin-block: 16px 0;
       padding: 12px 14px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       color: var(--dangerColor);
       background: color-mix(in srgb, var(--dangerColor) 10%, transparent);
     }
 
     .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--appDangerFillColor);
       --mat-button-filled-container-color: var(--appDangerFillColor);
       --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
-      --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
     }
   `,
 })

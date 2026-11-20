@@ -13,11 +13,11 @@
 mat-radio-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 15px;
+  gap: 16px;
 }
 
 .tenant-role-form__actions {
-  gap: 10px;
+  gap: 12px;
 }
 
 .tenant-role-form__actions--sticky {
@@ -33,13 +33,13 @@ mat-radio-group {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 15px;
-  border-radius: 12px;
+  padding: 16px;
+  border-radius: var(--cj-radius-md);
   background: var(--appNeutralSoftColor);
   color: var(--paragraphColor);
 
   i {
     color: var(--heraBlueColor);
-    font-size: 24px;
+    font-size: var(--cj-text-2xl);
   }
 }

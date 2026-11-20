@@ -1,8 +1,9 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .branch-detail__map {
   display: block;
-  margin-top: 10px;
+  margin-top: 12px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
 }
 
 /* The four detail cards have very unequal heights — the address card carries a
@@ -19,7 +20,7 @@
      address, with its map) is far taller than the rest, so a third column
      balances out empty. */
   column-count: 2;
-  column-gap: 25px;
+  column-gap: 24px;
 }
 
 .branch-detail__grid-item {
@@ -30,7 +31,7 @@
   -webkit-column-break-inside: avoid;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .branch-detail__grid {
     column-count: 1;
   }

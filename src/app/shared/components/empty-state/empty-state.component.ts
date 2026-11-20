@@ -4,7 +4,7 @@ import { InlineStateComponent } from '@shared/components/inline-state/inline-sta
 
 /**
  * Empty-list / no-result placeholder composed from Tagus primitives: a
- * Remix icon, an `h5` heading, a `.muted-color` paragraph, and a Tagus
+ * Remix icon, an `h2` title, a `.muted-color` paragraph, and a Tagus
  * primary button (blank-page typography, no invented illustration).
  */
 @Component({

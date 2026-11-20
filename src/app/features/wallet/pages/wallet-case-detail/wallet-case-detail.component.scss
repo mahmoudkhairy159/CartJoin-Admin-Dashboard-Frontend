@@ -3,7 +3,7 @@
 // (evidence, raw record) spanning the full width beneath them.
 .wallet-case-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 
@@ -28,13 +28,13 @@
   display: block;
   margin-block-start: 2px;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   line-height: 1.6;
 }
 
 .wallet-case-detail__note {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.7;
   margin-block: 0 16px;
 }

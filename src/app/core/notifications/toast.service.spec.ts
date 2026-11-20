@@ -67,5 +67,9 @@ describe('ToastService', () => {
     TestBed.inject(ToastService).error('Boom');
 
     await vi.waitFor(() => expect(announcer.announce).toHaveBeenCalledWith('Boom', 'assertive'));
+    expect(snackBar.openFromComponent).toHaveBeenCalledWith(
+      ToastComponent,
+      expect.objectContaining({ duration: undefined }),
+    );
   });
 });

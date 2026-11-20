@@ -88,6 +88,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     </div>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     .avatar-field {
       display: flex;
       align-items: flex-start;
@@ -115,7 +116,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
 
     .avatar-field__initials {
       color: var(--whiteColor);
-      font-size: 1.75rem;
+      font-size: var(--cj-text-2xl);
       font-weight: 500;
     }
 
@@ -128,7 +129,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
 
     .avatar-field__label {
       color: var(--paragraphColor);
-      font-size: 0.9375rem;
+      font-size: var(--cj-text-md);
       font-weight: 500;
     }
 
@@ -142,7 +143,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       text-align: center;
       background: transparent;
       border: 1px dashed var(--appControlBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       transition:
         border-color var(--app-motion-duration) var(--app-motion-ease),
         background var(--app-motion-duration) var(--app-motion-ease);
@@ -150,7 +151,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
 
     .avatar-field__drop i {
       color: var(--heraBlueColor);
-      font-size: 1.75rem;
+      font-size: var(--cj-text-2xl);
       line-height: 1;
     }
 
@@ -181,14 +182,14 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     .avatar-field__prompt {
       margin: 0;
       color: var(--blackColor);
-      font-size: 0.875rem;
+      font-size: var(--cj-text-md);
       font-weight: 500;
     }
 
     .avatar-field__hint {
       margin: 0;
       color: var(--paragraphColor);
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
     }
 
     .avatar-field__file {
@@ -196,7 +197,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       align-items: center;
       gap: 10px;
       margin: 0;
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
     }
 
     .avatar-field__file-name {
@@ -225,7 +226,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     .app-field-error {
       margin: 0;
       color: var(--dangerColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     :host-context(body.dark-theme) {
@@ -243,7 +244,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       }
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       .avatar-field {
         flex-direction: column;
         align-items: center;

@@ -31,7 +31,7 @@ describe('CmsPageDetailComponent', () => {
       ),
       moderate: vi.fn(() => of(undefined)),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of('Policy review') })) };
 
     await TestBed.configureTestingModule({
       imports: [CmsPageDetailComponent],
@@ -169,9 +169,9 @@ describe('CmsPageDetailComponent', () => {
       fixture.componentInstance.confirmModerate(pageRow());
 
       const data = dialog.open.mock.calls[0]![1].data;
-      expect(data.destructive).toBe(true);
-      expect(data.title).toBe('cms.pages.moderate.title');
-      expect(api.moderate).toHaveBeenCalledWith(12);
+      expect(data.release).toBe(false);
+      expect(data.context).toBe('cms.pages.moderate');
+      expect(api.moderate).toHaveBeenCalledWith(12, 'Policy review');
       // The response is message-only; the new status can only come from a read.
       expect(api.show.mock.calls.length).toBe(before + 1);
       // And nothing was written locally in the meantime.

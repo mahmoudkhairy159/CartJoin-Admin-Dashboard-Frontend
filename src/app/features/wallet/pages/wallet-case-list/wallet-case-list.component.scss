@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Ported from the payments / loyalty risk-alert list treatment, itself a port
 // of the Tagus recent-orders table card. No new palette and no new spacing
 // scale — only the two typographic tweaks this queue needs.
@@ -5,7 +6,7 @@
 .wallet-cases__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
   min-inline-size: 0;
 }
@@ -19,13 +20,13 @@
 .wallet-cases__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
 .wallet-cases__description {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin-block: 0 16px;
 }
 
@@ -50,11 +51,11 @@
 }
 
 .wallet-cases__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .wallet-cases__toolbar {
     justify-content: stretch;
   }

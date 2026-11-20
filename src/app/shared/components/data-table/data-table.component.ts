@@ -252,6 +252,7 @@ export class DataTableActionsDirective {}
     </ng-template>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     :host {
       display: block;
       width: 100%;
@@ -285,7 +286,7 @@ export class DataTableActionsDirective {}
       display: none;
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       table[mat-table] {
         display: none;
       }

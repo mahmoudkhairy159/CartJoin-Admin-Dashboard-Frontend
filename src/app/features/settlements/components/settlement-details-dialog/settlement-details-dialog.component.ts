@@ -225,7 +225,7 @@ export interface SettlementDetailsDialogData {
 
     .settlement-details__hash {
       font-family: var(--appFontMono);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
     }
   `,
 })
