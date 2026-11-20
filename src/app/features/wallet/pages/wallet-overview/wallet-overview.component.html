@@ -87,6 +87,7 @@
   </div>
 </header>
 
+@if (currencyId() !== null) {
 <!-- ------------------------------------------------------------------ KPIs -->
 <div class="row wallet-overview__stagger">
   <div class="col-xl-3 col-sm-6">
@@ -191,6 +192,10 @@
   </div>
 </div>
 
+} @else {
+  <p>{{ 'walletOps.chooseCurrency' | translate }}</p>
+}
+
 <!-- --------------------------------------------- Movement + currency split -->
 <div class="row wallet-overview__stagger">
   <div class="col-xxl-8">
@@ -203,7 +208,7 @@
       [errorMessage]="errorMessage('insights')"
       (retry)="retrySource('insights')"
     >
-      @if (ledgerBuckets().length > 0) {
+      @if (currencyId() !== null && ledgerBuckets().length > 0) {
         <div class="wallet-overview__chart" data-testid="wallet-overview-movement-chart">
           <app-chart
             type="line"
@@ -234,21 +239,6 @@
       (retry)="retrySource('insights')"
     >
       @if (byCurrency().length > 0) {
-        <div class="wallet-overview__donut" data-testid="wallet-overview-currency-chart">
-          <app-chart
-            type="donut"
-            [height]="240"
-            [series]="currencySeries()"
-            [labels]="currencyLabels()"
-            [colors]="currencyRoles()"
-            legend="none"
-          />
-        </div>
-        <!--
-          The legend carries each currency's money string **verbatim** — the
-          donut only plots a coerced number, and this list is what an operator
-          actually reads a figure off.
-        -->
         <ul class="wallet-overview__legend" data-testid="wallet-overview-currency-legend">
           @for (row of byCurrency(); track row.currency_id; let index = $index) {
             <li>
@@ -363,7 +353,7 @@
             </span>
             <span class="wallet-overview__attention-label">
               {{ item.labelKey | translate }}
-              @if (item.amount) {
+              @if (currencyId() !== null && item.amount) {
                 <!-- Money string, verbatim. -->
                 <bdi dir="ltr" class="app-money gray-color d-block">{{ item.amount }}</bdi>
               }
@@ -442,7 +432,9 @@
       [errorMessage]="errorMessage('insights')"
       (retry)="retrySource('insights')"
     >
-      @if (topBalances().length > 0) {
+      @if (currencyId() === null) {
+        <p>{{ 'walletOps.chooseCurrency' | translate }}</p>
+      } @else if (topBalances().length > 0) {
         <!--
           No `rowLink`: there is no admin wallet-account detail route on this
           guard, so a clickable row would lead nowhere. The owning tenant is
@@ -506,7 +498,7 @@
           tileActions
           class="wallet-overview__tile-action main-color"
           data-testid="wallet-overview-cases-link"
-          [routerLink]="casesLink"
+          [routerLink]="casesLink" [queryParams]="{ tenantId: tenantId() }"
         >
           {{ 'wallet.overview.recentCases.viewAll' | translate }}
           <i class="ri-arrow-right-line wallet-overview__arrow" aria-hidden="true"></i>

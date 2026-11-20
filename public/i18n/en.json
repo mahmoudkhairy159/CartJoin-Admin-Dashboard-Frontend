@@ -1,4 +1,24 @@
 {
+  "walletExtra": {
+    "unowned": "Unowned sources",
+    "findings": "Findings"
+  },
+  "walletOps": {
+    "runs": "Reconciliation runs",
+    "refresh": "Refresh",
+    "started": "Started",
+    "status": "Status",
+    "scanned": "Accounts scanned",
+    "mismatches": "Mismatched accounts",
+    "history": "Case history",
+    "statuses": {
+      "1": "Queued",
+      "2": "Running",
+      "3": "Completed",
+      "4": "Failed"
+    },
+    "chooseCurrency": "Select a currency to see balance totals and movement."
+  },
   "savedViews": {
     "views": "Saved views",
     "name": "View name",
@@ -7056,6 +7076,8 @@
         "tenantCurrencyMismatch": "Store currency mismatch",
         "idempotencyConflict": "Idempotency conflict",
         "negativeRecovery": "Negative balance recovery",
+        "sourceMismatch": "Source mismatch",
+        "retainedHold": "Retained hold",
         "integrationFailure": "Integration failure"
       },
       "fields": {
@@ -7117,7 +7139,7 @@
       "fields": {
         "account": "Account public ID",
         "accountPlaceholder": "00000000-0000-0000-0000-000000000000",
-        "accountHelp": "The account's public UUID. There is no account search on this dashboard, so paste the ID from the case evidence, a ledger export, or the support ticket.",
+        "accountHelp": "Public ID of the wallet linked to this case.",
         "accountInvalid": "Enter the account's public UUID, not its internal number",
         "tenant": "Store",
         "tenantHelp": "The account is looked up inside this store. If the pair does not match, the request comes back as \"not found\".",

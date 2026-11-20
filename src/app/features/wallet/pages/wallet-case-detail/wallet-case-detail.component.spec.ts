@@ -240,7 +240,7 @@ describe('WalletCaseDetailComponent', () => {
     await configure(of(caseRow()));
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(fixture.componentInstance.accountLabel()).toBe('#1207');
+    expect(fixture.componentInstance.accountLabel()).toBe('a0000000-0000-4000-8000-000000000001');
     const types = Array.from(host.querySelectorAll('app-entity-link')).map((element) =>
       element.getAttribute('type'),
     );
@@ -254,13 +254,13 @@ describe('WalletCaseDetailComponent', () => {
     fixture.componentInstance.openLifecycleDialog('freeze');
     expect(dialogOpen).toHaveBeenCalledWith(
       AccountFreezeDialogComponent,
-      expect.objectContaining({ data: { action: 'freeze', tenantId: 4 } }),
+      expect.objectContaining({ data: { action: 'freeze', tenantId: 4, accountPublicId: 'a0000000-0000-4000-8000-000000000001' } }),
     );
 
     fixture.componentInstance.openLifecycleDialog('unfreeze');
     expect(dialogOpen).toHaveBeenLastCalledWith(
       AccountFreezeDialogComponent,
-      expect.objectContaining({ data: { action: 'unfreeze', tenantId: 4 } }),
+      expect.objectContaining({ data: { action: 'unfreeze', tenantId: 4, accountPublicId: 'a0000000-0000-4000-8000-000000000001' } }),
     );
   });
 
@@ -307,6 +307,7 @@ function caseRow(): WalletReconciliationCaseRow {
   return {
     id: 41,
     public_id: CASE_UUID,
+    account_public_id: 'a0000000-0000-4000-8000-000000000001',
     tenant_id: 4,
     wallet_account_id: 1207,
     case_type: WalletReconciliationCaseType.BALANCE_DRIFT,

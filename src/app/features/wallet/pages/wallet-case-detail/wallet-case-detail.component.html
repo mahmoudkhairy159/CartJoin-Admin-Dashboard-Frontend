@@ -57,6 +57,7 @@
           variant="secondary"
           icon="ri-snowflake-line"
           testId="wallet-case-freeze"
+          [disabled]="!record()?.account_public_id"
           (clicked)="openLifecycleDialog('freeze')"
         >
           {{ 'wallet.cases.actions.freeze' | translate }}
@@ -67,6 +68,7 @@
           variant="secondary"
           icon="ri-fire-line"
           testId="wallet-case-unfreeze"
+          [disabled]="!record()?.account_public_id"
           (clicked)="openLifecycleDialog('unfreeze')"
         >
           {{ 'wallet.cases.actions.unfreeze' | translate }}
@@ -214,7 +216,10 @@
           `walletCaseEvidence()` normalizes before it gets here.
         -->
                 <app-technical-details
-                  ><app-json-viewer
+                  >@if (record()?.events; as events) {
+                    <app-json-viewer [title]="'walletOps.history' | translate" [data]="events" />
+                  }
+                  <app-json-viewer
                     [title]="'wallet.cases.detail.evidence' | translate"
                     [data]="evidence()"
                     [initiallyExpanded]="true"

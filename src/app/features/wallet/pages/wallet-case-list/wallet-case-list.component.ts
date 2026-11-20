@@ -1,3 +1,4 @@
+import { WalletRunsComponent } from './wallet-runs.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +35,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   AccountFreezeDialogComponent,
@@ -61,31 +63,12 @@ import {
 } from '../../wallet-display.util';
 import { walletCaseColumns, walletCaseFilters } from '../wallet-case-list-view';
 
-/**
- * `GET /wallet/reconciliation-cases` — the cross-tenant reconciliation queue,
- * and the only paginated endpoint on this surface.
- *
- * - **Monitoring plus two compliance writes.** There is no resolve, dismiss,
- *   assign or note endpoint on the admin guard, so there is no row edit menu.
- *   The two actions a row offers are the account freeze/unfreeze dialogs, each
- *   gated on **its own** permission — the backend declares `permission:` per
- *   route, so holding freeze says nothing about holding unfreeze.
- * - **Freeze is reached from a case row and nowhere else**: there is no
- *   account-search endpoint on this guard, so this screen is the entry point.
- *   The row supplies the owning `tenant_id`; the account's UUID `public_id` is
- *   typed by the operator, because a case carries only the *internal*
- *   `wallet_account_id` and nothing here translates one into the other.
- * - **Two filters, no search, no sort** — see `wallet-case-list-view.ts`.
- * - **The pagination block has no `per_page`.** `ApiClient` falls back to the
- *   row count and `withRequestedPageSize` (in the service) restores the size
- *   actually requested, so the page-size selector cannot jump to `7` on a short
- *   last page.
- */
 @Component({
   selector: 'app-wallet-case-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    WalletRunsComponent,
     RouterLink,
     TranslatePipe,
     DataTableCellDirective,
@@ -111,6 +94,7 @@ export class WalletCaseListComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
   readonly tenantLookup = inject(TenantLookup);
+  private readonly tenantsApi = inject(TenantsApiService);
 
   readonly permissions = WALLET_PERMISSIONS;
   readonly pageSizeOptions = WALLET_CASE_PAGE_SIZE_OPTIONS;
@@ -162,14 +146,9 @@ export class WalletCaseListComponent implements OnInit {
     walletCaseColumns(this.i18n, this.locale, this.tenantLookup),
   );
 
-  readonly filterDefinitions = translatedComputed(() => walletCaseFilters(this.i18n));
+  readonly filterDefinitions = translatedComputed(() => walletCaseFilters(this.i18n, query => this.tenantsApi.listDropdown(query.search)));
 
-  /**
-   * This endpoint has **no tenant filter at all**, so the badge is
-   * unconditional rather than derived from a `tenantId` query param that could
-   * never be set. Narrowing by tenant is only possible on the overview.
-   */
-  readonly isAllTenants = computed(() => true);
+  readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
   chipValue = walletChipValue;
   statusVariant = walletCaseStatusVariant;
@@ -237,18 +216,13 @@ export class WalletCaseListComponent implements OnInit {
     return this.i18n.instant('wallet.emptyValue');
   }
 
-  /**
-   * Opens the compliance dialog with the row's owning tenant prefilled — the
-   * account is resolved by `public_id` *within* that tenant, so the pair is the
-   * identity and a wrong pair is a 404. The dialog owns every 400/404/409
-   * message; this only refreshes the queue once it closes with a result, so the
-   * affected row's status is re-read rather than guessed.
-   */
   openLifecycleDialog(
     action: WalletAccountLifecycleAction,
     row: WalletReconciliationCaseRow,
   ): void {
+    if (!row.account_public_id) return;
     const data: AccountFreezeDialogData = {
+      accountPublicId: row.account_public_id,
       action,
       tenantId: typeof row.tenant_id === 'number' ? row.tenant_id : null,
     };

@@ -59,33 +59,25 @@ describe('AccountFreezeDialogComponent', () => {
   function fill(overrides: Partial<Record<string, unknown>> = {}) {
     fixture.componentInstance.form.patchValue({
       accountPublicId: ACCOUNT_UUID,
-      tenantId: 4,
       reasonCode: 'AML_REVIEW',
       note: '',
       ...overrides,
     });
   }
 
-  it('prefills the tenant from the case row it was opened from', () => {
-    configure({ action: 'freeze', tenantId: 7 });
-    expect(fixture.componentInstance.form.controls.tenantId.value).toBe(7);
+  it('locks the account UUID supplied by the case', () => {
+    configure({ action: 'freeze', tenantId: 7, accountPublicId: ACCOUNT_UUID });
+    expect(fixture.componentInstance.form.controls.accountPublicId.value).toBe(ACCOUNT_UUID);
+    expect(fixture.componentInstance.form.controls.accountPublicId.disabled).toBe(true);
   });
 
-  /**
-   * `WalletAccountStatusRequest` validates `tenant_id` and `reason_code` as
-   * required. Both are mirrored client-side so a missing one fails on its own
-   * field rather than as a 422 toast.
-   */
-  it('requires the tenant and the reason code before it will submit', () => {
-    configure({ action: 'freeze', tenantId: null });
+  it('requires the account and reason before submitting', () => {
+    configure();
     const form = fixture.componentInstance.form;
-
-    expect(form.controls.tenantId.hasError('required')).toBe(true);
+    expect(form.controls.accountPublicId.hasError('required')).toBe(true);
     expect(form.controls.reasonCode.hasError('required')).toBe(true);
-
     fixture.componentInstance.submit();
     expect(api.freeze).not.toHaveBeenCalled();
-    expect(form.controls.tenantId.touched).toBe(true);
   });
 
   it('mirrors the server length limits on reason_code and note', () => {
@@ -124,7 +116,6 @@ describe('AccountFreezeDialogComponent', () => {
     const [publicId, payload] = api.freeze.mock.calls[0]!;
     expect(publicId).toBe(ACCOUNT_UUID);
     expect(payload).toEqual({
-      tenant_id: 4,
       reason_code: 'AML_REVIEW',
       note: 'Ticket 8891',
     });

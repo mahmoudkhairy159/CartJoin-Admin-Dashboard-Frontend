@@ -233,6 +233,8 @@ export interface WalletPlatformInsights {
  * severity and case type are mapped client-side from the generated enums.
  */
 export interface WalletReconciliationCaseRow {
+  account_public_id?: string | null;
+  events?: Record<string, unknown>[];
   /** Internal auto-increment key. Not addressable — the routes take the UUID. */
   id?: number | null;
   /** **UUID** (`whereUuid('case')`). The only id valid in a link or route param. */
@@ -287,15 +289,9 @@ export interface WalletCaseShowResponse {
  * Body of `POST /wallet/accounts/{account}/freeze|unfreeze`
  * (`WalletAccountStatusRequest`).
  *
- * `tenant_id` is a **legitimate request-body field on this surface** (plan
- * §5.1): `WalletAccountRepository::findByPublicId($tenantId, $publicId)`
- * resolves the account by `public_id` *within* that tenant, so the URL id alone
- * cannot identify it. A wrong pair is a **404**, never a 403. This has nothing
- * to do with the `X-Tenant-ID` header, which is never sent from this app.
+ * The case supplies the account UUID and the server resolves its tenant.
  */
 export interface WalletAccountStatusPayload {
-  /** `required|integer|min:1`. */
-  tenant_id: number;
   /** `required|string|max:64`. */
   reason_code: string;
   /** `nullable|string|max:2000`. */
@@ -328,4 +324,18 @@ export interface WalletAccountLifecycleResult {
 /** `POST .../freeze|unfreeze` — the envelope's `data`. */
 export interface WalletAccountLifecycleResponse {
   account?: WalletAccountLifecycleResult | null;
+}
+
+export interface WalletReconciliationRun {
+  finding_count?: number;
+  unowned_sources?: number;
+  findings?: { public_id: string; case_type: number; evidence_hash: string; detected_at: string }[];
+  public_id: string;
+  status: number;
+  scanned_accounts: number;
+  mismatched_accounts: number;
+  cursor?: number;
+  last_account_id?: number;
+  created_at: string;
+  completed_at: string | null;
 }

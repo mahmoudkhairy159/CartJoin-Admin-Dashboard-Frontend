@@ -26,11 +26,6 @@ import {
   WalletAccountLifecycleResult,
   WalletAccountStatusPayload,
 } from '@domain/models/wallet.model';
-import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
-import {
-  EntitySelectComponent,
-  EntitySelectSource,
-} from '@shared/components/entity-select/entity-select.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { formWriteOptions } from '@shared/forms/form-write-options';
@@ -41,7 +36,6 @@ export type WalletAccountLifecycleAction = 'freeze' | 'unfreeze';
 
 export interface AccountFreezeDialogData {
   action: WalletAccountLifecycleAction;
-  /** Prefilled from the case row the operator opened this from; still editable. */
   tenantId?: number | null;
   /** Prefilled only when the operator already holds the account's UUID. */
   accountPublicId?: string | null;
@@ -51,23 +45,8 @@ export interface AccountFreezeDialogData {
  * Compliance freeze / unfreeze — the only two writes on the platform wallet
  * surface, and the reason this is a **form** dialog rather than a confirm.
  *
- * `WalletAccountRepository::findByPublicId($tenantId, $publicId)` resolves the
- * account by its UUID `public_id` **within the body-supplied `tenant_id`**, so
- * the URL id alone does not identify an account: the pair is the key. A wrong
- * pair answers **404**, never 403 — deliberately indistinguishable from a
- * missing account (anti-enumeration), which is why the error copy says "no such
- * account for that tenant" rather than "wrong tenant".
- *
- * `tenant_id` in a request body is legitimate here (plan §5.1). The
- * `X-Tenant-ID` header is not, and is never sent.
- *
- * **The account UUID is typed, not picked.** There is no account list, search
- * or `list-dropdown` on this guard, and a case row carries only the internal
- * `wallet_account_id` — no endpoint translates that into a `public_id`. So the
- * operator supplies the UUID they already hold (from the ledger export, a
- * support ticket, or the tenant surface). It is pattern-validated client-side
- * because `whereUuid()` would otherwise turn a typo into a bare 404 with no
- * field to attach it to.
+ * The account UUID resolves its owning tenant. A case supplies a fixed
+ * account reference. Operators opening the general action enter its UUID.
  *
  * Guards: freeze only from `ACTIVE`, unfreeze only from `FROZEN`; anything else
  * is a **409** `wallet-state-conflict`. 400 / 404 / 409 are surfaced in place,
@@ -86,7 +65,6 @@ export interface AccountFreezeDialogData {
     MatDialogContent,
     MatFormFieldModule,
     MatInputModule,
-    EntitySelectComponent,
   ],
   templateUrl: './account-freeze-dialog.component.html',
   styleUrl: './account-freeze-dialog.component.scss',
@@ -94,7 +72,6 @@ export interface AccountFreezeDialogData {
 export class AccountFreezeDialogComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly walletApi = inject(WalletApiService);
-  private readonly tenantsApi = inject(TenantsApiService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogRef =
@@ -135,7 +112,6 @@ export class AccountFreezeDialogComponent {
     this.isFreeze() ? 'wallet.lifecycle.freeze.submit' : 'wallet.lifecycle.unfreeze.submit',
   );
 
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
 
   readonly form = this.fb.group({
     // `whereUuid('account')`: a non-UUID never reaches the controller, so the
@@ -143,7 +119,6 @@ export class AccountFreezeDialogComponent {
     accountPublicId: this.fb.control('', {
       validators: [Validators.required, Validators.pattern(WALLET_UUID_PATTERN)],
     }),
-    tenantId: this.fb.control<number | null>(null, { validators: [Validators.required] }),
     // `required|string|max:64` — mirrored so an over-long code fails locally.
     reasonCode: this.fb.control('', {
       validators: [Validators.required, Validators.maxLength(64)],
@@ -155,8 +130,10 @@ export class AccountFreezeDialogComponent {
   constructor() {
     this.form.patchValue({
       accountPublicId: this.data.accountPublicId ?? '',
-      tenantId: this.data.tenantId ?? null,
     });
+    if (this.data.accountPublicId) {
+      this.form.controls.accountPublicId.disable();
+    }
   }
 
   controlError(name: keyof typeof this.form.controls): string | null {
@@ -199,7 +176,7 @@ export class AccountFreezeDialogComponent {
         const result = this.submitState.fail(error, {
           form: this.form,
           // 422 keys are the validation rule names, which are snake_case.
-          validationAliases: { tenant_id: 'tenantId', reason_code: 'reasonCode' },
+          validationAliases: { reason_code: 'reasonCode' },
           // 400 / 404 / 409 all carry a translated server message; showing it
           // verbatim is more useful than a generic string, so no
           // `statusMessages` override — `fail()` already falls back to
@@ -219,7 +196,6 @@ export class AccountFreezeDialogComponent {
   private payload(): WalletAccountStatusPayload {
     const value = this.form.getRawValue();
     return {
-      tenant_id: value.tenantId as number,
       reason_code: value.reasonCode.trim(),
       note: value.note,
     };

@@ -51,30 +51,6 @@
         </p>
       </div>
 
-      <!-- `tenant_id` is a required BODY field here: the account is resolved by
-           public_id within this tenant, so the pair is the identity. Legitimate
-           on the platform surface; `X-Tenant-ID` still never leaves this app. -->
-      <div class="tagus-form-group without-icon">
-        <app-entity-select
-          formControlName="tenantId"
-          [required]="true"
-          [label]="'wallet.lifecycle.fields.tenant' | translate"
-          [placeholder]="'wallet.lifecycle.fields.tenant' | translate"
-          [source]="tenantSource"
-        />
-        @if (controlError('tenantId'); as error) {
-          <p
-            class="wallet-lifecycle-dialog__field-error mb-0"
-            data-testid="wallet-lifecycle-tenant-error"
-          >
-            {{ error | translate }}
-          </p>
-        }
-        <p class="wallet-lifecycle-dialog__help mb-0">
-          {{ 'wallet.lifecycle.fields.tenantHelp' | translate }}
-        </p>
-      </div>
-
       <div class="tagus-form-group without-icon">
         <mat-form-field appearance="fill">
           <mat-label>{{ 'wallet.lifecycle.fields.reasonCode' | translate }}</mat-label>

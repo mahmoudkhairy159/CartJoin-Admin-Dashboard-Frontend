@@ -167,12 +167,14 @@ describe('WalletApiService', () => {
       request.flush(casesEnvelope([]));
     });
 
-    it('sends only status and severity — never case_type, search, sort or tenant_id', () => {
+    it('sends search and each supported filter with the server field names', () => {
       service
         .listCases({
           page: 2,
           per_page: 25,
           search: 'drift',
+          caseType: 3,
+          tenantId: 4,
           status: WalletReconciliationStatus.INVESTIGATING,
           severity: WalletReconciliationSeverity.CRITICAL,
           sort: { field: 'detected_at', direction: 'desc' },
@@ -187,14 +189,11 @@ describe('WalletApiService', () => {
       expect(params.get('per_page')).toBe('25');
       expect(params.get('status')).toBe('2');
       expect(params.get('severity')).toBe('4');
-      // Accepted by the controller but not an agreed filter for this screen.
-      expect(params.has('case_type')).toBe(false);
+      expect(params.get('case_type')).toBe('3');
+      expect(params.get('tenant_id')).toBe('4');
+      expect(params.get('search')).toBe('drift');
       expect(params.has('caseType')).toBe(false);
-      // `platformCases()` has no tenant predicate at all.
-      expect(params.has('tenant_id')).toBe(false);
       expect(params.has('tenantId')).toBe(false);
-      // The queue never advertises a term it does not transmit.
-      expect(params.has('search')).toBe(false);
       // `latest()` is fixed; sort params would advertise absent control.
       expect(params.has('sortBy')).toBe(false);
       expect(params.has('sortDirection')).toBe(false);
@@ -296,13 +295,12 @@ describe('WalletApiService', () => {
   describe('freeze / unfreeze', () => {
     it('POSTs the freeze path with a snake_case body', () => {
       service
-        .freeze(ACCOUNT_UUID, { tenant_id: 4, reason_code: 'AML_REVIEW', note: 'Ticket 8891' })
+        .freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW', note: 'Ticket 8891' })
         .subscribe();
 
       const request = http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`));
       expect(request.request.method).toBe('POST');
       expect(request.request.body).toEqual({
-        tenant_id: 4,
         reason_code: 'AML_REVIEW',
         note: 'Ticket 8891',
       });
@@ -314,14 +312,14 @@ describe('WalletApiService', () => {
     it('POSTs the unfreeze path and omits a blank note rather than sending null', () => {
       let result: WalletAccountLifecycleResult | undefined;
       service
-        .unfreeze(ACCOUNT_UUID, { tenant_id: 4, reason_code: 'CLEARED', note: '   ' })
+        .unfreeze(ACCOUNT_UUID, { reason_code: 'CLEARED', note: '   ' })
         .subscribe((value) => {
           result = value;
         });
 
       const request = http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/unfreeze`));
       expect(request.request.method).toBe('POST');
-      expect(request.request.body).toEqual({ tenant_id: 4, reason_code: 'CLEARED' });
+      expect(request.request.body).toEqual({ reason_code: 'CLEARED' });
       request.flush(envelope({ account: lifecycleAccount() }));
 
       expect(result?.public_id).toBe(ACCOUNT_UUID);
@@ -333,7 +331,7 @@ describe('WalletApiService', () => {
       service
         .freeze(
           ACCOUNT_UUID,
-          { tenant_id: 4, reason_code: 'AML_REVIEW' },
+          { reason_code: 'AML_REVIEW' },
           { context: new HttpContext() },
         )
         .subscribe();
@@ -354,7 +352,7 @@ describe('WalletApiService', () => {
      */
     it('propagates a 409 wallet-state-conflict to the caller', async () => {
       const result = firstValueFrom(
-        service.freeze(ACCOUNT_UUID, { tenant_id: 4, reason_code: 'AML_REVIEW' }),
+        service.freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW' }),
       );
 
       http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`)).flush(
@@ -375,9 +373,9 @@ describe('WalletApiService', () => {
     });
 
     /** A wrong (account, tenant) pair is deliberately a 404, never a 403. */
-    it('propagates a 404 for an account that does not belong to the body tenant', async () => {
+    it('propagates a 404 for an unknown account', async () => {
       const result = firstValueFrom(
-        service.freeze(ACCOUNT_UUID, { tenant_id: 999, reason_code: 'AML_REVIEW' }),
+        service.freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW' }),
       );
 
       http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`)).flush(
@@ -418,12 +416,12 @@ describe('WalletApiService', () => {
     expect(show.request.headers.has('X-Tenant-ID')).toBe(false);
     show.flush(envelope({ case: caseRow() }));
 
-    service.freeze(ACCOUNT_UUID, { tenant_id: 4, reason_code: 'AML' }).subscribe();
+    service.freeze(ACCOUNT_UUID, { reason_code: 'AML' }).subscribe();
     const freeze = http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`));
     expect(freeze.request.headers.has('X-Tenant-ID')).toBe(false);
     freeze.flush(envelope({ account: lifecycleAccount() }));
 
-    service.unfreeze(ACCOUNT_UUID, { tenant_id: 4, reason_code: 'AML' }).subscribe();
+    service.unfreeze(ACCOUNT_UUID, { reason_code: 'AML' }).subscribe();
     const unfreeze = http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/unfreeze`));
     expect(unfreeze.request.headers.has('X-Tenant-ID')).toBe(false);
     unfreeze.flush(envelope({ account: lifecycleAccount() }));

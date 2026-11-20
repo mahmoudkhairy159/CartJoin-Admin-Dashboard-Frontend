@@ -111,6 +111,7 @@ describe('WalletOverviewComponent', () => {
     expect(api.listCases).toHaveBeenCalledWith({
       status: WalletReconciliationStatus.OPEN,
       per_page: 5,
+      tenantId: undefined,
     });
   });
 
@@ -119,7 +120,7 @@ describe('WalletOverviewComponent', () => {
    * the DOM byte-for-byte: no separator, no rounding, no `parseFloat`.
    */
   it('renders every money string verbatim, including the per-currency legend', () => {
-    configure();
+    configure({ query: {currencyId: '1'} });
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
 
     expect(text).toContain('152340.75');
@@ -148,18 +149,13 @@ describe('WalletOverviewComponent', () => {
     expect(fixture.componentInstance.count('total_accounts')).toBe('812');
   });
 
-  /**
-   * The overview's totals sum across currencies. Their semantics are
-   * deliberately unchanged; the hint plus the breakdown is what makes that
-   * visible.
-   */
-  it('flags a mixed-currency total only when more than one currency is in scope', () => {
+  it('renders per-currency amounts and hides unscoped money totals and rankings', () => {
     configure();
-    expect(fixture.componentInstance.isMixedCurrency()).toBe(true);
-
-    const single = insights();
-    configure({ insights: of({ ...single, by_currency: [single.by_currency![0]!] }) });
-    expect(fixture.componentInstance.isMixedCurrency()).toBe(false);
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="wallet-overview-currency-legend"]')).not.toBeNull();
+    for (const key of ['posted', 'held', 'available', 'credited', 'movement-chart', 'top-balances']) {
+      expect(host.querySelector(`[data-testid="wallet-overview-${key}"]`)).toBeNull();
+    }
   });
 
   it('exposes the credited/debited totals for the window as strings', () => {
@@ -234,7 +230,7 @@ describe('WalletOverviewComponent', () => {
 
   /** No admin account-detail route exists, so the table must not be clickable. */
   it('renders the largest balances with no row link and no paginator', () => {
-    configure();
+    configure({ query: {currencyId: '1'} });
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelector('[data-testid="wallet-overview-top-balances"]')).not.toBeNull();
@@ -325,7 +321,7 @@ describe('WalletOverviewComponent', () => {
 
   /** The whole point of splitting the aggregates: one failure, one tile. */
   it('keeps the flat totals when the insights aggregate fails', () => {
-    configure({ insights: throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError) });
+    configure({ query: {currencyId: '1'}, insights: throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError) });
 
     expect(fixture.componentInstance.status('overview')).toBe('ready');
     expect(fixture.componentInstance.status('insights')).toBe('error');

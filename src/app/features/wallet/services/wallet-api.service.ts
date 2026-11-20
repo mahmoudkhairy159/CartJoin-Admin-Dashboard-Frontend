@@ -1,4 +1,5 @@
 import { HttpContext } from '@angular/common/http';
+import { WalletReconciliationRun } from '@domain/models/wallet.model';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -52,17 +53,18 @@ export interface WalletWriteOptions {
  * transitions on a **different** path (`accounts/{uuid}/…`) from the only
  * paginated path (`reconciliation-cases`); ids are **UUIDs**, not ints; and
  * `overview` is a flat aggregate with no collection semantics at all.
- * Inheriting would hand every caller five mutators that map to no endpoint —
- * the exact failure mode `payments.md` warns about, but worse, because here the
- * base path itself would be a lie. Composition keeps the five methods below
- * exactly congruent with the five routes.
- *
- * No method sets `X-Tenant-ID` — that header belongs to the vendor portal and
- * the guest storefront. `tenant_id` travels in the query (overview) or the
- * request body (freeze/unfreeze), which is legitimate on this central surface.
+ * Read scopes are query filters. Compliance mutations identify the account by its public UUID.
  */
 @Injectable({ providedIn: 'root' })
 export class WalletApiService {
+  listRuns(page = 1, tenantId?: number) {
+    return this.api.get<Paginated<WalletReconciliationRun>>('wallet/reconciliation-runs', { params: toQueryParams({ page, tenant_id: tenantId }) });
+  }
+
+  showRun(id: string, findingsPage = 1, tenantId?: number) {
+    return this.api.get<{ run: WalletReconciliationRun }>(`wallet/reconciliation-runs/${id}`, { params: toQueryParams({ findings_page: findingsPage, tenant_id: tenantId }) });
+  }
+
   private readonly api = inject(ApiClient);
 
   /**
@@ -149,14 +151,7 @@ export class WalletApiService {
       .pipe(map((response) => response?.case ?? undefined));
   }
 
-  /**
-   * `POST /wallet/accounts/{account}/freeze` —
-   * `wallet.accounts.compliance-freeze`. `{account}` is the account's **UUID
-   * `public_id`**, and it is only half of the identity: the repository resolves
-   * `public_id` *within* the body's `tenant_id`, so a mismatched pair is a
-   * **404**. Allowed only from `ACTIVE`; anything else raises
-   * `WalletStateConflictException` → **409** `wallet-state-conflict`.
-   */
+  /** The server resolves the owning tenant from the account UUID. */
   freeze(
     accountPublicId: string,
     payload: WalletAccountStatusPayload,
@@ -192,7 +187,6 @@ export class WalletApiService {
     options: WalletWriteOptions,
   ): Observable<WalletAccountLifecycleResult | undefined> {
     const body: WalletAccountStatusPayload = {
-      tenant_id: payload.tenant_id,
       reason_code: payload.reason_code,
     };
     const note = payload.note?.trim();

@@ -258,6 +258,8 @@ export class WalletCaseDetailComponent {
 
   /** Internal `wallet_accounts.id`; no admin route resolves it, so no link. */
   accountLabel(): string {
+    const accountId = this.record()?.account_public_id;
+    if (accountId) return accountId;
     const value = this.record()?.wallet_account_id;
     return typeof value === 'number' ? `#${value}` : this.emptyValue();
   }
@@ -298,14 +300,10 @@ export class WalletCaseDetailComponent {
     return this.i18n.instant('wallet.emptyValue');
   }
 
-  /**
-   * The compliance transitions, prefilled with this case's owning tenant. The
-   * account UUID is still typed by the operator: the case carries only the
-   * internal `wallet_account_id`, and no endpoint on this guard translates that
-   * into the `public_id` the freeze route addresses.
-   */
   openLifecycleDialog(action: WalletAccountLifecycleAction): void {
-    const data: AccountFreezeDialogData = { action, tenantId: this.tenantId() };
+    const accountPublicId = this.record()?.account_public_id;
+    if (!accountPublicId || !this.tenantId()) return;
+    const data: AccountFreezeDialogData = { action, tenantId: this.tenantId(), accountPublicId };
 
     this.dialog
       .open<

@@ -6,34 +6,20 @@ import {
   WalletReconciliationStatus,
   WalletReconciliationStatusValues,
 } from '@domain/enums/wallet-reconciliation-status';
-import { FilterSpec, ListQuery, intEnumQueryValue } from '@shared/utils/list-query';
+import { FilterSpec, ListQuery, intEnumQueryValue, positiveIntegerQueryValue } from '@shared/utils/list-query';
 
-/**
- * The reconciliation queue's legal filters.
- *
- * `Admin\WalletController::cases` forwards
- * `$request->only(['search', 'status', 'severity', 'case_type', 'page', 'per_page'])`
- * to `WalletReportingService::platformCases()`, which maps them onto
- * `WalletReconciliationCaseFilter`. Two consequences shape this file:
- *
- * - **There is no `tenant_id` filter.** `platformCases()` queries
- *   `WalletReconciliationCase::query()` unscoped and passes no tenant key, so a
- *   tenant control here would be a dead input. The queue is cross-tenant by
- *   design; the owning tenant is a *column*, and narrowing to one tenant is
- *   only possible on `/wallet/overview`.
- * - **`case_type` is not exposed** — see `wallet.md` Constraint and the note in
- *   `wallet-case-query.util.ts`. It is never put on the wire.
- *
- * Both exposed filters are **int-backed** enums, so they parse through
- * `intEnumQueryValue`: a URL hands `?status=3` back as the string `'3'`, and a
- * plain membership test would silently drop it on reload.
- */
+import { WalletReconciliationCaseType, WalletReconciliationCaseTypeValues } from '@domain/enums/wallet-reconciliation-case-type';
+
 export interface WalletCaseFilters {
+  tenantId: number;
+  caseType: WalletReconciliationCaseType;
   status: WalletReconciliationStatus;
   severity: WalletReconciliationSeverity;
 }
 
 export const WALLET_CASE_FILTER_SPEC: FilterSpec<WalletCaseFilters> = {
+  tenantId: positiveIntegerQueryValue,
+  caseType: intEnumQueryValue(WalletReconciliationCaseTypeValues),
   status: intEnumQueryValue(WalletReconciliationStatusValues),
   severity: intEnumQueryValue(WalletReconciliationSeverityValues),
 };

@@ -4,14 +4,9 @@
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-center wallet-cases__toolbar">
-    <!--
-      Two filters and no search box: `platformCases()` is reached with `status`
-      and `severity` only. `case_type` is dropped by contract and there is no
-      tenant predicate at all, so neither is offered.
-    -->
     <app-filter-bar
       class="wallet-cases__filters"
-      [searchable]="false"
+      [searchable]="true"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
       [initialQuery]="filterQuery()"
@@ -143,6 +138,7 @@
                 data-testid="wallet-cases-freeze"
                 [attr.aria-label]="'wallet.cases.actions.freeze' | translate"
                 [title]="'wallet.cases.actions.freeze' | translate"
+                [disabled]="!row.account_public_id"
                 (click)="openLifecycleDialog('freeze', row)"
               >
                 <i class="ri-snowflake-line" aria-hidden="true"></i>
@@ -155,6 +151,7 @@
                 data-testid="wallet-cases-unfreeze"
                 [attr.aria-label]="'wallet.cases.actions.unfreeze' | translate"
                 [title]="'wallet.cases.actions.unfreeze' | translate"
+                [disabled]="!row.account_public_id"
                 (click)="openLifecycleDialog('unfreeze', row)"
               >
                 <i class="ri-fire-line" aria-hidden="true"></i>
@@ -180,3 +177,5 @@
     </div>
   }
 </app-entity-card>
+
+<app-wallet-runs [tenantId]="query().tenantId" />

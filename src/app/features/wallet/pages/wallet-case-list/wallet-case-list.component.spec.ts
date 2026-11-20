@@ -21,7 +21,7 @@ const CASE_UUID = '5b0d0c1e-3f2a-4a44-9c8e-8f2d6c1a7b90';
 
 describe('WalletCaseListComponent', () => {
   let fixture: ComponentFixture<WalletCaseListComponent>;
-  let api: { listCases: ReturnType<typeof vi.fn> };
+  let api: { listRuns: ReturnType<typeof vi.fn>; listCases: ReturnType<typeof vi.fn> };
   let dialogOpen: ReturnType<typeof vi.fn>;
   let dialogResult: unknown;
 
@@ -35,7 +35,7 @@ describe('WalletCaseListComponent', () => {
     TestBed.resetTestingModule();
 
     const queryParamMap = convertToParamMap(initialQuery);
-    api = { listCases: vi.fn(() => of(page(rows))) };
+    api = { listCases: vi.fn(() => of(page(rows))), listRuns: vi.fn(() => of(page([]))) };
     dialogResult = null;
     dialogOpen = vi.fn(() => ({ afterClosed: () => of(dialogResult) }));
 
@@ -88,41 +88,25 @@ describe('WalletCaseListComponent', () => {
     expect(fixture.componentInstance.sortableColumns).toEqual([]);
   });
 
-  /**
-   * `platformCases()` has no search clause on this screen's params builder, so
-   * the box is switched off rather than advertising a term never transmitted.
-   */
-  it('renders no search box', () => {
-    const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('.filter-bar__search-input')).toBeNull();
+  it('renders a search box and the supported case filters', () => {
+    expect(fixture.nativeElement.querySelector('.filter-bar__search-input')).not.toBeNull();
+    expect(fixture.componentInstance.filterDefinitions().map(filter => filter.key))
+      .toEqual(['tenantId', 'caseType', 'status', 'severity']);
   });
 
-  /**
-   * Two filters, and only two: `case_type` is dropped by contract and there is
-   * no tenant predicate at all on this endpoint.
-   */
-  it('offers status and severity only — no case type and no tenant filter', () => {
-    const keys = fixture.componentInstance.filterDefinitions().map((filter) => filter.key);
-    expect(keys).toEqual(['status', 'severity']);
-    expect(keys).not.toContain('caseType');
-    expect(keys).not.toContain('case_type');
-    expect(keys).not.toContain('tenantId');
-  });
-
-  it('never sends case_type on the wire, even from a stray URL param', async () => {
-    await configure([caseRow()], { page: '1', case_type: '3', caseType: '3', tenantId: '4' });
+  it('restores the case type and tenant for both cases and runs', async () => {
+    await configure([caseRow()], { caseType: '3', tenantId: '4', search: 'drift' });
     await create(['wallet.reconciliation.show']);
-
-    const query = api.listCases.mock.calls[0]![0] as Record<string, unknown>;
-    expect(query['case_type']).toBeUndefined();
-    expect(query['caseType']).toBeUndefined();
-    expect(query['tenantId']).toBeUndefined();
+    expect(api.listCases).toHaveBeenCalledWith(expect.objectContaining({
+      caseType: 3, tenantId: 4, search: 'drift',
+    }));
+    expect(api.listRuns).toHaveBeenCalledWith(1, 4);
+    expect(fixture.componentInstance.isAllTenants()).toBe(false);
   });
 
-  it('carries the all-tenants badge — the queue is cross-tenant with no tenant filter', () => {
-    const host = fixture.nativeElement as HTMLElement;
+  it('shows the all-tenants badge when the list is unscoped', () => {
     expect(fixture.componentInstance.isAllTenants()).toBe(true);
-    expect(host.querySelector('[data-testid="wallet-cases-all-tenants"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="wallet-cases-all-tenants"]')).not.toBeNull();
   });
 
   /** Money string, rendered verbatim — never parsed to a number. */
@@ -204,7 +188,7 @@ describe('WalletCaseListComponent', () => {
 
     expect(dialogOpen).toHaveBeenCalledWith(
       AccountFreezeDialogComponent,
-      expect.objectContaining({ data: { action: 'freeze', tenantId: 4 } }),
+      expect.objectContaining({ data: { action: 'freeze', tenantId: 4, accountPublicId: 'a0000000-0000-4000-8000-000000000001' } }),
     );
   });
 
@@ -277,6 +261,7 @@ function caseRow(): WalletReconciliationCaseRow {
   return {
     id: 41,
     public_id: CASE_UUID,
+    account_public_id: 'a0000000-0000-4000-8000-000000000001',
     tenant_id: 4,
     wallet_account_id: 1207,
     case_type: WalletReconciliationCaseType.BALANCE_DRIFT,

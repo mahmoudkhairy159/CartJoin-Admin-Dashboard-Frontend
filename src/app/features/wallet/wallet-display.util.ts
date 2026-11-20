@@ -68,6 +68,8 @@ export function walletCaseTypeLabels(i18n: I18nService): Record<number, string> 
     [WalletReconciliationCaseType.NEGATIVE_RECOVERY]: i18n.instant(
       'wallet.cases.type.negativeRecovery',
     ),
+    [WalletReconciliationCaseType.SOURCE_MISMATCH]: i18n.instant('wallet.cases.type.sourceMismatch'),
+    [WalletReconciliationCaseType.RETAINED_HOLD]: i18n.instant('wallet.cases.type.retainedHold'),
     [WalletReconciliationCaseType.INTEGRATION_FAILURE]: i18n.instant(
       'wallet.cases.type.integrationFailure',
     ),

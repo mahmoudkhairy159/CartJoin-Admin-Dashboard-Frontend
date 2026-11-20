@@ -1,5 +1,7 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { WalletReconciliationSeverityValues } from '@domain/enums/wallet-reconciliation-severity';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { WalletReconciliationCaseTypeValues } from '@domain/enums/wallet-reconciliation-case-type';
 import { WalletReconciliationStatusValues } from '@domain/enums/wallet-reconciliation-status';
 import { WalletReconciliationCaseRow } from '@domain/models/wallet.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
@@ -111,28 +113,23 @@ export function walletCaseColumns(
   ];
 }
 
-/**
- * **Two filters, and only two.**
- *
- * - **No tenant filter.** `platformCases()` queries
- *   `WalletReconciliationCase::query()` unscoped and passes no tenant key, so a
- *   tenant control would be a dead input. The queue is cross-tenant by design;
- *   the owning tenant is a *column*, and narrowing by tenant is only possible on
- *   `/wallet/overview`.
- * - **No case-type filter.** `wallet.md` records `case_type` as accepted by the
- *   controller and silently dropped, so it is neither offered nor transmitted
- *   (see `wallet-case-query.util.ts` for the divergence note).
- * - **No search box.** The queue's list-params builder never puts `search` on
- *   the wire, so `app-filter-bar` renders with `searchable=false` rather than
- *   advertising a term the screen does not send.
- * - **No sort.** `platformCases()` applies a fixed `latest()` and never reads
- *   `sortBy`/`sortDirection`; `WALLET_CASE_SORTABLE_COLUMNS` is empty.
- */
-export function walletCaseFilters(i18n: I18nService): readonly FilterDefinition[] {
+export function walletCaseFilters(i18n: I18nService, tenantSource: EntitySelectSource): readonly FilterDefinition[] {
   const statusLabels = walletCaseStatusLabels(i18n);
   const severityLabels = walletCaseSeverityLabels(i18n);
+  const typeLabels = walletCaseTypeLabels(i18n);
 
   return [
+    {
+      key: 'tenantId',
+      kind: 'entity',
+      label: i18n.instant('wallet.cases.columns.tenant'),
+      source: tenantSource,
+    },
+    {
+      key: 'caseType',
+      label: i18n.instant('wallet.cases.columns.type'),
+      options: WalletReconciliationCaseTypeValues.map(value => ({ label: typeLabels[value] ?? String(value), value })),
+    },
     {
       key: 'status',
       label: i18n.instant('wallet.cases.filters.status'),

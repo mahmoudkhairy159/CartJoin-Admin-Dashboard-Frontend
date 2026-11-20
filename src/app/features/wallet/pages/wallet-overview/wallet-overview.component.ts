@@ -700,8 +700,7 @@ export class WalletOverviewComponent {
    * the overview's. An operator without it never issues the request at all —
    * the tile is hidden, not merely empty, so no 403 toast is provoked.
    *
-   * The header scope narrows this queue through the tenant scope interceptor.
-   * The overview's local tenant and currency controls apply to its aggregates.
+   * The queue follows the overview's tenant filter; its endpoint has no currency filter.
    */
   private fetchRecentCases() {
     if (!this.can(this.permissions.reconciliation)) {
@@ -713,7 +712,11 @@ export class WalletOverviewComponent {
     this.recentCasesStatus.set('loading');
 
     return this.api
-      .listCases({ status: WalletReconciliationStatus.OPEN, per_page: RECENT_CASE_LIMIT })
+      .listCases({
+        status: WalletReconciliationStatus.OPEN,
+        per_page: RECENT_CASE_LIMIT,
+        tenantId: this.tenantId() ?? undefined,
+      })
       .pipe(
         tap((page) => {
           this.recentCases.set(page?.items ?? []);
