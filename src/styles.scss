@@ -4269,3 +4269,11 @@ body {
     transform: none;
   }
 }
+
+// Programmatic focus targets (headings, <main>, alerts focused with tabindex="-1")
+// are not interactive: Chrome reports script-moved focus as :focus-visible, which
+// drew a ring around the sign-in heading on load. Never ring a non-tabbable target.
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
