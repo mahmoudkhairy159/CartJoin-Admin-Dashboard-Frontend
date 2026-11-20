@@ -9,6 +9,7 @@ import { Invoice } from '@domain/models/invoice.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { InvoiceListComponent } from './invoice-list.component';
@@ -17,11 +18,11 @@ describe('InvoiceListComponent', () => {
   let fixture: ComponentFixture<InvoiceListComponent>;
   let api: { listRecords: ReturnType<typeof vi.fn> };
 
-  function configure(providers: unknown[] = [], rows: readonly Invoice[] = [invoiceRow()]) {
+  async function configure(providers: unknown[] = [], rows: readonly Invoice[] = [invoiceRow()]) {
     const queryParamMap = convertToParamMap({ page: '1' });
     api = { listRecords: vi.fn(() => of(page(rows))) };
 
-    return TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [InvoiceListComponent],
       providers: [
         provideRouter([]),
@@ -47,6 +48,7 @@ describe('InvoiceListComponent', () => {
         ...(providers as never[]),
       ],
     }).compileComponents();
+    signInWith([]);
   }
 
   beforeEach(async () => {

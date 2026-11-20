@@ -6,6 +6,7 @@ import {
   DestroyRef,
   ElementRef,
   Injector,
+  type OnChanges,
   type SimpleChanges,
   afterNextRender,
   computed,
@@ -119,7 +120,7 @@ let nextRowId = 0;
   templateUrl: './json-value-editor.html',
   styleUrl: './json-value-editor.css',
 })
-export class JsonValueEditorComponent implements ControlValueAccessor, Validator {
+export class JsonValueEditorComponent implements ControlValueAccessor, OnChanges, Validator {
   readonly label = input('');
   readonly locale = input('');
   readonly allowArray = input(false);

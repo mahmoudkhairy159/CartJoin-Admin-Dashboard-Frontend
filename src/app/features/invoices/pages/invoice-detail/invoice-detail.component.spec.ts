@@ -10,6 +10,7 @@ import { ShippingStatus } from '@domain/enums/shipping-status';
 import { Invoice } from '@domain/models/invoice.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
+import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { InvoiceDetailComponent } from './invoice-detail.component';
@@ -59,6 +60,7 @@ describe('InvoiceDetailComponent', () => {
       ],
     }).compileComponents();
 
+    signInWith([]);
     fixture = TestBed.createComponent(InvoiceDetailComponent);
     fixture.detectChanges();
   }

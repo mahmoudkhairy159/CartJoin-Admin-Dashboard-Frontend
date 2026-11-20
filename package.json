@@ -46,7 +46,7 @@
     "rxjs": "~7.8.0",
     "sass": "^1.102.0",
     "tslib": "^2.3.0",
-    "@cartjoin/dashboard-core": "file:vendor/cartjoin-dashboard-core-1.8.0.tgz"
+    "@cartjoin/dashboard-core": "file:vendor/cartjoin-dashboard-core-1.8.1.tgz"
   },
   "devDependencies": {
     "@angular/build": "^22.1.4",
