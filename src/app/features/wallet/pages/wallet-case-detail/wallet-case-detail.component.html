@@ -334,6 +334,9 @@
                       [actor]="assigneeActor()"
                       [emptyLabel]="'wallet.cases.fields.unassigned' | translate"
                     />
+                    @if (assigneeReferenceId(); as actorId) {
+                      <bdi class="text-muted ms-1" dir="ltr">#{{ actorId }}</bdi>
+                    }
                   </dd>
                 </div>
               </ng-container>

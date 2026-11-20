@@ -1,4 +1,26 @@
 {
+  "deliveryOperations": {
+    "verified": "الحالة الفعلية المؤكدة",
+    "exception": "مشكلة في التسليم",
+    "attempts": "المحاولات المسجلة",
+    "report": "تسجيل محاولة فاشلة",
+    "acknowledge": "تأكيد مراجعة المشكلة",
+    "reason": "سبب الإجراء",
+    "verifiedEvent": "مؤكد",
+    "testEvent": "اختبار",
+    "states": {
+      "attempt_failed": "فشلت محاولة التسليم",
+      "returned_to_sender": "أُعيد إلى المرسل",
+      "cancelled": "ألغى الناقل الشحنة",
+      "terminated": "توقف التسليم",
+      "lost": "الطرد مفقود",
+      "damaged": "الطرد تالف",
+      "investigating": "قيد التحقيق",
+      "action_required": "يتطلب إجراءً",
+      "on_hold": "معلّق",
+      "tracking_conflict": "تعارض في أدلة التتبع"
+    }
+  },
   "walletExtra": {
     "unowned": "المصادر غير المرتبطة بحساب",
     "findings": "الفروقات"

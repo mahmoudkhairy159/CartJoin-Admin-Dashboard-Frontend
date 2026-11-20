@@ -214,6 +214,11 @@ export class WalletCaseDetailComponent {
     };
   });
 
+  readonly assigneeReferenceId = computed(() => {
+    const actor = this.assigneeActor();
+    return actor && actorLabelKey(actor.type, 'wallet.actors') ? actor.id : null;
+  });
+
   readonly tenantId = computed<number | null>(() => {
     const value = this.record()?.tenant_id;
     return typeof value === 'number' ? value : null;
