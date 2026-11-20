@@ -31,6 +31,7 @@ import { RouterLink } from '@angular/router';
     </main>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     .not-found {
       padding-block: 100px;
     }
@@ -43,7 +44,7 @@ import { RouterLink } from '@angular/router';
       line-height: 1;
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       .not-found {
         padding-block: 50px;
       }

@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 // Shared list-card toolbar layout.
 //
 // `app-filter-bar` uses `display: contents` so its pill row and its active-chip
@@ -84,7 +85,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .tagus-card-header-actions > .d-flex {
     justify-content: stretch;
   }

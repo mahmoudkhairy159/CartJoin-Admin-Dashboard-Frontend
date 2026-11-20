@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 .d-flex {
   display: flex !important;
 }
@@ -290,7 +291,7 @@ small {
 
 /* Min width 576px */
 
-@media (min-width: 576px) {
+@include cj.cj-up(sm) {
   .col-sm-12 {
     flex: 0 0 auto;
     width: 100%;
@@ -302,7 +303,7 @@ small {
   }
 } /* Min width 768px */
 
-@media (min-width: 768px) {
+@include cj.cj-up(md) {
   .d-md-flex {
     display: flex !important;
   }
@@ -351,7 +352,7 @@ small {
   }
 } /* Min width 992px */
 
-@media (min-width: 992px) {
+@include cj.cj-up(lg) {
   .d-lg-block {
     display: block !important;
   }
@@ -377,7 +378,7 @@ small {
   }
 } /* Min width 1200px */
 
-@media (min-width: 1200px) {
+@include cj.cj-up(xl) {
   .col-xl-3 {
     flex: 0 0 auto;
     width: 25%;
@@ -388,7 +389,7 @@ small {
   }
 } /* Min width 1400px */
 
-@media (min-width: 1400px) {
+@include cj.cj-up(2xl) {
   .col-xxl-8 {
     flex: 0 0 auto;
     width: 66.66666667%;

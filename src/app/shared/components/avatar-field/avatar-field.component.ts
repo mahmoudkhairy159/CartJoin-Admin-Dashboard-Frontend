@@ -88,6 +88,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     </div>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     .avatar-field {
       display: flex;
       align-items: flex-start;
@@ -243,7 +244,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       }
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       .avatar-field {
         flex-direction: column;
         align-items: center;

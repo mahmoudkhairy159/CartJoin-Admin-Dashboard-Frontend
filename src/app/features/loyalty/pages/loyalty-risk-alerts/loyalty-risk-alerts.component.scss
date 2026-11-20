@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Ported from the payments list (toolbar, refreshing veil) plus the Tagus
 // definition-list treatment already used by the detail screens.
 
@@ -84,7 +85,7 @@
   font-size: var(--cj-text-xs);
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .loyalty-alerts__toolbar {
     justify-content: stretch;
     width: 100%;
@@ -133,7 +134,7 @@
   font-weight: 400 !important;
   color: var(--appMutedTextColor);
 }
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .loyalty-alerts__facts > div {
     grid-template-columns: 1fr;
     gap: 4px;

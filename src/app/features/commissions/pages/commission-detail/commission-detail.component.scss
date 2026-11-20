@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .commission-detail__content {
   display: grid;
   gap: 24px;
@@ -60,7 +61,7 @@
 :host-context([dir='rtl']) .commission-calculation__operator {
   transform: scaleX(-1);
 }
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .commission-calculation {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

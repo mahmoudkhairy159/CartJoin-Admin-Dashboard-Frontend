@@ -78,6 +78,7 @@ export interface JsonViewerRow {
     </section>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     .app-json-viewer {
       display: grid;
       gap: 8px;
@@ -240,7 +241,7 @@ export interface JsonViewerRow {
       background: transparent;
       color: var(--appMutedTextColor);
     }
-    @media (max-width: 575px) {
+    @include cj.cj-down(md) {
       .app-json-viewer__row {
         grid-template-columns: 1fr;
       }

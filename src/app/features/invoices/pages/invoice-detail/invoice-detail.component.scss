@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Tokens and table treatment ported from the refunds detail screen, which is
 // itself a port of the Tagus card/table styling (`/tagus` styles.scss +
 // `_ui-kit.scss`). No colour is invented here: everything is a Tagus CSS
@@ -110,7 +111,7 @@
   font-size: var(--cj-text-sm);
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .invoice-parties {
     grid-template-columns: 1fr;
   }
@@ -287,7 +288,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .invoice-detail__snapshot-fact {
     grid-template-columns: 1fr;
   }

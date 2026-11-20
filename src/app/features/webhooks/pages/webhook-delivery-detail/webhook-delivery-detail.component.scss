@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Same detail-page port as Refunds (Tagus profile/detail card + `.tagus-mat-table`
 // treatment), with the shared info-card skeleton for the overview facts. Only
 // the informational strips are bespoke.
@@ -61,7 +62,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .webhook-delivery-detail__error {
     max-width: none;
   }

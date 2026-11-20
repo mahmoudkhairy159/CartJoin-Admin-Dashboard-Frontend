@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /*
  * Tagus accordion tokens (see the FAQ preview panel): var(--appTintSurfaceColor) panel, 8px
  * radius, heraBlue chevron, `padding-inline-start` so RTL mirrors.
@@ -115,7 +116,7 @@
   list-style: none;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .category-tree-node__slug {
     display: none;
   }

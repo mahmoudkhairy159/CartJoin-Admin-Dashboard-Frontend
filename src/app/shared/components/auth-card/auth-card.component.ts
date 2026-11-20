@@ -47,6 +47,7 @@ import { I18nService } from '@core/i18n/i18n.service';
     </div>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     /* One elevated surface for the whole form. Tagus's demo leaves the heading
        and submit button on the bare page with only the inputs on white, which
        reads as an unfinished fragment on a wide viewport; the card tokens
@@ -102,7 +103,7 @@ import { I18nService } from '@core/i18n/i18n.service';
       }
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       .tagus-form {
         padding: 25px 20px;
       }

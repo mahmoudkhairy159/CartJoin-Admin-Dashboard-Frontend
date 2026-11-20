@@ -72,6 +72,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
     </mat-accordion>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     /* No Tagus equivalent (plan §8.5): composed from Tagus card tokens and the
        globally styled mat-checkbox / mat-expansion-panel primitives. */
     :host {
@@ -117,7 +118,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
       flex: 0 0 auto;
       margin-inline: 12px;
     }
-    @media (max-width: 575px) {
+    @include cj.cj-down(md) {
       .permission-matrix__permissions {
         grid-template-columns: minmax(0, 1fr);
       }

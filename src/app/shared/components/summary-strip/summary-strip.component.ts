@@ -30,6 +30,7 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
     </dl>
   </section>`,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     :host {
       display: block;
       min-width: 0;
@@ -51,7 +52,7 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
     .app-summary-strip__id app-copy-button {
       margin-block: calc(var(--appSpace3) * -1);
     }
-    @media (max-width: 575px) {
+    @include cj.cj-down(sm) {
       dl {
         grid-template-columns: repeat(
           auto-fit,

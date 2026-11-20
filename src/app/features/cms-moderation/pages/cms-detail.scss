@@ -1,3 +1,4 @@
+@use '../../../../styles/cartjoin-tokens' as cj;
 /*
  * Shared detail chrome for the three CMS moderation records.
  *
@@ -89,7 +90,7 @@
   color: var(--paragraphColor);
 }
 
-@media (max-width: 1199px) {
+@include cj.cj-down(xl) {
   .cms-detail__layout {
     grid-template-columns: minmax(0, 1fr);
   }

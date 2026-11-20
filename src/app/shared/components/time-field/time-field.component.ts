@@ -91,6 +91,7 @@ interface ClockParts {
           [attr.aria-label]="label()"
           [attr.data-testid]="testId() || null"
           [value]="displayValue()"
+          [attr.placeholder]="placeholder() || '--:--'"
           [disabled]="disabled()"
           [required]="required()"
           [attr.aria-invalid]="error() ? 'true' : null"
@@ -257,6 +258,12 @@ interface ClockParts {
        padding, so keep the breathing room on the button we own instead. */
     .time-field__input {
       cursor: pointer;
+    }
+
+    /* Empty reads as an empty field: muted hint text, no filled bar. */
+    .time-field__input::placeholder {
+      color: var(--cj-muted);
+      opacity: 1;
     }
 
     .time-field__toggle {

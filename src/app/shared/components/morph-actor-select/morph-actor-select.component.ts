@@ -111,6 +111,7 @@ export interface MorphActorSelectOption {
     </div>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     .morph-actor-select {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -124,7 +125,7 @@ export interface MorphActorSelectOption {
       font-size: var(--cj-text-sm);
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       .morph-actor-select__hint {
         margin-block-start: 0;
       }

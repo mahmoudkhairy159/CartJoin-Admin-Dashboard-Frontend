@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 /* Tagus common/header: muted circular actions, pill search, avatar and menu
  * chrome. Shared geometry replaces the original per-breakpoint control sizes. */
 .header-area {
@@ -302,11 +303,7 @@
   }
 }
 
-@media (min-width: 1200px) and (max-width: 1399px) {
-}
-@media (min-width: 1600px) {
-}
-@media (max-width: 1399px) {
+@include cj.cj-down(2xl) {
   .header-area {
     .profile-btn {
       max-width: 170px;
@@ -316,7 +313,7 @@
     }
   }
 }
-@media (max-width: 1199px) {
+@include cj.cj-down(xl) {
   .header-area {
     &,
     &.active {
@@ -330,7 +327,7 @@
     }
   }
 }
-@media (max-width: 991px) {
+@include cj.cj-down(lg) {
   .header-area {
     .header-toolbar {
       gap: 12px;
@@ -350,7 +347,7 @@
     }
   }
 }
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .header-area {
     --header-edge: 15px;
     padding: 16px 8px 64px;
@@ -425,7 +422,7 @@
   }
 }
 
-@media (min-width: 768px) and (max-width: 1399px) {
+@include cj.cj-up(md) { @include cj.cj-down(2xl) {
   .header-area {
     app-nav-search {
       flex: none;
@@ -452,4 +449,4 @@
       background: var(--appSurfaceColor);
     }
   }
-}
+}}

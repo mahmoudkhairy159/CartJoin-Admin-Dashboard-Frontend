@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /* Ported from the Tagus card/fact-grid treatment the other read-only detail
    pages already use (`styles/_entity-detail.scss`), extended only with the
    tokens in `styles/_tokens.scss`. Logical properties everywhere so RTL needs
@@ -203,7 +204,7 @@
   white-space: pre-line;
 }
 
-@media (max-width: 575px) {
+@include cj.cj-down(sm) {
   .review-detail__images {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }

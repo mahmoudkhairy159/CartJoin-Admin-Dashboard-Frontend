@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 /**
  * Shared entity-detail composition: the card/grid of icon "fact" tiles beside
  * a media figure, plus the EN/AR locale articles used by every translatable
@@ -171,7 +172,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .app-info-card__rows > dl > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -371,13 +372,13 @@
   }
 } /* Responsive */
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .entity-detail__locales {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 480px) {
+@include cj.cj-down(sm) {
   .entity-detail__fact,
   .entity-detail__locale-header {
     padding: 14px;
@@ -568,7 +569,7 @@ app-permission-matrix {
   color: var(--appMutedTextColor);
   font-size: var(--cj-text-md);
 }
-@media (min-width: 1200px) {
+@include cj.cj-up(xl) {
   .app-detail-columns {
     grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
   }

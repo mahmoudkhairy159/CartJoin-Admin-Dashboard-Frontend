@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 /* Native file-picker button, themed everywhere `<input type="file">`
    appears — boxed via `.tagus-form-group`/`.input-control` or bare (e.g. the
    product image field, which carries no box at all). Every context above
@@ -101,7 +102,8 @@ input[type='file'] {
 
   .date-input {
     .mat-mdc-text-field-wrapper {
-      padding: 0 16px 0 20px;
+      padding-block: 0;
+      padding-inline: 20px 16px;
     }
 
     .mat-mdc-icon-button {
@@ -212,7 +214,8 @@ input[type='file'] {
     margin-top: -5px;
 
     .mdc-checkbox {
-      margin: 0 -5px 0 -10px;
+      margin-block: 0;
+      margin-inline: -10px -5px;
     }
   }
 
@@ -267,7 +270,8 @@ input[type='file'] {
     }
 
     .mat-calendar-arrow {
-      margin: 0 0 0 6px;
+      margin-block: 0;
+      margin-inline: 6px 0;
     }
 
     .mat-calendar-content {
@@ -459,7 +463,8 @@ input[type='file'] {
     }
 
     .mat-vertical-content {
-      padding: 0 0 0 24px;
+      padding-block: 0;
+      padding-inline: 24px 0;
     }
 
     .mat-step-icon {
@@ -658,165 +663,7 @@ input[type='file'] {
     }
   }
 }
-
-// RTL CSS
-.rtl-enabled {
-  .tagus-form-group {
-    .mat-mdc-text-field-wrapper {
-      padding: {
-        inline-end: 16px;
-        inline-start: 60px;
-      }
-    }
-
-    .date-input {
-      .mat-mdc-text-field-wrapper {
-        padding: {
-          inline-end: 16px;
-          inline-start: 20px;
-        }
-      }
-
-      .mat-mdc-icon-button {
-        &.mat-mdc-button-base {
-          margin: {
-            inline-start: 0;
-            inline-end: -20px;
-          }
-        }
-      }
-    }
-
-    .mat-mdc-icon-button {
-      &.mat-mdc-button-base {
-        margin: {
-          inline-start: 0;
-          inline-end: 0;
-        }
-      }
-    }
-
-    i {
-      inset-inline-start: -38px;
-      inset-inline-end: auto;
-    }
-
-    .mat-mdc-form-field-icon-suffix {
-      padding: {
-        inline-end: 12px;
-        inline-start: 0;
-      }
-    }
-
-    &.without-icon {
-      .mat-mdc-text-field-wrapper {
-        // Keep both sides at 15px — do not zero the physical left.
-        // In RTL the select arrow lives on the left; padding-left: 0
-        // was Tagus's text-input default and parks the caret on the border.
-        padding-inline: 16px;
-      }
-    }
-
-    .mat-mdc-checkbox {
-      .mdc-checkbox {
-        margin: {
-          inline-end: -5px;
-          inline-start: -10px;
-        }
-      }
-    }
-
-    &.custom-style {
-      .mat-mdc-text-field-wrapper {
-        padding: {
-          inline-end: 0;
-          inline-start: 0;
-        }
-      }
-    }
-
-    .mat-calendar {
-      .mat-mdc-icon-button {
-        &.mat-mdc-button-base {
-          margin-inline-end: 0;
-        }
-      }
-
-      .mat-calendar-arrow {
-        margin: 0 6px 0 0;
-      }
-    }
-  }
-
-  .tagus-search-box {
-    button {
-      inset-inline-start: auto;
-      inset-inline-end: 22px;
-
-      &.bg-color {
-        inset-inline-start: auto;
-        inset-inline-end: 0;
-      }
-
-      &.mdc-button {
-        inset-inline-start: auto;
-        inset-inline-end: 0;
-      }
-    }
-  }
-
-  .tagus-wizard {
-    .mat-step-text-label {
-      padding: {
-        inline-end: 16px;
-        inline-start: 0;
-      }
-
-      margin: {
-        inline-end: 0;
-        inline-start: 16px;
-      }
-    }
-
-    &.mat-stepper-vertical {
-      .mat-step-text-label {
-        margin-inline-start: 0;
-        padding-inline-end: 0;
-      }
-
-      .mat-vertical-content {
-        padding: 0 24px 0 0;
-      }
-
-      .mat-stepper-vertical-line {
-        &::before {
-          inset-inline-end: auto;
-          inset-inline-start: -14px;
-        }
-      }
-    }
-
-    .mat-vertical-stepper-header {
-      .mat-step-icon {
-        margin: {
-          inline-start: 0;
-          inline-end: 12px;
-        }
-      }
-    }
-  }
-
-  .tagus-form {
-    .mat-mdc-checkbox {
-      .mdc-checkbox {
-        margin: {
-          inline-start: -10px;
-          inline-end: -5px;
-        }
-      }
-    }
-  }
-} /*
+ /*
  * Auth CTAs and back-link, ported from Tagus authentication/{login,reset-password}
  * so every `.tagus-form` screen shares one sizing/hover treatment.
  */
@@ -882,7 +729,7 @@ body.dark-theme {
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .tagus-form {
     .mdc-button {
       margin-top: 16px;
@@ -896,7 +743,7 @@ body.dark-theme {
   }
 }
 
-@media (min-width: 768px) and (max-width: 991px) {
+@include cj.cj-up(md) { @include cj.cj-down(lg) {
   .tagus-form {
     .mdc-button {
       margin-top: 16px;
@@ -907,7 +754,7 @@ body.dark-theme {
       margin-top: 20px;
     }
   }
-} /* Field-level validation copy shared by every plain form-group field (auth
+}} /* Field-level validation copy shared by every plain form-group field (auth
    screens, plain inputs beside custom value accessors). Custom accessors
    (password-field, entity-select) carry their own equivalent rule. */
 
@@ -922,15 +769,15 @@ body.dark-theme {
 // Two Tagus rules fight these components:
 //
 //  1. `.tagus-form-group i` is a *leading* icon at `position:absolute;
-//     left:-38px` (mirrored to `right:-38px` under `.rtl-enabled`). Our picker
-//     icon is a suffix that lives *inside* the field, so it must opt out —
-//     inheriting that threw it outside the rounded border.
-//  2. `.rtl-enabled .tagus-form-group .mat-mdc-form-field-icon-suffix
-//     .mat-mdc-button-base` zeroes the suffix button's margins, which left the
-//     icon flush against the border. That selector is four classes deep, so
-//     the override below has to be deeper still — component styles cannot win
-//     this one, and the wrapper element is rendered by mat-form-field so it
-//     carries no component attribute to scope against.
+//     inset-inline-start:-38px`. Our picker icon is a suffix that lives
+//     *inside* the field, so it must opt out — inheriting that threw it
+//     outside the rounded border.
+//  2. `.tagus-form-group .date-input .mat-mdc-icon-button` pulls the suffix
+//     button 20px past the field edge, which left the icon flush against the
+//     border. That selector is four classes deep, so the override below has
+//     to match it — component styles cannot win this one, and the wrapper
+//     element is rendered by mat-form-field so it carries no component
+//     attribute to scope against.
 //
 // Logical properties throughout: one rule covers LTR and RTL.
 .tagus-form-group {
@@ -948,10 +795,9 @@ body.dark-theme {
       }
     }
   } /* Location picker keeps its reticle *inside* the trigger pill. The Tagus
-     leading-icon rule (and its `.rtl-enabled` mirror at `right:-38px`) would
-     otherwise park the icon over the sidebar expansion chevron — clicks there
-     then open the map dialog. Must beat `.rtl-enabled .tagus-form-group i`
-     (0,2,1), so keep three classes here. */
+     leading-icon rule (`inset-inline-start:-38px`) would otherwise park the
+     icon over the sidebar expansion chevron — clicks there then open the map
+     dialog. Must beat `.tagus-form-group i` (0,1,1), so keep three classes. */
 
   &.location-picker.without-icon i {
     position: static;
@@ -960,9 +806,7 @@ body.dark-theme {
 }
 
 .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
-.tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
-.rtl-enabled .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
-.rtl-enabled .tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base {
+.tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base {
   margin-inline-end: 8px;
 }
 
@@ -1250,7 +1094,9 @@ form,
 }
 
 // Immutable values keep the same label/control geometry as editable fields.
-.tagus-form-group input[readonly]:not(.date-field__input) {
+// The date and time pickers are readonly only to route typing through their
+// panels; they must still read as ordinary (possibly empty) inputs.
+.tagus-form-group input[readonly]:not(.date-field__input, .time-field__input) {
   background: var(--appMutedSurfaceColor) !important;
   color: var(--appTextColor);
   border-color: var(--appBorderColor) !important;
@@ -1375,7 +1221,7 @@ form,
     line-height: 20px;
   }
 }
-@media (max-width: 575px) {
+@include cj.cj-down(sm) {
   .app-form-section-header {
     padding: 16px;
   }

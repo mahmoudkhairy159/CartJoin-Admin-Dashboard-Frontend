@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 // Styles for panels the CDK renders in the overlay container rather than
 // inside the component that owns them. They lived in `filter-bar.component.ts`
 // behind `::ng-deep`, which is exactly the smell this file removes: the markup
@@ -551,13 +552,12 @@ body.dark-theme {
   line-height: 1;
 } /*
  * Tagus parks every `.tagus-form-group i` as a leading glyph
- * (`position:absolute; left:-38px`, RTL `right:-38px`). That throws the
- * upload cloud outside the dashed drop zone — same trap as date/location
- * pickers. Beat both LTR and RTL rules (0,2,1) so the icon stays centered.
+ * (`position:absolute; inset-inline-start:-38px`). That throws the upload
+ * cloud outside the dashed drop zone — same trap as date/location pickers.
+ * Beat that rule (0,1,1) so the icon stays centered in both directions.
  */
 
-.tagus-form-group .app-dialog__drop i,
-.rtl-enabled .tagus-form-group .app-dialog__drop i {
+.tagus-form-group .app-dialog__drop i {
   position: static;
   inset: auto;
   top: auto;
@@ -719,7 +719,7 @@ body.dark-theme {
   }
 }
 
-@media (max-width: 575px) {
+@include cj.cj-down(sm) {
   .mat-mdc-snack-bar-container.app-toast-shell {
     margin: 12px;
   }
@@ -901,7 +901,7 @@ body.dark-theme {
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .app-dialog-shell {
     max-block-size: 92dvh;
     .app-dialog-shell__header {
@@ -1343,13 +1343,11 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   border-radius: 0;
   color: var(--appMutedTextColor);
 }
-.tagus-form-group .app-dialog__drop i,
-.rtl-enabled .tagus-form-group .app-dialog__drop i {
+.tagus-form-group .app-dialog__drop i {
   color: var(--appMutedTextColor);
   font-size: var(--cj-text-2xl);
 }
-.tagus-form-group .app-dialog__drop:is(.is-dragging, :focus-within) i,
-.rtl-enabled .tagus-form-group .app-dialog__drop:is(.is-dragging, :focus-within) i {
+.tagus-form-group .app-dialog__drop:is(.is-dragging, :focus-within) i {
   color: var(--heraBlueColor);
 }
 

@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 // Globar Varible
 html {
   --mat-option-label-text-font: var(--fontFamily);
@@ -437,7 +438,8 @@ a {
   }
 
   .mat-calendar-arrow {
-    margin: -4px 0 0 4px;
+    margin-block: -4px 0;
+    margin-inline: 4px 0;
   }
 
   .mat-calendar-content {
@@ -866,7 +868,8 @@ blockquote {
     width: 2px;
     content: '';
     height: 100%;
-    margin: 0 0 0 -1px;
+    margin-block: 0;
+    margin-inline: -1px 0;
     position: absolute;
     background: color-mix(in srgb, var(--appShadowBaseColor) 3%, transparent);
   }
@@ -890,7 +893,8 @@ blockquote {
       .date {
         background: var(--appAccentFillColor);
         color: var(--cj-on-accent);
-        margin: 0 0 0 -25px;
+        margin-block: 0;
+        margin-inline: -25px 0;
         text-align: center;
         border-radius: 50%;
         position: absolute;
@@ -951,7 +955,8 @@ blockquote {
       justify-content: space-between;
 
       .mat-mdc-paginator-page-size-label {
-        margin: 0 4px 0 0;
+        margin-block: 0;
+        margin-inline: 0 4px;
         color: var(--paragraphColor);
       }
 
@@ -1625,358 +1630,8 @@ blockquote {
   }
 }
 
-// RTL CSS
-.rtl-enabled {
-  // Mat Paginator
-  //
-  // Tagus forces `direction: ltr` on .mat-mdc-paginator-range-actions to stop
-  // the "1 – 2 of 2" range label bidi-scrambling. Do NOT port that here:
-  //
-  //  * It pins the first/prev/next/last buttons to LTR order, so "first page"
-  //    sits on the left in Arabic. Material's own
-  //    `[dir=rtl] .mat-mdc-paginator-icon {} transform: rotate(180deg) ` keys
-  //    off the `dir` attribute on <html>, which a CSS `direction` declaration
-  //    does not change — so the glyphs mirror while the positions do not, and
-  //    every arrow ends up pointing away from the page it navigates to.
-  //  * The label problem it works around is already solved properly by
-  //    AppPaginatorIntl, which translates the joiner to the strong-RTL "من"
-  //    so the bidi algorithm orders the numerals correctly. Forcing an LTR
-  //    context around that Arabic string is what re-scrambles it.
-  //
-  // Leaving the row to inherit `rtl` mirrors buttons and glyphs together.
 
-  // Mat Table
-  .mat-mdc-table {
-    .mdc-data-table__header-row {
-      .mdc-data-table__header-cell {
-        &::after {
-          inset-inline-start: auto;
-          inset-inline-end: 0;
-        }
-      }
-    }
-  }
-
-  // Autocomplete
-  .mat-mdc-autocomplete-panel {
-    direction: rtl;
-    text-align: start;
-
-    .mat-mdc-option {
-      .mdc-list-item__primary-text {
-        margin-inline-start: 0;
-      }
-    }
-  }
-
-  // Mat Button Toggle
-  .mat-button-toggle-group-appearance-standard {
-    .mat-button-toggle + .mat-button-toggle {
-      border: {
-        inline-end: none;
-        inline-start: solid 1px var(--appBorderColor);
-      }
-    }
-  }
-
-  .mat-mdc-form-field-icon-suffix,
-  [dir='rtl'] .mat-mdc-form-field-icon-prefix {
-    padding: {
-      inline-start: 0 !important;
-      inline-end: 8px !important;
-    }
-  }
-
-  // Mat Button
-  .mat-mdc-extended-fab > .mat-icon,
-  .mat-mdc-extended-fab > .material-icons {
-    margin: {
-      inline-start: calc(12px - 20px);
-      inline-end: 12px;
-    }
-  }
-
-  // Mat Chips
-  .mat-mdc-standard-chip {
-    &.mdc-evolution-chip--with-primary-graphic {
-      .mdc-evolution-chip__action--primary {
-        padding: {
-          inline-end: 12px;
-          inline-start: 0;
-        }
-      }
-    }
-
-    &.mdc-evolution-chip--with-trailing-action {
-      .mdc-evolution-chip__action--primary {
-        padding: {
-          inline-end: 0;
-          inline-start: 12px;
-        }
-      }
-    }
-  }
-
-  // Mat Expansion
-  .mat-expansion-panel-header-title,
-  .mat-expansion-panel-header-description {
-    margin: {
-      inline-start: 0;
-      inline-end: 16px;
-    }
-  }
-
-  // Mat Form Field
-  .mdc-text-field {
-    padding: {
-      inline-start: 16px;
-      inline-end: 16px;
-    }
-  }
-
-  .mat-mdc-form-field-has-icon-suffix {
-    .mat-mdc-text-field-wrapper {
-      padding: {
-        inline-start: 16px;
-        inline-end: 0;
-      }
-    }
-  }
-
-  .mdc-notched-outline__leading {
-    border: {
-      inline-start: 1px solid;
-      inline-end: none;
-    }
-  }
-
-  .mdc-text-field--outlined {
-    .mdc-notched-outline {
-      .mdc-notched-outline__leading {
-        border-start-end-radius: 0;
-        border-start-start-radius: var(--cj-radius-xs);
-        border-end-start-radius: var(--cj-radius-xs);
-        border-end-end-radius: 0;
-      }
-    }
-
-    .mdc-notched-outline {
-      .mdc-notched-outline__trailing {
-        border-start-end-radius: var(--cj-radius-xs);
-        border-start-start-radius: 0;
-        border-end-start-radius: 0;
-        border-end-end-radius: var(--cj-radius-xs);
-      }
-    }
-  }
-
-  .mat-mdc-form-field {
-    text-align: start;
-
-    &.mat-mdc-form-field {
-      &.mat-mdc-form-field {
-        &.mat-mdc-form-field {
-          &.mat-mdc-form-field {
-            .mdc-notched-outline__notch {
-              border: {
-                inline-end: 1px solid color-mix(in srgb, var(--appShadowBaseColor) 38%, transparent);
-                inline-start: 1px solid transparent;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .mdc-notched-outline__trailing {
-    border: {
-      inline-start: none;
-      inline-end: 1px solid;
-    }
-  }
-
-  .mdc-text-field--outlined {
-    padding-inline-start: 16px;
-    padding-inline-end: max(16px, var(--cj-radius-xs));
-  }
-
-  // Mat List
-  .mdc-list-item--with-trailing-checkbox {
-    .mdc-list-item__end {
-      margin: {
-        inline-start: 24px;
-        inline-end: 8px;
-      }
-    }
-
-    &.mdc-list-item {
-      padding: {
-        inline-start: auto;
-        inline-end: 0;
-      }
-    }
-  }
-
-  .mdc-list-item--with-leading-icon {
-    &.mdc-list-item {
-      padding: {
-        inline-start: 0;
-        inline-end: auto;
-      }
-    }
-
-    .mdc-list-item__start {
-      margin: {
-        inline-start: 16px;
-        inline-end: 32px;
-      }
-    }
-  }
-
-  .mdc-list-item--with-trailing-radio {
-    .mdc-list-item__end {
-      margin: {
-        inline-start: 24px;
-        inline-end: 8px;
-      }
-    }
-
-    &.mdc-list-item {
-      padding: {
-        inline-start: auto;
-        inline-end: 0;
-      }
-    }
-  }
-
-  // Pagination
-  .pagination {
-    padding-inline-start: 0;
-  }
-
-  // Mat Progress
-  .mdc-linear-progress__bar {
-    transform-origin: top right;
-  }
-
-  // Mat Table
-  .mdc-data-table__cell {
-    text-align: start;
-  }
-
-  .timeline {
-    position: relative;
-
-    &::before {
-      inset-inline-end: auto;
-      inset-inline-start: 50%;
-      margin: 0 -1px 0 0;
-    }
-
-    .event {
-      .inner {
-        float: inline-start;
-        text-align: end;
-      }
-
-      &:nth-child(2n + 2) {
-        .inner {
-          float: inline-end;
-          text-align: start;
-        }
-      }
-    }
-  }
-
-  // Mat Calendar
-  .mat-calendar {
-    direction: rtl;
-    text-align: start;
-
-    .mat-calendar-next-button {
-      &::after {
-        border-inline-start-width: 0;
-        border-inline-end-width: 2px;
-        transform: translateX(2px) rotate(-45deg);
-      }
-    }
-
-    .mat-calendar-previous-button {
-      &::after {
-        border-inline-end-width: 0;
-        border-inline-start-width: 2px;
-        transform: translateX(2px) rotate(45deg);
-      }
-    }
-  }
-
-  .mat-datepicker-content {
-    .mat-datepicker-content-container {
-      .mat-calendar-arrow {
-        margin: {
-          inline-end: 0;
-          inline-start: 4px;
-        }
-      }
-    }
-  }
-
-  .mat-calendar-arrow {
-    margin: {
-      inline-end: 0;
-      inline-start: 4px;
-    }
-  }
-
-  // Mat Tabs
-  .mat-horizontal-stepper-header {
-    .mat-step-icon {
-      margin: {
-        inline-start: 0;
-        inline-end: 8px;
-      }
-    }
-  }
-
-  .mat-stepper-vertical-line {
-    &::before {
-      inset-inline-end: auto;
-      inset-inline-start: 0;
-    }
-  }
-
-  .mat-vertical-stepper-header {
-    .mat-step-icon {
-      margin: {
-        inline-start: 0;
-        inline-end: 12px;
-      }
-    }
-  }
-
-  // Mat Select
-  .mat-mdc-select-panel {
-    direction: rtl;
-    text-align: start;
-
-    .mat-mdc-option {
-      .mdc-list-item__primary-text {
-        margin-inline-start: 0;
-      }
-    }
-
-    .mat-mdc-option .mat-icon,
-    .mat-mdc-option .mat-pseudo-checkbox-full {
-      margin: {
-        inline-start: 0 !important;
-        inline-end: 12px !important;
-      }
-    }
-  }
-}
-
-@media only screen and (max-width: 767px) {
+@include cj.cj-down(md) {
   // Mat Button
   .mdc-button {
     padding: 12px 24px !important;
@@ -2017,42 +1672,14 @@ blockquote {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    .timeline {
-      &::before {
-        inset-inline-end: auto;
-        inset-inline-start: 19px;
-      }
-
-      .event {
-        .inner {
-          float: unset;
-          text-align: start;
-          padding-inline-end: 55px;
-          padding: {
-            inline-end: 0;
-            inline-start: 55px;
-          }
-        }
-
-        &:nth-child(2n + 2) {
-          .inner {
-            float: unset;
-            text-align: start;
-          }
-        }
-      }
-    }
-  }
 }
 
-@media only screen and (min-width: 768px) and (max-width: 991px) {
+@include cj.cj-up(md) { @include cj.cj-down(lg) {
   // Mat Button
   .mdc-button {
     font-size: var(--cj-text-md) !important;
   }
-}
+}}
 
 // Legacy native alert consumers share the same neutral recipe as app-alert.
 .alert {

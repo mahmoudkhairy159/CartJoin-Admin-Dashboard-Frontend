@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Ported from the payments / loyalty risk-alert list treatment, itself a port
 // of the Tagus recent-orders table card. No new palette and no new spacing
 // scale — only the two typographic tweaks this queue needs.
@@ -54,7 +55,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .wallet-cases__toolbar {
     justify-content: stretch;
   }

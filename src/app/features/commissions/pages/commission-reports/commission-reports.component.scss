@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Filters sit in the card body (not the header actions row) so the three
 // labelled fields align on one row and get real proportions: the tenant
 // selector takes the lion's share, both dates are equal and compact.
@@ -42,7 +43,7 @@
   color: var(--appMutedTextColor);
 }
 
-@media (max-width: 991px) {
+@include cj.cj-down(lg) {
   .commission-reports__filters {
     grid-template-columns: 1fr 1fr;
   }
@@ -52,7 +53,7 @@
   }
 }
 
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .commission-reports__filters {
     grid-template-columns: 1fr;
   }

@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Same Tagus table-screen port as the registrations list; only the two
 // informational strips (no-replay note, active webhook scope) are added, both
 // built from the existing surface/border tokens.
@@ -121,7 +122,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .webhook-delivery-list__toolbar {
     justify-content: stretch;
   }

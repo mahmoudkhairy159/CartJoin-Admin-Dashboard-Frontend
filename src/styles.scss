@@ -6,6 +6,8 @@
 @use '@angular/material' as mat;
 @use 'sass:meta';
 @use './styles/cartjoin-material-palettes' as cjp;
+@use './styles/cartjoin-tokens' as cj;
+@use 'sass:map';
 
 html {
   @include mat.theme(
@@ -164,8 +166,8 @@ p {
   &:last-child {
     margin-bottom: 0;
   }
-} /* Arabic typography. `I18nService` sets both `<html lang>` and the Tagus
-   `body.rtl-enabled` hook, so either alone selects the Arabic stack.
+} /* Arabic typography. `I18nService` sets `<html lang>`, which selects the
+   Arabic stack.
 
    The active stacks are re-pointed on <html>, not <body>: `_ui-kit.scss`
    declares every Material `--mat-*-font` token on `html` as
@@ -174,8 +176,7 @@ p {
    selects, chips, dialogs and tooltips on the Latin stack. `html:has()` is
    supported by every browser in Angular's default target set. */
 
-html[lang='ar'],
-html:has(body.rtl-enabled) {
+html[lang='ar'] {
   --fontFamily: var(--appFontArabic);
   --headingFontFamily: var(--appFontArabic);
 } /* Metrics that belong on the text itself rather than the stack:
@@ -190,7 +191,6 @@ html:has(body.rtl-enabled) {
    - Tabular figures for tables/KPIs are unaffected: `font-variant-numeric`
      is set on the cells themselves and Plex Sans Arabic honours `tnum`. */
 
-body.rtl-enabled,
 html[lang='ar'] body {
   line-height: var(--cj-leading-relaxed);
 
@@ -239,7 +239,8 @@ button {
   font-size: var(--cj-text-md);
   border-radius: var(--cj-radius-sm);
   color: var(--cj-on-accent);
-  padding: 12px 31px 12px 16px;
+  padding-block: 12px;
+  padding-inline: 16px 31px;
   transition:
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -321,7 +322,8 @@ button {
             color var(--app-motion-duration) var(--app-motion-ease),
             background-color var(--app-motion-duration) var(--app-motion-ease),
             border-color var(--app-motion-duration) var(--app-motion-ease);
-          padding: 16px 35px 16px 16px;
+          padding-block: 16px;
+          padding-inline: 16px 35px;
 
           img {
             width: 50px;
@@ -484,7 +486,8 @@ button {
             display: block;
             font-size: var(--cj-text-md);
             position: relative;
-            padding: 8px 12px 8px 37px;
+            padding-block: 8px;
+            padding-inline: 37px 12px;
             color: var(--paragraphColor);
 
             i {
@@ -534,7 +537,8 @@ button {
             display: block;
             cursor: pointer;
             text-align: start;
-            padding: 8px 12px 8px 42px;
+            padding-block: 8px;
+            padding-inline: 42px 12px;
             color: var(--paragraphColor);
             transition:
               color var(--app-motion-duration) var(--app-motion-ease),
@@ -759,7 +763,8 @@ button {
         height: auto !important;
         min-width: unset !important;
         color: var(--paragraphColor);
-        padding: 0 0 2px 23px !important;
+        padding-block: 0 2px !important;
+        padding-inline: 23px 0 !important;
         font-size: var(--fontSize) !important;
 
         &::before {
@@ -817,7 +822,8 @@ button {
       }
 
       .default-btn {
-        padding: 14px 24px 14px 46px !important;
+        padding-block: 14px !important;
+        padding-inline: 46px 24px !important;
         font: {
           weight: 500 !important;
           size: var(--cj-text-md) !important;
@@ -840,7 +846,8 @@ button {
         }
 
         &.small {
-          padding: 12px 20px 12px 39px !important;
+          padding-block: 12px !important;
+          padding-inline: 39px 20px !important;
 
           i {
             inset-inline-start: 18px;
@@ -1448,7 +1455,8 @@ quill-editor {
         color var(--app-motion-duration) var(--app-motion-ease),
         background-color var(--app-motion-duration) var(--app-motion-ease),
         border-color var(--app-motion-duration) var(--app-motion-ease);
-      padding: 16px 28px 16px 50px;
+      padding-block: 16px;
+      padding-inline: 50px 28px;
       color: var(--cj-on-accent);
       display: inline-block;
       position: relative;
@@ -2090,412 +2098,10 @@ quill-editor {
 
 
 
-// RTL CSS
-.rtl-enabled {
-  direction: rtl;
-  text-align: start;
-
-  // Default BTN
-  .default-btn {
-    padding: {
-      inline-end: 31px;
-      inline-start: 16px;
-    }
-
-    i {
-      inset-inline-start: auto;
-      inset-inline-end: 15px;
-    }
-  }
-
-  // Mat Card CSS
-  .mat-mdc-card {
-    &.tagus-card {
-      .mat-mdc-card-header {
-        .btn {
-          padding: {
-            inline-end: 0 !important;
-            inline-start: 23px !important;
-          }
-
-          &::before {
-            inset-inline-end: auto;
-            inset-inline-start: 0;
-          }
-        }
-
-        .default-btn {
-          padding: {
-            inline-end: 24px !important;
-            inline-start: 46px !important;
-          }
-
-          i {
-            inset-inline-end: auto;
-            inset-inline-start: 22px;
-          }
-
-          &.small {
-            padding: {
-              inline-end: 20px !important;
-              inline-start: 39px !important;
-            }
-
-            i {
-              inset-inline-end: auto;
-              inset-inline-start: 18px;
-            }
-          }
-        }
-
-        .search-box {
-          button {
-            inset-inline-start: auto;
-            inset-inline-end: 20px;
-          }
-        }
-      }
-
-      .mat-mdc-card-content {
-        .tagus-mat-table {
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                .mat-mdc-checkbox {
-                  .mdc-checkbox {
-                    margin: {
-                      inline-start: -10px;
-                      inline-end: 12px;
-                    }
-                  }
-                }
-              }
-            }
-
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  .mat-mdc-checkbox {
-                    .mdc-checkbox {
-                      margin: {
-                        inline-end: 12px;
-                        inline-start: -10px;
-                      }
-                    }
-                  }
-
-                  .colors {
-                    span {
-                      &:first-child {
-                        margin-inline-start: 0;
-                        margin-inline-end: 2px;
-                      }
-
-                      &:last-child {
-                        margin-inline-end: 0;
-                        margin-inline-start: 2px;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Chart CSS
-  .chart {
-    .apexcharts-legend-marker {
-      margin: {
-        inline-start: 0;
-        inline-end: 4px;
-      }
-    }
-
-    .apexcharts-tooltip {
-      &.apexcharts-theme-light {
-        .apexcharts-tooltip-marker {
-          margin: {
-            inline-start: 0;
-            inline-end: 6px;
-          }
-        }
-      }
-    }
-
-    .apexcharts-toolbar {
-      inset-inline-start: auto !important;
-      inset-inline-end: 0;
-    }
-
-    .apexcharts-radar-series {
-      direction: ltr;
-    }
-  }
-
-  // Col
-  .col {
-    margin: {
-      inline-start: 0 !important;
-      inline-end: 24px !important;
-    }
-
-    &:last-child {
-      margin-inline-end: 0 !important;
-
-      .col {
-        margin: {
-          inline-start: 0 !important;
-          inline-end: 24px !important;
-        }
-
-        &:last-child {
-          margin-inline-end: 0 !important;
-
-          .col {
-            margin: {
-              inline-start: 0 !important;
-              inline-end: 24px !important;
-            }
-
-            &:last-child {
-              margin-inline-end: 0 !important;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Breadcrumb CSS
-  .breadcrumb-card {
-    .breadcrumb {
-      .breadcrumb-item {
-        &::before {
-          inset-inline-start: -13px;
-          inset-inline-end: auto;
-        }
-
-        &:first-child {
-          margin: {
-            inline-end: 12px;
-            inline-start: 0;
-          }
-
-          a {
-            padding: {
-              inline-end: 0;
-              inline-start: 24px;
-            }
-
-            i {
-              inset-inline-end: auto;
-              inset-inline-start: 0;
-            }
-          }
-        }
-
-        &:last-child {
-          margin: {
-            inline-start: 12px;
-            inline-end: 0;
-          }
-        }
-      }
-    }
-  }
-
-  // Editor
-  .ql-editor {
-    text-align: start;
-  }
-
-  .ql-snow {
-    .ql-picker {
-      &:not(.ql-color-picker) {
-        &:not(.ql-icon-picker) {
-          svg {
-            inset-inline-start: auto;
-            inset-inline-end: 0;
-          }
-        }
-      }
-    }
-  }
-
-  // Menu Dropdown CSS
-  .menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        direction: rtl;
-
-        .menu-body {
-          padding-inline-start: 0;
-
-          li {
-            padding: {
-              inline-start: 16px;
-              inline-end: 35px;
-            }
-
-            .title {
-              margin: {
-                inline-end: 0;
-                inline-start: 14px;
-              }
-
-              span {
-                padding: {
-                  inline-end: 0;
-                  inline-start: 18px;
-                }
-
-                i {
-                  inset-inline-end: auto;
-                  inset-inline-start: 0;
-                }
-              }
-            }
-
-            .close-btn {
-              inset-inline-start: auto;
-              inset-inline-end: 15px;
-            }
-          }
-        }
-
-        .menu-footer {
-          a {
-            padding: {
-              inline-start: 0;
-              inline-end: 18px;
-            }
-
-            i {
-              inset-inline-start: auto;
-              inset-inline-end: 0;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          direction: rtl;
-          padding-inline-start: 0;
-
-          li {
-            a {
-              padding: {
-                inline-end: 12px;
-                inline-start: 37px;
-              }
-
-              i {
-                inset-inline-end: auto;
-                inset-inline-start: 15px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .language-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          direction: rtl;
-          padding-inline-start: 0;
-
-          li {
-            button {
-              padding: {
-                inline-end: 12px;
-                inline-start: 42px;
-              }
-
-              img {
-                inset-inline-end: auto;
-                inset-inline-start: 13px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  .monthMenu {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        .mat-mdc-menu-content {
-          direction: rtl;
-
-          a,
-          button {
-            text-align: start;
-          }
-        }
-
-        &.dotMenu {
-          .mat-mdc-menu-content {
-            a,
-            button {
-              padding: {
-                inline-end: 18px;
-                inline-start: 40px;
-              }
-
-              i {
-                inset-inline-end: auto;
-                inset-inline-start: 15px;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Create Dialog Box
-  .create-dialog-box {
-    direction: rtl;
-
-    form {
-      button {
-        padding: {
-          inline-end: 28px;
-          inline-start: 50px;
-        }
-
-        i {
-          inset-inline-end: auto;
-          inset-inline-start: 25px;
-        }
-
-        &.gray {
-          margin: {
-            inline-end: 16px;
-            inline-start: 0;
-          }
-        }
-      }
-    }
-  }
-}
 
 /* Max width 767px */
 
-@media only screen and (max-width: 767px) {
+@include cj.cj-down(md) {
   body {
     font-size: var(--cj-text-md);
   }
@@ -2545,7 +2151,8 @@ quill-editor {
   // Default BTN
   .default-btn {
     font-size: var(--cj-text-sm);
-    padding: 12px 31px 12px 16px;
+    padding-block: 12px;
+    padding-inline: 16px 31px;
 
     i {
       margin-top: 2px;
@@ -2575,7 +2182,8 @@ quill-editor {
 
         .menu-body {
           li {
-            padding: 12px 28px 12px 12px;
+            padding-block: 12px;
+            padding-inline: 12px 28px;
 
             img {
               width: 45px;
@@ -2650,7 +2258,8 @@ quill-editor {
           li {
             a {
               font-size: var(--cj-text-md);
-              padding: 6px 12px 6px 31px;
+              padding-block: 6px;
+              padding-inline: 31px 12px;
 
               i {
                 inset-inline-start: 10px;
@@ -2674,7 +2283,8 @@ quill-editor {
         ul {
           li {
             button {
-              padding: 8px 16px 8px 40px;
+              padding-block: 8px;
+              padding-inline: 40px 16px;
               font-size: var(--cj-text-md);
 
               img {
@@ -2721,7 +2331,8 @@ quill-editor {
         margin-bottom: 16px;
 
         .btn {
-          padding: 0 0 2px 18px !important;
+          padding-block: 0 2px !important;
+          padding-inline: 18px 0 !important;
           font-size: var(--cj-text-md) !important;
 
           &::before {
@@ -2741,7 +2352,8 @@ quill-editor {
         }
 
         .default-btn {
-          padding: 12px 18px 12px 35px !important;
+          padding-block: 12px !important;
+          padding-inline: 35px 18px !important;
           font: {
             size: var(--cj-text-sm) !important;
           }
@@ -2881,7 +2493,8 @@ quill-editor {
       }
 
       button {
-        padding: 14px 24px 14px 41px;
+        padding-block: 14px;
+        padding-inline: 41px 24px;
         font-size: var(--cj-text-sm) !important;
 
         i {
@@ -2900,223 +2513,9 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Default BTN
-    .default-btn {
-      padding: {
-        inline-end: 12px;
-        inline-start: 16px;
-      }
-
-      i {
-        inset-inline-start: auto;
-        inset-inline-end: 15px;
-      }
-    }
-
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-header {
-          .btn {
-            padding: {
-              inline-end: 0 !important;
-              inline-start: 18px !important;
-            }
-          }
-
-          .default-btn {
-            padding: {
-              inline-end: 18px !important;
-              inline-start: 35px !important;
-            }
-
-            i {
-              inset-inline-end: auto;
-              inset-inline-start: 15px;
-            }
-          }
-        }
-
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Col
-    .col {
-      margin: {
-        inline-start: 0 !important;
-        inline-end: 0 !important;
-      }
-
-      &:last-child {
-        margin-inline-end: 0 !important;
-
-        .col {
-          margin: {
-            inline-start: 0 !important;
-            inline-end: 0 !important;
-          }
-
-          &:last-child {
-            margin-inline-end: 0 !important;
-
-            .col {
-              margin: {
-                inline-start: 0 !important;
-                inline-end: 0 !important;
-              }
-
-              &:last-child {
-                margin-inline-end: 0 !important;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Menu Dropdown CSS
-    .menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          .menu-body {
-            li {
-              padding: {
-                inline-end: 28px;
-                inline-start: 12px;
-              }
-
-              .title {
-                margin: {
-                  inline-end: 0;
-                  inline-start: 12px;
-                }
-
-                span {
-                  padding: {
-                    inline-end: 0;
-                    inline-start: 16px;
-                  }
-                }
-              }
-
-              .close-btn {
-                inset-inline-start: auto;
-                inset-inline-end: 10px;
-              }
-            }
-          }
-
-          .menu-footer {
-            a {
-              padding: {
-                inline-start: 0;
-                inline-end: 16px;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    .profile-menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          ul {
-            li {
-              a {
-                padding: {
-                  inline-end: 12px;
-                  inline-start: 31px;
-                }
-
-                i {
-                  inset-inline-end: auto;
-                  inset-inline-start: 10px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    .language-menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          ul {
-            li {
-              button {
-                padding: {
-                  inline-end: 16px;
-                  inline-start: 40px;
-                }
-
-                img {
-                  inset-inline-end: auto;
-                  inset-inline-start: 15px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    .monthMenu {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          &.dotMenu {
-            .mat-mdc-menu-content {
-              a,
-              button {
-                padding: {
-                  inline-end: 18px;
-                  inline-start: 35px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Create Dialog Box
-    .create-dialog-box {
-      form {
-        button {
-          padding: {
-            inline-end: 24px;
-            inline-start: 41px;
-          }
-
-          i {
-            inset-inline-end: auto;
-            inset-inline-start: 20px;
-          }
-        }
-      }
-    }
-  }
-} /* Min width 576px to Max width 767px */
-
-@media only screen and (min-width: 576px) and (max-width: 767px) {
 } /* Min width 768px to Max width 991px */
 
-@media only screen and (min-width: 768px) and (max-width: 991px) {
+@include cj.cj-up(md) { @include cj.cj-down(lg) {
   body {
     font-size: var(--cj-text-md);
   }
@@ -3205,7 +2604,8 @@ quill-editor {
         margin-bottom: 20px;
 
         .btn {
-          padding: 0 0 2px 23px !important;
+          padding-block: 0 2px !important;
+          padding-inline: 23px 0 !important;
           font-size: var(--cj-text-md) !important;
 
           &::before {
@@ -3254,90 +2654,9 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-header {
-          .btn {
-            padding: {
-              inline-end: 0 !important;
-              inline-start: 23px !important;
-            }
-          }
-        }
+}} /* Min width 992px to Max width 1199px */
 
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Col
-    .col {
-      margin: {
-        inline-start: 0 !important;
-        inline-end: 0 !important;
-      }
-
-      &:last-child {
-        margin-inline-end: 0 !important;
-
-        .col {
-          margin: {
-            inline-start: 0 !important;
-            inline-end: 0 !important;
-          }
-
-          &:last-child {
-            margin-inline-end: 0 !important;
-
-            .col {
-              margin: {
-                inline-start: 0 !important;
-                inline-end: 0 !important;
-              }
-
-              &:last-child {
-                margin-inline-end: 0 !important;
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Menu Dropdown CSS
-    .menu-dropdown {
-      &.mat-mdc-menu-panel {
-        &.mat-mdc-menu-panel {
-          .menu-body {
-            li {
-              .title {
-                margin: {
-                  inline-end: 0;
-                  inline-start: 12px;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-} /* Min width 992px to Max width 1199px */
-
-@media only screen and (min-width: 992px) and (max-width: 1199px) {
+@include cj.cj-up(lg) { @include cj.cj-down(xl) {
   // Mat Card CSS
   .mat-mdc-card {
     &.tagus-card {
@@ -3369,72 +2688,9 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-header {
-          .btn {
-            padding: {
-              inline-end: 0 !important;
-              inline-start: 23px !important;
-            }
-          }
-        }
+}} /* Min width 1200px to Max width 1399px */
 
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // Col
-    .col {
-      margin: {
-        inline-start: 0 !important;
-        inline-end: 0 !important;
-      }
-
-      &:last-child {
-        margin-inline-end: 0 !important;
-
-        .col {
-          margin: {
-            inline-start: 0 !important;
-            inline-end: 0 !important;
-          }
-
-          &:last-child {
-            margin-inline-end: 0 !important;
-
-            .col {
-              margin: {
-                inline-start: 0 !important;
-                inline-end: 0 !important;
-              }
-
-              &:last-child {
-                margin-inline-end: 0 !important;
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-} /* Min width 1200px to Max width 1399px */
-
-@media only screen and (min-width: 1200px) and (max-width: 1399px) {
+@include cj.cj-up(xl) { @include cj.cj-down(2xl) {
   // Mat Card CSS
   .mat-mdc-card {
     &.tagus-card {
@@ -3466,13 +2722,14 @@ quill-editor {
     }
   }
 
-} /* Min width 1600px */
+}} /* Min width 1600px */
 
-@media only screen and (min-width: 1600px) {
+@include cj.cj-up(2xl) {
   // Default BTN
   .default-btn {
     font-size: var(--cj-text-md);
-    padding: 12px 42px 12px 24px;
+    padding-block: 12px;
+    padding-inline: 24px 42px;
 
     i {
       inset-inline-end: 22px;
@@ -3498,39 +2755,6 @@ quill-editor {
     }
   }
 
-  // RTL CSS
-  .rtl-enabled {
-    // Default BTN
-    .default-btn {
-      padding: {
-        inline-end: 42px;
-        inline-start: 24px;
-      }
-
-      i {
-        inset-inline-start: auto;
-        inset-inline-end: 22px;
-      }
-    }
-
-    // Mat Card CSS
-    .mat-mdc-card {
-      &.tagus-card {
-        .mat-mdc-card-content {
-          .tagus-mat-table {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -3690,7 +2914,7 @@ body.dark-theme {
   font-size: max(12px, 0.85em);
 }
 
-@media (pointer: coarse), (max-width: 575px) {
+@media (pointer: coarse), (max-width: #{map.get(cj.$cj-breakpoints, md) - 0.02px}) {
   .dot-btn,
   .app-datatable__actions button,
   .tagus-mat-table .mat-mdc-icon-button,
@@ -3703,7 +2927,7 @@ body.dark-theme {
   }
 }
 
-@media (min-width: 768px) and (max-width: 1399px) {
+@include cj.cj-up(md) { @include cj.cj-down(2xl) {
   .header-area {
     .profile-btn {
       max-width: 136px;
@@ -3718,9 +2942,9 @@ body.dark-theme {
       min-width: 100px;
     }
   }
-}
+}}
 
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .header-area .header-toolbar {
     gap: 0;
   }
@@ -4112,6 +3336,8 @@ button.rounded-circle,
   border-radius: var(--appRadiusControl) !important;
 }
 // Seven header controls remain 44px targets at the narrowest phone width.
+// Deliberately below the token scale: cj-down(sm) would also take the
+// floating header full-bleed at 390px, which has room for the inset.
 @media (max-width: 375px) {
   .header-area {
     --header-edge: 0px;

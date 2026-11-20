@@ -44,7 +44,6 @@ import { personInitials } from '@shared/utils/person-initials';
       class="header-area bg-white border-bottom-radius box-shadow"
       [class.active]="collapse.collapsed()"
       [class.component-dark-theme]="theme.state().appearance === 'dark'"
-      [class.rtl-enabled]="i18n.direction() === 'rtl'"
     >
       <div class="header-toolbar">
         <div class="header-left-side d-flex align-items-center">

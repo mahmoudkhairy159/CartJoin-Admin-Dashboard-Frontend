@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /* The fields are the card's own content now, so they carry rhythm rather than
    the nested white panel Tagus's demo wraps them in. */
 .login-fields {
@@ -10,7 +11,7 @@
   width: 100%;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .login-fields {
     gap: 20px;
     margin-block-end: 24px;

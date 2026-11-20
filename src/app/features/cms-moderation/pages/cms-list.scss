@@ -1,3 +1,4 @@
+@use '../../../../styles/cartjoin-tokens' as cj;
 /*
  * Shared list chrome for the three CMS moderation tables.
  *
@@ -27,7 +28,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .cms-list__toolbar {
     justify-content: stretch;
   }

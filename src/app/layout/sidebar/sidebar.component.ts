@@ -186,6 +186,7 @@ const MOBILE_BREAKPOINT = 767;
     </ng-template>
   `,
   styles: `
+    @use '../../../styles/cartjoin-tokens' as cj;
     /* ngx-scrollbar replacement: plain scrolling area over the fixed logo. */
     .sidebar-scroll-area {
       height: 100dvh;
@@ -219,8 +220,7 @@ const MOBILE_BREAKPOINT = 767;
       line-height: 1.25;
     }
 
-    :host-context([dir='rtl']) .logo-text,
-    :host-context(.rtl-enabled) .logo-text {
+    :host-context([dir='rtl']) .logo-text {
       font-size: var(--cj-text-xl);
       letter-spacing: 0;
     }
@@ -247,7 +247,7 @@ const MOBILE_BREAKPOINT = 767;
       transition: opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
-    @media only screen and (width <= 767px) {
+    @include cj.cj-down(md) {
       .sidebar-scrim.visible {
         display: block;
         opacity: 1;

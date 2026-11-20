@@ -39,6 +39,7 @@ import { TranslatePipe } from '@ngx-translate/core';
     </nav>
   `,
   styles: `
+    @use '../../../../styles/cartjoin-tokens' as cj;
     /* Ported from Tagus pages/account/account.component.scss (nav block).
        Tagus ships .component-dark-theme / .component-rtl-enabled wrappers; the
        ported ThemeService toggles body classes instead, and logical properties
@@ -98,7 +99,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       }
     }
 
-    @media (max-width: 767px) {
+    @include cj.cj-down(md) {
       a {
         font-size: var(--cj-text-md);
       }

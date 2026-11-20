@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .category-tree__toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -15,7 +16,7 @@
   display: grid;
   gap: 8px;
 }
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .category-tree__tenant {
     flex-basis: 100%;
     max-inline-size: none;

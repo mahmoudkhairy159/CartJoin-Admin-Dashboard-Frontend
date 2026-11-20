@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .reconciliation-run {
   display: flex;
   flex-wrap: wrap;
@@ -89,12 +90,12 @@
   color: var(--appMutedTextColor);
   margin-block-end: 12px;
 }
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .reconciliation-run__action {
     margin-inline-start: 0;
   }
 }
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .reconciliation-run {
     flex-direction: column;
     gap: 16px;

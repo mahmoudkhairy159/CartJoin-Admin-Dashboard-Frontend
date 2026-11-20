@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .flash-sale-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
@@ -15,7 +16,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .flash-sale-list__toolbar {
     justify-content: stretch;
   }

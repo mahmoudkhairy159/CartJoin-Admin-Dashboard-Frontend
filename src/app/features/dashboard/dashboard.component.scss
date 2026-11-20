@@ -1,3 +1,5 @@
+@use '../../../styles/cartjoin-tokens' as cj;
+@use 'sass:map';
 /*
  * Tagus dashboard/ecommerce composition (ecommerce-stats, audience-overview,
  * recent-orders, sales-by-locations, activity-timeline) on the shared tokens.
@@ -126,14 +128,12 @@
     background-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
-.dashboard-jump__chip i {
+.dashboard-jump__chip i,
+.dashboard-attention__icon {
   display: grid;
   width: 18px;
   height: 18px;
   place-items: center;
-  border-radius: 50%;
-  color: var(--heraBlueColor);
-  background: transparent;
   color: var(--appMutedTextColor);
   font-size: var(--cj-text-lg);
 }
@@ -236,26 +236,12 @@
   border-top: 0;
 }
 
-.dashboard-attention__icon {
-  display: grid;
-  width: 18px;
-  height: 18px;
-  place-items: center;
-  border-radius: var(--appRadiusControl);
-  color: var(--heraBlueColor);
-  background: transparent;
-  color: var(--appMutedTextColor);
-  font-size: var(--cj-text-lg);
-}
-
-.dashboard-attention__item.is-danger .dashboard-attention__icon {
+.dashboard-attention__item.is-danger :is(.dashboard-attention__icon, .dashboard-attention__count) {
   color: var(--appNegativeColor);
-  background: transparent;
 }
 
-.dashboard-attention__item.is-warning .dashboard-attention__icon {
+.dashboard-attention__item.is-warning :is(.dashboard-attention__icon, .dashboard-attention__count) {
   color: var(--appWarningColor);
-  background: transparent;
 }
 
 .dashboard-attention__label {
@@ -272,14 +258,6 @@
   font-size: var(--cj-text-lg);
   font-weight: 500;
   text-align: end;
-}
-
-.dashboard-attention__item.is-danger .dashboard-attention__count {
-  color: var(--appNegativeColor);
-}
-
-.dashboard-attention__item.is-warning .dashboard-attention__count {
-  color: var(--appWarningColor);
 }
 
 .dashboard-attention__link {
@@ -363,7 +341,6 @@
 .dashboard-ranking__name ::ng-deep a:hover,
 .dashboard-ranking__name ::ng-deep a:focus-visible {
   color: var(--heraBlueColor);
-  color: var(--heraBlueColor);
   text-decoration: underline;
 }
 
@@ -430,19 +407,11 @@
 }
 
 /* ---- RTL, responsive, motion --------------------------------------- */
-:host-context(body.rtl-enabled) .dashboard-arrow {
+:host-context([dir='rtl']) .dashboard-arrow {
   transform: scaleX(-1);
 }
 
-:host-context(body.rtl-enabled) .dashboard-jump__label {
-  letter-spacing: 0;
-}
-
-@media (max-width: 767px) {
-  .dashboard-header h2 {
-    font-size: var(--cj-text-xl);
-  }
-
+@include cj.cj-down(md) {
   .dashboard-header__controls,
   .dashboard-header__period,
   .dashboard-header__refresh {
@@ -451,10 +420,6 @@
 
   .dashboard-header__refresh {
     justify-content: center;
-  }
-
-  .dashboard-legend {
-    grid-template-columns: 1fr;
   }
 
   .dashboard-attention__item {
@@ -481,7 +446,7 @@
   display: block;
   height: 100%;
 }
-@media (pointer: coarse), (max-width: 575px) {
+@media (pointer: coarse), (max-width: #{map.get(cj.$cj-breakpoints, md) - 0.02px}) {
   .dashboard-attention__link,
   .dashboard-jump__chip {
     min-inline-size: 44px;

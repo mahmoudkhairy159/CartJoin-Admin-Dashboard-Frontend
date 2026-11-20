@@ -52,6 +52,7 @@ import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-t
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime, normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
+import { formatMoney } from '@shared/utils/money-format';
 import {
   DashboardTileComponent,
   DashboardTileStatus,
@@ -96,9 +97,9 @@ import { DashboardWidgetsApiService } from './services/dashboard-widgets-api.ser
  *   `forkJoin`-ed: a combinator would make the slowest widget the deadline for
  *   all and a single failure would take the screen down.
  * - **Money stays a string.** `revenue`, `grand_total` and every `amount`
- *   reach the DOM byte-for-byte (CLAUDE.md hard rule 6). The trend chart is
- *   the one place a figure is coerced — to *plot* it, never to add or
- *   display it — and that is confined to {@link trendSeries}.
+ *   are only digit-grouped as text by `formatMoney` (CLAUDE.md hard rule 6).
+ *   The trend chart is the one place a figure is coerced — to *plot* it,
+ *   never to add or display it — and that is confined to {@link trendSeries}.
  * - **No auto-refresh.** The server caches for `cache_ttl_seconds` (300);
  *   refresh is manual and opts out of the global loading bar.
  * - **Every link is gated on its destination key**, never on
@@ -234,12 +235,8 @@ export class DashboardComponent {
       );
     }
     const revenue = this.trendPoints()[context.dataPointIndex]?.revenue;
-    if (!revenue || !/^-?\d+\.\d+$/.test(revenue)) return revenue ?? '\u2014';
-    const [whole, fraction] = revenue.split('.');
-    const format = new Intl.NumberFormat(this.i18n.language());
-    const decimal = format.formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.';
-    // Group the integer without converting the money string to a floating-point number.
-    return `${format.format(BigInt(whole!))}${decimal}${[...fraction!].map((digit) => format.format(Number(digit))).join('')}`;
+    // Same text-only grouping as every other money figure on the page.
+    return revenue ? formatMoney(revenue) : '\u2014';
   };
 
   protected readonly orderStatusBuckets = computed<readonly DashboardStatusBucket[]>(() =>
@@ -401,13 +398,19 @@ export class DashboardComponent {
   // ------------------------------------------------------------------
 
   /**
-   * `revenue`, verbatim. A non-string — a missing key, an upstream shape
-   * change — renders the em-dash placeholder rather than `undefined`, and is
-   * never coerced through a number.
+   * `revenue`, digit-grouped as text (`98765432.10` → `98,765,432.10`). A
+   * non-string — a missing key, an upstream shape change — renders the
+   * em-dash placeholder rather than `undefined`, and is never coerced through
+   * a number.
    */
   protected revenue(key: DashboardWidgetKey = 'overview'): string {
     const value = (this.data(key) as Record<string, unknown> | null)?.['revenue'];
-    return typeof value === 'string' && value !== '' ? value : this.emptyValue();
+    return typeof value === 'string' && value !== '' ? formatMoney(value) : this.emptyValue();
+  }
+
+  /** A money string from a composite payload, grouped for display. */
+  protected money(value: string | null | undefined): string {
+    return typeof value === 'string' && value !== '' ? formatMoney(value) : this.emptyValue();
   }
 
   /** An integer counter from the overview slice, rendered as its own digits. */

@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .tenant-settings__subtitle {
   color: var(--paragraphColor);
   font-size: var(--cj-text-sm);
@@ -55,7 +56,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .tenant-settings__derived {
     grid-template-columns: 1fr;
   }

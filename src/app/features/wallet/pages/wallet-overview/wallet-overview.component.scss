@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /*
  * The Tagus dashboard/ecommerce composition, ported from the app's own port of
  * it (`features/dashboard/dashboard.component.scss`): page header, legend,
@@ -394,17 +395,17 @@ a.wallet-overview__case-ref:focus-visible {
 
 /* ---- RTL and responsive -------------------------------------------- */
 /* The chevron points along the reading direction in both scripts. */
-:host-context(body.rtl-enabled) .wallet-overview__arrow {
+:host-context([dir='rtl']) .wallet-overview__arrow {
   transform: scaleX(-1);
 }
 
-@media (max-width: 991px) {
+@include cj.cj-down(lg) {
   .wallet-overview__controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 575px) {
+@include cj.cj-down(md) {
   .wallet-overview__controls {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -413,7 +414,7 @@ a.wallet-overview__case-ref:focus-visible {
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .wallet-overview__legend-value {
     white-space: normal;
     overflow-wrap: anywhere;

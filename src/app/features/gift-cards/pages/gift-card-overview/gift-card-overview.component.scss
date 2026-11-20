@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Ported from the invoice-sequence-integrity screen (itself a port of the Tagus
 // card + `.tagus-mat-table` treatment) plus the Tagus dashboard stats row.
 // No new palette, no invented accent: colours come from existing tokens.
@@ -34,7 +35,7 @@
   font-weight: 500;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .gift-cards__toolbar {
     justify-content: stretch;
     inline-size: 100%;

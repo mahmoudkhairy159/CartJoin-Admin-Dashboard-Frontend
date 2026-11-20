@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .return-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
@@ -72,7 +73,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .return-list__toolbar {
     justify-content: stretch;
   }

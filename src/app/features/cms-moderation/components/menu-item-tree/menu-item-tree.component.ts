@@ -148,6 +148,7 @@ export function isBrokenMenuLink(item: NavigationMenuItem): boolean {
     </ng-template>
   `,
   styles: `
+    @use '../../../../../styles/cartjoin-tokens' as cj;
     :host {
       display: block;
     }
@@ -239,7 +240,7 @@ export function isBrokenMenuLink(item: NavigationMenuItem): boolean {
       color: var(--paragraphColor);
     }
 
-    @media (max-width: 575px) {
+    @include cj.cj-down(md) {
       .menu-tree__row {
         align-items: flex-start;
         flex-direction: column;

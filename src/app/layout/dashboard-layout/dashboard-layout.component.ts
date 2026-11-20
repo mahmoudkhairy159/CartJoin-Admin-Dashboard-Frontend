@@ -49,11 +49,12 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     </div>
   `,
   styles: `
+    @use '../../../styles/cartjoin-tokens' as cj;
     /*
      * Ported from Tagus's root app.scss: the shell is a padded content column
      * beside a fixed sidebar; the burger collapse (".active"), right-sidebar and
      * hide-sidebar states change its inline padding only. Logical properties
-     * collapse Tagus's mirrored ".rtl-enabled" copy into these single rules.
+     * replace Tagus's mirrored RTL copy with these single rules.
      */
     .skip-link {
       position: fixed;
@@ -95,7 +96,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     }
 
     /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
-    @media only screen and (max-width: 1199px) {
+    @include cj.cj-down(xl) {
       .main-content {
         padding: {
           block-start: 114px;
@@ -109,7 +110,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       }
     }
 
-    @media only screen and (max-width: 767px) {
+    @include cj.cj-down(md) {
       .main-content {
         padding: {
           block-start: 145px;
@@ -123,7 +124,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       }
     }
 
-    @media only screen and (min-width: 1200px) and (max-width: 1399px) {
+    @include cj.cj-up(xl) { @include cj.cj-down(2xl) {
       .main-content {
         padding-inline-start: 265px;
 
@@ -133,9 +134,9 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
 
 
       }
-    }
+    }}
 
-    @media only screen and (min-width: 1600px) {
+    @include cj.cj-up(2xl) {
       .main-content {
         padding: {
           inline-start: 325px;

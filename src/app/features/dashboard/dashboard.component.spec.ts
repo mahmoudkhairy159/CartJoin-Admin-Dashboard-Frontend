@@ -232,21 +232,23 @@ describe('DashboardComponent', () => {
   // Values
   // ---------------------------------------------------------------------
 
-  it('renders revenue and totals as raw strings, never through a number formatter', () => {
+  it('digit-groups revenue and totals as text, keeping every decimal of the money string', () => {
     configure((key) =>
       of(
         widget(key, {
-          overview: { revenue: '1234.50', orders: 42 },
+          overview: { revenue: '98765432.10', orders: 42 },
           recent_orders: { items: [recentOrder({ grand_total: '99999.99' })] },
+          top_tenants: { items: [{ tenant_id: 4, name: 'Acme', revenue: '1234567.80', orders: 3 }] },
         }),
       ),
     );
 
     const text = host().textContent ?? '';
-    expect(text).toContain('1234.50');
-    expect(text).not.toContain('1,234.50');
-    expect(text).toContain('99999.99');
-    expect(fixture.componentInstance['revenue']('overview')).toBe('1234.50');
+    expect(text).toContain('98,765,432.10');
+    expect(text).not.toContain('98765432.10');
+    expect(text).toContain('99,999.99');
+    expect(testId('dashboard-top-tenants')?.textContent).toContain('1,234,567.80');
+    expect(fixture.componentInstance['revenue']('overview')).toBe('98,765,432.10');
   });
 
   it('falls back to the empty placeholder for a missing metric rather than coercing it', () => {

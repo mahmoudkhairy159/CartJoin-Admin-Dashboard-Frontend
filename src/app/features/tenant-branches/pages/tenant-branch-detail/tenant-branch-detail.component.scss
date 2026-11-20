@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .branch-detail__map {
   display: block;
   margin-top: 12px;
@@ -30,7 +31,7 @@
   -webkit-column-break-inside: avoid;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .branch-detail__grid {
     column-count: 1;
   }

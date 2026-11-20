@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 // Ported from the Refunds/Payments list port of the Tagus table screen
 // (`/tagus/src/app/tables/**` + `styles/_tables.scss`). The only additions are
 // the event chips and the two-state chip stack — both composed from the Tagus
@@ -135,7 +136,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .webhook-list__toolbar {
     justify-content: stretch;
   }

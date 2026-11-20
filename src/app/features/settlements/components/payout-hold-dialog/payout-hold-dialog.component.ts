@@ -182,6 +182,7 @@ export type PayoutHoldDialogResult =
     </app-dialog-shell>
   `,
   styles: `
+    @use '../../../../../styles/cartjoin-tokens' as cj;
     .payout-hold__target {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -211,7 +212,7 @@ export type PayoutHoldDialogResult =
       --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
     }
 
-    @media (max-width: 575px) {
+    @include cj.cj-down(md) {
       .payout-hold__target {
         grid-template-columns: 1fr;
       }

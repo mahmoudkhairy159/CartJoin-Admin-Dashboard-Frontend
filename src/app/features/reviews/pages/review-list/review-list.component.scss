@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /* Composed from Tagus primitives only: the list toolbar recipe shared with
    `_list-toolbar.scss`, the table-cell `.badge` from `styles.scss`, and the
    extension tokens in `styles/_tokens.scss`. No second palette, no new radius
@@ -102,7 +103,7 @@
   color: var(--paragraphColor);
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .review-list__toolbar {
     justify-content: stretch;
   }

@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 .recovery-fields {
   display: grid;
   gap: 24px;
@@ -12,7 +13,7 @@
   margin-top: 16px;
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .recovery-fields {
     margin-block-end: 24px;
   }

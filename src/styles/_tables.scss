@@ -1,3 +1,4 @@
+@use 'cartjoin-tokens' as cj;
 /*
  * App additions for the shared data-table on top of Tagus's .tagus-mat-table
  * (plan §8.6: below Tagus's mobile breakpoint, table rows collapse into
@@ -28,7 +29,7 @@
   }
 }
 
-@media only screen and (max-width: 767px) {
+@include cj.cj-down(md) {
   .tagus-table-cards {
     .tagus-table-card {
       background-color: var(--appSurfaceColor);
@@ -338,7 +339,7 @@ body.dark-theme {
   }
 }
 
-@media only screen and (max-width: 991px) {
+@include cj.cj-down(lg) {
   .app-detail-header .app-detail-header__actions {
     width: 100%;
     justify-content: flex-start;
@@ -350,7 +351,7 @@ body.dark-theme {
   }
 }
 
-@media only screen and (max-width: 767px) {
+@include cj.cj-down(md) {
   .app-detail-header {
     .app-detail-header__person {
       gap: 14px;
@@ -671,7 +672,7 @@ app-empty-state .app-inline-state {
 .app-detail-tabs__mobile-select {
   display: none;
 }
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .app-detail-tabs__subnav {
     display: none;
   }

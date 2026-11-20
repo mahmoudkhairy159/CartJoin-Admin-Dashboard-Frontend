@@ -1,3 +1,4 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
 /* Shared with the redirects list — same toolbar family, duplicated rather than
    globalised because both are component-scoped and small. */
 
@@ -89,7 +90,7 @@
   }
 }
 
-@media (max-width: 767px) {
+@include cj.cj-down(md) {
   .seo-list__toolbar {
     justify-content: stretch;
   }
