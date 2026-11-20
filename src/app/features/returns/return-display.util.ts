@@ -23,6 +23,8 @@ export function returnStatusLabels(i18n: I18nService): Readonly<Record<string | 
     [ReturnStatus.RESTOCKED]: i18n.instant('returns.status.restocked'),
     [ReturnStatus.REFUNDED]: i18n.instant('returns.status.refunded'),
     [ReturnStatus.EXCHANGED]: i18n.instant('returns.status.exchanged'),
+    [ReturnStatus.CANCELLED]: i18n.instant('returns.status.cancelled'),
+    [ReturnStatus.EXPIRED]: i18n.instant('returns.status.expired'),
   });
 }
 
@@ -70,6 +72,8 @@ export function returnStatusVariant(status: ReturnRequest['status'] | null): Sta
     case ReturnStatus.REFUNDED:
       return 'muted';
     case ReturnStatus.REJECTED:
+    case ReturnStatus.CANCELLED:
+    case ReturnStatus.EXPIRED:
       return 'danger';
     case ReturnStatus.EXCHANGED:
       return 'success';

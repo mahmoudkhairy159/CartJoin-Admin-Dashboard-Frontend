@@ -114,6 +114,12 @@ export function shipmentFilters(
 
   return [
     {
+      kind: 'select',
+      key: 'attentionOnly',
+      label: i18n.instant('shippingCharges.attention'),
+      options: [{ value: 1, label: i18n.instant('shippingCharges.attentionOnly') }],
+    },
+    {
       kind: 'entity',
       key: 'tenantId',
       label: i18n.instant('shipments.filters.tenant'),

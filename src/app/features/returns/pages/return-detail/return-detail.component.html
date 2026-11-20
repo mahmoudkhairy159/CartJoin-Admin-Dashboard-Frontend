@@ -110,6 +110,10 @@
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }
           </ng-template>
+          <ng-template appDataTableCell="stock_disposition" let-item>
+            {{ item.stock_disposition ? ('returnOperations.' + item.stock_disposition | translate) : emptyValue() }}
+            @if (item.restock_location_id) { · <bdi>#{{ item.restock_location_id }}</bdi> }
+          </ng-template>
         </app-data-table>
       } @else {
         <app-empty-state

@@ -197,6 +197,10 @@ export class ReturnDetailComponent {
       header: this.i18n.instant('returns.detail.items.received'),
       align: 'end',
     },
+    {
+      key: 'stock_disposition',
+      header: this.i18n.instant('returnOperations.stockDisposition'),
+    },
     { key: 'condition', header: this.i18n.instant('returns.detail.items.condition') },
     { key: 'restock', header: this.i18n.instant('returns.detail.items.restock') },
     {

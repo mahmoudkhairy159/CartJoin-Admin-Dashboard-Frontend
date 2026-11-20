@@ -40,6 +40,9 @@ import { Refund } from '@domain/models/refund.model';
  * approved refund (neither of which this module records).
  */
 export interface ReturnItem {
+  stock_disposition?: 'pending' | 'restocked' | 'not_restocked';
+  quantity_to_restock?: number;
+  restock_location_id?: number | null;
   id: number;
   order_item_id: number;
   /** `order_items.product_id` — a soft reference; the product may be gone. */

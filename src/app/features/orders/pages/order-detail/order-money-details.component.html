@@ -33,9 +33,19 @@
     <div>
       <dt>{{ 'orders.detail.amounts.shippingTotal' | translate }}</dt>
       <dd>
-        <bdi dir="ltr" class="app-money">{{ current.shipping_total }}</bdi>
+        <bdi dir="ltr" class="app-money">{{ current.shipping_charges?.order_shipping_total ?? current.shipping_total }}</bdi>
       </dd>
     </div>
+    @if (current.shipping_charges; as shipping) {
+      <div>
+        <dt>{{ 'shippingCharges.orderBeforeDiscount' | translate }}</dt>
+        <dd><bdi dir="ltr">{{ shipping.order_shipping_before_discount }}</bdi></dd>
+      </div>
+      <div>
+        <dt>{{ 'shippingCharges.discount' | translate }}</dt>
+        <dd><bdi dir="ltr">{{ shipping.shipping_discount_total }}</bdi></dd>
+      </div>
+    }
     <div class="order-detail__totals-row--strong">
       <dt>{{ 'orders.detail.amounts.grandTotal' | translate }}</dt>
       <dd>

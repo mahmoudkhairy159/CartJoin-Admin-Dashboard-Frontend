@@ -4,6 +4,7 @@ import {
   ListQuery,
   intEnumQueryValue,
   positiveIntegerQueryValue,
+  zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 
 /**
@@ -21,6 +22,7 @@ import {
  * `status` is an **int-backed** enum on the wire.
  */
 export interface ShipmentFilters {
+  attentionOnly: 0 | 1;
   tenantId: number;
   status: ShipmentStatus;
   /** Whitelisted by `ShipmentController::indexFilters()` since 2026-09-11 (SHIP-OPEN-4 closed). */
@@ -29,6 +31,7 @@ export interface ShipmentFilters {
 }
 
 export const SHIPMENT_FILTER_SPEC: FilterSpec<ShipmentFilters> = {
+  attentionOnly: zeroOrOneQueryValue,
   tenantId: positiveIntegerQueryValue,
   status: intEnumQueryValue(ShipmentStatusValues),
   orderId: positiveIntegerQueryValue,

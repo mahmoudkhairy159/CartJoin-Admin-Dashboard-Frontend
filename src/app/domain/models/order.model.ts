@@ -180,6 +180,12 @@ export interface Order {
   coupon_code: string | null;
   tax_total: string;
   shipping_total: string;
+  shipping_charges?: {
+    buyer_shipping_quote_total: string | null;
+    order_shipping_total: string;
+    order_shipping_before_discount: string;
+    shipping_discount_total: string;
+  };
   grand_total: string;
   /** DECIMAL string; the running refunded amount (ORDER-OPEN-6). */
   refunded_total?: string;

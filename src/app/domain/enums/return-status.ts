@@ -13,6 +13,8 @@ export const ReturnStatus = {
   RESTOCKED: 5,
   REFUNDED: 6,
   EXCHANGED: 7,
+  CANCELLED: 8,
+  EXPIRED: 9,
 } as const;
 
 export type ReturnStatus = (typeof ReturnStatus)[keyof typeof ReturnStatus];
@@ -31,6 +33,8 @@ export const ReturnStatusLabels: Record<ReturnStatus, string> = {
   [ReturnStatus.RESTOCKED]: 'Restocked',
   [ReturnStatus.REFUNDED]: 'Refunded',
   [ReturnStatus.EXCHANGED]: 'Exchanged',
+  [ReturnStatus.CANCELLED]: 'Cancelled',
+  [ReturnStatus.EXPIRED]: 'Expired',
 };
 
 export function isReturnStatus(value: unknown): value is ReturnStatus {
