@@ -37,3 +37,22 @@
   color: var(--paragraphColor);
   padding: 16px 0;
 }
+
+/* Read-only settlement-proof badge — the same informational-badge treatment
+   the invoice detail's pdf_ready badge uses: neutral while absent, positive
+   soft when proof is on file. Never a link (no admin proof endpoint). */
+.refund-detail__proof-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  border-radius: 4px;
+  padding: 4px 13px 5px;
+  color: var(--paragraphColor);
+  background: var(--appNeutralSoftColor);
+
+  &--on {
+    color: var(--appPositiveColor);
+    background: var(--appPositiveSoftColor);
+  }
+}

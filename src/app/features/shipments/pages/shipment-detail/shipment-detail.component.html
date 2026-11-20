@@ -528,12 +528,21 @@
               <ng-container infoCardRow>
                 <div>
                   <dt>{{ 'deliveryOperations.verified' | translate }}</dt>
-                  <dd>{{ current.verified_status != null ? statusLabels()[current.verified_status] : emptyValue() }}</dd>
+                  <dd>
+                    {{
+                      current.verified_status !== null && current.verified_status !== undefined
+                        ? statusLabels()[current.verified_status]
+                        : emptyValue()
+                    }}
+                  </dd>
                 </div>
                 @if (current.delivery_exception; as issue) {
                   <div>
                     <dt>{{ 'deliveryOperations.exception' | translate }}</dt>
-                    <dd>{{ 'deliveryOperations.states.' + issue.state | translate }} · {{ 'deliveryOperations.attempts' | translate }} {{ issue.attempt_count }}</dd>
+                    <dd>
+                      {{ 'deliveryOperations.states.' + issue.state | translate }} ·
+                      {{ 'deliveryOperations.attempts' | translate }} {{ issue.attempt_count }}
+                    </dd>
                   </div>
                 }
                 <div>

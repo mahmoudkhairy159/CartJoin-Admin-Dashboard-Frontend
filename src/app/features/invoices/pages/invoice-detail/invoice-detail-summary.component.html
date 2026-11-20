@@ -11,9 +11,11 @@
   <div class="app-summary-strip__fact">
     <dt>{{ 'invoices.columns.status' | translate }}</dt>
     <dd>
-      @if (current.status !== null && current.status !== undefined) {
+      <!-- Canonical chip status: the promoted `document_status` first — the
+           same field the header chip uses (audit F2). -->
+      @if (current.document_status ?? current.status; as chipStatus) {
         <app-status-chip
-          [value]="current.status"
+          [value]="chipStatus"
           [labelMap]="statusLabels()"
           [variant]="statusTone()"
         />

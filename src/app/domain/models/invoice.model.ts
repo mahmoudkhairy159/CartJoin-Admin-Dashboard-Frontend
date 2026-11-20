@@ -90,7 +90,11 @@ export type InvoiceSnapshot = Record<string, unknown>;
 export interface Invoice {
   id: number;
   tenant_id: number;
-  invoice_number: string;
+  /**
+   * `null` while the invoice is a **DRAFT** (billing-hardening contract): the
+   * number is minted only at issuance. Render the dash, never an empty cell.
+   */
+  invoice_number: string | null;
   series: InvoiceSeries | string;
 
   /**
@@ -115,10 +119,27 @@ export interface Invoice {
   tax_total: string;
   shipping_total: string;
   grand_total: string;
+  /**
+   * Server-computed settlement figures (billing-hardening contract).
+   * `amount_paid` counts captured payments, `amount_credited` the credit notes
+   * issued against the invoice, and `amount_due` is the authoritative
+   * outstanding balance — all `DECIMAL(10,2)` strings computed server-side.
+   * Optional while the backend rolls out; render the dash when absent and
+   * never derive them client-side (CLAUDE.md rule 6).
+   */
+  amount_paid?: string | null;
+  amount_credited?: string | null;
+  amount_due?: string | null;
   /** Blended rate across the lines, not a per-line rate. */
   tax_rate: string;
 
   status: InvoiceStatus | null;
+  /**
+   * `Invoice::documentStatus()` — the promoted projection (`ISSUED`→`PAID`
+   * once a capture landed but the queued listener has not stamped `paid_at`,
+   * plus the partial/cancelled/credited states). This is the canonical
+   * status for every chip; the raw `status` is the legal lifecycle value.
+   */
   document_status?: InvoiceStatus | null;
   /** PHP `label()` output — a translation *key*, never rendered (CLAUDE.md). */
   status_label?: string | null;
@@ -126,6 +147,9 @@ export interface Invoice {
   issued_at: string | null;
   due_at: string | null;
   paid_at: string | null;
+  /** Cancel audit trail (billing-hardening contract); null unless cancelled. */
+  cancel_reason?: string | null;
+  cancelled_at?: string | null;
 
   /**
    * `! empty($this->pdf_path)` — a rendered PDF exists on disk. The admin

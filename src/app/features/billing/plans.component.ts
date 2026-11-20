@@ -11,6 +11,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
 import { BillingCycle } from '@domain/enums/billing-cycle';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { CommercialApiService, PlanDraft } from './commercial-api.service';
 import { BillingPlan, FEATURE_AUDIENCES, FeatureAudience, PackageFeature } from './billing.models';
 
@@ -41,6 +42,8 @@ interface PublishPreview {
 export class PlansComponent {
   private readonly api = inject(CommercialApiService);
   private readonly destroyRef = inject(DestroyRef);
+  /** Shared confirm → mutate → toast pipeline (§15: destructive + consequential writes). */
+  private readonly confirm = createConfirmAction();
   readonly plans = signal<BillingPlan[]>([]);
   readonly plansLoading = signal(false);
   readonly plansError = signal(false);
@@ -67,7 +70,13 @@ export class PlansComponent {
       descriptionEn: '',
       descriptionAr: '',
       price: '100.00',
-      currency: 'EGP',
+      // No platform default-currency endpoint exists on admin-api (the
+      // Currency module exposes no default lookup; `findDefault` is an
+      // internal config-driven service), so the operator must CHOOSE the
+      // code — the form's required/minlength/maxlength validators enforce
+      // it and a hardcoded default would silently price in the wrong
+      // currency.
+      currency: '',
       cycle: BillingCycle.MONTHLY,
       trial: 14,
       grace: 7,
@@ -188,45 +197,63 @@ export class PlansComponent {
   save(): void {
     const reviewed = this.preview();
     if (this.busy() || !reviewed) return;
-    this.busy.set(true);
-    this.error.set(false);
-    this.publishErrors.set([]);
-    this.api
-      .createPlan(reviewed.draft)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.busy.set(false);
+    this.confirm.run(
+      {
+        title: 'billingOps.publishConfirmTitle',
+        // Saving a version PUBLISHES it immediately (`is_published: 1,
+        // is_active: 1` — CommercialApiService): the dialog must say so before
+        // the write, per mode. There is no way to stage a draft on this guard.
+        body: reviewed.draft.isTest
+          ? 'billingOps.publishConfirmTestBody'
+          : 'billingOps.publishConfirmBody',
+        bodyParams: { slug: reviewed.draft.slug, version: reviewed.draft.version },
+        confirmLabel: reviewed.draft.isTest
+          ? 'billingOps.publishTest'
+          : 'billingOps.publishCommercial',
+      },
+      () => this.api.createPlan(reviewed.draft),
+      {
+        success: 'billingOps.publishSuccess',
+        onSuccess: () => {
           this.editing.set(false);
           this.preview.set(null);
           this.load();
         },
-        error: (error: ApiError) => {
-          this.busy.set(false);
+        onError: (error: ApiError) => {
+          // Field-level 422 detail stays on the review screen — the same
+          // mapping the pre-dialog flow had, never a swallowed generic flag.
           this.publishErrors.set(
             Object.entries(error.errors ?? {})
               .filter(([key]) => key !== 'code')
               .flatMap(([, messages]) => messages),
           );
           if (this.publishErrors().length === 0) this.error.set(true);
+          return true;
         },
-      });
+      },
+    );
   }
   retire(plan: BillingPlan): void {
     if (this.busy() || this.preview()) return;
-    this.busy.set(true);
-    this.api
-      .retire(plan.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.busy.set(false);
-          this.load();
-        },
-        error: () => {
-          this.busy.set(false);
+    this.confirm.run(
+      {
+        title: 'billingOps.retireConfirmTitle',
+        // Retiring has no undo on this surface — no un-retire route exists —
+        // so the dialog is destructive-styled and names the exact version.
+        body: 'billingOps.retireConfirmBody',
+        bodyParams: { name: plan.name, version: plan.version },
+        confirmLabel: 'billingOps.retire',
+        destructive: true,
+      },
+      () => this.api.retire(plan.id),
+      {
+        success: 'billingOps.retireSuccess',
+        onSuccess: () => this.load(),
+        onError: () => {
           this.error.set(true);
+          return true;
         },
-      });
+      },
+    );
   }
 }

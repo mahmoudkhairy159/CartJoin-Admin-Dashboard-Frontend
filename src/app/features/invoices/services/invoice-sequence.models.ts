@@ -1,4 +1,5 @@
 import { Pagination } from '@core/models/paginated.model';
+import { CreditNoteSource } from '@domain/enums/credit-note-source';
 import { InvoiceNumberingReset } from '@domain/enums/invoice-numbering-reset';
 import { InvoiceSeries } from '@domain/enums/invoice-series';
 
@@ -49,6 +50,13 @@ export interface InvoiceSequenceDocument {
   document_id: number;
   document_number: string;
   invoice_id?: number | null;
+  /**
+   * Credit-note provenance (billing-hardening contract): what produced the
+   * note and the id of that record. Optional until the backend rolls out and
+   * absent on every invoice document — render only when present.
+   */
+  source_type?: CreditNoteSource | null;
+  source_id?: number | null;
   audited_at: string | null;
   exceptions: InvoiceSequenceException[];
 }

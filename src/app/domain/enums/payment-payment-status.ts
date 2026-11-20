@@ -13,6 +13,7 @@ export const PaymentPaymentStatus = {
   FAILED: 'failed',
   REFUNDED: 'refunded',
   PARTIAL_REFUND: 'partial_refund',
+  EXPIRED: 'expired',
 } as const;
 
 export type PaymentPaymentStatus = (typeof PaymentPaymentStatus)[keyof typeof PaymentPaymentStatus];
@@ -31,6 +32,7 @@ export const PaymentPaymentStatusLabels: Record<PaymentPaymentStatus, string> = 
   [PaymentPaymentStatus.FAILED]: 'Failed',
   [PaymentPaymentStatus.REFUNDED]: 'Refunded',
   [PaymentPaymentStatus.PARTIAL_REFUND]: 'Partial Refund',
+  [PaymentPaymentStatus.EXPIRED]: 'Expired',
 };
 
 export function isPaymentPaymentStatus(value: unknown): value is PaymentPaymentStatus {

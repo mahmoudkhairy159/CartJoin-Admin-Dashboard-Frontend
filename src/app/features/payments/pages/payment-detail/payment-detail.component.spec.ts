@@ -220,6 +220,107 @@ describe('PaymentDetailComponent', () => {
       expect(kpis?.textContent).toContain('2');
     });
 
+    /**
+     * Billing-hardening (audit F3): "Refunded" must count **settled** refunds
+     * only — the same figure `net_amount` subtracts — so the two KPIs
+     * reconcile even when pending/failed legs are embedded. `refunds_total`
+     * sums every leg and must never win the money tile again; the outstanding
+     * legs are shown as labelled counts instead.
+     */
+    describe('refunded KPI counts settled refunds only', () => {
+      function rowWithOutstandingLegs(): Payment {
+        return {
+          ...enrichedRow(),
+          refunded_amount: '40.20',
+          refunds_total: '340.20',
+          refunds: [
+            {
+              id: 21,
+              status: RefundStatus.SUCCEEDED,
+              amount: '20.10',
+              currency_id: 1,
+              created_at: '2026-08-03T09:00:00.000000Z',
+            },
+            {
+              id: 20,
+              status: RefundStatus.SUCCEEDED,
+              amount: '20.10',
+              currency_id: 1,
+              created_at: '2026-08-02T09:00:00.000000Z',
+            },
+            {
+              id: 22,
+              status: RefundStatus.PENDING,
+              amount: '200.00',
+              currency_id: 1,
+              created_at: '2026-08-04T09:00:00.000000Z',
+            },
+            {
+              id: 23,
+              status: RefundStatus.FAILED,
+              amount: '100.00',
+              currency_id: 1,
+              created_at: '2026-08-05T09:00:00.000000Z',
+            },
+          ],
+          refunds_count: 4,
+          net_amount: '400.00',
+        };
+      }
+
+      it('prefers the settled refunded_amount over the all-legs refunds_total', () => {
+        configure('9005', of(rowWithOutstandingLegs()));
+        const kpis = (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="payment-detail-kpis"]',
+        )!;
+
+        expect(kpis.textContent).toContain('40.20 EGP');
+        expect(kpis.textContent).not.toContain('340.20');
+        // Net retained reconciles with the refunded figure: 440.20 − 40.20.
+        expect(kpis.textContent).toContain('400.00 EGP');
+        expect(fixture.componentInstance.refundedTotal(rowWithOutstandingLegs())).toBe('40.20 EGP');
+      });
+
+      it('labels the pending and failed refund legs separately as counts', () => {
+        configure('9005', of(rowWithOutstandingLegs()));
+        const host = fixture.nativeElement as HTMLElement;
+        const breakdown = host.querySelector('[data-testid="payment-refund-breakdown"]');
+
+        expect(breakdown?.textContent).toContain('payments.detail.refunds.pendingCount');
+        expect(breakdown?.textContent).toContain('payments.detail.refunds.failedCount');
+        expect(fixture.componentInstance.pendingRefundCount(rowWithOutstandingLegs())).toBe(1);
+        expect(fixture.componentInstance.failedRefundCount(rowWithOutstandingLegs())).toBe(1);
+      });
+
+      it('omits the breakdown when every embedded refund has settled', () => {
+        configure('9001', of(enrichedRow()));
+
+        expect(
+          (fixture.nativeElement as HTMLElement).querySelector(
+            '[data-testid="payment-refund-breakdown"]',
+          ),
+        ).toBeNull();
+        expect(fixture.componentInstance.pendingRefundCount(enrichedRow())).toBe(0);
+        expect(fixture.componentInstance.failedRefundCount(enrichedRow())).toBe(0);
+      });
+
+      it('quotes the payment currency on the embedded refund amounts', () => {
+        configure('9001', of(enrichedRow()));
+        const host = fixture.nativeElement as HTMLElement;
+
+        expect(
+          host.querySelector('[data-testid="payment-overview-refunds"]')?.textContent,
+        ).toContain('20.10 EGP');
+      });
+    });
+
+    it('chips the expired payment status from the generated enum', () => {
+      configure('9006', of({ ...paymentRow(), status: PaymentPaymentStatus.EXPIRED }));
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.textContent).toContain('payments.status.expired');
+    });
+
     it('prefers the embedded tenant name over the session lookup', () => {
       configure('9001', of(enrichedRow()));
       expect(fixture.componentInstance.tenantName(enrichedRow())).toBe('Acme Marketplace');

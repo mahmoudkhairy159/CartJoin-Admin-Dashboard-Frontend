@@ -48,10 +48,12 @@
           (pageChange)="applyPage($event)"
         >
           <!-- The column's `reference` already wraps this cell in the detail
-               anchor, so this stays plain text — never a nested anchor. -->
+               anchor, so this stays plain text — never a nested anchor.
+               `invoice_number` is null while the invoice is a DRAFT (the
+               number is minted at issuance), so the dash is honest. -->
           <ng-template appDataTableCell="invoice_number" let-row>
             <bdi dir="ltr" class="app-order-reference invoice-list__number">{{
-              row.invoice_number
+              row.invoice_number ?? ('invoices.emptyValue' | translate)
             }}</bdi>
           </ng-template>
 
@@ -67,12 +69,14 @@
             <bdi dir="ltr">{{ customer(row) }}</bdi>
           </ng-template>
 
+          <!-- Canonical chip status: the promoted `document_status` first, so
+               the list and the detail header always agree (audit F2). -->
           <ng-template appDataTableCell="status" let-row>
-            @if (row.status !== null && row.status !== undefined) {
+            @if (row.document_status ?? row.status; as chipStatus) {
               <app-status-chip
-                [value]="row.status"
+                [value]="chipStatus"
                 [labelMap]="statusLabels()"
-                [variant]="statusVariant(row.status)"
+                [variant]="statusVariant(chipStatus)"
               />
             } @else {
               <bdi dir="ltr">{{ 'invoices.emptyValue' | translate }}</bdi>

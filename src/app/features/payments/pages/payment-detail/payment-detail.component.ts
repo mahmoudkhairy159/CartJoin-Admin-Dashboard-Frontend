@@ -17,6 +17,7 @@ import {
   PaymentAffectedOrder,
   PaymentRefundLine,
 } from '@domain/models/payment.model';
+import { RefundStatus } from '@domain/enums/refund-status';
 // The embedded rows render with the owning features' own generated chip maps
 // rather than a second transcription of the same enums (CLAUDE.md rule 7).
 import {
@@ -295,8 +296,38 @@ export class PaymentDetailComponent {
     return this.money(record, record.net_amount ?? record.amount);
   }
 
+  /**
+   * Refunded money that has actually **settled**: `refunded_amount` is the
+   * server's settled-only sum (bcmath) and is the same figure `net_amount`
+   * subtracts, so the two KPIs always reconcile. `refunds_total` deliberately
+   * sums *every* embedded refund — pending and failed included — so preferring
+   * it made "Refunded" disagree with "Net retained" whenever a non-succeeded
+   * refund existed (audit F3). It is never used as money here again; the
+   * outstanding legs are shown as labelled counts below.
+   */
   refundedTotal(record: Payment): string {
-    return this.money(record, record.refunds_total ?? record.refunded_amount);
+    return this.money(record, record.refunded_amount ?? record.refunds_total);
+  }
+
+  /**
+   * Refund requests still in flight, labelled separately from settled money:
+   * `PENDING` (gateway leg outstanding) plus `MANUAL_PENDING` (awaiting a
+   * human). Counts only — no money is summed client-side (CLAUDE.md rule 6).
+   */
+  pendingRefundCount(record: Payment): number {
+    return this.countRefundsByStatus(record, [RefundStatus.PENDING, RefundStatus.MANUAL_PENDING]);
+  }
+
+  /** Refund requests that failed at the gateway, labelled separately. */
+  failedRefundCount(record: Payment): number {
+    return this.countRefundsByStatus(record, [RefundStatus.FAILED]);
+  }
+
+  private countRefundsByStatus(record: Payment, statuses: readonly RefundStatus[]): number {
+    return (record.refunds ?? []).filter(
+      (refund) =>
+        refund.status !== null && (statuses as readonly unknown[]).includes(refund.status),
+    ).length;
   }
 
   /** Counts are stringified for `app-stat-card`, whose `value` is a string. */

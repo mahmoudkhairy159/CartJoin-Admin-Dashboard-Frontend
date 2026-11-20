@@ -133,9 +133,16 @@
             }
           </ng-template>
 
-          <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
+          <!-- DECIMAL string, rendered verbatim — never parsed to a number.
+               The code comes from the payload's eager-loaded currency, never a
+               hardcoded default. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money payout-list__amount">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="app-money payout-list__amount"
+              >{{ row.amount }}
+              @if (currencyCode(row); as code) {
+                <span class="app-money__currency">{{ code }}</span>
+              }
+            </bdi>
           </ng-template>
 
           <ng-template appDataTableCell="provider" let-row>

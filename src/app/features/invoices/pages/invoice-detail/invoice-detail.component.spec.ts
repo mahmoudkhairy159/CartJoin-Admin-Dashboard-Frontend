@@ -89,7 +89,10 @@ describe('InvoiceDetailComponent', () => {
   });
 
   it('uses captured payment evidence when the invoice status projection is behind', () => {
-    configure('7001', of({ ...invoiceRow(), status: InvoiceStatus.ISSUED, document_status: InvoiceStatus.PAID }));
+    configure(
+      '7001',
+      of({ ...invoiceRow(), status: InvoiceStatus.ISSUED, document_status: InvoiceStatus.PAID }),
+    );
     expect(fixture.componentInstance.title()).toBe('INV-2026-000042');
     expect(fixture.nativeElement.textContent).toContain('invoices.document.paid');
     expect(fixture.nativeElement.textContent).not.toContain('invoices.document.unpaid');
@@ -160,6 +163,132 @@ describe('InvoiceDetailComponent', () => {
     // The blended rate is metadata, not part of the build-up: not shown twice,
     // and the grid no longer carries it at all.
     expect(host.textContent).not.toContain('invoices.columns.taxRate');
+  });
+
+  /**
+   * Billing-hardening: the settlement figures are **server-computed**. The
+   * browser-side derivation (full grand total unless `paid_at`/`PAID`) is
+   * gone — a PARTIALLY_PAID invoice must show the server's `amount_due`, not
+   * its grand total, and the paid/credited figures must come from the payload.
+   */
+  describe('server-computed settlement amounts', () => {
+    it('shows amount_paid, amount_credited and the server amount_due for a partially paid invoice', () => {
+      configure(
+        '7001',
+        of(
+          invoiceRow({
+            status: InvoiceStatus.PARTIALLY_PAID,
+            document_status: InvoiceStatus.PARTIALLY_PAID,
+            grand_total: '1260.70',
+            amount_paid: '600.00',
+            amount_credited: '0.00',
+            amount_due: '660.70',
+          }),
+        ),
+      );
+      const host = fixture.nativeElement as HTMLElement;
+      const summary = host.querySelector('[data-testid="invoice-summary"]')!;
+
+      expect(summary.querySelector('[data-testid="invoice-summary-paid"]')?.textContent).toContain(
+        '600.00',
+      );
+      expect(
+        summary.querySelector('[data-testid="invoice-summary-credited"]')?.textContent,
+      ).toContain('0.00');
+      // The server's outstanding figure — NOT the 1260.70 grand total the old
+      // client-side computation would have printed here.
+      expect(host.querySelector('[data-testid="invoice-summary-due"]')?.textContent).toContain(
+        '660.70',
+      );
+      expect(host.querySelector('[data-testid="invoice-summary-due"]')?.textContent).not.toContain(
+        '1260.70',
+      );
+      // And the header chip agrees with the canonical status.
+      expect(host.textContent).toContain('invoices.document.partiallyPaid');
+    });
+
+    it('renders the dash for a settlement figure the payload does not carry yet', () => {
+      configure(
+        '7001',
+        of(invoiceRow({ amount_paid: null, amount_credited: null, amount_due: null })),
+      );
+      const host = fixture.nativeElement as HTMLElement;
+      const due = host.querySelector('[data-testid="invoice-summary-due"]')!;
+
+      expect(due.textContent).toContain('invoices.emptyValue');
+      expect(host.querySelector('[data-testid="invoice-summary-paid"]')).toBeNull();
+      expect(host.querySelector('[data-testid="invoice-summary-credited"]')).toBeNull();
+    });
+
+    it('shows the cancel metadata only for a cancelled invoice', () => {
+      configure(
+        '7001',
+        of(
+          invoiceRow({
+            status: InvoiceStatus.CANCELLED,
+            cancel_reason: 'Duplicate order — customer rechecked out.',
+            cancelled_at: '2026-08-05T09:30:00.000000Z',
+          }),
+        ),
+      );
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.querySelector('[data-testid="invoice-cancel-reason"]')?.textContent).toContain(
+        'Duplicate order — customer rechecked out.',
+      );
+      expect(host.querySelector('[data-testid="invoice-cancelled-at"]')).not.toBeNull();
+      expect(host.textContent).toContain('invoices.columns.cancelReason');
+    });
+
+    it('omits the cancel metadata when the invoice was never cancelled', () => {
+      configure('7001', of(invoiceRow()));
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.querySelector('[data-testid="invoice-cancel-reason"]')).toBeNull();
+      expect(host.querySelector('[data-testid="invoice-cancelled-at"]')).toBeNull();
+    });
+
+    /**
+     * `invoice_number` is null while the invoice is a DRAFT — the number is
+     * minted at issuance. Nothing may crash and no empty cell may print.
+     */
+    it('renders a DRAFT invoice without a number as #id and dashes', () => {
+      configure(
+        '7001',
+        of(
+          invoiceRow({
+            status: InvoiceStatus.DRAFT,
+            document_status: InvoiceStatus.DRAFT,
+            invoice_number: null,
+            issued_at: null,
+          }),
+        ),
+      );
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(fixture.componentInstance.title()).toBe('#7001');
+      expect(host.textContent).toContain('invoices.document.draft');
+      expect(host.textContent).not.toContain('INV-2026-000042');
+    });
+
+    /** The canonical chip status: the promoted `document_status` wins. */
+    it('uses document_status over the lagging raw status in the header and summary', () => {
+      configure(
+        '7001',
+        of(
+          invoiceRow({
+            status: InvoiceStatus.ISSUED,
+            document_status: InvoiceStatus.PAID,
+            amount_paid: '1260.70',
+            amount_due: '0.00',
+          }),
+        ),
+      );
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.textContent).toContain('invoices.document.paid');
+      expect(host.textContent).not.toContain('invoices.document.unpaid');
+    });
   });
 
   /**

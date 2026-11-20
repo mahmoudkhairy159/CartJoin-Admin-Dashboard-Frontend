@@ -1,5 +1,6 @@
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { RefundDestination } from '@domain/enums/refund-destination';
+import { RefundFundingRail } from '@domain/enums/refund-funding-rail';
 import { RefundStatus } from '@domain/enums/refund-status';
 import { Refund } from '@domain/models/refund.model';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -31,6 +32,21 @@ export function refundDestinationLabels(
   return withEnumColors(RefundDestination, {
     [RefundDestination.ORIGINAL_PAYMENT]: i18n.instant('refunds.destination.originalPayment'),
     [RefundDestination.WALLET]: i18n.instant('refunds.destination.wallet'),
+  });
+}
+
+/**
+ * The rail carrying the refund money (`RefundResource::funding_rail`,
+ * int-backed on the wire; `null` while the settling leg is unassigned). Built
+ * from the generated enum — never hand-transcribed (CLAUDE.md rule 7).
+ */
+export function refundFundingRailLabels(
+  i18n: I18nService,
+): Readonly<Record<string | number, string>> {
+  return withEnumColors(RefundFundingRail, {
+    [RefundFundingRail.EXTERNAL]: i18n.instant('refunds.fundingRail.external'),
+    [RefundFundingRail.WALLET]: i18n.instant('refunds.fundingRail.wallet'),
+    [RefundFundingRail.GIFT_CARD]: i18n.instant('refunds.fundingRail.giftCard'),
   });
 }
 

@@ -4,6 +4,24 @@ import { InvoiceSeries } from '@domain/enums/invoice-series';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 
+/**
+ * The **canonical** status a chip should show: the backend's promoted
+ * `document_status` (`Invoice::documentStatus()`) when serialized, falling
+ * back to the raw legal `status`. One helper so the list chip and the detail
+ * header can never disagree about the same invoice (audit F2).
+ */
+export function invoiceCanonicalStatus(
+  record: Pick<InvoiceStatusCarrier, 'document_status' | 'status'>,
+): InvoiceStatus | null | undefined {
+  return record.document_status ?? record.status;
+}
+
+/** The two status fields every invoice payload (list + show) carries. */
+interface InvoiceStatusCarrier {
+  status: InvoiceStatus | null;
+  document_status?: InvoiceStatus | null;
+}
+
 const invoiceDocumentTitles: Readonly<Record<InvoiceStatus, string>> = {
   [InvoiceStatus.DRAFT]: 'invoices.document.draft',
   [InvoiceStatus.ISSUED]: 'invoices.document.unpaid',
@@ -15,7 +33,9 @@ const invoiceDocumentTitles: Readonly<Record<InvoiceStatus, string>> = {
 };
 
 export function invoiceDocumentTitleKey(status: InvoiceStatus | null | undefined): string {
-  return status ? (invoiceDocumentTitles[status] ?? 'invoices.document.invoice') : 'invoices.document.invoice';
+  return status
+    ? (invoiceDocumentTitles[status] ?? 'invoices.document.invoice')
+    : 'invoices.document.invoice';
 }
 
 /**

@@ -22,10 +22,10 @@
       icon="ri-bill-line"
     >
       <ng-container detailHeaderChips>
-        @if (current.status !== null && current.status !== undefined) {
+        @if (canonicalStatus(current); as chipStatus) {
           <app-status-chip
-            [value]="documentTitleKey(current.document_status ?? current.status) | translate"
-            [variant]="statusVariant(current.document_status ?? current.status)"
+            [value]="documentTitleKey(chipStatus) | translate"
+            [variant]="statusVariant(chipStatus)"
           />
         }
       </ng-container>
@@ -86,9 +86,14 @@
                  resolves / when the vendor is hidden). -->
             <bdi dir="auto">{{ row.vendor_id ? (row.vendor_id | vendorName) : emptyValue() }}</bdi>
           </ng-template>
-          <!-- DECIMAL strings, rendered verbatim — never parsed. -->
+          <!-- DECIMAL strings, rendered verbatim — never parsed. The invoice's
+               currency code rides the line total so a multi-currency book
+               stays unambiguous (CLAUDE.md rule 6). -->
           <ng-template appDataTableCell="line_total" let-row>
-            <bdi dir="ltr" class="app-money invoice-detail__amount">{{ row.line_total }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-detail__amount"
+              >{{ row.line_total }}
+              <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+            >
           </ng-template>
         </app-data-table>
       } @else {
@@ -151,6 +156,34 @@
               >
             </dd>
           </div>
+          <!--
+            Settlement figures are server-computed (`amount_paid` /
+            `amount_credited` / `amount_due`, billing-hardening contract) and
+            echoed verbatim — the dash renders until the payload carries them,
+            and nothing is derived client-side (CLAUDE.md rule 6).
+          -->
+          @if (amountPaid(current); as paid) {
+            <div class="invoice-summary__row" data-testid="invoice-summary-paid">
+              <dt>{{ 'invoices.detail.totals.paid' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="app-money"
+                  >{{ paid }}
+                  <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+                >
+              </dd>
+            </div>
+          }
+          @if (amountCredited(current); as credited) {
+            <div class="invoice-summary__row" data-testid="invoice-summary-credited">
+              <dt>{{ 'invoices.detail.totals.credited' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr" class="app-money"
+                  >{{ credited }}
+                  <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+                >
+              </dd>
+            </div>
+          }
           <div class="invoice-summary__due" data-testid="invoice-summary-due">
             <div class="invoice-summary__due-label">
               <span>{{ 'invoices.detail.totals.dueAmount' | translate }}</span>
@@ -159,10 +192,14 @@
               </span>
             </div>
             <dd>
-              <bdi dir="ltr" class="app-money"
-                >{{ dueAmount(current) }}
-                <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
-              >
+              @if (amountDue(current); as due) {
+                <bdi dir="ltr" class="app-money"
+                  >{{ due }}
+                  <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+                >
+              } @else {
+                <bdi dir="ltr">{{ emptyValue() }}</bdi>
+              }
             </dd>
           </div>
         </dl>
@@ -204,7 +241,10 @@
             <bdi dir="auto">{{ orderShippingStatusLabel(row) }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money invoice-detail__amount">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="app-money invoice-detail__amount"
+              >{{ row.grand_total }}
+              <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
+            >
           </ng-template>
         </app-data-table>
       } @else {
@@ -219,7 +259,7 @@
           [total]="current.grand_total"
           [currency]="currencyCode(current)"
           [statusLabels]="statusLabels()"
-          [statusTone]="statusVariant(current.status)"
+          [statusTone]="statusVariant(canonicalStatus(current))"
           [emptyValue]="emptyValue()"
         />
         <div class="app-detail-layout">
@@ -315,6 +355,24 @@
                         </bdi>
                       </dd>
                     </div>
+                    <!-- Cancel audit trail (billing-hardening contract): the
+                         operator-facing why and when of a CANCELLED invoice. -->
+                    @if (current.cancelled_at) {
+                      <div data-testid="invoice-cancelled-at">
+                        <dt>{{ 'invoices.columns.cancelledAt' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr">
+                            <app-relative-date [value]="current.cancelled_at" />
+                          </bdi>
+                        </dd>
+                      </div>
+                    }
+                    @if (current.cancel_reason) {
+                      <div data-testid="invoice-cancel-reason">
+                        <dt>{{ 'invoices.columns.cancelReason' | translate }}</dt>
+                        <dd dir="auto">{{ current.cancel_reason }}</dd>
+                      </div>
+                    }
                     <div>
                       <dt>{{ 'invoices.columns.createdAt' | translate }}</dt>
                       <dd>
@@ -345,11 +403,13 @@
                     <header class="invoice-parties__masthead">
                       <div>
                         <span class="invoice-parties__masthead-label">
-                          {{ documentTitleKey(current.document_status ?? current.status) | translate }}
+                          {{
+                            documentTitleKey(current.document_status ?? current.status) | translate
+                          }}
                         </span>
                         <strong class="invoice-parties__masthead-value">
                           <bdi dir="ltr" class="app-order-reference">{{
-                            current.invoice_number
+                            current.invoice_number ?? emptyValue()
                           }}</bdi>
                         </strong>
                       </div>
@@ -365,13 +425,13 @@
                           }
                         </strong>
                       </div>
-                      @if (current.status !== null && current.status !== undefined) {
+                      @if (canonicalStatus(current); as mastheadStatus) {
                         <div>
                           <span class="invoice-parties__masthead-label">
                             {{ 'invoices.columns.status' | translate }}
                           </span>
                           <strong class="invoice-parties__masthead-value">
-                            {{ statusLabels()[current.status] }}
+                            {{ statusLabels()[mastheadStatus] }}
                           </strong>
                         </div>
                       }
@@ -454,7 +514,11 @@
                 <div>
                   <dt>{{ 'invoices.columns.invoiceNumber' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr" class="app-order-reference">{{ current.invoice_number }}</bdi>
+                    <!-- `null` while the invoice is a DRAFT — the number is
+                         minted at issuance, so the dash is honest. -->
+                    <bdi dir="ltr" class="app-order-reference">{{
+                      current.invoice_number ?? emptyValue()
+                    }}</bdi>
                   </dd>
                 </div>
                 <div>
@@ -466,11 +530,11 @@
                 <div>
                   <dt>{{ 'invoices.columns.status' | translate }}</dt>
                   <dd>
-                    @if (current.status !== null && current.status !== undefined) {
+                    @if (canonicalStatus(current); as chipStatus) {
                       <app-status-chip
-                        [value]="current.status"
+                        [value]="chipStatus"
                         [labelMap]="statusLabels()"
-                        [variant]="statusVariant(current.status)"
+                        [variant]="statusVariant(chipStatus)"
                       />
                     } @else {
                       <bdi dir="ltr">{{ emptyValue() }}</bdi>

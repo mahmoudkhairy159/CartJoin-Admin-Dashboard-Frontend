@@ -4999,7 +4999,14 @@
       "paid": "مدفوع",
       "failed": "فاشل",
       "refunded": "مسترد",
-      "partialRefund": "استرداد جزئي"
+      "partialRefund": "استرداد جزئي",
+      "expired": "منتهي الصلاحية"
+    },
+    "provider": {
+      "cod": "الدفع عند الاستلام",
+      "bankTransfer": "تحويل بنكي",
+      "paymob": "Paymob",
+      "systemCredit": "رصيد النظام"
     },
     "provider": {
       "cod": "الدفع عند الاستلام",
@@ -5081,9 +5088,9 @@
         "netRetained": "الصافي المحتفظ به",
         "netRetainedHint": "المحصَّل ناقص المُعاد",
         "refundCount": "عدد عمليات الاسترداد",
-        "refundCountHint": "عمليات استرداد المبالغ المسجّلة لهذه الدفعة",
+        "refundCountHint": "طلبات الاسترداد المسجّلة لهذه الدفعة، بكل حالاتها",
         "refunded": "المبلغ المُعاد",
-        "refundedHint": "إجمالي ما أُعيد إلى العميل"
+        "refundedHint": "الاستردادات المُسوّاة فقط — تُستثنى الطلبات المعلّقة والفاشلة"
       },
       "metadata": {
         "hint": "بيانات خام محفوظة مع المعاملة. للقراءة فقط.",
@@ -5093,6 +5100,8 @@
         "amount": "المبلغ",
         "createdAt": "تاريخ التسجيل",
         "empty": "لم يُسجَّل أي إرجاع على هذه الدفعة",
+        "failedCount": "فاشلة: {{count}}",
+        "pendingCount": "معلّقة: {{count}}",
         "status": "الحالة",
         "title": "المبالغ المستردة"
       },
@@ -5137,12 +5146,18 @@
       "originalPayment": "وسيلة الدفع الأصلية",
       "wallet": "رصيد المحفظة"
     },
+    "fundingRail": {
+      "external": "قناة خارجية",
+      "wallet": "المحفظة",
+      "giftCard": "بطاقة هدايا"
+    },
     "columns": {
       "orderNumber": "رقم الطلب",
       "tenant": "المتجر",
       "amount": "مبلغ الاسترداد",
       "status": "الحالة",
       "destination": "الوجهة",
+      "fundingRail": "قناة التمويل",
       "currency": "العملة",
       "reason": "السبب",
       "providerRef": "مرجع المزود",
@@ -5187,6 +5202,11 @@
         "title": "دورة الحياة"
       },
       "failureReason": "سبب الفشل",
+      "settlementReference": "مرجع التسوية",
+      "settlementProof": "إثبات التسوية",
+      "settlementProofAttached": "الإثبات موجود",
+      "settlementProofMissing": "لا يوجد إثبات مرفق",
+      "verifiedNonExecutionAt": "تم التحقق من عدم التنفيذ",
       "initiatedBy": "بدأه",
       "settledBy": "تمت تسويته بواسطة",
       "withdrawnAt": "تاريخ السحب",
@@ -5230,8 +5250,8 @@
     "title": "طلبات الإرجاع",
     "emptyValue": "—",
     "status": {
-    "cancelled": "أُلغي طلب الإرجاع",
-    "expired": "انتهت مهلة طلب الإرجاع",
+      "cancelled": "أُلغي طلب الإرجاع",
+      "expired": "انتهت مهلة طلب الإرجاع",
       "pending": "قيد المعالجة",
       "approved": "تمت الموافقة",
       "rejected": "مرفوض",
@@ -5802,6 +5822,8 @@
       "issuedAt": "تاريخ الإصدار",
       "dueAt": "تاريخ الاستحقاق",
       "paidAt": "تاريخ السداد",
+      "cancelledAt": "تاريخ الإلغاء",
+      "cancelReason": "سبب الإلغاء",
       "pdf": "ملف PDF",
       "createdAt": "أُنشئت",
       "updatedAt": "حُدّثت",
@@ -5897,8 +5919,10 @@
         "tax": "الضريبة",
         "shipping": "الشحن",
         "total": "الإجمالي",
+        "paid": "المبلغ المدفوع",
+        "credited": "المبلغ المُقيَّد دائناً",
         "dueAmount": "المبلغ المستحق",
-        "dueNote": "يشمل جميع البنود"
+        "dueNote": "يحسبه الخادم من الدفعات والإشعارات الدائنة"
       },
       "parties": {
         "from": "من",
@@ -5931,6 +5955,9 @@
         "range": "نطاق الأرقام التسلسلية",
         "document": "المستند المصدر",
         "source": "أدلة المستند",
+        "sourceOrigin": "صادر بسبب",
+        "sourceRefund": "استرداد",
+        "sourceOrderCancellation": "إلغاء طلب",
         "relatedInvoice": "الفاتورة المرتبطة",
         "sourceUnavailable": "تعذّر تحميل أدلة المستند",
         "empty": "لا توجد استثناءات في هذه اللقطة",
@@ -9040,6 +9067,13 @@
     "retired": "عرض مسحوب",
     "createVersion": "إنشاء النسخة التالية",
     "retire": "سحب العرض",
+    "retireConfirmTitle": "سحب نسخة الباقة هذه؟",
+    "retireConfirmBody": "لن يُعرض «{{name}}» الإصدار {{version}} على التجار الجدد بعد الآن. لا يمكن التراجع عن ذلك من لوحة التحكم.",
+    "retireSuccess": "تم سحب نسخة الباقة.",
+    "publishConfirmTitle": "النشر فوراً؟",
+    "publishConfirmBody": "يؤدي حفظ «{{slug}}» الإصدار {{version}} إلى نشره وتفعيله فوراً: يمكن للتجار التقدّم بهذه الشروط مباشرة. لا توجد طريقة لحفظه كمسودة.",
+    "publishConfirmTestBody": "يؤدي حفظ «{{slug}}» الإصدار {{version}} إلى نشره وتفعيله فوراً، وهو متاح للاشتراك فقط في البيئات التي تتيح محاكاة الاشتراكات.",
+    "publishSuccess": "تم نشر نسخة الباقة.",
     "noPlans": "لا توجد نسخ باقات حتى الآن.",
     "error": "رُفض الإجراء. راجع النسخة والباقة وحدود الاستخدام وبيانات التواصل وملاحظات المراجعة. تم الحفاظ على السجلات القائمة.",
     "applicationsTitle": "طلبات انضمام التجار",

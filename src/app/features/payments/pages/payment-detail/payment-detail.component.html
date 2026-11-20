@@ -111,6 +111,35 @@
     </ng-template>
 
     <ng-template #refundsContent>
+      <!--
+        Outstanding refund legs, labelled separately from settled money:
+        the KPI's "Refunded" figure counts SUCCEEDED refunds only (it is the
+        server's settled sum, the same one `net_amount` subtracts), so the
+        pending and failed requests are accounted here as counts — never
+        summed into money client-side (CLAUDE.md rule 6).
+      -->
+      @if (pendingRefundCount(current) > 0 || failedRefundCount(current) > 0) {
+        <p class="payment-detail__refund-breakdown" data-testid="payment-refund-breakdown">
+          @if (pendingRefundCount(current) > 0) {
+            <span class="badge text-bg-light">
+              <i class="ri-time-line" aria-hidden="true"></i>
+              {{
+                'payments.detail.refunds.pendingCount'
+                  | translate: { count: pendingRefundCount(current) }
+              }}
+            </span>
+          }
+          @if (failedRefundCount(current) > 0) {
+            <span class="badge payment-detail__refund-breakdown--failed">
+              <i class="ri-close-circle-line" aria-hidden="true"></i>
+              {{
+                'payments.detail.refunds.failedCount'
+                  | translate: { count: failedRefundCount(current) }
+              }}
+            </span>
+          }
+        </p>
+      }
       @if (refunds().length > 0) {
         <app-data-table
           [rows]="refunds()"
@@ -130,8 +159,11 @@
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }
           </ng-template>
+          <!-- DECIMAL string + the parent payment's currency code — never parsed. -->
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money payment-detail__amount">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="app-money payment-detail__amount">{{
+              money(current, row.amount)
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="created_at" let-row>
             <bdi dir="ltr"
@@ -183,7 +215,6 @@
                     [hint]="'payments.detail.kpis.refundCountHint' | translate"
                   />
                 </div>
-
                 <!--
               B. The facts split into the shared info-card skeleton: identity
               references, the money figures, and the gateway/capture record.
@@ -195,14 +226,16 @@
                       <dt>{{ 'payments.columns.amount' | translate }}</dt>
                       <dd>
                         <bdi dir="ltr" class="app-money payment-detail__amount">{{
-                          current.amount
+                          money(current, current.amount)
                         }}</bdi>
                       </dd>
                     </div>
                     <div>
                       <dt>{{ 'payments.columns.refundedAmount' | translate }}</dt>
                       <dd>
-                        <bdi dir="ltr" class="app-money">{{ current.refunded_amount }}</bdi>
+                        <bdi dir="ltr" class="app-money">{{
+                          money(current, current.refunded_amount)
+                        }}</bdi>
                       </dd>
                     </div>
                     <div>

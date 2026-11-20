@@ -12,6 +12,7 @@
  */
 import { RefundStatus } from '@domain/enums/refund-status';
 import { RefundDestination } from '@domain/enums/refund-destination';
+import { RefundFundingRail } from '@domain/enums/refund-funding-rail';
 
 /**
  * `whenLoaded('currency')` — a **three**-field projection
@@ -141,8 +142,24 @@ export interface Refund {
   status_label?: string | null;
   destination: RefundDestination;
   destination_label?: string | null;
+  /**
+   * The rail that carries the money (`RefundResource::funding_rail`, int on
+   * the wire; `null` while the settling leg is unassigned). Rendered from the
+   * generated map — never hand-transcribed (CLAUDE.md rule 7).
+   */
+  funding_rail?: RefundFundingRail | null;
   reason: string | null;
   provider_refund_id: string | null;
+  /**
+   * Settlement/reconciliation evidence (billing-hardening contract).
+   * `settlement_reference` names the settling transfer, `has_settlement_proof`
+   * flags attached proof of execution, and `verified_non_execution_at` stamps
+   * the operator-verified failure of a PENDING refund. Optional while the
+   * backend rolls out; read-only on this surface either way.
+   */
+  settlement_reference?: string | null;
+  has_settlement_proof?: boolean;
+  verified_non_execution_at?: string | null;
   initiated_by: RefundActorRef | null;
   settled_at: string | null;
   settled_by: RefundActorRef | null;

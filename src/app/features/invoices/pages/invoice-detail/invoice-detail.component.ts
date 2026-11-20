@@ -59,6 +59,7 @@ import {
 import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
+  invoiceCanonicalStatus,
   invoiceSeriesLabels,
   invoiceDocumentTitleKey,
   invoiceStatusLabels,
@@ -437,16 +438,32 @@ export class InvoiceDetailComponent {
   }
 
   /**
-   * Amount still owed. The admin surface serializes no `amount_paid` and no
-   * credit-note totals (checked: BaseInvoiceResource + InvoiceResource), so
-   * the signal available client-side is binary: `paid_at` set / status `paid`
-   * means fully settled, anything else is the full grand total outstanding.
-   * The DECIMAL string is echoed verbatim — never arithmetic (rule 6).
+   * Server-computed settlement figure: what is still owed on this invoice
+   * (`DECIMAL(10,2)` string, bcmath on the backend). `null` until the payload
+   * carries it — the dash is rendered then, never a client-side derivation
+   * (CLAUDE.md rule 6; audit F1).
    */
-  dueAmount(record: Invoice): string {
-    return record.paid_at || record.status === InvoiceStatus.PAID
-      ? zeroOf(record.grand_total)
-      : record.grand_total;
+  amountDue(record: Invoice): string | null {
+    return this.decimalOrNull(record.amount_due);
+  }
+
+  /** Server-computed captured total, or `null` before the payload carries it. */
+  amountPaid(record: Invoice): string | null {
+    return this.decimalOrNull(record.amount_paid);
+  }
+
+  /** Server-computed credited total (credit notes), or `null` when absent. */
+  amountCredited(record: Invoice): string | null {
+    return this.decimalOrNull(record.amount_credited);
+  }
+
+  private decimalOrNull(value: string | null | undefined): string | null {
+    return value === null || value === undefined || value === '' ? null : value;
+  }
+
+  /** Canonical chip status: the promoted `document_status` over the raw one. */
+  canonicalStatus(record: Invoice): InvoiceStatus | null | undefined {
+    return invoiceCanonicalStatus(record);
   }
 
   seriesLabel(record: Invoice): string {
@@ -472,7 +489,6 @@ export class InvoiceDetailComponent {
   emptyValue(): string {
     return this.i18n.instant('invoices.emptyValue');
   }
-
   /**
    * `billing_snapshot` / `issuer_snapshot` are free-form JSON frozen at
    * issuance; the backend never promised a shape, so they are flattened **one
@@ -507,10 +523,4 @@ export class InvoiceDetailComponent {
       return this.emptyValue();
     }
   }
-}
-
-/** `DECIMAL(x,2)` string → zeroed string of the same scale (`0.00`). */
-function zeroOf(value: string): string {
-  const dot = value.indexOf('.');
-  return dot === -1 ? '0' : `0.${'0'.repeat(value.length - dot - 1)}`;
 }

@@ -72,7 +72,12 @@
             </span>
           </ng-template>
           <ng-template appDataTableCell="amount" let-row>
-            <bdi dir="ltr" class="app-money">{{ row.amount }}</bdi>
+            <bdi dir="ltr" class="app-money"
+              >{{ row.amount }}
+              @if (currencyCode(current); as code) {
+                <span class="app-money__currency">{{ code }}</span>
+              }
+            </bdi>
           </ng-template>
         </app-data-table>
       } @else {
@@ -139,6 +144,16 @@
                         <bdi dir="auto">{{ destinationLabel(current) }}</bdi>
                       </dd>
                     </div>
+                    <!-- The rail carrying the money (billing-hardening
+                         contract); hidden while the leg is unassigned. -->
+                    @if (fundingRailLabel(current); as rail) {
+                      <div data-testid="refund-funding-rail">
+                        <dt>{{ 'refunds.columns.fundingRail' | translate }}</dt>
+                        <dd>
+                          <bdi dir="auto">{{ rail }}</bdi>
+                        </dd>
+                      </div>
+                    }
                     <div>
                       <dt>{{ 'refunds.columns.providerRef' | translate }}</dt>
                       <dd>
@@ -150,6 +165,39 @@
                         >
                       </dd>
                     </div>
+                    <!-- The settling transfer's own reference, separate from
+                         the gateway's provider refund id. -->
+                    @if (settlementReference(current); as settlementRef) {
+                      <div data-testid="refund-settlement-reference">
+                        <dt>{{ 'refunds.detail.settlementReference' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr" class="app-reference-ellipsis" [title]="settlementRef">{{
+                            settlementRef
+                          }}</bdi>
+                        </dd>
+                      </div>
+                    }
+                    <!-- Read-only proof indicator: the admin guard has no
+                         proof endpoint, so this is a badge, never a link. -->
+                    @if (settlementProof(current) !== null) {
+                      <div data-testid="refund-settlement-proof">
+                        <dt>{{ 'refunds.detail.settlementProof' | translate }}</dt>
+                        <dd>
+                          <span
+                            class="badge refund-detail__proof-badge"
+                            [class.refund-detail__proof-badge--on]="current.has_settlement_proof"
+                          >
+                            <i class="ri-attachment-line" aria-hidden="true"></i>
+                            {{
+                              (current.has_settlement_proof
+                                ? 'refunds.detail.settlementProofAttached'
+                                : 'refunds.detail.settlementProofMissing'
+                              ) | translate
+                            }}
+                          </span>
+                        </dd>
+                      </div>
+                    }
                     @if (current.reason) {
                       <div>
                         <dt>{{ 'refunds.columns.reason' | translate }}</dt>
@@ -160,6 +208,18 @@
                       <div>
                         <dt>{{ 'refunds.detail.failureReason' | translate }}</dt>
                         <dd dir="auto">{{ current.failure_reason }}</dd>
+                      </div>
+                    }
+                    <!-- Operator-verified non-execution of a PENDING refund
+                         (reconciliation evidence). -->
+                    @if (current.verified_non_execution_at) {
+                      <div data-testid="refund-non-execution">
+                        <dt>{{ 'refunds.detail.verifiedNonExecutionAt' | translate }}</dt>
+                        <dd>
+                          <bdi dir="ltr">
+                            <app-relative-date [value]="current.verified_non_execution_at" />
+                          </bdi>
+                        </dd>
                       </div>
                     }
                   </ng-container>

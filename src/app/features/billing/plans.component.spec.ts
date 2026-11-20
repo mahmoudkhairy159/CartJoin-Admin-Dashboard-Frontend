@@ -1,6 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { BillingCycle } from '@domain/enums/billing-cycle';
-import { of } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
+import { ToastService } from '@core/notifications/toast.service';
+import { ApiError } from '@core/models/api-error.model';
 import { BillingPlan, PackageFeature } from './billing.models';
 import { CommercialApiService, PlanDraft } from './commercial-api.service';
 import { PlansComponent } from './plans.component';
@@ -34,10 +37,18 @@ const commercial: BillingPlan = {
 };
 
 describe('package publication mode', () => {
-  const createPlan = vi.fn((_draft: PlanDraft) => of(commercial));
+  let createPlan: ReturnType<typeof vi.fn>;
+  let afterClosed$: Subject<boolean | undefined>;
+  let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
+
+  function makeEditor(): PlansComponent {
+    return TestBed.runInInjectionContext(() => new PlansComponent());
+  }
 
   beforeEach(() => {
-    createPlan.mockClear();
+    createPlan = vi.fn((_draft: PlanDraft) => of(commercial));
+    afterClosed$ = new Subject();
+    toast = { success: vi.fn(), error: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         {
@@ -46,14 +57,18 @@ describe('package publication mode', () => {
             plans: () => of([]),
             features: () => of([]),
             createPlan,
+            retire: () => of(undefined),
           },
         },
+        // save()/retire() are gated behind the shared confirm dialog.
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => afterClosed$ }) } },
+        { provide: ToastService, useValue: toast },
       ],
     });
   });
 
   it.each([true, false])('preserves the source mode (%s) when creating a version', (isTest) => {
-    const editor = TestBed.runInInjectionContext(() => new PlansComponent());
+    const editor = makeEditor();
     const source = { ...commercial, is_test: isTest, version: 2 };
     editor.newVersion(source);
     expect(editor.draft.isTest).toBe(isTest);
@@ -62,7 +77,7 @@ describe('package publication mode', () => {
   });
 
   it('starts an independent package in test mode, including after editing a commercial version', () => {
-    const editor = TestBed.runInInjectionContext(() => new PlansComponent());
+    const editor = makeEditor();
     expect(editor.draft.isTest).toBe(true);
     editor.newVersion(commercial);
     editor.newVersion();
@@ -70,7 +85,7 @@ describe('package publication mode', () => {
   });
 
   it('copies the selected version grants and advances beyond all existing versions', () => {
-    const editor = TestBed.runInInjectionContext(() => new PlansComponent());
+    const editor = makeEditor();
     const source = { ...commercial, version: 2 };
     editor.plans.set([source, { ...source, id: 12, version: 3 }]);
     editor.newVersion(source);
@@ -80,8 +95,15 @@ describe('package publication mode', () => {
     expect(source.feature_keys).toEqual([feature.key]);
   });
 
-  it('publishes only the reviewed snapshot and compares against its own offer type', () => {
-    const editor = TestBed.runInInjectionContext(() => new PlansComponent());
+  it('starts a new package with an EMPTY currency — the operator must choose one', () => {
+    const editor = makeEditor();
+    expect(editor.draft.currency).toBe('');
+    editor.newVersion(commercial);
+    expect(editor.draft.currency).toBe(commercial.currency_code);
+  });
+
+  it('publishes only the reviewed snapshot after the immediate-publication confirmation', () => {
+    const editor = makeEditor();
     editor.plans.set([
       { ...commercial, id: 11, version: 2, is_test: true, feature_keys: [] },
       commercial,
@@ -96,13 +118,104 @@ describe('package publication mode', () => {
     editor.reviewPublication();
     expect(editor.preview()?.previous?.id).toBe(commercial.id);
     expect(editor.preview()?.removed).toEqual([feature]);
+    editor.draft.price = '799.00';
+
+    // The dialog must resolve before anything is written…
+    editor.save();
     expect(createPlan).not.toHaveBeenCalled();
 
-    editor.draft.price = '799.00';
-    editor.save();
-
+    // …and confirming publishes immediately (is_published/is_active are forced).
+    afterClosed$.next(true);
     expect(createPlan).toHaveBeenCalledWith(
       expect.objectContaining({ price: '499.00', version: 3, isTest: false, featureKeys: [] }),
     );
+    expect(toast.success).toHaveBeenCalledWith('billingOps.publishSuccess');
+    expect(editor.editing()).toBe(false);
+  });
+
+  it('keeps the review screen open with the 422 detail when the publication is refused', () => {
+    const editor = makeEditor();
+    const error: ApiError = {
+      statusCode: 422,
+      message: 'Validation failed',
+      errors: { version: ['already exists'] },
+    };
+    createPlan.mockImplementation(() => throwError(() => error));
+    editor.catalog.set([feature]);
+    editor.newVersion(commercial);
+    editor.reviewPublication();
+
+    editor.save();
+    afterClosed$.next(true);
+
+    expect(editor.publishErrors()).toEqual(['already exists']);
+    expect(editor.preview()).not.toBeNull();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+});
+
+describe('plan retirement', () => {
+  let retire: ReturnType<typeof vi.fn>;
+  let afterClosed$: Subject<boolean | undefined>;
+  let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
+
+  function makeEditor(): PlansComponent {
+    return TestBed.runInInjectionContext(() => new PlansComponent());
+  }
+
+  beforeEach(() => {
+    retire = vi.fn(() => of(undefined));
+    afterClosed$ = new Subject();
+    toast = { success: vi.fn(), error: vi.fn() };
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: CommercialApiService,
+          useValue: {
+            plans: () => of([]),
+            features: () => of([]),
+            createPlan: () => of({}),
+            retire,
+          },
+        },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => afterClosed$ }) } },
+        { provide: ToastService, useValue: toast },
+      ],
+    });
+  });
+
+  /** Retiring cannot be undone from the UI — it must never be one click. */
+  it('fires the irreversible retire only after an explicit confirmation', () => {
+    const editor = makeEditor();
+
+    editor.retire(commercial);
+    expect(retire).not.toHaveBeenCalled();
+
+    afterClosed$.next(true);
+    expect(retire).toHaveBeenCalledWith(commercial.id);
+    expect(toast.success).toHaveBeenCalledWith('billingOps.retireSuccess');
+  });
+
+  it('does nothing when the confirmation is dismissed', () => {
+    const editor = makeEditor();
+
+    editor.retire(commercial);
+    afterClosed$.next(false);
+
+    expect(retire).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  it('surfaces the refusal as the inline billing error instead of a toast', () => {
+    const editor = makeEditor();
+    retire.mockImplementation(() =>
+      throwError(() => ({ statusCode: 422, message: 'refused' }) as ApiError),
+    );
+
+    editor.retire(commercial);
+    afterClosed$.next(true);
+
+    expect(editor.error()).toBe(true);
+    expect(toast.error).not.toHaveBeenCalled();
   });
 });

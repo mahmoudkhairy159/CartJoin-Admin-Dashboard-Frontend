@@ -4999,7 +4999,8 @@
       "paid": "Paid",
       "failed": "Failed",
       "refunded": "Refunded",
-      "partialRefund": "Partially refunded"
+      "partialRefund": "Partially refunded",
+      "expired": "Expired"
     },
     "provider": {
       "cod": "Cash on delivery",
@@ -5081,9 +5082,9 @@
         "netRetained": "Net retained",
         "netRetainedHint": "Charged minus refunded",
         "refundCount": "Refund count",
-        "refundCountHint": "Refunds recorded for this payment",
+        "refundCountHint": "Refund requests recorded for this payment, in every state",
         "refunded": "Refunded",
-        "refundedHint": "Total returned to the customer"
+        "refundedHint": "Settled refunds only — pending and failed requests are excluded"
       },
       "metadata": {
         "hint": "Raw data stored with the transaction. Read-only.",
@@ -5093,6 +5094,8 @@
         "amount": "Amount",
         "createdAt": "Raised on",
         "empty": "No refund has been raised against this payment",
+        "failedCount": "Failed: {{count}}",
+        "pendingCount": "Pending: {{count}}",
         "status": "Status",
         "title": "Refunds"
       },
@@ -5137,12 +5140,18 @@
       "originalPayment": "Original payment",
       "wallet": "Wallet credit"
     },
+    "fundingRail": {
+      "external": "External rail",
+      "wallet": "Wallet",
+      "giftCard": "Gift card"
+    },
     "columns": {
       "orderNumber": "Order number",
       "tenant": "Store",
       "amount": "Refund amount",
       "status": "Status",
       "destination": "Destination",
+      "fundingRail": "Funding rail",
       "currency": "Currency",
       "reason": "Reason",
       "providerRef": "Provider reference",
@@ -5187,6 +5196,11 @@
         "title": "Lifecycle"
       },
       "failureReason": "Failure reason",
+      "settlementReference": "Settlement reference",
+      "settlementProof": "Settlement proof",
+      "settlementProofAttached": "Proof on file",
+      "settlementProofMissing": "No proof attached",
+      "verifiedNonExecutionAt": "Non-execution verified",
       "initiatedBy": "Initiated by",
       "settledBy": "Settled by",
       "withdrawnAt": "Withdrawn",
@@ -5230,8 +5244,8 @@
     "title": "Returns",
     "emptyValue": "—",
     "status": {
-    "cancelled": "Return cancelled",
-    "expired": "Return expired",
+      "cancelled": "Return cancelled",
+      "expired": "Return expired",
       "pending": "Pending",
       "approved": "Approved",
       "rejected": "Rejected",
@@ -5802,6 +5816,8 @@
       "issuedAt": "Issued",
       "dueAt": "Due",
       "paidAt": "Paid",
+      "cancelledAt": "Cancelled",
+      "cancelReason": "Cancellation reason",
       "pdf": "PDF",
       "createdAt": "Created",
       "updatedAt": "Updated",
@@ -5897,8 +5913,10 @@
         "tax": "Tax",
         "shipping": "Shipping",
         "total": "Total",
+        "paid": "Amount paid",
+        "credited": "Amount credited",
         "dueAmount": "Due amount",
-        "dueNote": "Included all items"
+        "dueNote": "Computed by the server from payments and credit notes"
       },
       "parties": {
         "from": "Bill from",
@@ -5931,6 +5949,9 @@
         "range": "Ordinal range",
         "document": "Source document",
         "source": "Source evidence",
+        "sourceOrigin": "Issued from",
+        "sourceRefund": "Refund",
+        "sourceOrderCancellation": "Order cancellation",
         "relatedInvoice": "Related invoice",
         "sourceUnavailable": "Could not load the source evidence",
         "empty": "No exceptions in this snapshot",
@@ -9040,6 +9061,13 @@
     "retired": "Retired offer",
     "createVersion": "Create next version",
     "retire": "Retire offer",
+    "retireConfirmTitle": "Retire this package version?",
+    "retireConfirmBody": "\"{{name}}\" version {{version}} will no longer be offered to new merchants. This cannot be undone from the dashboard.",
+    "retireSuccess": "Package version retired.",
+    "publishConfirmTitle": "Publish immediately?",
+    "publishConfirmBody": "Saving \"{{slug}}\" version {{version}} publishes and activates it at once: merchants can apply at these terms immediately. There is no way to stage it as a draft.",
+    "publishConfirmTestBody": "Saving \"{{slug}}\" version {{version}} publishes and activates it at once, available for enrollment only where subscription simulation is enabled.",
+    "publishSuccess": "Package version published.",
     "noPlans": "No package versions yet.",
     "error": "The action was refused. Check the version, selected package, usage limits, contact details and review notes. Existing records have been preserved.",
     "applicationsTitle": "Merchant applications",

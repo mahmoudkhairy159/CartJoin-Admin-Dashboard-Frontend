@@ -20,6 +20,7 @@ import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { paymentProviderLabels } from '@features/payments/payment-display.util';
 import {
   refundDestinationLabels,
+  refundFundingRailLabels,
   refundStatusLabels,
   refundStatusVariant,
   refundTenantLabel,
@@ -127,6 +128,7 @@ export class RefundDetailComponent {
 
   readonly statusLabels = translatedComputed(() => refundStatusLabels(this.i18n));
   readonly destinationLabels = translatedComputed(() => refundDestinationLabels(this.i18n));
+  readonly fundingRailLabels = translatedComputed(() => refundFundingRailLabels(this.i18n));
   /**
    * The gateway is a Payments concept and its copy already exists there —
    * reusing the map keeps one source of truth for provider names (same
@@ -284,6 +286,31 @@ export class RefundDetailComponent {
 
   destinationLabel(record: Refund): string {
     return this.destinationLabels()[record.destination] ?? String(record.destination ?? '—');
+  }
+
+  /** The settling rail's label; `null` while the leg is unassigned. */
+  fundingRailLabel(record: Refund): string | null {
+    return record.funding_rail === null || record.funding_rail === undefined
+      ? null
+      : (this.fundingRailLabels()[record.funding_rail] ?? String(record.funding_rail));
+  }
+
+  /**
+   * Settlement reference for the money movement (`DECIMAL`-adjacent evidence,
+   * billing-hardening contract). `null` hides the row — never an empty cell.
+   */
+  settlementReference(record: Refund): string | null {
+    return record.settlement_reference?.trim() || null;
+  }
+
+  /**
+   * Three-state proof indicator: `true` → proof on file, `false` → none
+   * attached, `undefined` → the payload predates the field and the row hides
+   * entirely. Read-only: the admin guard exposes no proof endpoint, so this is
+   * a badge and never a link or download.
+   */
+  settlementProof(record: Refund): boolean | null {
+    return record.has_settlement_proof === undefined ? null : record.has_settlement_proof;
   }
 
   /**

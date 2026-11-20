@@ -246,6 +246,16 @@ export class PayoutListComponent implements OnInit {
     return row.payout_number?.trim() || `#${row.id}`;
   }
 
+  /**
+   * Currency CODE for the amount suffix — the payload's eager-loaded
+   * `currency_code` first, the session dropdown's display name as the offline
+   * fallback (it names the currency even where the code is absent). `null`
+   * hides the suffix rather than guessing a default.
+   */
+  currencyCode(row: Payout): string | null {
+    return row.currency_code?.trim() || this.currencyLookup.nameFor(row.currency_id) || null;
+  }
+
   statusText(row: Payout): string {
     return payoutStatusText(row, this.i18n);
   }

@@ -24,6 +24,7 @@ import { OrderStatus } from '@domain/enums/order-status';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { ReturnItemCondition } from '@domain/enums/return-item-condition';
 import { ReturnRefundMethod } from '@domain/enums/return-refund-method';
+import { ReturnRefundProgress } from '@domain/enums/return-refund-progress';
 import { ReturnStatus } from '@domain/enums/return-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
 import { VendorReturnRecommendation } from '@domain/enums/vendor-return-recommendation';
@@ -235,6 +236,13 @@ export interface ReturnRequest {
   notes: string | null;
   refund_method: ReturnRefundMethod | null;
   refund_method_label?: string | null;
+  /**
+   * SHOW ONLY — `Admin\ReturnRequestResource::refund_progress`, the settling
+   * state of the refund legs (`strtolower(ReturnRefundProgress->name)` on the
+   * wire; `null` before any leg exists). `ATTENTION` means a leg needs a
+   * human. Typed by the generated `ReturnRefundProgress` map.
+   */
+  refund_progress?: ReturnRefundProgress | null;
   /** Raw PHP FQCN, nullable — never render directly. */
   approved_by_type: string | null;
   approved_by_id: number | null;

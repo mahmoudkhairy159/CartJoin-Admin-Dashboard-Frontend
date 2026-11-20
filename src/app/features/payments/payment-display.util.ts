@@ -27,6 +27,7 @@ export function paymentStatusLabels(i18n: I18nService): Readonly<Record<string |
     [PaymentPaymentStatus.FAILED]: i18n.instant('payments.status.failed'),
     [PaymentPaymentStatus.REFUNDED]: i18n.instant('payments.status.refunded'),
     [PaymentPaymentStatus.PARTIAL_REFUND]: i18n.instant('payments.status.partialRefund'),
+    [PaymentPaymentStatus.EXPIRED]: i18n.instant('payments.status.expired'),
   });
 }
 
@@ -126,6 +127,10 @@ export function paymentStatusVariant(status: Payment['status'] | null): StatusCh
       return 'success';
     case PaymentPaymentStatus.FAILED:
       return 'danger';
+    case PaymentPaymentStatus.EXPIRED:
+      // Terminal without a capture and without recourse on this surface —
+      // quiet-muted like the refund states, not the alarm red of `failed`.
+      return 'muted';
     case PaymentPaymentStatus.PARTIAL_REFUND:
       return 'muted';
     case PaymentPaymentStatus.REFUNDED:

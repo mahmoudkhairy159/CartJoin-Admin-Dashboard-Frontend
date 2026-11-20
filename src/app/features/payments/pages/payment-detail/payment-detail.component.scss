@@ -46,6 +46,28 @@
   margin-block-end: 10px;
 }
 
+/* Labelled counts of the outstanding refund legs (pending / failed). The
+   badges reuse the light neutral chip the lists already use; the failed one
+   takes the shared danger soft color so it reads as a problem, not a wait. */
+.payment-detail__refund-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400;
+  }
+
+  &--failed {
+    color: var(--appDangerFillColor);
+    background: var(--appNegativeSoftColor);
+  }
+}
+
 .payment-detail__amount {
   font-weight: 500;
 }
