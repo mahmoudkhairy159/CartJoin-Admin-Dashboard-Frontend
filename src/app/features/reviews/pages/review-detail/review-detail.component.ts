@@ -235,11 +235,7 @@ export class ReviewDetailComponent {
     return this.brokenImages().has(image.id);
   }
 
-  /**
-   * `ReviewImageResource` emits the raw `path` with no URL accessor, so it may
-   * not resolve to a fetchable image. A failed load swaps the `<img>` for a
-   * readable caption rather than leaving a browser's broken-image glyph.
-   */
+  /** Show the unavailable caption after the available image sources fail. */
   onImageError(image: ReviewImage): void {
     this.brokenImages.update((current) => new Set(current).add(image.id));
   }

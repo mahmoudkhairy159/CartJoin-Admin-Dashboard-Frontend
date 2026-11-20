@@ -53,7 +53,7 @@ describe('NotificationEditComponent extra data', () => {
 
     expect(api.showForEdit).toHaveBeenCalledWith(12);
     const editor = host.querySelector('cj-json-value-editor')!;
-    expect(editor.querySelector<HTMLInputElement>('input[aria-label]')?.value).toBe('0012');
+    expect(editor.querySelector<HTMLTextAreaElement>('textarea[aria-label]')?.value).toBe('0012');
     expect(component.form.controls.data.value).toEqual(data);
     expect(component.form.controls.data.pristine).toBe(true);
     component.submit();

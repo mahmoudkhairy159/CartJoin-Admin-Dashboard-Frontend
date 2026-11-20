@@ -1,7 +1,8 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
+import { provideTranslateStub } from '../../../testing/translate.stub';
 import { PackingApiService } from './packing-api.service';
 import { PackingPageComponent } from './packing-page.component';
 import { PackingState } from './packing.model';
@@ -12,7 +13,11 @@ describe('Platform packing oversight', () => {
   const state = (id: number) =>
     ({
       order_id: id,
+      order_number: `ORD-${id}`,
+      items: [],
+      parcels: [],
       allocations: [],
+      readiness_errors: [],
       events: [],
       history_before_id: null,
     }) as unknown as PackingState;
@@ -21,6 +26,8 @@ describe('Platform packing oversight', () => {
     api = { show: vi.fn((id: number) => of(state(id))), events: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
+        provideTranslateStub(),
         { provide: PackingApiService, useValue: api },
         { provide: I18nService, useValue: { language: () => 'en' } },
         {
@@ -61,5 +68,23 @@ describe('Platform packing oversight', () => {
     page.refresh();
     expect(page.error()).toBe('packing.loadError');
     expect(page.state()?.order_id).toBe(7);
+  });
+
+  it('renders a skeleton on initial load and keeps the loaded order during refresh', () => {
+    const initial = new Subject<PackingState>();
+    api.show.mockReturnValueOnce(initial);
+    const fixture = TestBed.createComponent(PackingPageComponent);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('cj-skeleton')).not.toBeNull();
+
+    initial.next(state(7));
+    fixture.detectChanges();
+    const refresh = new Subject<PackingState>();
+    api.show.mockReturnValueOnce(refresh);
+    fixture.componentInstance.refresh();
+    fixture.detectChanges();
+    expect(host.querySelector('cj-skeleton')).toBeNull();
+    expect(host.textContent).toContain('ORD-7');
   });
 });

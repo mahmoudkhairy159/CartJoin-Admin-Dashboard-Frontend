@@ -7,7 +7,7 @@
       {{ 'operations.finance.close' | translate }}
     </button>
   </div>
-  @if (loading()) {
+  @if (loading() && !record()) {
     <app-loading-block layout="detail" [label]="'operations.loading' | translate" />
   } @else if (loadError()) {
     <app-error-state

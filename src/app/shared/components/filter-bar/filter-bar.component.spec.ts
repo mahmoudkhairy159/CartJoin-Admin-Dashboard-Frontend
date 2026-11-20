@@ -1,4 +1,5 @@
 import { Component, computed, signal } from '@angular/core';
+import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -416,7 +417,7 @@ describe('FilterBarComponent entity filters', () => {
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
-    expect(sourceRequests).toContainEqual({ search: 'acme', per_page: 100 });
+    expect(sourceRequests).toContainEqual({ search: 'acme', per_page: DEFAULT_PAGE_SIZE });
   });
 
   it('emits the selected entity id as a scalar query value', () => {
@@ -516,7 +517,7 @@ describe('FilterBarComponent entity filters', () => {
       items: [...items],
       pagination: {
         total: items.length,
-        per_page: 100,
+        per_page: DEFAULT_PAGE_SIZE,
         current_page: 1,
         last_page: 1,
         from: items.length > 0 ? 1 : null,

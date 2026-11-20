@@ -1,18 +1,13 @@
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { ReviewStatus } from '@domain/enums/review-status';
 
-/**
- * `Modules/Review/App/Http/Resources/User/Review/ReviewImageResource.php:12-19`
- * — four keys, no alt text, no dimensions.
- *
- * `path` is the stored object path exactly as the column holds it. The resource
- * applies **no** URL accessor (unlike, say, `image_url` elsewhere), so it may be
- * a bare key rather than a browsable URL — the detail page renders it inside a
- * plain `<img>` with a broken-image fallback rather than pretending it always
- * resolves.
- */
 export interface ReviewImage {
   id: number;
+  /** Stored object path, used as a fallback for older API responses. */
   path: string | null;
+  /** Temporary URL for the original review image. */
+  url?: string | null;
+  variants?: readonly ImageSource[];
   sort_order: number;
   created_at: string | null;
 }

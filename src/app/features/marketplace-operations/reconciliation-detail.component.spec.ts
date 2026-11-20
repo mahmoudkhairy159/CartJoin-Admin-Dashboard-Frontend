@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { SessionStore } from '@core/auth/session.store';
 import { Administrator } from '@domain/models/admin.model';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
@@ -99,5 +99,35 @@ describe('Admin reconciliation case history', () => {
     expect(
       Array.from(host.querySelectorAll('button'), (button) => button.textContent?.trim()),
     ).toEqual(['operations.refreshCase', 'operations.finance.close']);
+  });
+
+  it('keeps scoped detail during refresh and replaces it with a skeleton when the tenant changes', () => {
+    const initial = new Subject<ReconciliationCase>();
+    api.reconciliationDetail.mockReturnValueOnce(initial);
+    fixture.detectChanges();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('cj-skeleton')).not.toBeNull();
+
+    initial.next(item);
+    fixture.detectChanges();
+    const refresh = new Subject<ReconciliationCase>();
+    api.reconciliationDetail.mockReturnValueOnce(refresh);
+    fixture.componentInstance.reload();
+    fixture.detectChanges();
+    expect(host.querySelector('cj-skeleton')).toBeNull();
+    expect(host.textContent).toContain('32.10 EGP');
+
+    const otherTenant = new Subject<ReconciliationCase>();
+    api.reconciliationDetail.mockReturnValueOnce(otherTenant);
+    fixture.componentRef.setInput('selection', { ...selection, tenantId: 9 });
+    fixture.detectChanges();
+    expect(host.querySelector('cj-skeleton')).not.toBeNull();
+    expect(host.textContent).not.toContain('32.10 EGP');
+
+    refresh.next(item);
+    otherTenant.next({ ...item, tenant_id: 9, amount: '18.00' });
+    fixture.detectChanges();
+    expect(host.querySelector('cj-skeleton')).toBeNull();
+    expect(host.textContent).toContain('18.00 EGP');
   });
 });
