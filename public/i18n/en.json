@@ -5328,7 +5328,8 @@
         "carrier": "Carrier",
         "tracking": "Tracking",
         "shippedAt": "Shipped",
-        "receivedAt": "Received",
+        "receivedAt": "Receipt outcome",
+        "missing": "Closed as missing",
         "empty": "No return shipment recorded",
         "emptyTitle": "No return shipment"
       },
