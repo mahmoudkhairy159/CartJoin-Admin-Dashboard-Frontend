@@ -33,7 +33,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
+      min-height: 100dvh;
       min-height: 100dvh;
       padding: 40px 20px;
     }

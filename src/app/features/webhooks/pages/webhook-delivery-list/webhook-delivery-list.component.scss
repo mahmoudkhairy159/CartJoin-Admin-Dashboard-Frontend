@@ -5,14 +5,14 @@
 .webhook-delivery-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
 .webhook-delivery-list__registrations-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
   color: var(--heraBlueColor);
   font-size: var(--cj-text-md);
@@ -65,7 +65,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-inline-start: 6px;
+  margin-inline-start: 8px;
   color: var(--paragraphColor);
   font-size: var(--cj-text-xs);
   white-space: nowrap;
@@ -73,7 +73,7 @@
 }
 
 .webhook-delivery-list__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 

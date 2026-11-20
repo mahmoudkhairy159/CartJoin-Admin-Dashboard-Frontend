@@ -6,14 +6,14 @@
 .webhook-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
 .webhook-list__deliveries-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   white-space: nowrap;
   color: var(--heraBlueColor);
   font-size: var(--cj-text-md);
@@ -44,12 +44,7 @@
 
 // Tagus table-cell badge, one size down: event names are dense and repeat.
 .webhook-list__event {
-  padding: 2px 8px 3px;
-  border-radius: var(--cj-radius-xs);
-  color: var(--heraBlueColor);
-  background: var(--appNeutralSoftColor);
-  font-size: var(--cj-text-xs);
-  line-height: 1.5;
+  font-family: var(--cj-font-mono);
 }
 
 .webhook-list__states {
@@ -70,7 +65,7 @@
 }
 
 .webhook-list__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 
@@ -96,7 +91,7 @@
 
   &:hover,
   &:focus-visible {
-    color: var(--whiteColor);
+    color: var(--cj-on-accent);
     background-color: var(--appAccentFillColor);
     box-shadow:
       inset 0 0 0 1px var(--heraBlueColor),

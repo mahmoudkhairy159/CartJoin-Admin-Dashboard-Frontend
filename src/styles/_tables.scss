@@ -179,6 +179,21 @@ html[dir='ltr'] .user-info {
   }
 }
 
+/* break-ui: in an auto-layout table the identity cell's min-content collapsed
+   to one glyph per line (overflow-wrap: anywhere) whenever a long email took
+   the width. Reserve a readable column and clamp very long names to two lines;
+   the full name stays on the detail page and in the link title. */
+td .app-media-cell {
+  min-inline-size: 13rem;
+}
+td .app-media-cell__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+
 /* Dense catalog rows (products, brands, categories, banners, flash sales). */
 .app-media-cell--sm {
   gap: 12px;
@@ -380,8 +395,11 @@ body.dark-theme {
   }
 }
 
-/* Receipt figures and order references keep a stable scan line in either direction. */
-.app-money,
+/* Money is Plex Sans with tabular figures (DESIGN.md §3); only document
+   references and ids use mono. Both keep a stable scan line. */
+.app-money {
+  font-variant-numeric: tabular-nums;
+}
 .app-order-summary .app-summary-strip__id,
 .app-order-reference,
 .order-list__number,
@@ -462,8 +480,11 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
   }
 }
 
-.app-money app-entity-link,
-.app-order-reference app-entity-link {
+/* Only document references (order/invoice/payment numbers) and unresolved
+   ids are set in mono; a store or customer NAME linked from a reference
+   column keeps the sans face (DESIGN.md §3: mono only for IDs). */
+.app-order-reference app-entity-link.app-entity-link--reference,
+.app-order-reference app-entity-link.app-entity-link--unnamed {
   font-family: var(--appFontMono);
   font-variant-numeric: tabular-nums;
   a {

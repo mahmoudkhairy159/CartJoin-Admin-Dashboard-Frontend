@@ -10,7 +10,7 @@
 .notification-inbox__list {
   display: grid;
   gap: 12px;
-  margin: 0 0 15px;
+  margin: 0 0 16px;
   padding: 0;
   list-style: none;
 }
@@ -19,8 +19,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 15px;
-  padding: 15px 18px;
+  gap: 16px;
+  padding: 16px 20px;
   border-radius: var(--cj-radius-md);
   background-color: var(--appMutedSurfaceColor);
   box-shadow: inset 0 0 0 1px var(--appBorderColor);
@@ -40,7 +40,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   color: var(--appHeadingColor);
   font-size: var(--cj-text-md);
   font-weight: 500;
@@ -64,7 +64,7 @@
 .notification-inbox__item-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   color: var(--paragraphColor);
   font-size: var(--cj-text-xs);

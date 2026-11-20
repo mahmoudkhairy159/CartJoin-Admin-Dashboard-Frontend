@@ -1,12 +1,12 @@
 .tenant-settings__subtitle {
   color: var(--paragraphColor);
   font-size: var(--cj-text-sm);
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .tenant-settings__form {
   display: grid;
-  gap: 25px;
+  gap: 24px;
 }
 
 .tenant-settings__derived {
@@ -28,13 +28,13 @@
 }
 
 .tenant-settings__derived strong {
-  margin-top: 6px;
+  margin-top: 8px;
   color: var(--blackColor);
   font-size: var(--cj-text-base);
 }
 
 .tenant-settings__actions {
-  gap: 10px;
+  gap: 12px;
 }
 
 .tenant-settings__snapshot {

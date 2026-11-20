@@ -59,8 +59,7 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
         padding-inline: var(--cj-space-4) var(--cj-space-2);
         color: var(--cj-text);
         background: var(--cj-elevated);
-        border: 1px solid var(--cj-border);
-        border-inline-start: 3px solid var(--toast-accent);
+        border: 1px solid color-mix(in srgb, var(--toast-accent) 45%, var(--cj-border));
         border-radius: var(--cj-radius-md);
         box-shadow: var(--cj-elevation-2), var(--cj-inset-highlight);
       }

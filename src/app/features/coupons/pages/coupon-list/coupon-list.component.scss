@@ -1,20 +1,20 @@
 .coupon-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
   min-width: 0;
 }
 
 .coupon-list__actions-group {
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .coupon-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   white-space: nowrap;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .coupon-list__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }
 

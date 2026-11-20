@@ -13,7 +13,7 @@ input[type='file'] {
   &::file-selector-button {
     margin-inline-end: 14px;
     padding: 12px 20px;
-    color: var(--whiteColor);
+    color: var(--cj-on-accent);
     background-color: var(--appAccentFillColor);
     border: none;
     border-radius: var(--appRadiusButton);
@@ -295,7 +295,7 @@ input[type='file'] {
         &:not(.mat-calendar-body-comparison-identical) {
           background-color: var(--appAccentFillColor) !important;
           border-color: var(--heraBlueColor) !important;
-          color: var(--whiteColor) !important;
+          color: var(--cj-on-accent) !important;
         }
       }
     }
@@ -357,7 +357,7 @@ input[type='file'] {
       height: 50px;
       margin-top: 0;
       border-radius: 50%;
-      color: var(--whiteColor);
+      color: var(--cj-on-accent);
       background-color: var(--appAccentFillColor);
 
       i {
@@ -369,7 +369,7 @@ input[type='file'] {
       }
 
       &:hover {
-        color: var(--whiteColor);
+        color: var(--cj-on-accent);
         background-color: var(--appAccentHoverFillColor);
       }
     }
@@ -437,7 +437,7 @@ input[type='file'] {
     .mat-step-icon-state-done,
     .mat-step-icon-state-edit {
       background-color: var(--appAccentFillColor);
-      color: var(--whiteColor);
+      color: var(--cj-on-accent);
     }
   }
 
@@ -477,7 +477,7 @@ input[type='file'] {
     .mat-step-icon-state-done,
     .mat-step-icon-state-edit {
       background-color: var(--appAccentFillColor);
-      color: var(--whiteColor);
+      color: var(--cj-on-accent);
     }
 
     .mat-stepper-vertical-line {

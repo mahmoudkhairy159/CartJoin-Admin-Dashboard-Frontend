@@ -1,3 +1,5 @@
+@use '../../../../../styles/cartjoin-tokens' as cj;
+
 .adjustment-form__form {
   display: grid;
   gap: 20px;
@@ -22,11 +24,11 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px 20px;
 
-  @media (max-width: 1100px) {
+  @include cj.cj-down(lg) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 640px) {
+  @include cj.cj-down(md) {
     grid-template-columns: 1fr;
   }
 }
@@ -64,7 +66,7 @@
     margin: 0;
   }
 
-  @media (max-width: 640px) {
+  @include cj.cj-down(md) {
     grid-template-columns: 1fr;
   }
 }
@@ -101,7 +103,7 @@
 }
 
 .adjustment-form__legend {
-  padding-inline: 6px;
+  padding-inline: 8px;
   color: var(--cj-ink);
   font-size: var(--cj-text-md);
   font-weight: 500;

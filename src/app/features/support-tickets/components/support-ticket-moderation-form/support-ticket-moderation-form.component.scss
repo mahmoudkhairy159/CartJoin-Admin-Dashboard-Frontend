@@ -11,7 +11,7 @@
 }
 
 .support-ticket-form__error {
-  padding: 12px 15px;
+  padding: 12px 16px;
   border-radius: var(--cj-radius-sm);
   color: var(--appNegativeColor);
   background-color: var(--appNegativeSoftColor);
@@ -20,7 +20,7 @@
 }
 
 .support-ticket-form__field-error {
-  margin-block: -6px 14px;
+  margin-block: -8px 16px;
   color: var(--appNegativeColor);
   font-size: var(--cj-text-sm);
 }
@@ -30,7 +30,7 @@
   flex-wrap: wrap;
   gap: 12px;
   justify-content: flex-end;
-  margin-block-start: 10px;
+  margin-block-start: 12px;
 }
 
 @media (max-width: 575px) {

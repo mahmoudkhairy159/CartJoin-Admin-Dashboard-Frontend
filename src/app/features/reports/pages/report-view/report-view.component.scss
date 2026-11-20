@@ -68,8 +68,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-block: 0 18px;
-  padding: 7px 14px;
+  margin-block: 0 20px;
+  padding: 8px 16px;
   border-radius: var(--cj-radius-sm);
   background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
   color: var(--cj-ink);
@@ -78,12 +78,12 @@
 }
 
 .report-view__kpis {
-  margin-block-end: 5px;
+  margin-block-end: 4px;
 }
 
 .report-view__buckets {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   margin: 0;
   padding: 0;

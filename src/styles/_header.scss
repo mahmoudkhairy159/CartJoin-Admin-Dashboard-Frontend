@@ -12,9 +12,6 @@
   border-block-end: 1px solid var(--appHairlineColor);
   color: var(--blackColor);
 
-  &.rtl-enabled {
-    direction: rtl;
-  }
   &.active {
     --header-sidebar-offset: 85px;
   }

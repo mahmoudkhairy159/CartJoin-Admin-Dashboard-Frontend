@@ -49,7 +49,7 @@
 .ri-10x { font-size: 10em; }
 .ri-fw { text-align: center; width: 1.25em; }
 
-// 214 icon classes in use.
+// 216 icon classes in use.
 .ri-add-fill:before { content: "\ea12"; }
 .ri-add-line:before { content: "\ea13"; }
 .ri-admin-line:before { content: "\ea15"; }
@@ -116,6 +116,7 @@
 .ri-error-warning-fill:before { content: "\eca0"; }
 .ri-error-warning-line:before { content: "\eca1"; }
 .ri-exchange-dollar-line:before { content: "\eca9"; }
+.ri-exchange-funds-line:before { content: "\ecac"; }
 .ri-exchange-line:before { content: "\ecad"; }
 .ri-external-link-line:before { content: "\ecaf"; }
 .ri-eye-line:before { content: "\ecb5"; }
@@ -129,6 +130,7 @@
 .ri-file-text-line:before { content: "\ed0f"; }
 .ri-file-warning-line:before { content: "\ed19"; }
 .ri-filter-3-line:before { content: "\ed25"; }
+.ri-filter-line:before { content: "\ed27"; }
 .ri-filter-off-line:before { content: "\ed29"; }
 .ri-fire-line:before { content: "\ed33"; }
 .ri-flag-line:before { content: "\ed3b"; }
@@ -264,7 +266,3 @@
 .ri-webhook-line:before { content: "\f51f"; }
 .ri-collapse-vertical-line:before { content: "\f52d"; }
 .ri-expand-vertical-line:before { content: "\f53b"; }
-
-// The following classes are referenced in src/ but do not exist in
-// remixicon.css. They render as an empty glyph — fix the name in source.
-// MISSING: ri-image-off-line

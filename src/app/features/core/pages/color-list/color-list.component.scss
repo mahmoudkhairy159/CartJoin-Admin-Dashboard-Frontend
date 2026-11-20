@@ -16,9 +16,9 @@
 .color-list__item {
   display: grid;
   grid-template-rows: 1fr auto;
-  gap: 18px;
+  gap: 20px;
   min-height: 156px;
-  padding: 18px;
+  padding: 20px;
   border: 1px solid var(--appBorderColor);
   border-radius: var(--cj-radius-sm);
   background-color: var(--appElevatedSurfaceColor);
@@ -73,14 +73,14 @@
   flex-wrap: wrap;
   gap: 8px;
   justify-content: space-between;
-  padding-block-start: 14px;
+  padding-block-start: 16px;
   border-block-start: 1px solid var(--appBorderColor);
 }
 
 .color-list__action {
   min-width: 0;
   height: 34px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--cj-radius-sm);
   color: var(--paragraphColor);
   font-size: var(--cj-text-md);
@@ -92,7 +92,7 @@
 }
 
 .color-list__action i {
-  margin-inline-end: 5px;
+  margin-inline-end: 4px;
   font-size: var(--cj-text-base);
   vertical-align: -2px;
 }
@@ -111,5 +111,5 @@
 }
 
 .color-list__pager {
-  margin-block-start: 18px;
+  margin-block-start: 20px;
 }

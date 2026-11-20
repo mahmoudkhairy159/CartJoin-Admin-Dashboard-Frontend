@@ -188,7 +188,7 @@ const MOBILE_BREAKPOINT = 767;
   styles: `
     /* ngx-scrollbar replacement: plain scrolling area over the fixed logo. */
     .sidebar-scroll-area {
-      height: 100vh;
+      height: 100dvh;
       overflow-y: auto;
       overscroll-behavior: contain;
     }

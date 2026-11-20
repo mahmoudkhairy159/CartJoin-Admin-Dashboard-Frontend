@@ -94,7 +94,9 @@
       width: 7px;
       height: 7px;
       margin-top: -3px;
-      border-inline-end: 2px solid currentColor;
+      /* Physical on purpose: bottom + right rotated 45deg points down in
+         both directions; a logical edge would point it sideways in RTL. */
+      border-right: 2px solid currentColor;
       border-bottom: 2px solid currentColor;
       border-radius: 0;
       transform: rotate(45deg);
@@ -208,11 +210,11 @@ body.dark-theme {
 body.dark-theme {
   .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
     &[aria-current='true'] {
-      color: var(--whiteColor);
+      color: var(--cj-on-accent);
       background-color: var(--appAccentFillColor);
 
       i {
-        color: var(--whiteColor);
+        color: var(--cj-on-accent);
       }
     }
   }
@@ -314,7 +316,7 @@ body.dark-theme {
     place-items: center;
     overflow: hidden;
     border-radius: 50%;
-    color: var(--whiteColor);
+    color: var(--cj-on-accent);
     background-color: var(--appAccentFillColor);
     font-size: var(--cj-text-xs);
     font-weight: 500;
@@ -402,12 +404,12 @@ body.dark-theme {
       color: var(--whiteColor);
 
       &.is-active {
-        color: var(--whiteColor);
+        color: var(--cj-on-accent);
         background-color: var(--appAccentFillColor);
 
         .tenant-scope-menu__check,
         .tenant-scope-menu__avatar--all {
-          color: var(--whiteColor);
+          color: var(--cj-on-accent);
         }
       }
     }
@@ -725,12 +727,13 @@ body.dark-theme {
 
 // Tagus create-dialog title/body/footer anatomy, shared by every application dialog.
 // Material/CDK retains the overlay, focus trap, focus return and enter/exit motion.
+// DESIGN.md §4/§6: dialogs sit on the elevated surface, radius lg, elevation 3.
 .mat-mdc-dialog-surface:has(app-dialog-shell) {
-  background: var(--appSurfaceColor);
+  background: var(--cj-elevated);
   color: var(--paragraphColor);
-  border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusCard);
-  box-shadow: var(--appOverlayShadow);
+  border: 1px solid var(--cj-border);
+  border-radius: var(--cj-radius-lg);
+  box-shadow: var(--cj-elevation-3), var(--cj-inset-highlight);
   overflow: hidden;
 }
 
@@ -745,7 +748,7 @@ body.dark-theme {
   inline-size: 100%;
   max-block-size: min(90dvh, 960px);
   color: var(--paragraphColor);
-  background: var(--appSurfaceColor);
+  background: var(--cj-elevated);
 
   &[data-size='sm'] {
     max-inline-size: 480px;
@@ -789,7 +792,7 @@ body.dark-theme {
     h2 {
       padding: 0;
       margin: 0;
-      font: 500 20px / 1.4 var(--headingFontFamily);
+      font: var(--cj-weight-semibold) var(--cj-text-xl) / 1.4 var(--cj-font-sans);
       color: var(--appHeadingColor);
       /* Tagus centers dialog titles; the shell header reads left-to-right
          with its icon, so start alignment wins here. */
@@ -820,7 +823,7 @@ body.dark-theme {
     padding: 12px 24px;
     gap: 8px;
     border-block-start: 1px solid var(--appBorderColor);
-    background: var(--appSurfaceColor);
+    background: var(--cj-elevated);
   }
 
   .app-dialog-shell__close {
@@ -874,7 +877,7 @@ body.dark-theme {
     margin: 0;
     padding: 16px 24px;
     border-block-start: 1px solid var(--appBorderColor);
-    background: var(--appSurfaceColor);
+    background: var(--cj-elevated);
     button {
       min-block-size: 44px;
       margin: 0;
@@ -1092,21 +1095,24 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
 }
 
 // Shared dialog chrome wins over the legacy Tagus title band and Material shape.
+// DESIGN.md §3/§4: radius lg, elevation 3, Plex Sans title (no serif in dashboards).
 .mat-mdc-dialog-container {
-  --mat-dialog-container-shape: 12px;
+  --mat-dialog-container-shape: var(--cj-radius-lg);
   .mat-mdc-dialog-surface {
-    border-radius: var(--cj-radius-md) !important;
+    border-radius: var(--cj-radius-lg) !important;
   }
   .app-dialog-shell {
     max-inline-size: 100%;
     .app-dialog-shell__header {
-      background: var(--appSurfaceColor) !important;
+      background: var(--cj-elevated) !important;
       border-block-end: 1px solid var(--appHairlineColor);
     }
     .app-dialog-shell__heading h2.mat-mdc-dialog-title {
       color: var(--appHeadingColor) !important;
-      font-family: var(--appFontDisplay) !important;
-      font-weight: 500;
+      font-family: var(--cj-font-sans) !important;
+      font-size: var(--cj-text-xl);
+      font-weight: var(--cj-weight-semibold);
+      letter-spacing: 0;
     }
     .app-dialog-shell__close {
       color: var(--appMutedTextColor) !important;
@@ -1345,4 +1351,43 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
 .tagus-form-group .app-dialog__drop:is(.is-dragging, :focus-within) i,
 .rtl-enabled .tagus-form-group .app-dialog__drop:is(.is-dragging, :focus-within) i {
   color: var(--heraBlueColor);
+}
+
+// Scrolling past the end of an overlay never scrolls the page behind it.
+.app-dialog-shell [mat-dialog-content],
+.app-dialog-shell mat-dialog-content,
+.mat-mdc-menu-panel,
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel {
+  overscroll-behavior: contain;
+}
+
+// Controls draw their own pressed state; drop the mobile grey flash.
+button,
+a,
+[role='button'] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+// Every mat-select uses the same chevron as the entity-select / filter pills
+// (ri-arrow-down-s-line), never MDC's solid triangle — the coupon "Type"
+// select was the odd one out beside its Store and Currency neighbours.
+.mat-mdc-select-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  svg {
+    display: none;
+  }
+  &::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
 }

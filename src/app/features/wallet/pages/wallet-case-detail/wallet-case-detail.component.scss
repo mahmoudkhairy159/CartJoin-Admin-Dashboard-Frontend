@@ -3,7 +3,7 @@
 // (evidence, raw record) spanning the full width beneath them.
 .wallet-case-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 }
 

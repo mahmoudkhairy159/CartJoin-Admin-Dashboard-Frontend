@@ -56,7 +56,7 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
         </bdi>
       </div>
       @if (hint()) {
-        <span class="app-stat-card__hint">{{ hint() }}</span>
+        <span class="app-stat-card__hint"><bdi dir="auto">{{ hint() }}</bdi></span>
       }
       <div class="app-stat-card__action"><ng-content /></div>
     </mat-card>
@@ -77,6 +77,7 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       min-block-size: 0;
       padding: var(--cj-space-5) !important;
       margin: 0;
+      container-type: inline-size;
     }
     .app-stat-card--tone-success {
       --stat-tone: var(--cj-success);
@@ -127,11 +128,14 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
     .app-stat-card__value--money {
       color: var(--cj-ink);
       font-family: var(--cj-font-sans);
-      font-size: var(--cj-text-3xl);
+      /* 30px KPI figure (DESIGN.md §3) that steps down inside narrow cards
+         instead of breaking a number across lines (break-ui: 98765432.10). */
+      font-size: clamp(var(--cj-text-xl), 13cqi, var(--cj-text-3xl));
       font-weight: var(--cj-weight-semibold);
       font-variant-numeric: tabular-nums;
       line-height: 1.2;
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+      white-space: nowrap;
     }
     .app-stat-card__value .app-money__currency {
       margin-inline-start: var(--cj-space-1);

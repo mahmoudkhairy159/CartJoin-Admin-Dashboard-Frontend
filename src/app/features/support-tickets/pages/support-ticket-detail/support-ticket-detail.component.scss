@@ -1,6 +1,6 @@
 .support-ticket-detail__content {
   display: grid;
-  gap: 25px;
+  gap: 24px;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   align-items: start;
 }
@@ -13,7 +13,7 @@
 
 .support-ticket-detail__attachment {
   margin-block-start: 20px;
-  padding-block-start: 18px;
+  padding-block-start: 20px;
   border-block-start: 1px solid var(--appBorderColor);
 }
 

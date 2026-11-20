@@ -1,15 +1,13 @@
 .product-list__toolbar {
   flex: 1 1 auto;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   justify-content: flex-end;
   min-width: 0;
 }
 
 .product-list__badge {
   flex: 0 0 auto;
-  border-radius: var(--cj-radius-md);
-  font-weight: 500;
 }
 
 .product-list__body {
@@ -17,6 +15,6 @@
 }
 
 .product-list__actions {
-  gap: 10px;
+  gap: 12px;
   white-space: nowrap;
 }

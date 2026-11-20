@@ -7,7 +7,7 @@
   border-inline-end: 1px solid var(--cj-hairline);
   overflow: hidden;
   position: fixed;
-  height: 100vh;
+  height: 100dvh;
   width: 260px;
   z-index: 222;
   inset-inline-start: 0;
@@ -306,7 +306,7 @@
               &:hover,
               &.active {
                 background-color: var(--appAccentFillColor);
-                color: var(--whiteColor);
+                color: var(--cj-on-accent);
 
                 .badge {
                   background: var(--whiteColor);
@@ -379,12 +379,12 @@
 
           &:hover {
             background-color: var(--appAccentFillColor) !important;
-            color: var(--whiteColor);
+            color: var(--cj-on-accent);
 
             .mat-content {
               .mat-expansion-panel-header-title,
               .mat-expansion-panel-header-description {
-                color: var(--whiteColor);
+                color: var(--cj-on-accent);
               }
             }
 
@@ -776,7 +776,7 @@
                 &:hover,
                 &.active {
                   background-color: var(--appAccentFillColor);
-                  color: var(--whiteColor);
+                  color: var(--cj-on-accent);
 
                   &::after {
                     background-color: var(--whiteColor);
@@ -800,12 +800,12 @@
 
             &:hover {
               background-color: var(--appAccentFillColor) !important;
-              color: var(--whiteColor);
+              color: var(--cj-on-accent);
 
               .mat-content {
                 .mat-expansion-panel-header-title,
                 .mat-expansion-panel-header-description {
-                  color: var(--whiteColor);
+                  color: var(--cj-on-accent);
                 }
               }
 
