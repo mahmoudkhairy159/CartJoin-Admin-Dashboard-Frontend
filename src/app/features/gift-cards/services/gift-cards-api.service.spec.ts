@@ -3,13 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Observable } from 'rxjs';
 
-import {
-  GiftCardLiabilityRow,
-  GiftCardReconciliationRow,
-  GiftCardSecurityAlerts,
-} from '@domain/models/gift-card.model';
+import { GiftCardReconciliationRow, GiftCardSecurityAlerts } from '@domain/models/gift-card.model';
 import { apiUrl } from '../../../../testing/api-url';
-import { GiftCardsApiService } from './gift-cards-api.service';
+import { GiftCardOverviewPage, GiftCardsApiService } from './gift-cards-api.service';
 
 describe('GiftCardsApiService', () => {
   let service: GiftCardsApiService;
@@ -26,20 +22,29 @@ describe('GiftCardsApiService', () => {
 
   afterEach(() => http.verify());
 
-  it('GETs /gift-card-overview and unwraps the bare array', () => {
-    let received: GiftCardLiabilityRow[] | undefined;
-    service.overview().subscribe((rows) => (received = rows));
+  it('requests the selected tenant and page and preserves the liability strings', () => {
+    let received: GiftCardOverviewPage | undefined;
+    service.overview(2, 1, 7).subscribe((page) => (received = page));
 
-    const request = http.expectOne(apiUrl('/gift-card-overview'));
+    const request = http.expectOne(apiUrl('/gift-card-overview?page=2&per_page=1&tenantId=7'));
     expect(request.request.method).toBe('GET');
+    expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+    const response: GiftCardOverviewPage = {
+      rows: [{ tenant_id: 7, currency_id: 2, cards: 3, liability: '90.50' }],
+      pagination: {
+        mode: 'offset',
+        current_page: 2,
+        per_page: 1,
+        last_page: 2,
+        total: 2,
+        from: 2,
+        to: 2,
+      },
+      summary: { cards: 15, tenants: 1, currencies: 2 },
+    };
+    request.flush({ success: true, statusCode: 200, data: response });
 
-    request.flush({ success: true, statusCode: 200, data: overviewRows() });
-
-    // A bare array survives normalization untouched — no `Paginated<T>` wrapper.
-    expect(Array.isArray(received)).toBe(true);
-    expect(received?.length).toBe(2);
-    // Money stays a string all the way through the client.
-    expect(received?.[0]?.liability).toBe('1250.00');
+    expect(received).toEqual(response);
   });
 
   it('GETs /gift-card-reconciliation and unwraps the bare array', () => {
@@ -72,23 +77,12 @@ describe('GiftCardsApiService', () => {
     expect(received).toEqual({ quarantined_cards: 3, raw_code_fields_pending_cleanup: true });
   });
 
-  /**
-   * The admin controller takes no request object on `overview()` and
-   * `securityAlerts()`, and `reconciliation()` sends a parameter only when one
-   * was handed in. There is no filter, no pagination, no sort and no export on
-   * this surface. Sending anything else would be inventing backend behaviour,
-   * so the absence is asserted rather than assumed.
-   *
-   * `X-Tenant-ID` belongs to the vendor portal and the guest storefront and must
-   * never appear on the platform-admin guard (CLAUDE.md hard rule 2).
-   */
   describe('on the wire', () => {
     const cases: ReadonlyArray<{
       name: string;
       path: string;
       call: (api: GiftCardsApiService) => Observable<unknown>;
     }> = [
-      { name: 'overview', path: '/gift-card-overview', call: (api) => api.overview() },
       {
         name: 'securityAlerts',
         path: '/gift-card-security-alerts',
@@ -139,21 +133,16 @@ describe('GiftCardsApiService', () => {
   });
 
   it('treats a missing body as undefined rather than throwing', () => {
-    let received: GiftCardLiabilityRow[] | undefined | 'unset' = 'unset';
-    service.overview().subscribe((rows) => (received = rows));
+    let received: GiftCardOverviewPage | undefined | 'unset' = 'unset';
+    service.overview(1, 15).subscribe((page) => (received = page));
 
-    http.expectOne(apiUrl('/gift-card-overview')).flush({ success: true, statusCode: 200 });
+    http
+      .expectOne(apiUrl('/gift-card-overview?page=1&per_page=15'))
+      .flush({ success: true, statusCode: 200 });
 
     expect(received).toBeUndefined();
   });
 });
-
-function overviewRows(): GiftCardLiabilityRow[] {
-  return [
-    { tenant_id: 4, currency_id: 1, cards: 12, liability: '1250.00' },
-    { tenant_id: 7, currency_id: 2, cards: 3, liability: '90.50' },
-  ];
-}
 
 function reconciliationRows(): GiftCardReconciliationRow[] {
   return [

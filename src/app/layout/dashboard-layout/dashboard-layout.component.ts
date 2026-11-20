@@ -17,10 +17,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   selector: 'app-dashboard-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  providers: [
-    MatDialog,
-    { provide: MatPaginatorIntl, useClass: AppPaginatorIntl },
-  ],
+  providers: [MatDialog, { provide: MatPaginatorIntl, useClass: AppPaginatorIntl }],
   imports: [
     RouterOutlet,
     SidebarComponent,
@@ -33,10 +30,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
     <div>
       <app-sidebar />
-      <div
-        class="main-content d-flex flex-column"
-        [class.active]="collapse.collapsed()"
-      >
+      <div class="main-content d-flex flex-column" [class.active]="collapse.collapsed()">
         <app-header />
         <main
           id="app-main-content"
@@ -62,6 +56,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
        stops taking input until the new catalogue and refetched data land.
        The header stays live so the busy language control remains visible. */
     #app-main-content {
+      min-block-size: 100svh;
       transition: opacity var(--cj-duration-fast) ease;
     }
 
@@ -117,8 +112,6 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       &.active {
         padding-inline-start: 85px;
       }
-
-
     }
 
     /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
@@ -132,7 +125,6 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         &.active {
           padding-inline: 24px;
         }
-
       }
     }
 
@@ -146,21 +138,20 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         &.active {
           padding-inline: 16px;
         }
-
       }
     }
 
-    @include cj.cj-up(xl) { @include cj.cj-down(2xl) {
-      .main-content {
-        padding-inline-start: 265px;
+    @include cj.cj-up(xl) {
+      @include cj.cj-down(2xl) {
+        .main-content {
+          padding-inline-start: 265px;
 
-        &.active {
-          padding-inline-start: 85px;
+          &.active {
+            padding-inline-start: 85px;
+          }
         }
-
-
       }
-    }}
+    }
 
     @include cj.cj-up(2xl) {
       .main-content {
@@ -172,8 +163,6 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         &.active {
           padding-inline-start: 85px;
         }
-
-
       }
     }
   `,

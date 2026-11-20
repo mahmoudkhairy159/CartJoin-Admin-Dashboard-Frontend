@@ -72,7 +72,7 @@ import { notificationColumns, notificationFilters } from '../notification-list-v
  * Statistics ride on top as KPI cards from
  * `GET /notifications/statistics/overview` — a flat object, deliberately not a
  * table. It is loaded independently of the list so a statistics failure degrades
- * to a hidden strip instead of blanking the page.
+ * to unavailable values while the list remains usable.
  *
  * Also serves as the embedded related-list for a recipient's detail page via
  * `RELATED_LIST_SCOPE` (`userId`).
@@ -121,6 +121,7 @@ export class NotificationListComponent implements OnInit {
 
   /** `null` until the statistics call resolves; stays `null` when it fails. */
   readonly statistics = signal<NotificationStatistics | null>(null);
+  readonly statisticsLoading = signal(true);
   /** Guards double submits on the per-row actions. */
   readonly busyRowId = signal<number | null>(null);
   /**
@@ -186,22 +187,18 @@ export class NotificationListComponent implements OnInit {
 
   readonly statCards = computed(() => {
     const stats = this.statistics();
-    if (!stats) {
-      return [];
-    }
-
     return [
-      { key: 'total', label: 'notifications.stats.total', value: stats.total, tone: 'neutral' },
-      { key: 'sent', label: 'notifications.stats.sent', value: stats.sent, tone: 'success' },
+      { key: 'total', label: 'notifications.stats.total', value: stats?.total, tone: 'neutral' },
+      { key: 'sent', label: 'notifications.stats.sent', value: stats?.sent, tone: 'success' },
       {
         key: 'pending',
         label: 'notifications.stats.pending',
-        value: stats.pending,
+        value: stats?.pending,
         tone: 'warning',
       },
-      { key: 'failed', label: 'notifications.stats.failed', value: stats.failed, tone: 'danger' },
-      { key: 'read', label: 'notifications.stats.read', value: stats.read, tone: 'neutral' },
-      { key: 'unread', label: 'notifications.stats.unread', value: stats.unread, tone: 'warning' },
+      { key: 'failed', label: 'notifications.stats.failed', value: stats?.failed, tone: 'danger' },
+      { key: 'read', label: 'notifications.stats.read', value: stats?.read, tone: 'neutral' },
+      { key: 'unread', label: 'notifications.stats.unread', value: stats?.unread, tone: 'warning' },
     ] as const;
   });
 
@@ -353,12 +350,19 @@ export class NotificationListComponent implements OnInit {
    * table.
    */
   private loadStatistics(): void {
+    this.statisticsLoading.set(true);
     this.api
       .statistics()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (stats) => this.statistics.set(stats ?? null),
-        error: () => this.statistics.set(null),
+        next: (stats) => {
+          this.statistics.set(stats ?? null);
+          this.statisticsLoading.set(false);
+        },
+        error: () => {
+          this.statistics.set(null);
+          this.statisticsLoading.set(false);
+        },
       });
   }
 }
