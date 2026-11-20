@@ -14,13 +14,18 @@
   gap: 16px;
 }
 
-.dashboard-header h2 {
-  font-size: 26px;
+.dashboard-header h1 {
+  color: var(--cj-ink);
+  font-family: var(--cj-font-sans);
+  font-size: var(--cj-text-2xl);
+  font-weight: var(--cj-weight-semibold);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .dashboard-header__copy p {
   margin-block-start: 4px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 /* Eyebrow naming the header's global tenant scope, so the figures below are
@@ -34,7 +39,7 @@
 }
 
 .dashboard-header__scope i {
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   line-height: 1;
 }
 
@@ -86,7 +91,7 @@
   align-items: center;
   gap: 6px;
   color: var(--appTextColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -112,7 +117,7 @@
   border-radius: var(--appRadiusPill);
   color: var(--appHeadingColor);
   background: var(--appSurfaceColor);
-  font-size: 13.5px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   text-decoration: none;
   transition:
@@ -130,7 +135,7 @@
   color: var(--heraBlueColor);
   background: transparent;
   color: var(--appMutedTextColor);
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
 }
 
 .dashboard-jump__chip:focus-visible,
@@ -161,7 +166,7 @@
   gap: 6px;
   color: var(--appTextColor);
   margin-block-start: 12px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -204,10 +209,10 @@
 }
 .dashboard-status-list ::ng-deep .mat-mdc-progress-bar,
 .dashboard-ranking ::ng-deep .mat-mdc-progress-bar {
-  --mdc-linear-progress-active-indicator-color: var(--appMutedTextColor);
-  --mdc-linear-progress-track-color: var(--appMutedFillColor);
-  --mdc-linear-progress-active-indicator-height: 4px;
-  --mdc-linear-progress-track-height: 4px;
+  --mat-progress-bar-active-indicator-color: var(--appMutedTextColor);
+  --mat-progress-bar-track-color: var(--appMutedFillColor);
+  --mat-progress-bar-active-indicator-height: 4px;
+  --mat-progress-bar-track-height: 4px;
 }
 
 /* ---- Attention queue (Tagus activity-timeline list) ----------------- */
@@ -240,7 +245,7 @@
   color: var(--heraBlueColor);
   background: transparent;
   color: var(--appMutedTextColor);
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
 }
 
 .dashboard-attention__item.is-danger .dashboard-attention__icon {
@@ -256,7 +261,7 @@
 .dashboard-attention__label {
   min-width: 0;
   color: var(--appHeadingColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   overflow-wrap: anywhere;
 }
@@ -264,7 +269,7 @@
 .dashboard-attention__count {
   min-width: 2ch;
   color: var(--appHeadingColor);
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
   font-weight: 500;
   text-align: end;
 }
@@ -285,7 +290,7 @@
   border-radius: 50%;
   color: var(--appTextColor);
   background: var(--appMutedFillColor);
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
   transition:
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease);
@@ -345,7 +350,7 @@
 
 .dashboard-ranking__meta {
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .dashboard-ranking__value {
@@ -356,7 +361,7 @@
 
 .dashboard-ranking ::ng-deep .mdc-linear-progress {
   height: 5px;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
 }
 
 /* ---- Marketplace facts --------------------------------------------- */
@@ -383,25 +388,25 @@
   align-items: center;
   gap: 8px;
   color: var(--appTextColor);
-  font-size: 13.5px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
 .dashboard-facts dt i {
   color: var(--heraBlueColor);
-  font-size: 16px;
+  font-size: var(--cj-text-base);
 }
 
 .dashboard-facts dd {
   margin: 0;
   color: var(--appHeadingColor);
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
 .dashboard-facts dd span {
   margin-inline-start: 4px;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
 }
 
@@ -416,7 +421,7 @@
 
 @media (max-width: 767px) {
   .dashboard-header h2 {
-    font-size: 22px;
+    font-size: var(--cj-text-xl);
   }
 
   .dashboard-header__controls,
@@ -455,7 +460,7 @@
 }
 .dashboard-kpis app-dashboard-tile {
   display: block;
-  height: calc(100% - 25px);
+  height: 100%;
 }
 @media (pointer: coarse), (max-width: 575px) {
   .dashboard-attention__link,

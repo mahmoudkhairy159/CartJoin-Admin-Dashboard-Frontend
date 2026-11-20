@@ -153,13 +153,13 @@ export interface StatusTimelineEntry {
     .app-status-timeline__at,
     .app-status-timeline__actor {
       color: var(--appMutedTextColor);
-      font-size: 12.5px;
+      font-size: var(--cj-text-sm);
     }
 
     .app-status-timeline__note {
       margin: 2px 0 0;
       color: var(--appTextColor);
-      font-size: 12.5px;
+      font-size: var(--cj-text-sm);
       line-height: 1.6;
       overflow-wrap: anywhere;
     }
@@ -167,7 +167,7 @@ export interface StatusTimelineEntry {
     .app-status-timeline__empty {
       margin: 0;
       color: var(--appMutedTextColor);
-      font-size: 12.5px;
+      font-size: var(--cj-text-sm);
     }
   `,
 })

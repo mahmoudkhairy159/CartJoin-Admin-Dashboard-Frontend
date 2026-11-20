@@ -16,7 +16,7 @@
   display: flex;
   block-size: 44px;
   border: 1px solid var(--appControlBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   overflow: hidden;
 }
 .reconciliation-run__segments button {
@@ -47,7 +47,7 @@
   min-block-size: 44px;
 }
 .reconciliation-run__hint {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--appMutedTextColor);
   line-height: 1.5;
   margin: 4px 0 0;
@@ -61,13 +61,13 @@
   display: flex;
   gap: 8px;
   margin: 0 0 4px;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   color: var(--appMutedTextColor);
   line-height: 1.5;
 }
 .reconciliation-run__caution i {
   color: var(--appWarningColor);
-  font-size: 16px;
+  font-size: var(--cj-text-base);
 }
 .reconciliation-run__result {
   display: flex;
@@ -76,7 +76,7 @@
   gap: 16px;
   padding: 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
 }
 .reconciliation-run__result a {
   margin-inline-start: auto;

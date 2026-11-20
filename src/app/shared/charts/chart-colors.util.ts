@@ -21,9 +21,9 @@ export interface ChartColors extends Record<ChartColorRole, string> {
   readonly negative: string;
   readonly warning: string;
   readonly info: string;
-  /** Violet — actively-being-worked lifecycle stages (mirrors the `progress` chip). */
+  /** Gold 500 — actively-being-worked lifecycle stages. */
   readonly progress: string;
-  /** Orange — reversals and holds (mirrors the `caution` chip). */
+  /** Amber 500 — reversals and holds. */
   readonly caution: string;
   readonly muted: string;
   /** Grid rules and axis borders. */
@@ -51,17 +51,18 @@ const CHART_FALLBACKS: ChartColors = {
 
 /** The custom property each entry resolves from. */
 const CHART_TOKENS: Readonly<Record<keyof ChartColors, string>> = {
-  primary: '--heraBlueColor',
-  positive: '--appPositiveColor',
-  negative: '--appNegativeColor',
-  warning: '--appWarningColor',
-  info: '--appInfoColor',
-  progress: '--appProgressColor',
-  caution: '--appCautionColor',
-  muted: '--appMutedTextColor',
-  grid: '--appHairlineColor',
-  text: '--appTextColor',
-  surface: '--appElevatedSurfaceColor',
+  // Series fills use the 500 ramp steps (DESIGN.md §2 "Charts"); chrome uses roles.
+  primary: '--cj-accent',
+  positive: '--cj-sage-500',
+  negative: '--cj-clay-500',
+  warning: '--cj-amber-500',
+  info: '--cj-slate-500',
+  progress: '--cj-gold-500',
+  caution: '--cj-amber-700',
+  muted: '--cj-stone-400',
+  grid: '--cj-hairline',
+  text: '--cj-text',
+  surface: '--cj-elevated',
 };
 
 /** Reads the current theme's chart palette; safe to call outside a browser. */

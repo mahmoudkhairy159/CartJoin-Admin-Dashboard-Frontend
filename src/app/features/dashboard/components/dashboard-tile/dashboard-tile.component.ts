@@ -79,8 +79,9 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden'
       min-width: 0;
     }
 
+    /* Equal-height tiles that never clip their content (min, not fixed, height). */
     .dashboard-tile {
-      height: calc(100% - 25px);
+      min-block-size: calc(100% - var(--cj-space-6));
     }
 
     .dashboard-tile__heading {
@@ -91,14 +92,14 @@ export type DashboardTileStatus = 'loading' | 'ready' | 'unavailable' | 'hidden'
     }
 
     .dashboard-tile__subtitle {
-      font-size: 12.5px;
+      font-size: var(--cj-text-sm);
     }
 
     .dashboard-tile__unavailable {
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     /* Tables sit edge to edge inside the card, like Tagus recent-orders. */

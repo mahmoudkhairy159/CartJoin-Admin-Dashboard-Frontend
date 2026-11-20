@@ -4,7 +4,7 @@
   max-inline-size: 100%;
   color: var(--appTextColor);
   font-family: var(--appFontMono);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   line-height: 1.5;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -16,13 +16,13 @@
   display: block;
   margin-block-start: 4px;
   color: var(--appMutedTextColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   line-height: 1.5;
 }
 .shipping-provider-detail__hint {
   margin-block: 16px;
   color: var(--appMutedTextColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.5;
 }
 .shipping-provider-detail__amount {

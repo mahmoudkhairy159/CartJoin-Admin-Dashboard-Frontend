@@ -2,7 +2,7 @@
   display: block;
   margin-top: 10px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
 }
 
 /* The four detail cards have very unequal heights — the address card carries a

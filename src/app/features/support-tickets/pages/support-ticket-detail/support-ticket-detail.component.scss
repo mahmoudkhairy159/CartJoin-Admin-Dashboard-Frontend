@@ -19,13 +19,13 @@
 
 .support-ticket-detail__attachment-title {
   margin-bottom: 12px;
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
 }
 
 .support-ticket-detail__attachment-link {
   display: inline-block;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   overflow: hidden;
   line-height: 0;
   box-shadow: 0 0 0 1px var(--appBorderColor);
@@ -50,7 +50,7 @@
 }
 
 .support-ticket-detail__attachment-empty {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -72,7 +72,7 @@
 .support-ticket-detail__message {
   padding: 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appSurfaceColor);
   min-inline-size: 0;
 }
@@ -94,7 +94,7 @@
   block-size: 32px;
   border-radius: 50%;
   background: var(--appMutedSoftColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 .support-ticket-detail__file-chip {
   display: inline-flex;
@@ -102,7 +102,7 @@
   gap: 8px;
   padding: 8px 12px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 6px;
+  border-radius: var(--cj-radius-sm);
 }
 .support-ticket-detail__attachment-image {
   max-inline-size: 100%;

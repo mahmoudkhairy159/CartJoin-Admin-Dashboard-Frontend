@@ -93,9 +93,9 @@ import {
       max-width: 100%;
       padding: 4px 6px 4px 12px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       background-color: var(--appMutedSurfaceColor);
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
 
       bdi {
         min-width: 0;

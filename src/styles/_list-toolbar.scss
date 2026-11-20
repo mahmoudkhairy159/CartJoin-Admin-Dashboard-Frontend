@@ -76,13 +76,13 @@
   border-radius: var(--appRadiusBadge);
   background-color: var(--appMutedSoftColor) !important;
   color: var(--appTextColor) !important;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
 
   i {
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     line-height: 1;
   }
 }
@@ -134,7 +134,7 @@
   background: var(--appControlSurfaceColor) !important;
   color: var(--appTextColor) !important;
   font-family: var(--fontFamily);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 400;
   line-height: 20px;
   white-space: nowrap;
@@ -160,7 +160,7 @@
     max-inline-size: 72ch;
     margin: 0;
     color: var(--appMutedTextColor);
-    font-size: 14px;
+    font-size: var(--cj-text-md);
     line-height: 1.5;
   }
 }
@@ -176,16 +176,16 @@
   block-size: 44px;
   padding: 0 12px;
   border: 1px solid var(--appControlBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background: var(--appControlSurfaceColor);
   color: var(--appTextColor);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 400;
   cursor: pointer;
   i {
     color: var(--appMutedTextColor);
-    font-size: 16px;
+    font-size: var(--cj-text-base);
   }
   &[aria-pressed='true'] {
     background: var(--appRaisedSurfaceColor);

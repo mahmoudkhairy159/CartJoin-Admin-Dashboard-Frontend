@@ -1,6 +1,6 @@
 .tenant-settings__subtitle {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin-top: 6px;
 }
 
@@ -18,7 +18,7 @@
 .tenant-settings__derived div,
 .tenant-settings__toggle {
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   padding: 16px;
 }
 
@@ -30,7 +30,7 @@
 .tenant-settings__derived strong {
   margin-top: 6px;
   color: var(--blackColor);
-  font-size: 16px;
+  font-size: var(--cj-text-base);
 }
 
 .tenant-settings__actions {

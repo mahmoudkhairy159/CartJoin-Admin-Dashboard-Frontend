@@ -15,7 +15,7 @@
 .faq-preview__card {
   min-inline-size: 0;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appSurfaceColor);
   overflow: hidden;
 }
@@ -64,7 +64,7 @@
 .faq-preview__chevron {
   flex: 0 0 16px;
   color: var(--appMutedTextColor);
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   line-height: 1;
   transition: transform var(--app-motion-duration) var(--app-motion-ease);
 }

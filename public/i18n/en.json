@@ -101,14 +101,8 @@
     "title": "CartJoin admin"
   },
   "appearance": {
-    "cardBorder": "Card borders",
-    "cardRounded": "Rounded cards",
-    "headerDark": "Dark header",
     "languageArabic": "العربية",
     "languageEnglish": "English",
-    "sidebarDark": "Dark sidebar",
-    "sidebarHidden": "Hide sidebar",
-    "sidebarRight": "Sidebar on the opposite side",
     "useDark": "Use dark appearance",
     "useLight": "Use light appearance"
   },
@@ -204,15 +198,14 @@
       "message": "The page or record could not be found",
       "title": "Not found"
     },
-    "offline": "Cannot reach the server. Check your connection and try again.",
-    "server": "The server could not complete the request. Try again shortly.",
+    "offline": "Can't connect right now. Check your internet connection and try again.",
+    "server": "Couldn't complete that action. Try again in a moment.",
     "backToDashboard": "Back to dashboard",
     "throttled": "Too many attempts. Please try again in a moment."
   },
   "nav": {
     "searchEmpty": "No matching pages",
     "account": "Account",
-    "appearance": "Appearance settings",
     "brand": "CartJoin admin",
     "dashboard": "Dashboard",
     "administration": "Administration",
@@ -339,7 +332,7 @@
       "title": "Overview",
       "widgets": {
         "title": "Platform signals",
-        "description": "Live counters from the admin dashboard widgets. Figures are cached on the server for five minutes.",
+        "description": "Live counts from the dashboard. Figures can be up to five minutes old.",
         "refresh": "Refresh",
         "emptyValue": "—",
         "generatedAt": "Generated {{timestamp}}",
@@ -1550,7 +1543,7 @@
         "action": "Download template",
         "downloading": "Preparing",
         "hint": "New to this import? Start from the spreadsheet template",
-        "missing": "The template file is not available on the server. Ask an operator to publish it."
+        "missing": "The template file isn't available yet. Ask an operator to publish it."
       },
       "title": "Import administrators"
     },
@@ -1816,7 +1809,7 @@
         "tenant": "Store"
       },
       "hints": {
-        "code": "The backend currently validates this code globally across the platform",
+        "code": "This code is checked across the whole platform, not just this store",
         "rate": "Enter a percentage from 0 to 100 with up to four decimal places"
       },
       "loading": "Loading tax form",
@@ -2245,7 +2238,7 @@
         "category": "Search"
       },
       "hints": {
-        "sortOrder": "Optional. Leave blank to let the backend keep the current ordering.",
+        "sortOrder": "Optional. Leave blank to keep the current order.",
         "categoryLocked": "Category assignment is currently create-only on this admin surface"
       },
       "locales": {
@@ -2281,7 +2274,7 @@
     },
     "reorder": {
       "title": "Reorder FAQs",
-      "description": "Drag FAQs into the order this store should see. Save sends the full ordered list to the backend.",
+      "description": "Drag FAQs into the order this store should see, then save to apply the new order.",
       "save": "Save order",
       "saving": "Saving order",
       "success": "FAQ order updated",
@@ -2381,7 +2374,7 @@
         "tenant": "Search"
       },
       "hints": {
-        "sortOrder": "Optional. Lower values are shown first where the backend applies category order."
+        "sortOrder": "Optional. Lower values are shown first wherever categories are ordered."
       },
       "locales": {
         "en": "English",
@@ -3406,7 +3399,7 @@
     },
     "file": {
       "empty": "No file set",
-      "readOnly": "File settings are read-only until the API exposes an upload flow"
+      "readOnly": "File settings can't be changed here yet because file uploads aren't supported"
     },
     "locales": {
       "en": "English",
@@ -3419,12 +3412,12 @@
   },
   "configs": {
     "title": "Platform configs",
-    "subtitle": "Edit global values published by the core API",
+    "subtitle": "Edit platform-wide settings used by stores and apps",
     "descriptions": {
-      "general": "Set the platform name, slogan, and summary published by the core API. Each store manages its own storefront branding.",
-      "mobile_app": "Publish store links, current versions, and minimum versions through the customer mobile API. Version enforcement depends on the app.",
+      "general": "Set the platform name, slogan and summary. Each store manages its own storefront branding.",
+      "mobile_app": "Publish app store links, current versions and minimum versions for the customer mobile app. Whether the minimum version is enforced depends on the app.",
       "restrictions": "Review customer sign-in and notification settings. Each control takes effect through the feature that reads it.",
-      "terms_privacy": "Edit English and Arabic policies for store and customer API consumers. Storefront legal pages are managed in the store CMS."
+      "terms_privacy": "Edit the English and Arabic policies shown in the store and customer apps. Storefront legal pages are managed in each store's CMS."
     },
     "hints": {
       "auth_user_otp_resend_cooldown_seconds": "Minimum time between codes. A valid code also prevents another from being issued.",
@@ -3517,7 +3510,7 @@
     "detail": {
       "error": {
         "title": "Unable to load tag",
-        "http": "Could not load this tag (HTTP {{status}}). Try again."
+        "http": "Couldn't load this tag (error {{status}}). Try again."
       },
       "identity": "Tag details",
       "loading": "Loading tag",
@@ -3718,7 +3711,7 @@
     "import": {
       "title": "Import or clone",
       "success": "Store settings imported",
-      "validationSummary": "Check the import payload and try again",
+      "validationSummary": "Some imported settings aren't valid. Check them and try again",
       "modes": {
         "clone": "Clone another store",
         "snapshot": "Paste JSON snapshot"
@@ -3913,7 +3906,7 @@
         "slug": "The slug is required per locale and unique within the store. It is derived from the name until you edit it.",
         "tenantLocked": "The owning store cannot change after creation",
         "parent": "Must belong to the same store; the edited category and its descendants are excluded",
-        "image": "JPG, PNG, GIF, bmp or WebP up to 5 MB. SVG is rejected by the server.",
+        "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG files aren't accepted.",
         "icon": "Same rules as the image",
         "sortOrder": "Siblings are ordered by this value (1 by default)"
       },
@@ -4062,7 +4055,7 @@
         "tenant": "Select a store"
       },
       "hints": {
-        "image": "JPG, PNG, GIF, bmp or WebP up to 5 MB. SVG is rejected by the server.",
+        "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG files aren't accepted.",
         "slugFixed": "Slugs are generated at creation and never change — even after renaming",
         "tenantLocked": "The owning store cannot change after creation",
         "website": "Must include the scheme, e.g. https://example.com. optional.",
@@ -5659,7 +5652,7 @@
       "usage": "Usage",
       "vendorLabelPurchase": "Stores allowing vendor label purchase",
       "webhookUrl": "Webhook endpoint",
-      "webhookUrlNote": "Public post-only endpoint the carrier calls. Not a link.",
+      "webhookUrlNote": "The carrier sends delivery updates to this address. It isn't a page you can open.",
       "tabs": {
         "labels": "Recent labels",
         "rateQuotes": "Recent rate quotes"
@@ -5821,7 +5814,7 @@
     "pdf": {
       "ready": "Ready",
       "pending": "Not rendered",
-      "hint": "A rendered PDF exists on the store’s storage. The platform-admin API exposes no download route for it.",
+      "hint": "A PDF of this invoice exists, but you can't download it from here.",
       "printToPdf": "Choose \"save as PDF\" in the print dialog to download the invoice"
     },
     "list": {
@@ -5868,7 +5861,7 @@
       },
       "orders": {
         "title": "Orders in this purchase",
-        "hint": "One order per vendor in the cart at checkout. The full set is embedded in this response — there is no server-side orders-by-invoice filter.",
+        "hint": "One order per vendor in the cart at checkout. All of this invoice's orders are listed here; you can't filter orders by invoice anywhere else.",
         "orderNumber": "Order number",
         "status": "Status",
         "shippingStatus": "Shipping",
@@ -6090,10 +6083,10 @@
       "rule": "Rule and resolution",
       "context": "Order context",
       "calculation": "Calculation trace",
-      "calculationHint": "The raw payload the capture pipeline stored while resolving this commission. Read-only, and kept exactly as the server sent it.",
+      "calculationHint": "The calculation details recorded when this commission was worked out. Read-only, and shown exactly as recorded.",
       "resolutionTrace": "Resolution trace",
       "baseComponents": "Base components",
-      "settledNotice": "This commission has been settled. It is no longer changed by the capture pipeline — recording an adjustment posts a separate, compensating entry.",
+      "settledNotice": "This commission has been settled, so it won't be recalculated. Recording an adjustment adds a separate, compensating entry.",
       "notFound": {
         "title": "Commission not found",
         "description": "This commission does not exist, or it has been removed"
@@ -6223,10 +6216,10 @@
           "orderItem": "Search"
         },
         "hints": {
-          "type": "Only corrections, goodwill credits and manual entries can be recorded here. Refund and return clawbacks are posted automatically by the refund pipeline.",
+          "type": "Only corrections, goodwill credits and manual entries can be recorded here. Refund and return clawbacks are recorded automatically when a refund is processed.",
           "reason": "Required. Explains the entry to whoever audits this ledger later; up to 2000 characters.",
           "links": "Link this adjustment to the commission, order or order item it relates to. Leave blank for a standalone entry.",
-          "commissionOverride": "Because a commission is linked, the server replaces the order and order item above with that commission's own. The saved entry may therefore differ from what you typed here.",
+          "commissionOverride": "Because a commission is linked, its own order and order item replace the ones above when you save. The saved entry may therefore differ from what you typed here.",
           "metadata": "Optional JSON object, for example {\"ticket\": \"sup-991\"}. Must be an object, not a list or a plain value.",
           "chooseOrderFirst": "Choose an order first to list its items",
           "commissionScope": "Choose a store, a vendor and a currency first — only commissions matching all three can be linked",
@@ -6249,7 +6242,7 @@
         },
         "unknown": {
           "title": "We could not confirm whether this adjustment was recorded",
-          "body": "The connection failed before the server replied, so this adjustment may or may not have been saved. Submitting again could move the money a second time — check first.",
+          "body": "The connection dropped before saving was confirmed, so this adjustment may or may not have been saved. Submitting again could move the money a second time — check first.",
           "check": "Check whether it was recorded",
           "checking": "Checking",
           "notFound": "No matching adjustment was found in the most recent entries for this store and vendor. It most likely was not saved, so submitting again should be safe.",
@@ -6314,7 +6307,7 @@
       "title": "Gift card reconciliation",
       "heading": "Card-level reconciliation",
       "description": "Gift card balances compared with their ledger by store and currency",
-      "clientFilterNote": "The endpoint accepts no parameters, so the pickers below narrow the rows already loaded rather than asking the server for a smaller report",
+      "clientFilterNote": "This report always loads in full. The pickers below only narrow the rows already shown.",
       "loading": "Loading gift card reconciliation",
       "noDifferences": "None",
       "filters": {
@@ -6361,17 +6354,17 @@
         "clearHint": "No card is held in migration quarantine"
       },
       "rawCode": {
-        "label": "Legacy plaintext code column",
+        "label": "Old readable gift card codes",
         "pending": "Still present",
         "cleared": "Removed",
-        "hint": "The old plaintext code column still exists in the database",
+        "hint": "Old gift card codes are still stored in readable form",
         "clearHint": "The old plaintext code column has been dropped"
       },
       "clear": "Both signals are clear. No card is quarantined and the legacy plaintext code column has been removed.",
       "nextSteps": {
         "title": "What to do next",
         "quarantined": "Ask the platform engineering team to review the quarantined cards and complete the legacy migration. Quarantined cards are excluded from the liability report, so the outstanding figure understates them.",
-        "rawCode": "Schedule the cleanup migration that drops the legacy plaintext code column. Until it runs, gift card codes exist in the database in a readable form."
+        "rawCode": "Ask your technical team to schedule the cleanup that removes the old readable codes. Until it runs, gift card codes are stored in a readable form."
       },
       "readOnly": "This page is read-only. Use the store dashboard to issue, suspend or adjust gift cards. The platform dashboard never shows card codes.",
       "error": {
@@ -6386,7 +6379,7 @@
     "overview": {
       "title": "Loyalty liability",
       "heading": "Points liability by store",
-      "description": "Outstanding loyalty points held across every store that runs a loyalty program. These are point counts, not money — the platform API exposes no points-to-currency rate.",
+      "description": "Outstanding loyalty points held across every store that runs a loyalty program. These are point counts, not money — no points-to-currency rate is available here.",
       "loading": "Loading the points liability",
       "footnote": "One row per store that owns at least one loyalty program. This report cannot be filtered or paged.",
       "columns": {
@@ -6402,12 +6395,12 @@
         "reserved": "Reserved points",
         "reservedHint": "Points held by active redemption reservations",
         "available": "Available points",
-        "availableHint": "Outstanding minus reserved, floored at zero by the server",
+        "availableHint": "Outstanding minus reserved, never shown below zero",
         "negative": "Negative balances",
         "negativeHint": "{{count}} store(s) hold at least one account below zero",
         "negativeNone": "No account is below zero"
       },
-      "clampedHint": "The server floors available points at zero. Outstanding minus reserved is actually {{raw}} for this store — a reservation overhang worth investigating.",
+      "clampedHint": "Available points are never shown below zero. For this store, outstanding minus reserved is actually {{raw}} — more points are reserved than held, which is worth investigating.",
       "empty": {
         "title": "No loyalty programs yet",
         "description": "No store has created a loyalty program, so there is no points liability to report"
@@ -6459,7 +6452,7 @@
       },
       "leave": {
         "title": "Leave while reconciliation is running?",
-        "body": "The run continues on the server, but its report is only held on this page. If you leave now you will not be able to see what it found without running it again — and running it again repeats the whole job.",
+        "body": "The run keeps going after you leave, but its report only appears on this page. If you leave now, you'll need to run it again to see what it found — and that repeats the whole job.",
         "leave": "Leave anyway",
         "stay": "Stay on this page"
       },
@@ -6477,7 +6470,7 @@
         "job": "Job id"
       },
       "clean": "Every account in scope balances. No new alerts were created.",
-      "followupHint": "This response carries no findings — the alerts queue is where the drifted balances are listed once the jobs finish",
+      "followupHint": "Results don't appear here. Once the jobs finish, drifted balances are listed in the alerts queue",
       "noTenants": "No store in scope owns a loyalty program, so nothing was queued",
       "error": {
         "title": "The reconciliation run failed",
@@ -6557,7 +6550,7 @@
         "resolver": "Resolved by",
         "note": "Resolution note",
         "evidence": "Evidence",
-        "noTriage": "Assignment, resolution and notes are not available from the platform admin API. These fields are populated only by reconciliation runs, so they are normally empty here.",
+        "noTriage": "Assignment, resolution and notes can't be viewed from here. Only reconciliation runs fill these fields, so they're usually empty.",
         "reconciliationHint": "All evidence values are point counts. A non-zero difference in either direction is a finding."
       },
       "empty": {
@@ -7149,7 +7142,7 @@
         "actual": "Actual",
         "assignee": "Assigned to",
         "unassigned": "Nobody — this surface cannot assign cases",
-        "accountHint": "Internal account key. The freeze form needs the account's public UUID instead.",
+        "accountHint": "Internal account number. The freeze form needs the account's public ID instead.",
         "resolutionNote": "Resolution note",
         "lastDetectedAt": "Last detected",
         "resolvedAt": "Resolved",
@@ -7185,7 +7178,7 @@
         "evidence": "Evidence",
         "evidenceHint": "What the detector recorded when it raised this case. The contents differ by case type, so they are shown as-is.",
         "raw": "Full record",
-        "rawHint": "Every field the API returned for this case, unedited — useful when raising a ticket with the platform team",
+        "rawHint": "Every recorded field for this case, unedited — useful when raising a ticket with the platform team",
         "notFound": {
           "title": "Case not found",
           "description": "There is no reconciliation case with that reference. It may have been removed, or the link may be wrong."
@@ -7204,9 +7197,9 @@
         "account": "Account public ID",
         "accountPlaceholder": "00000000-0000-0000-0000-000000000000",
         "accountHelp": "Public ID of the wallet linked to this case.",
-        "accountInvalid": "Enter the account's public UUID, not its internal number",
+        "accountInvalid": "Enter the account's public ID, not its internal number",
         "tenant": "Store",
-        "tenantHelp": "The account is looked up inside this store. If the pair does not match, the request comes back as \"not found\".",
+        "tenantHelp": "The account is looked up inside this store. If the two don't match, you'll see \"not found\".",
         "reasonCode": "Reason code",
         "reasonCodePlaceholder": "e.g. AML_REVIEW",
         "reasonCodeHelp": "A short code recorded on the audit trail, up to 64 characters",
@@ -7294,10 +7287,10 @@
     },
     "export": {
       "load": "Load matching entries (up to {{cap}})",
-      "hint": "Re-runs the current filters and returns up to {{cap}} entries as JSON. The server provides no file download.",
+      "hint": "Re-runs the current filters and returns up to {{cap}} entries as JSON. No file is downloaded.",
       "loading": "Loading up to {{cap}} matching entries",
       "loaded": "Loaded {{count}} matching entries",
-      "capped": "The server limit of {{cap}} entries was reached — narrow the filters to see the rest",
+      "capped": "Only the first {{cap}} entries are included — narrow the filters to see the rest",
       "save": "Save as JSON in your browser",
       "dismiss": "Dismiss"
     },
@@ -7516,7 +7509,7 @@
       "owningTenant": "Owning store",
       "topic": "Topic",
       "recipientsCount": "Reported recipients",
-      "recipientsCountCaveat": "Known to be unreliable: the API reports this figure from a field it never fills, so it often reads 0 for a broadcast that did reach people. Use the recipients tab instead.",
+      "recipientsCountCaveat": "This number is unreliable and often shows 0 even when a broadcast reached people. Check the recipients tab instead.",
       "notFound": {
         "title": "Notification not found",
         "description": "It may have been deleted, or the link may be wrong"
@@ -7533,7 +7526,7 @@
         "empty": "No translations were stored for this notification"
       },
       "recipients": {
-        "empty": "No recipient records were returned for this broadcast"
+        "empty": "No recipients are recorded for this broadcast"
       }
     },
     "edit": {
@@ -7541,7 +7534,7 @@
       "loading": "Loading notification",
       "saved": "Notification updated",
       "channelWarning": "Saving a channel other than in-app removes this notification from the platform list, which only shows in-app messages",
-      "topicNote": "The topic cannot be changed here: the API accepts a topic id but publishes no way to browse topics, so the current topic is left untouched",
+      "topicNote": "The topic can't be changed here because there's no way to browse topics, so the current topic stays as it is",
       "error": {
         "missing": "That notification no longer exists, so nothing was saved"
       },
@@ -7561,10 +7554,10 @@
       "addRecipient": "Add recipient",
       "removeRecipient": "Remove {{name}}",
       "recipientId": "Recipient ID",
-      "recipientIdHint": "Vendor admins have no searchable directory on this API, so enter the ID",
+      "recipientIdHint": "Vendor admins can't be searched here, so enter their ID",
       "type": "Type",
       "channels": "Channels",
-      "channelsHint": "At least one channel is required. In-app and push are preselected because that is what the API sends by default.",
+      "channelsHint": "Choose at least one channel. In-app and push are selected by default.",
       "addTranslations": "Add per-language copy",
       "locale": {
         "en": "English",
@@ -7851,7 +7844,7 @@
     },
     "topQueries": {
       "title": "Top {{limit}} queries on this page",
-      "scopeNote": "Counted from the {{rows}} rows on this page only, out of {{total}} matching searches. The API provides no platform-wide ranking.",
+      "scopeNote": "Counted from the {{rows}} rows on this page only, out of {{total}} matching searches. A platform-wide ranking isn't available.",
       "occurrences": "{{count}}×",
       "zeroResults": "{{count}} with no results"
     },
@@ -8667,7 +8660,7 @@
         },
         "beyondEnd": {
           "title": "You have paged past the last result",
-          "description": "This endpoint does not report a page count, so the end is only visible once a page comes back empty",
+          "description": "The total number of pages isn't known, so you only reach the end when a page comes back empty",
           "action": "Back to the first page"
         }
       },
@@ -8676,7 +8669,7 @@
         "previous": "Previous",
         "next": "Next",
         "page": "Page {{page}}",
-        "note": "This endpoint does not report a total, so pages are stepped through one at a time"
+        "note": "The total isn't known, so pages are shown one at a time"
       }
     }
   },
@@ -8841,7 +8834,7 @@
       "staff": "Active staff"
     },
     "choosePlan": "Choose your next package",
-    "quoteHelp": "Review the server quote before confirming. Eligible upgrades use the remaining period; downgrades wait until renewal and are checked against usage and obligations.",
+    "quoteHelp": "Review the quote before confirming. Eligible upgrades use the remaining period; downgrades wait until renewal and are checked against usage and obligations.",
     "plan": "Package version",
     "test": "Test package",
     "startTrial": "Enroll in this trial",
@@ -9325,7 +9318,7 @@
   "packing": {
     "title": "Packing and parcels",
     "back": "Back to order",
-    "refresh": "Refresh from server",
+    "refresh": "Refresh",
     "intro": "Review the store’s packing quantities, parcel references and immutable receipt history. Packing confirmation alone does not prove dispatch, delivery or payment.",
     "loading": "Loading packing…",
     "notFound": "This order is unavailable in your workspace.",
@@ -9377,7 +9370,7 @@
     "receipt": "View recorded quantities",
     "noHistory": "No packing actions have been recorded.",
     "refreshTitle": "Replace unsaved quantities?",
-    "refreshBody": "Refresh replaces your draft quantities with the server record. Your explanation is kept so you can review and try again.",
+    "refreshBody": "Refreshing replaces your draft quantities with the last saved quantities. Your explanation is kept so you can review and try again.",
     "voidTitle": "Void this unused parcel?",
     "voidBody": "This keeps an audit record and removes its current item allocations. It cannot cancel a carrier booking. Enter an explanation before confirming.",
     "eventSaved": "Draft saved",
@@ -9504,11 +9497,11 @@
     "loading": "Loading the retained cohort snapshot…",
     "error": "Unable to read a supported cohort snapshot. Refresh after checking the selected months and access.",
     "missing": "No snapshot is available for this exact monthly window yet. Missing does not mean zero customers or purchases.",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This saved snapshot is older than the current observation cutoff. Its values still reflect the cutoff shown below. Request generation if you have permission.",
     "cutoff": "Observations strictly before",
     "utcExclusive": "UTC (exclusive cutoff)",
     "generated": "Snapshot generated",
-    "expectedCutoff": "Server's expected cutoff",
+    "expectedCutoff": "Expected cutoff",
     "acquisition": "Registration origin and store relationships",
     "acquisitionHint": "These retained event counts are separate populations. Do not add them together to calculate unique customers.",
     "registrations": {
@@ -9566,11 +9559,11 @@
     "loading": "Loading the retained shopping-funnel snapshot…",
     "error": "Unable to read a supported shopping-funnel snapshot. Check the selected entry days and access.",
     "missing": "No snapshot is available for this exact journey-entry window yet. Missing does not mean zero shopping.",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This saved snapshot is older than the current observation cutoff. Its values still reflect the cutoff shown below. Request generation if you have permission.",
     "cutoff": "Observations strictly before",
     "utcExclusive": "UTC (exclusive cutoff)",
     "generated": "Snapshot generated",
-    "expectedCutoff": "Server's expected cutoff",
+    "expectedCutoff": "Expected cutoff",
     "notAvailable": "Not available",
     "window": "Retained snapshot window",
     "title": "Retained shopping funnel",
@@ -9585,7 +9578,7 @@
     "provisionalHint": "This population is still provisional or coverage is incomplete. Final conversion rates are unavailable; missing evidence does not mean abandonment.",
     "orderedTitle": "Ordered measured stages",
     "orderedHint": "Each later stage requires its own observed, causally linked earlier stages within the same 24-hour journey window. Zero or unknown denominators have no final rate.",
-    "matrixCaption": "Recorded journey counts and server-defined conversion rates. No rate is calculated from raw stage totals.",
+    "matrixCaption": "Recorded journey counts and platform-calculated conversion rates. No rate is worked out from raw stage totals.",
     "stageLabel": "Recorded stage",
     "orderedCount": "Ordered journeys",
     "fromView": "Rate from recorded view",
@@ -9647,7 +9640,7 @@
     "cutoff": "Observations strictly before",
     "download": "Download private JSON",
     "error": "Unable to read a supported order-operations snapshot. Check the selected reporting days and your access.",
-    "expectedCutoff": "Server's expected cutoff",
+    "expectedCutoff": "Expected cutoff",
     "export": "Export this snapshot",
     "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
     "exportState": {
@@ -9671,7 +9664,7 @@
     "rangeError": "Choose 1–93 consecutive valid calendar days ending no later than the last closed UTC day.",
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This saved snapshot is older than the current observation cutoff. Its values still reflect the cutoff shown below. Request generation if you have permission.",
     "utcExclusive": "UTC (exclusive cutoff)",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
@@ -9790,7 +9783,7 @@
     "applyFirst": "Apply the selected days before generating or exporting.",
     "cutoff": "Observations strictly before",
     "download": "Download private JSON",
-    "expectedCutoff": "Server's expected cutoff",
+    "expectedCutoff": "Expected cutoff",
     "export": "Export this snapshot",
     "exportError": "Unable to request, check or download this export. Its access may have expired or changed; no public download link is used.",
     "exportState": {
@@ -9811,7 +9804,7 @@
     "notAvailable": "Not available",
     "recheckExport": "Recheck export",
     "refresh": "Refresh status",
-    "stale": "This retained snapshot is stale for the server's current observation cutoff. Its existing values remain tied to the cutoff below. Request generation if authorized.",
+    "stale": "This saved snapshot is older than the current observation cutoff. Its values still reflect the cutoff shown below. Request generation if you have permission.",
     "utcExclusive": "UTC (exclusive cutoff)",
     "waiting": "The bounded status wait ended while the job was still pending. Refresh its status; this does not mean the job failed.",
     "window": "Retained snapshot window",
@@ -9850,7 +9843,7 @@
     "repeat": "Month-zero repeat retention",
     "activityDefinition": "Activity share uses all known inception members as its denominator. First activity in a later month can count here. Only qualifying funded commerce counts, not login, account status or subscription payment.",
     "repeatDefinition": "Repeat retention uses only members commercially active in month zero. A member first active in month three does not enter this baseline. Partial, future and incomplete observations have no final rate.",
-    "retentionCaption": "Known counts and server-defined rates, with both denominators shown. Current/future/incomplete cells are not final and do not prove inactivity or churn.",
+    "retentionCaption": "Known counts and platform-calculated rates, with both denominators shown. Current/future/incomplete cells are not final and do not prove inactivity or churn.",
     "inceptionBaseline": "Known inception members",
     "monthZeroBaseline": "Active in month zero",
     "offset": "M",

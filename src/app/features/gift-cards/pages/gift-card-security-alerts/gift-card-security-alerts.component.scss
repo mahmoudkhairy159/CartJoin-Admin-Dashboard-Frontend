@@ -24,7 +24,7 @@
 
 .gift-cards__description {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin: 0 0 16px;
 }
 
@@ -41,7 +41,7 @@
   margin: 0;
   padding-block: 10px;
   padding-inline: 14px;
-  border-radius: 6px;
+  border-radius: var(--cj-radius-sm);
 }
 
 .gift-cards__note--clear {
@@ -57,7 +57,7 @@
   margin: 0;
   padding-inline-start: 20px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 
   li + li {
     margin-block-start: 6px;

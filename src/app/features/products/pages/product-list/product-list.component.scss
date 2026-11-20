@@ -8,7 +8,7 @@
 
 .product-list__badge {
   flex: 0 0 auto;
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   font-weight: 500;
 }
 

@@ -21,7 +21,7 @@
 
 .gift-cards__description {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin: 0 0 8px;
 }
 
@@ -68,7 +68,7 @@
 
 .gift-cards__public-id {
   display: block;
-  font-size: 11px;
+  font-size: var(--cj-text-xs);
 }
 
 .gift-cards__differences {
@@ -84,7 +84,7 @@
 .gift-cards__difference {
   white-space: normal;
   max-inline-size: 260px;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 // A divergence is the finding this report exists to surface; the row carries the

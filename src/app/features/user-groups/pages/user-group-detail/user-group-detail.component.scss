@@ -23,7 +23,7 @@
 .user-group-detail__hint {
   display: block;
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 .entity-detail__fact dd {

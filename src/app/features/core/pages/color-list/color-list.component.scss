@@ -20,7 +20,7 @@
   min-height: 156px;
   padding: 18px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appElevatedSurfaceColor);
   box-shadow: var(--appCardShadow);
   transition:
@@ -49,7 +49,7 @@
 }
 
 .color-list__main:focus-visible {
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   box-shadow: var(--appCardShadow);
 }
 
@@ -61,7 +61,7 @@
 
 .color-list__title {
   color: var(--appHeadingColor);
-  font-size: 18px;
+  font-size: var(--cj-text-lg);
   font-weight: 500;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -81,9 +81,9 @@
   min-width: 0;
   height: 34px;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: var(--cj-radius-sm);
   color: var(--paragraphColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   line-height: 34px;
   transition:
@@ -93,7 +93,7 @@
 
 .color-list__action i {
   margin-inline-end: 5px;
-  font-size: 16px;
+  font-size: var(--cj-text-base);
   vertical-align: -2px;
 }
 

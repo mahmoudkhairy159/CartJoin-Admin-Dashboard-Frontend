@@ -161,7 +161,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       gap: 12px;
       padding: 14px 16px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       background: var(--whiteColor);
     }
 
@@ -173,7 +173,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       display: block;
       overflow: hidden;
       color: var(--paragraphColor);
-      font-size: 0.8125rem;
+      font-size: var(--cj-text-sm);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -182,10 +182,10 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       display: inline-block;
       margin-inline-start: 8px;
       padding: 2px 8px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background: var(--appNeutralSoftColor);
       color: var(--heraBlueColor);
-      font-size: 0.75rem;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       vertical-align: middle;
     }

@@ -31,7 +31,7 @@ import { formatBackendUtcDateTime, normalizeBackendUtc } from '@shared/pipes/loc
       max-inline-size: 100%;
       gap: 4px;
       font-family: var(--fontFamily);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       font-weight: 400;
       line-height: 20px;
       vertical-align: top;
@@ -45,7 +45,7 @@ import { formatBackendUtcDateTime, normalizeBackendUtc } from '@shared/pipes/loc
     }
     .app-relative-date__relative {
       color: var(--appMutedTextColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       line-height: 16px;
       white-space: nowrap;
     }

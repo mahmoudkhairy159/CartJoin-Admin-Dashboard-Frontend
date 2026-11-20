@@ -12,7 +12,7 @@
 .coupon-form__section {
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appElevatedSurfaceColor);
 }
 
@@ -81,7 +81,7 @@
 .coupon-form__hint {
   margin: 6px 0 0;
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .coupon-form__field-error {

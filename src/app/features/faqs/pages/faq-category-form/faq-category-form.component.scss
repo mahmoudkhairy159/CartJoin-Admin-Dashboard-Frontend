@@ -10,14 +10,14 @@
 .faq-category-form__hint {
   margin: 8px 0 0;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
 }
 
 .faq-category-form__summary {
   margin: 8px 0 0;
   color: var(--dangerColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .faq-category-form__static-field {
@@ -26,7 +26,7 @@
   align-items: center;
   padding: 0 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background-color: var(--appElevatedSurfaceColor);
   color: var(--appHeadingColor);
 }

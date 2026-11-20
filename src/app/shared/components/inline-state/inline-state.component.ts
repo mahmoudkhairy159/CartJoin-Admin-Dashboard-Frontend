@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 
 /**
  * Shared Tagus blank-page composition used by empty / error / not-found
- * placeholders (icon + h5 + muted copy + optional CTA). Visual chrome lives
+ * placeholders (icon + title + muted copy + optional CTA). Visual chrome lives
  * in `styles/_tables.scss` (`.app-inline-state`) so the three public wrappers
  * stay thin.
  */
@@ -23,7 +23,7 @@ import { MatButtonModule } from '@angular/material/button';
         [class.app-inline-state__icon--danger]="tone() === 'danger'"
         aria-hidden="true"
       ></i>
-      <h5 class="mb-0" [id]="titleId">{{ title() }}</h5>
+      <h2 class="mb-0 app-inline-state__title" [id]="titleId">{{ title() }}</h2>
       @if (message()) {
         <p class="muted-color mb-0">{{ message() }}</p>
       }

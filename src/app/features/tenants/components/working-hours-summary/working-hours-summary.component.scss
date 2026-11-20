@@ -3,7 +3,7 @@
   align-items: center;
   gap: 8px;
   color: var(--appMutedTextColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 .working-hours-summary__pill.is-open .working-hours-summary__dot {
   background: var(--appPositiveColor);
@@ -17,7 +17,7 @@
 .working-hours-summary__summary {
   margin: 0 0 16px;
   color: var(--appMutedTextColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 .working-hours-summary__sep {
   margin-inline: 8px;
@@ -35,12 +35,12 @@
   padding: 12px;
   border: 1px solid transparent;
   border-block-end-color: var(--appBorderColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 .working-hours-summary__row.is-today {
   background: var(--appRaisedSurfaceColor);
   border-color: var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
 }
 .working-hours-summary__day {
   display: flex;
@@ -53,7 +53,7 @@
 .working-hours-summary__today,
 .working-hours-summary__total {
   color: var(--appMutedTextColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 .working-hours-summary__slots {
   display: flex;

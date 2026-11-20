@@ -17,7 +17,7 @@
 .loyalty-overview__description,
 .loyalty-overview__footnote {
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   margin: 0 0 16px;
 }
 
@@ -42,7 +42,7 @@
   align-items: center;
   gap: 4px;
   margin-inline-start: 8px;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
 }
 

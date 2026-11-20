@@ -47,7 +47,7 @@ td {
 }
 th span {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--cj-text-xs);
   color: var(--heraBlueColor);
 }
 summary {

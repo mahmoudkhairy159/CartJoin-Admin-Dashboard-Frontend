@@ -16,7 +16,7 @@
   min-height: 46px;
   padding: 12px 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   color: var(--appHeadingColor);
   overflow-wrap: anywhere;
 }
@@ -24,13 +24,13 @@
 .brand-form__hint {
   margin: 6px 0 0;
   color: var(--paragraphColor);
-  font-size: 0.8125rem;
+  font-size: var(--cj-text-sm);
 }
 
 .brand-form__actions {
   gap: 10px;
 
   button {
-    border-radius: 12px;
+    border-radius: var(--cj-radius-md);
   }
 }

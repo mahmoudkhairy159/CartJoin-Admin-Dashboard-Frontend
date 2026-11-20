@@ -6,23 +6,23 @@
 
 .support-ticket-form__hint {
   margin-block-start: -8px;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
 }
 
 .support-ticket-form__error {
   padding: 12px 15px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   color: var(--appNegativeColor);
   background-color: var(--appNegativeSoftColor);
   box-shadow: inset 0 0 0 1px var(--appNegativeSoftColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 
 .support-ticket-form__field-error {
   margin-block: -6px 14px;
   color: var(--appNegativeColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .support-ticket-form__actions {
@@ -58,7 +58,7 @@
 }
 .support-ticket-form__hint {
   margin-block-start: 4px !important;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.5;
 }
 .support-ticket-form__actions {

@@ -115,9 +115,9 @@ let nextLocationPickerId = 0;
       padding-inline: 16px;
       background-color: var(--whiteColor);
       border: 1px solid var(--appControlBorderColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       color: var(--blackColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       text-align: start;
       cursor: pointer;
       transition:
@@ -166,7 +166,7 @@ let nextLocationPickerId = 0;
       inset: auto;
       flex: 0 0 auto;
       color: var(--dangerColor);
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       line-height: 1;
     }
 
@@ -176,13 +176,13 @@ let nextLocationPickerId = 0;
       gap: 6px;
       margin: 6px 0 0;
       color: var(--paragraphColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       line-height: 1.4;
     }
 
     .location-picker__hint i {
       flex: 0 0 auto;
-      font-size: 14px;
+      font-size: var(--cj-text-md);
     }
 
     .location-picker__error {

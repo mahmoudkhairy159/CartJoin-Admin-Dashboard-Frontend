@@ -157,7 +157,7 @@ export type ContentViewerMode = 'source' | 'rendered';
     .content-viewer {
       unicode-bidi: isolate;
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       background: var(--appSurfaceColor);
       overflow: hidden;
     }
@@ -183,7 +183,7 @@ export type ContentViewerMode = 'source' | 'rendered';
       display: inline-flex;
       padding: 2px;
       border: 1px solid var(--appControlBorderColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       block-size: 36px;
       box-sizing: border-box;
     }
@@ -194,7 +194,7 @@ export type ContentViewerMode = 'source' | 'rendered';
       padding: 0 12px;
       background: transparent;
       border: 0;
-      border-radius: 4px;
+      border-radius: var(--cj-radius-xs);
       color: var(--appMutedTextColor);
       font: 400 13px var(--fontFamily);
       cursor: pointer;
@@ -217,7 +217,7 @@ export type ContentViewerMode = 'source' | 'rendered';
       font: 400 13px/1.6 var(--appFontMono);
       color: var(--appTextColor);
       background: var(--appMutedSurfaceColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
     }
     .content-viewer__frame {
       display: block;
@@ -232,7 +232,7 @@ export type ContentViewerMode = 'source' | 'rendered';
     .content-viewer__empty {
       margin: 0;
       padding: 12px 16px;
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       line-height: 1.5;
       color: var(--appMutedTextColor);
     }
@@ -242,7 +242,7 @@ export type ContentViewerMode = 'source' | 'rendered';
       margin-inline: auto 16px;
       padding: 8px 12px;
       border: 1px solid var(--appControlBorderColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background: transparent;
       color: var(--appTextColor);
       font: inherit;
@@ -319,9 +319,9 @@ export class ContentViewerComponent {
       const value = styles?.getPropertyValue(token).trim() ?? '';
       return /^(#[0-9a-f]{3,8}|rgba?\([0-9.,% /]+\))$/i.test(value) ? value : fallback;
     };
-    const surface = color('--appSurfaceColor', dark ? '#151517' : '#faf8f6');
-    const text = color('--appTextColor', dark ? '#b9b4aa' : '#5a5652');
-    const heading = color('--appHeadingColor', dark ? '#f2efe9' : '#181615');
+    const surface = color('--appSurfaceColor', dark ? '#141211' : '#fdfcfb');
+    const text = color('--appTextColor', dark ? '#ded8d2' : '#46423d');
+    const heading = color('--appHeadingColor', dark ? '#f9f7f4' : '#191715');
     const locale = /^[a-z0-9_-]+$/i.test(this.locale()) ? this.locale() : 'en';
     // Sanitize tenant markup FIRST. Only the fixed reading stylesheet and validated
     // theme/locale values are trusted; the iframe retains its opaque-origin sandbox.
@@ -330,7 +330,7 @@ export class ContentViewerComponent {
       .bypassSecurityTrustHtml(`<!doctype html><html lang="${locale}" dir="${this.dir()}"><head><meta charset="utf-8"><style>
       :root { color-scheme: ${dark ? 'dark' : 'light'}; --surface: ${surface}; --text: ${text}; --heading: ${heading}; }
       html { background: var(--surface); color: var(--text); }
-      body { box-sizing: border-box; margin: 0 auto; padding: 24px; max-width: 72ch; font: 400 16px/1.6 'Public Sans', system-ui, sans-serif; overflow-wrap: break-word; }
+      body { box-sizing: border-box; margin: 0 auto; padding: 24px; max-width: 72ch; font: 400 16px/1.6 'IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif; overflow-wrap: break-word; }
       h1,h2,h3,h4,h5,h6 { color: var(--heading); font-weight: 500; line-height: 1.35; }
       a { color: inherit; text-decoration: underline; } img,video { max-width: 100%; height: auto; }
       pre { white-space: pre-wrap; } table { max-width: 100%; } * { box-sizing: border-box; }

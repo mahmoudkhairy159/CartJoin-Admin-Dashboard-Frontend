@@ -9,7 +9,7 @@
   line-height: 1.7;
 }
 .hint {
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 .notice {
   padding: 12px 16px;
@@ -35,13 +35,13 @@ label {
 input {
   padding: 10px;
   border: 1px solid var(--appBorderColor);
-  border-radius: var(--appRadiusControl, 6px);
+  border-radius: var(--appRadiusControl);
   color: var(--appTextColor);
   background: var(--appSurfaceColor);
   min-block-size: 44px;
 }
 h2 {
-  font-size: 19px;
+  font-size: var(--cj-text-xl);
   margin-block: 28px 14px;
 }
 dl {
@@ -50,26 +50,26 @@ dl {
   gap: 20px 36px;
 }
 dt {
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   max-inline-size: 36ch;
 }
 dd {
   margin: 6px 0 0;
   font-weight: 600;
-  font-size: 17px;
+  font-size: var(--cj-text-base);
 }
 .metadata {
   padding-block: 16px;
   border-block: 1px solid var(--appBorderColor);
 }
 .metadata dd {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
 }
 .matrix-scroll {
   overflow-x: auto;
   max-inline-size: 100%;
   border: 1px solid var(--appBorderColor);
-  border-radius: 6px;
+  border-radius: var(--cj-radius-sm);
 }
 .matrix-scroll:focus-visible {
   outline: 2px solid var(--appTextColor);
@@ -79,7 +79,7 @@ dd {
   border-collapse: collapse;
   min-inline-size: 760px;
   width: 100%;
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 caption {
   text-align: start;
@@ -111,7 +111,7 @@ td.partial {
   background: color-mix(in srgb, var(--appTextColor) 5%, var(--appSurfaceColor));
 }
 td.future {
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--appTextColor);
 }
 .coverage {

@@ -19,7 +19,7 @@
   p {
     margin: 0;
     color: var(--appTextColor);
-    font-size: 13px;
+    font-size: var(--cj-text-sm);
     line-height: 1.6;
   }
   i {
@@ -34,14 +34,14 @@
 .product-form__hint {
   margin: 0;
   color: var(--appMutedTextColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 .product-form__media {
   min-inline-size: 0;
   block-size: 100%;
   h6 {
     margin-block-end: 12px;
-    font-size: 16px;
+    font-size: var(--cj-text-base);
     font-weight: 500;
   }
 }

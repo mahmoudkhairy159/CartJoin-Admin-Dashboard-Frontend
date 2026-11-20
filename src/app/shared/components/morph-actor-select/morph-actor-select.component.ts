@@ -121,7 +121,7 @@ export interface MorphActorSelectOption {
     .morph-actor-select__hint {
       /* Aligns with the sibling field's control box rather than its label. */
       margin-block-start: 28px;
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
     }
 
     @media (max-width: 767px) {

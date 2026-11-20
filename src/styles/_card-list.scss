@@ -22,25 +22,25 @@
 
   dt {
     color: var(--paragraphColor);
-    font-size: 12.5px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
   }
 
   dd {
     margin: 0;
     color: var(--appHeadingColor);
-    font-size: 12.5px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
   }
 }
 
 .app-card-list__notes {
-  margin: 10px 0 0;
-  padding: 9px 11px;
-  border-radius: 6px;
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--cj-radius-sm);
   background: var(--appRaisedSurfaceColor);
   color: var(--paragraphColor);
-  font-size: 12.5px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -55,7 +55,7 @@
     align-items: center;
     gap: 6px;
     color: var(--heraBlueColor);
-    font-size: 12.5px;
+    font-size: var(--cj-text-sm);
     font-weight: 500;
     text-decoration: none;
     transition: color var(--app-motion-duration) var(--app-motion-ease);

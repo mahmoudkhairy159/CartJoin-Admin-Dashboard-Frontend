@@ -52,11 +52,11 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
       gap: 12px;
       margin-block-end: 20px;
       padding: 12px 16px;
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       border: 1px solid var(--appBorderColor);
       background: var(--appRaisedSurfaceColor);
       color: var(--appTextColor);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       line-height: 1.55;
 
       &:focus-visible {
@@ -66,7 +66,7 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
 
       i {
         flex-shrink: 0;
-        font-size: 16px;
+        font-size: var(--cj-text-base);
         line-height: 1.35;
       }
     }

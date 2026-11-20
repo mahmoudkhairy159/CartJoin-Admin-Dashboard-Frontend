@@ -98,7 +98,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 
     mat-expansion-panel {
       border: 1px solid var(--appBorderColor);
-      border-radius: 12px;
+      border-radius: var(--cj-radius-md);
       box-shadow: none;
     }
 

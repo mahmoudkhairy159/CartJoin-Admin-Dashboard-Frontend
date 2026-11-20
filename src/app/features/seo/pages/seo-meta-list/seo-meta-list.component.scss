@@ -40,10 +40,10 @@
   height: 38px;
   padding-inline: 16px;
   border: 1px solid var(--appControlBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appElevatedSurfaceColor);
   color: var(--paragraphColor);
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
@@ -70,7 +70,7 @@
 }
 
 .seo-meta__pager-position {
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   color: var(--appHeadingColor);
 }
@@ -79,7 +79,7 @@
   margin: 8px 0 0;
   padding-inline: 15px;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
 }
 

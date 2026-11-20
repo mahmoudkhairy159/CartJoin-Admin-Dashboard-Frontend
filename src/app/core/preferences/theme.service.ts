@@ -7,30 +7,16 @@ export type Appearance = 'light' | 'dark';
 
 export interface ThemePreferences {
   appearance: Appearance;
-  sidebarDark: boolean;
-  headerDark: boolean;
-  sidebarRight: boolean;
-  sidebarHidden: boolean;
-  cardBorder: boolean;
-  cardRounded: boolean;
 }
 
 /**
- * Tagus customizer semantics (see /tagus customizer-settings.service and
- * app.html): `dark-theme` and `rtl-enabled` live on <body>; `card-borderd-theme`
- * (bordered cards instead of shadow), `card-border-radius` (square corners —
- * the class name is Tagus's own, the effect is un-rounded), `right-sidebar` and
- * `hide-sidebar` are bound by the dashboard layout on its shell root. Defaults
- * match Tagus: shadowed, rounded cards; light sidebar and header.
+ * Light/dark is the only presentation choice: the Tagus theme customizer
+ * (dark header, dark sidebar, right sidebar, card border/rounding) was retired
+ * so the product has one look (design-unification/DESIGN.md §10).
+ * `dark-theme` lives on <body>, as in the Tagus contract.
  */
 const DEFAULTS: ThemePreferences = {
   appearance: 'light',
-  sidebarDark: false,
-  headerDark: false,
-  sidebarRight: false,
-  sidebarHidden: false,
-  cardBorder: false,
-  cardRounded: true,
 };
 
 @Injectable({ providedIn: 'root' })
@@ -38,9 +24,7 @@ export class ThemeService {
   private readonly preferences = inject(PreferenceStorage);
   private readonly document = inject(DOCUMENT);
   private readonly stateSignal = signal<ThemePreferences>({
-    ...DEFAULTS,
-    appearance: this.initialAppearance(),
-    ...this.preferences.read<Partial<ThemePreferences>>('theme', {}),
+    appearance: this.storedAppearance() ?? this.initialAppearance(),
   });
 
   readonly state = this.stateSignal.asReadonly();
@@ -57,6 +41,12 @@ export class ThemeService {
 
   toggleAppearance(): void {
     this.update('appearance', this.stateSignal().appearance === 'dark' ? 'light' : 'dark');
+  }
+
+  /** Earlier builds persisted customizer flags alongside `appearance`; only the latter is read. */
+  private storedAppearance(): Appearance | null {
+    const stored = this.preferences.read<{ appearance?: unknown }>('theme', {});
+    return stored.appearance === 'dark' || stored.appearance === 'light' ? stored.appearance : null;
   }
 
   private initialAppearance(): Appearance {

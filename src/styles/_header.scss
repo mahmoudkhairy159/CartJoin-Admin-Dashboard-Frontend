@@ -15,29 +15,11 @@
   &.rtl-enabled {
     direction: rtl;
   }
-  &.active,
-  &.hide-sidebar {
+  &.active {
     --header-sidebar-offset: 85px;
   }
-  &.right-sidebar {
-    inset-inline-start: var(--header-edge);
-    inset-inline-end: var(--header-sidebar-offset);
-  }
-  &.hide-sidebar .burger-menu {
-    display: none;
-  }
-  &.card-borderd-theme {
-    box-shadow: var(--borderBoxShadow) !important;
-  }
-  &.card-border-radius {
-    border-radius: 0 !important;
-  }
-  &.dark-header,
   &.component-dark-theme {
     background-color: var(--appSurfaceColor) !important;
-    &.card-borderd-theme {
-      box-shadow: var(--borderWhiteBoxShadow) !important;
-    }
   }
 
   .header-toolbar,
@@ -81,7 +63,6 @@
   .burger-menu,
   .menu-btn,
   .header-right-side .btn {
-    --mdc-icon-button-state-layer-size: 44px;
     --mat-icon-button-touch-target-size: 44px;
     display: inline-flex;
     align-items: center;
@@ -95,7 +76,7 @@
     background: transparent;
     color: var(--blackColor);
     cursor: pointer;
-    font-size: 18px;
+    font-size: var(--cj-text-lg);
     i {
       line-height: 1;
     }
@@ -116,7 +97,7 @@
   }
   .burger-menu {
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     background: transparent;
     span {
       display: block;
@@ -172,7 +153,7 @@
       border-radius: 50%;
       background: transparent;
       color: var(--appMutedTextColor);
-      font-size: 20px;
+      font-size: var(--cj-text-xl);
       cursor: pointer;
     }
   }
@@ -200,13 +181,13 @@
       max-width: 200px;
       padding-inline: 16px 12px;
       border-radius: var(--appRadiusPill);
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       text-align: start;
     }
     .tenant-scope-icon,
     .tenant-scope-chevron {
       flex: none;
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       line-height: 1;
     }
     .tenant-scope-icon,
@@ -232,7 +213,7 @@
       border-radius: 50%;
       background: var(--appRaisedSurfaceColor);
       color: var(--appHeadingColor);
-      font-size: 11px;
+      font-size: var(--cj-text-xs);
       font-weight: 500;
       img {
         width: 100%;
@@ -252,7 +233,7 @@
       border-inline-start: 1px solid var(--appBorderColor);
       border-start-end-radius: var(--appRadiusPill);
       border-end-end-radius: var(--appRadiusPill);
-      font-size: 16px;
+      font-size: var(--cj-text-base);
       &:hover {
         color: var(--dangerColor);
       }
@@ -279,13 +260,14 @@
       display: grid;
       place-items: center;
       flex: none;
-      width: 36px;
-      height: 36px;
+      width: var(--cj-avatar-md);
+      height: var(--cj-avatar-md);
       overflow: hidden;
-      background: var(--appRaisedSurfaceColor);
-      color: var(--appHeadingColor);
-      font-size: 14px;
-      font-weight: 500;
+      border-radius: var(--cj-radius-full);
+      background: var(--cj-accent-soft);
+      color: var(--cj-accent-text);
+      font-size: var(--cj-text-sm);
+      font-weight: 600;
       img {
         width: 100%;
         height: 100%;
@@ -307,31 +289,25 @@
       color: var(--blackColor);
       font-family: var(--fontFamily);
       font-weight: 500;
-      font-size: 14px;
+      font-size: var(--cj-text-md);
       line-height: 20px;
     }
     .profile-role {
       color: var(--appMutedTextColor);
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       line-height: 16px;
     }
     .profile-chevron {
       flex: none;
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       color: var(--paragraphColor);
     }
   }
 }
 
 @media (min-width: 1200px) and (max-width: 1399px) {
-  .header-area:not(.active):not(.hide-sidebar) {
-    --header-sidebar-offset: 265px;
-  }
 }
 @media (min-width: 1600px) {
-  .header-area:not(.active):not(.hide-sidebar) {
-    --header-sidebar-offset: 325px;
-  }
 }
 @media (max-width: 1399px) {
   .header-area {
@@ -346,12 +322,8 @@
 @media (max-width: 1199px) {
   .header-area {
     &,
-    &.active,
-    &.hide-sidebar {
+    &.active {
       --header-sidebar-offset: var(--header-edge);
-    }
-    &.hide-sidebar .burger-menu {
-      display: inline-flex;
     }
     .profile-btn {
       max-width: 170px;

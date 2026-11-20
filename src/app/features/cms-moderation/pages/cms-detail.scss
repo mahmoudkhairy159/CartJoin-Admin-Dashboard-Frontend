@@ -41,7 +41,7 @@
 
 .cms-detail__section-title {
   margin-block-end: 8px;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   font-weight: 500;
   color: var(--blackColor);
 }
@@ -65,14 +65,14 @@
   block-size: 90px;
   object-fit: cover;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appMutedSurfaceColor);
 }
 
 .cms-detail__media-name {
   display: block;
   margin-block-start: 4px;
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -83,9 +83,9 @@
   margin-block-start: 12px;
   padding: 10px 14px;
   border: 1px solid var(--appSubtleBorderColor);
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   background-color: var(--appPrimarySoftColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   color: var(--paragraphColor);
 }
 

@@ -401,7 +401,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
       align-items: flex-start;
       gap: 8px;
       margin-block-start: 12px;
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
       color: var(--paragraphColor);
     }
   `,

@@ -31,7 +31,7 @@
 
 /* The body is a scanning aid, not the record — one muted line, clipped. */
 .review-list__excerpt {
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   color: var(--paragraphColor);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -50,7 +50,7 @@
      keeps a 4/5 rating from reversing into 5/4 under RTL. */
   direction: ltr;
   unicode-bidi: isolate;
-  font-size: 14px;
+  font-size: var(--cj-text-md);
   line-height: 1;
   color: var(--appInactiveIconColor);
 
@@ -71,7 +71,7 @@
 }
 
 .review-list__status-icon {
-  font-size: 15px;
+  font-size: var(--cj-text-md);
   line-height: 1;
   color: var(--paragraphColor);
 }
@@ -84,7 +84,7 @@
 }
 
 .review-list__status-actor {
-  font-size: 11px;
+  font-size: var(--cj-text-xs);
   color: var(--paragraphColor);
   white-space: nowrap;
 }

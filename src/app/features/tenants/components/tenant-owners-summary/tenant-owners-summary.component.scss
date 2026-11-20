@@ -23,7 +23,7 @@
   min-inline-size: 0;
   max-inline-size: 100%;
   color: var(--paragraphColor);
-  font-size: 13.5px;
+  font-size: var(--cj-text-md);
   text-decoration: none;
   transition: color var(--app-motion-duration) var(--app-motion-ease);
 
@@ -36,7 +36,7 @@
 
   i {
     flex: 0 0 auto;
-    font-size: 15px;
+    font-size: var(--cj-text-md);
     line-height: 1;
   }
 

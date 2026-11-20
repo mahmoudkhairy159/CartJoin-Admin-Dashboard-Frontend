@@ -48,9 +48,9 @@
   gap: 8px;
   margin: 4px 0 0;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--cj-radius-sm);
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
   line-height: 1.6;
   background: var(--appNeutralSoftColor);
 

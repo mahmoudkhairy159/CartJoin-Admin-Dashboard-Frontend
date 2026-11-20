@@ -48,7 +48,6 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
         [attr.aria-disabled]="disabled() || null"
         [tabindex]="disabled() ? -1 : null"
         [class.is-disabled]="disabled()"
-        draggable="false"
         (click)="onAnchorClick($event)"
         (dragstart)="onAnchorDragStart($event)"
       >

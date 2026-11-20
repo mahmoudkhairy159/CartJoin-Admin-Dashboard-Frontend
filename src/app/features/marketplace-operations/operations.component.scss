@@ -54,7 +54,7 @@ mat-form-field {
 .operations-event {
   padding: 16px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 12px;
+  border-radius: var(--cj-radius-md);
   background: var(--appSurfaceColor);
   min-inline-size: 0;
 }

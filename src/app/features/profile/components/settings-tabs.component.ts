@@ -64,7 +64,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       padding: 10px 25px;
       color: var(--paragraphColor);
       background-color: var(--appMutedFillColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       font: {
         size: var(--fontSize);
         weight: 500;
@@ -100,7 +100,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
     @media (max-width: 767px) {
       a {
-        font-size: 14px;
+        font-size: var(--cj-text-md);
       }
     }
   `,

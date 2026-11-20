@@ -8,7 +8,7 @@
 .job-center__live {
   margin-block-end: 20px;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: var(--cj-text-sm);
 }
 
 .job-center__status {
@@ -19,7 +19,7 @@
 
 .job-center__phase {
   color: var(--paragraphColor);
-  font-size: 11px;
+  font-size: var(--cj-text-xs);
   opacity: 0.75;
 }
 
@@ -27,13 +27,13 @@
   display: block;
   margin-block-start: 4px;
   color: var(--dangerColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
 }
 
 /* A UUID must stay readable and must not stretch the row in Arabic. */
 .job-center__id {
   font-family: var(--fontFamily);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   overflow-wrap: anywhere;
   max-width: 260px;
 }
@@ -47,6 +47,6 @@
 
 .job-center__hint {
   color: var(--paragraphColor);
-  font-size: 12px;
+  font-size: var(--cj-text-xs);
   opacity: 0.8;
 }

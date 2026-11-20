@@ -188,13 +188,13 @@ export type PayoutHoldDialogResult =
       gap: 14px;
       margin-bottom: 20px;
       padding: 14px 16px;
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background: color-mix(in srgb, var(--dangerColor) 7%, transparent);
     }
 
     .payout-hold__target dd {
       margin-bottom: 0;
-      color: var(--headingColor);
+      color: var(--cj-ink);
       overflow-wrap: anywhere;
     }
 
@@ -203,14 +203,12 @@ export type PayoutHoldDialogResult =
     }
 
     .payout-hold__hint {
-      font-size: 12px;
+      font-size: var(--cj-text-xs);
     }
 
     .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--appDangerFillColor);
       --mat-button-filled-container-color: var(--appDangerFillColor);
       --mat-button-filled-label-text-color: var(--appOnPrimaryColor);
-      --mdc-filled-button-label-text-color: var(--appOnPrimaryColor);
     }
 
     @media (max-width: 575px) {

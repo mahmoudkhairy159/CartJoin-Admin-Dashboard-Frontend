@@ -24,10 +24,10 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       min-height: 32px;
       padding: 5px 10px;
       border: 1px solid var(--appBorderColor);
-      border-radius: 8px;
+      border-radius: var(--cj-radius-sm);
       background-color: var(--whiteColor);
       color: var(--blackColor);
-      font-size: 13px;
+      font-size: var(--cj-text-sm);
       font-weight: 500;
       line-height: 1.2;
       unicode-bidi: isolate;

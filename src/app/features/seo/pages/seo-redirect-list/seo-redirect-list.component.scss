@@ -20,7 +20,7 @@
   min-width: 0;
   color: inherit;
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: var(--cj-radius-sm);
   transition: color var(--app-motion-duration) var(--app-motion-ease);
 }
 

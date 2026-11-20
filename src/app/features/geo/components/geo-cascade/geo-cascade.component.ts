@@ -120,7 +120,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
       line-height: 18px;
       overflow-wrap: anywhere;
       color: var(--paragraphColor);
-      font-size: 0.75rem;
+      font-size: var(--cj-text-xs);
     }
   `,
 })

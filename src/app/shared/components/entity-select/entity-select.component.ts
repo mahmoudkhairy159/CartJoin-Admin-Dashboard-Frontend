@@ -181,7 +181,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
     .entity-select__chevron {
       color: var(--paragraphColor);
-      font-size: 18px;
+      font-size: var(--cj-text-lg);
       line-height: 1;
       cursor: pointer;
     }
