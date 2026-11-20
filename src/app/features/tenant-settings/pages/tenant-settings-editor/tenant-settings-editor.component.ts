@@ -373,7 +373,13 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
 
   confirmImport(): void {
     const id = this.tenantId();
-    if (id === null || !this.canImport() || this.busy() || this.importBusy() || this.snapshotReading()) {
+    if (
+      id === null ||
+      !this.canImport() ||
+      this.busy() ||
+      this.importBusy() ||
+      this.snapshotReading()
+    ) {
       return;
     }
 
@@ -382,7 +388,6 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
       return;
     }
 
-    this.importForm.disable({ emitEvent: false });
     const revision = this.importTargetRevision;
     const data: ConfirmDialogData = {
       title: 'tenantSettings.import.confirm.title',
@@ -403,12 +408,7 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
             : EMPTY,
         ),
         takeUntilDestroyed(this.destroyRef),
-        finalize(() => {
-          if (this.importForm.controls.mode.disabled) {
-            this.importForm.enable({ emitEvent: false });
-          }
-          this.importState.finish();
-        }),
+        finalize(() => this.importState.finish()),
       )
       .subscribe({
         next: () => {
@@ -421,7 +421,6 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
         },
         error: (error: ApiError) => {
           if (revision === this.importTargetRevision) {
-            this.importForm.enable({ emitEvent: false });
             this.importState.fail(error, {
               form: this.importForm,
               statusMessages: { 404: 'tenantSettings.import.errors.storeNotFound' },

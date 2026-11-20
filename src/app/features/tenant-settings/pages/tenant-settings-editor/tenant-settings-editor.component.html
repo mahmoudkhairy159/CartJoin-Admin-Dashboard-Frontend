@@ -223,6 +223,7 @@
                 formControlName="mode"
                 class="tenant-settings__mode"
                 [attr.aria-label]="'tenantSettings.import.title' | translate"
+                [attr.inert]="importBusy() ? '' : null"
               >
                 <mat-radio-button value="clone">
                   {{ 'tenantSettings.import.modes.clone' | translate }}
@@ -233,7 +234,7 @@
               </mat-radio-group>
 
               @if (importForm.controls.mode.value === 'clone') {
-                <div>
+                <div [attr.inert]="importBusy() ? '' : null">
                   <app-tenant-select
                     formControlName="source_tenant_id"
                     [label]="'tenantSettings.import.fields.sourceTenant' | translate"
@@ -293,7 +294,11 @@
                 </div>
 
                 @if (snapshotReview(); as review) {
-                  <fieldset class="tenant-settings__review" formGroupName="settings">
+                  <fieldset
+                    class="tenant-settings__review"
+                    formGroupName="settings"
+                    [attr.inert]="importBusy() ? '' : null"
+                  >
                     <legend class="fw-semibold">
                       {{ 'tenantSettings.import.reviewTitle' | translate }}
                     </legend>

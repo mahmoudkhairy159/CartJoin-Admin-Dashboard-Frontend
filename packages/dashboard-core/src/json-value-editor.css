@@ -69,6 +69,11 @@
   padding-inline: var(--cj-space-3, 12px);
 }
 
+.editor-text {
+  field-sizing: content;
+  resize: vertical;
+}
+
 .editor-key {
   font-family: var(--cj-font-mono, monospace);
 }
@@ -130,6 +135,7 @@
 
 button:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
 select:focus-visible {
   outline: 2px solid var(--cj-focus, var(--editor-accent));
   outline-offset: 2px;

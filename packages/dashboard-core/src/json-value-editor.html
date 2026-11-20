@@ -92,14 +92,28 @@
             @case ('object') {
               <ng-container *ngTemplateOutlet="expand; context: { $implicit: row }" />
             }
-            @default {
+            @case ('text') {
+              <textarea
+                #value
+                [id]="'cj-json-value-' + row.id"
+                class="editor-control editor-text"
+                dir="auto"
+                rows="1"
+                [attr.aria-label]="copy().value"
+                [value]="row.raw"
+                [disabled]="disabled"
+                (input)="changeValue(row, value.value)"
+                (blur)="touch()"
+              ></textarea>
+            }
+            @case ('number') {
               <input
                 #value
                 [id]="'cj-json-value-' + row.id"
                 type="text"
                 class="editor-control"
-                [attr.dir]="row.type === 'number' ? 'ltr' : 'auto'"
-                [attr.inputmode]="row.type === 'number' ? 'decimal' : null"
+                dir="ltr"
+                inputmode="decimal"
                 [attr.aria-label]="copy().value"
                 [value]="row.raw"
                 [disabled]="disabled"
