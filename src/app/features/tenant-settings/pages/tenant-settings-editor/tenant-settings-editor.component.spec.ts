@@ -134,7 +134,7 @@ describe('TenantSettingsEditorComponent', () => {
 
     const root: HTMLElement = fixture.nativeElement;
     const days = root.querySelector<HTMLInputElement>(
-      'input[formcontrolname="return_window_days"]',
+      'fieldset[formgroupname="settings"] input[formcontrolname="return_window_days"]',
     )!;
     expect(days.value).toBe('30');
     expect(text()).toContain('settings.json');
