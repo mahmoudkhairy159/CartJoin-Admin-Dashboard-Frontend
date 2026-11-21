@@ -31,11 +31,11 @@ import { ImagePreviewComponent } from '@shared/components/image-preview/image-pr
       <mat-card-content>
         <div class="app-detail-header__identity">
           <div class="app-detail-header__person">
-            @if (visibleImageUrl() || initials() || icon()) {
+            @if (imageUrl() || initials() || icon()) {
               <span
                 class="app-detail-header__avatar"
                 [class.app-detail-header__avatar--icon]="
-                  !visibleImageUrl() && !initials() && !!icon()
+                  !imageUrl() && !initials() && !!icon()
                 "
               >
                 @if (visibleImageUrl(); as url) {
