@@ -41,7 +41,7 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 
 CMS page, content-block and menu details offer a read-only storefront preview in English and Arabic at desktop and mobile widths. The storefront frame receives the record after a handshake with the configured tenant preview origin.
 
-Changing the dashboard language refreshes the open catalog list or detail and sends the selected language on new API requests. In the catalog, select a thumbnail to inspect the full image, then close the preview with Escape or the Close button. The same preview is available on content images in record details, galleries, and upload fields.
+Changing the dashboard language refreshes the open catalog list or detail and sends the selected language on new API requests. Lists with images show a dedicated **Image** column immediately after **ID** in English and Arabic reading order. The same field appears in mobile cards. A missing or broken image uses a same-size placeholder. Hover over a thumbnail for a quick look, or click, tap, or press Enter to open the full image. Close the full preview with Escape or the Close button. The full preview is also available on content images in record details, galleries, and upload fields.
 
 In a store's **Settings** tab, choose **Import snapshot file** to review and edit the settings in an exported `.json` file before confirming the overwrite. A plain settings object is also accepted. The dashboard reads the file locally and sends the reviewed settings to the import endpoint. **Clone another store** uses the store picker.
 

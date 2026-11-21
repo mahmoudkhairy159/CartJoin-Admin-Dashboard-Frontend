@@ -10,7 +10,7 @@ import { ImagePreviewComponent } from './image-preview.component';
   imports: [ImagePreviewComponent],
   template: `
     <div>
-      <button [appImagePreview]="source" imagePreviewLabel="Chair">
+      <button [appImagePreview]="source" imagePreviewLabel="Chair" [imagePreviewHover]="true">
         <img src="/chair-thumb.webp" alt="" />
       </button>
     </div>
@@ -21,6 +21,46 @@ class PreviewHostComponent {
 }
 
 describe('ImagePreviewComponent', () => {
+  it('opens a dismissible hover preview without opening a dialog or moving focus', async () => {
+    TestBed.configureTestingModule({ providers: [provideTranslateStub()] });
+    const fixture = TestBed.createComponent(PreviewHostComponent);
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button')!;
+    button.focus();
+    const enter = (pointerType: string) =>
+      button.dispatchEvent(new PointerEvent('pointerenter', { pointerType }));
+    const hover = () => document.querySelector('.preview-hover');
+
+    vi.useFakeTimers();
+    try {
+      enter('touch');
+      await vi.advanceTimersByTimeAsync(250);
+      fixture.detectChanges();
+      expect(hover()).toBeNull();
+
+      enter('mouse');
+      button.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+      await vi.advanceTimersByTimeAsync(250);
+      fixture.detectChanges();
+      expect(hover()).toBeNull();
+
+      enter('mouse');
+      await vi.advanceTimersByTimeAsync(250);
+      fixture.detectChanges();
+      expect(hover()?.querySelector('img')?.getAttribute('src')).toBe('/chair-full.webp');
+      expect(TestBed.inject(MatDialog).openDialogs).toHaveLength(0);
+      expect(document.activeElement).toBe(button);
+
+      const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+      Object.defineProperty(escape, 'keyCode', { value: 27 });
+      button.dispatchEvent(escape);
+      fixture.detectChanges();
+      expect(hover()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('opens the original in a named dialog without triggering the surrounding row', async () => {
     TestBed.configureTestingModule({
       providers: [provideNoopAnimations(), provideTranslateStub()],

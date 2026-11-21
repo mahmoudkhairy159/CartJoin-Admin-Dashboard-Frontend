@@ -249,7 +249,9 @@ describe('TenantBranchListComponent', () => {
     branchesApi.list.mockReturnValueOnce(
       of(
         page([
-          branchListItem(4, { tenant: owningTenant(7, 'Acme Storefront') }),
+          branchListItem(4, {
+            tenant: { ...owningTenant(7, 'Acme Storefront'), image_url: '/store-logo.png' },
+          }),
           branchListItem(5, { tenant: owningTenant(9, 'Beta Retail') }),
         ]),
       ),
@@ -261,6 +263,18 @@ describe('TenantBranchListComponent', () => {
     const tableText = textWithoutResponsiveCards();
     expect(tableText).toContain('Acme Storefront');
     expect(tableText).toContain('Beta Retail');
+    expect(fixture.componentInstance.columns().map((column) => column.key)).toEqual([
+      'id',
+      'image',
+      'identity',
+      'owningTenant',
+      'address',
+      'actions',
+    ]);
+    expect(query('.mat-column-image button[aria-haspopup="dialog"] img')?.getAttribute('src')).toBe(
+      '/store-logo.png',
+    );
+    expect(query('.mat-column-owningTenant img')).toBeNull();
     expect(countOccurrences(tableText, 'Downtown 4')).toBe(1);
     expect(countOccurrences(tableText, 'Downtown 5')).toBe(1);
   });

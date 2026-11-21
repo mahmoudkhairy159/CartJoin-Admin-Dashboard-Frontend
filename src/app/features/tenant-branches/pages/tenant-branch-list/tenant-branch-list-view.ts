@@ -34,7 +34,8 @@ export function buildTenantBranchColumns(
   ];
 
   if (options.includeTenant !== false) {
-    columns.splice(2, 0, {
+    columns.splice(1, 0, { key: 'image', header: i18n.instant('imagePreview.column') });
+    columns.splice(3, 0, {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'owningTenant',
       header: i18n.instant('tenantBranches.list.columns.owningTenant'),

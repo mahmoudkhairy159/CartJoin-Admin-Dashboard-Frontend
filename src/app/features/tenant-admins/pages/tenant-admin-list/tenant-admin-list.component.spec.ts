@@ -141,6 +141,7 @@ describe('TenantAdminListComponent', () => {
     ).not.toBeNull();
     expect(fixture.componentInstance.columns().map((column) => column.key)).toEqual([
       'id',
+      'image',
       'identity',
       'email',
       'role',

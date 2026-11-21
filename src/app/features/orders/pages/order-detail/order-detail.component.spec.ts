@@ -225,6 +225,9 @@ describe('OrderDetailComponent', () => {
 
     expect(itemsPanel?.classList).toContain('mat-expanded');
     expect(addressesPanel?.classList).toContain('mat-expanded');
+    const thumbnail = itemsPanel?.querySelector('.mat-column-image button[aria-haspopup="dialog"] img');
+    expect(thumbnail?.getAttribute('src')).toBe('/linen-shirt.webp');
+    expect(itemsPanel?.querySelector('.mat-column-product img')).toBeNull();
     expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual([
       'overview',
       'items',
@@ -317,7 +320,7 @@ function orderDetail(): Order {
         tax_amount: '8.40',
         quantity: 3,
         line_total: '420.00',
-        image_url: null,
+        image_url: '/linen-shirt.webp',
       },
     ],
     addresses: [

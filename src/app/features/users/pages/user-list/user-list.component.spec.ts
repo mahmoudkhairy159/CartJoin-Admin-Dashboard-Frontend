@@ -79,6 +79,7 @@ describe('UserListComponent', () => {
     expect(text()).toContain('Globex');
     expect(fixture.componentInstance.columns().map((column) => column.key)).toEqual([
       'id',
+      'image',
       'identity',
       'email',
       'phone',

@@ -70,6 +70,7 @@ export function flashSaleColumns(
 ): readonly DataTableColumn<FlashSale>[] {
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       reference: (row) => ({ type: 'flash-sale' as const, id: row.id }),
       key: 'name',

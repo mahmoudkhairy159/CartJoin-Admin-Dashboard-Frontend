@@ -74,16 +74,18 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="name" let-row let-reference="reference" [managesReference]="true">
+          <ng-template appDataTableCell="image" let-row>
             <app-media-cell
-              [nameReference]="reference"
+              layout="thumbnail"
               [previewEnabled]="true"
               [name]="row.name"
-              [imageUrl]="row.icon_url"
-              shape="rounded"
-              size="sm"
+              [imageUrl]="row.icon_url || row.image_url"
               fallbackIcon="ri-price-tag-3-line"
             />
+          </ng-template>
+
+          <ng-template appDataTableCell="name" let-row let-reference="reference" [managesReference]="true">
+            <app-media-cell layout="label" [name]="row.name" [nameReference]="reference" />
           </ng-template>
 
           <ng-template appDataTableCell="slug" let-row>

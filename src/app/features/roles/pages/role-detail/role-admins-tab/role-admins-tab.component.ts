@@ -102,6 +102,7 @@ export class RoleAdminsTabComponent implements OnInit {
     return [
       // Every list leads with the record id — see admin-list for the rationale.
       { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
+      { key: 'image', header: this.i18n.instant('imagePreview.column') },
       {
         reference: (row) => ({ type: 'admin', id: row.id }),
         key: 'identity',

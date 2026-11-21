@@ -84,6 +84,7 @@ describe('BrandListComponent', () => {
     const keys = fixture.componentInstance.columns().map((column) => column.key);
     expect(keys).toEqual([
       'id',
+      'image',
       'name',
       'slug',
       'tenant_name',

@@ -340,22 +340,17 @@
               <ng-template appDataTableCell="id" let-variant>
                 <app-entity-label [name]="variant.sku ?? variant.name ?? null" [id]="variant.id" />
               </ng-template>
+              <ng-template appDataTableCell="image" let-variant>
+                <app-media-cell
+                  layout="thumbnail"
+                  [name]="variantDisplayName(variant)"
+                  [imageUrl]="variant.image_url"
+                  [imageSources]="variant.image_variants"
+                  [previewEnabled]="true"
+                />
+              </ng-template>
               <ng-template appDataTableCell="name" let-variant>
-                @if (variant.image_url) {
-                  <app-media-cell
-                    [name]="variantDisplayName(variant)"
-                    [imageUrl]="variant.image_url"
-                    [imageSources]="variant.image_variants"
-                    [previewEnabled]="true"
-                    shape="rounded"
-                    size="sm"
-                    fallbackIcon="ri-image-line"
-                  />
-                } @else {
-                  <bdi dir="auto" class="product-detail__variant-name">{{
-                    variantDisplayName(variant)
-                  }}</bdi>
-                }
+                <app-media-cell layout="label" [name]="variantDisplayName(variant)" />
               </ng-template>
               <ng-template appDataTableCell="sku" let-variant>
                 <bdi dir="ltr">{{ variant.sku ?? '—' }}</bdi>

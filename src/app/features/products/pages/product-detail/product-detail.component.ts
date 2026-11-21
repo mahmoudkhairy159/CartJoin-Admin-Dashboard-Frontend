@@ -138,8 +138,9 @@ export class ProductDetailComponent {
     1: this.i18n.instant('products.variantStatus.active'),
   }));
   /** Variant matrix rendered through the shared data-table (Tagus styling). */
-  readonly variantColumns = computed<readonly DataTableColumn<ProductVariantSummary>[]>(() => [
+  readonly variantColumns = translatedComputed<readonly DataTableColumn<ProductVariantSummary>[]>(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id') },
+    { key: 'image', header: this.i18n.instant('imagePreview.column') },
     { key: 'sku', header: this.i18n.instant('products.variantColumns.sku') },
     { key: 'name', header: this.i18n.instant('products.variantColumns.name') },
     {

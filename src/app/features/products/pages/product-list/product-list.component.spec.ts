@@ -83,6 +83,7 @@ describe('ProductListComponent', () => {
     const keys = fixture.componentInstance.columns().map((column) => column.key);
     expect(keys).toEqual([
       'id',
+      'image',
       'name',
       'sku',
       'tenant_name',
@@ -108,11 +109,11 @@ describe('ProductListComponent', () => {
     fixture = TestBed.createComponent(ProductListComponent);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-media-cell')?.textContent)
+    expect((fixture.nativeElement as HTMLElement).querySelector('td.mat-column-name')?.textContent)
       .toContain('Chair');
     i18n.use('ar');
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('app-media-cell')?.textContent)
+    expect((fixture.nativeElement as HTMLElement).querySelector('td.mat-column-name')?.textContent)
       .toContain('كرسي');
     expect(productsApi.listRecords).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 2, tenantId: 7 }),
@@ -122,15 +123,18 @@ describe('ProductListComponent', () => {
 
   it('renders the product preview button separately from the product detail link', () => {
     productsApi.listRecords.mockReturnValueOnce(
-      of(page([{ ...row(10, 7), image_url: 'https://assets.example/chair.webp' }])),
+      of(page([{ ...row(10, 7), image_url: 'https://assets.example/chair.webp' }, row(11, 7)])),
     );
     fixture = TestBed.createComponent(ProductListComponent);
     fixture.detectChanges();
 
-    const cell = (fixture.nativeElement as HTMLElement).querySelector('app-media-cell')!;
-    const preview = cell.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
-    expect(cell.querySelector('a')?.getAttribute('href')).toBe('/products/10');
-    expect(preview.closest('a')).toBeNull();
+    const host = fixture.nativeElement as HTMLElement;
+    const [imageCell, emptyImageCell] = host.querySelectorAll('td.mat-column-image');
+    const preview = imageCell!.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
+    expect(host.querySelector('td.mat-column-name a')?.getAttribute('href')).toBe('/products/10');
+    expect(imageCell!.previousElementSibling?.classList.contains('mat-column-id')).toBe(true);
+    expect(emptyImageCell!.querySelector('[role="img"]')).not.toBeNull();
+    expect(emptyImageCell!.querySelector('button')).toBeNull();
     preview.click();
     expect(dialog.open).toHaveBeenCalledOnce();
   });

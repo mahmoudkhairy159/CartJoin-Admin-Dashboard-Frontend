@@ -25,6 +25,7 @@ export function buildAdminColumns(
     // Phone and blocked live in the detail view (blocked stays filterable
     // here) — nine columns did not scan.
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       reference: (row) => ({ type: 'admin' as const, id: row.id }),
       key: 'identity',

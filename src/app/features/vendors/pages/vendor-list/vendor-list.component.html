@@ -72,11 +72,19 @@
         >
           <ng-template appDataTableCell="identity" let-vendor let-reference="reference" [managesReference]="true">
             <app-user-info
+              layout="label"
               [nameReference]="reference"
-              [previewEnabled]="true"
               [name]="vendor.name"
               [subtitle]="vendor.website"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="image" let-vendor>
+            <app-user-info
+              layout="thumbnail"
+              [name]="vendor.name"
               [imageUrl]="vendor.logo_url"
+              [previewEnabled]="true"
             />
           </ng-template>
 

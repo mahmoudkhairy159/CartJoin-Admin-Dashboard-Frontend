@@ -50,6 +50,14 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
+          <ng-template appDataTableCell="image" let-row>
+            <app-media-cell
+              layout="thumbnail"
+              [name]="row.vendor?.name ?? '#' + row.vendor_id"
+              [imageUrl]="row.vendor?.logo_url"
+              [previewEnabled]="true"
+            />
+          </ng-template>
           <ng-template appDataTableCell="status" let-row>
             <app-status-chip
               [value]="row.status"

@@ -71,7 +71,16 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="identity" let-tenant let-reference="reference" [managesReference]="true">
-            <app-user-info [name]="tenant.name" [imageUrl]="tenant.image_url" [nameReference]="reference" [previewEnabled]="true" />
+            <app-user-info layout="label" [name]="tenant.name" [nameReference]="reference" />
+          </ng-template>
+
+          <ng-template appDataTableCell="image" let-tenant>
+            <app-user-info
+              layout="thumbnail"
+              [name]="tenant.name"
+              [imageUrl]="tenant.image_url"
+              [previewEnabled]="true"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="type" let-tenant>

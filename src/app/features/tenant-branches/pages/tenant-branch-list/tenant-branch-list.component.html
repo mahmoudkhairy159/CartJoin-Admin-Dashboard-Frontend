@@ -71,14 +71,24 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="identity" let-branch>
-            <app-user-info [name]="branch.name" />
+            <app-user-info layout="label" [name]="branch.name" />
           </ng-template>
 
-          <ng-template appDataTableCell="owningTenant" let-branch>
+          <ng-template appDataTableCell="owningTenant" let-branch let-reference="reference" [managesReference]="true">
             <app-user-info
+              layout="label"
+              [nameReference]="reference"
+              [name]="branch.tenant.name"
+              [subtitle]="branch.tenant.slug"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="image" let-branch>
+            <app-user-info
+              layout="thumbnail"
               [name]="branch.tenant.name"
               [imageUrl]="branch.tenant.image_url"
-              [subtitle]="branch.tenant.slug"
+              [previewEnabled]="true"
             />
           </ng-template>
 

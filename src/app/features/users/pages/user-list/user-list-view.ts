@@ -19,6 +19,7 @@ export function userColumns(
 ): readonly DataTableColumn<User>[] {
   return [
     { key: 'id', header: i18n.instant('users.list.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       reference: (row) => ({ type: 'user' as const, id: row.id }),
       key: 'identity',

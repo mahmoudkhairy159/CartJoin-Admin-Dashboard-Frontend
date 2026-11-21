@@ -21,11 +21,21 @@
           [tableLabel]="'roles.detail.tabs.admins' | translate"
           (pageChange)="applyPage($event)"
         >
-          <ng-template appDataTableCell="identity" let-admin>
+          <ng-template appDataTableCell="identity" let-admin let-reference="reference" [managesReference]="true">
             <app-user-info
+              layout="label"
+              [nameReference]="reference"
               [name]="admin.name"
               [subtitle]="admin.username"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="image" let-admin>
+            <app-user-info
+              layout="thumbnail"
+              [name]="admin.name"
               [imageUrl]="admin.image_url"
+              [previewEnabled]="true"
             />
           </ng-template>
 

@@ -34,6 +34,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
@@ -91,6 +92,7 @@ import { supportTicketColumns, supportTicketFilters } from '../support-ticket-li
     FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
+    UserInfoComponent,
   ],
   templateUrl: './support-ticket-list.component.html',
   styleUrl: './support-ticket-list.component.scss',

@@ -41,6 +41,7 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -77,6 +78,7 @@ import {
     FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
+    UserInfoComponent,
     LocalDateTimePipe,
   ],
   templateUrl: './tenant-vendor-list.component.html',

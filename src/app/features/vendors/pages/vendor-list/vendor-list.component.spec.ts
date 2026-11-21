@@ -141,6 +141,7 @@ describe('VendorListComponent', () => {
     expect(keys).not.toContain('updated_at');
     expect(keys).toEqual([
       'id',
+      'image',
       'identity',
       'email',
       'phone',

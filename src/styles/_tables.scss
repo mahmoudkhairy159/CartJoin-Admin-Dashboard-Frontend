@@ -23,6 +23,16 @@
     font-weight: 500;
   } /* Numeric columns share a trailing edge (logical value, so RTL flips it). */
 
+  .mat-column-image {
+    inline-size: 1%;
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  th.mat-column-image .mat-sort-header-container {
+    justify-content: center;
+  }
+
   .app-datatable__cell--end {
     text-align: end;
     font-variant-numeric: tabular-nums;
@@ -80,7 +90,9 @@ body.dark-theme {
 
 .app-media-cell {
   display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: flex-start;
   gap: 12px;
   min-width: 0;
   max-width: 100%;
@@ -114,6 +126,7 @@ html[dir='ltr'] .user-info {
   // square with a hairline on sunken.
   --appMediaCellSize: var(--cj-avatar-md);
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
   flex: 0 0 auto;
   inline-size: var(--appMediaCellSize);
@@ -216,6 +229,35 @@ td .app-media-cell__title {
   .app-media-cell__subtitle {
     font-size: var(--cj-text-sm);
   }
+}
+
+.app-media-cell--label {
+  padding-inline-end: 0;
+}
+
+.app-media-cell--thumbnail {
+  justify-content: center;
+  padding: 0;
+
+  .app-media-cell__media {
+    --appMediaCellSize: var(--cj-size-touch);
+  }
+
+  .app-media-cell__icon {
+    font-size: var(--cj-text-lg);
+  }
+
+  .app-media-cell__image {
+    padding: var(--cj-space-1);
+  }
+
+  @include cj.cj-down(md) {
+    justify-content: start;
+  }
+}
+
+td .app-media-cell--thumbnail {
+  min-inline-size: var(--cj-size-touch);
 }
 
 /*

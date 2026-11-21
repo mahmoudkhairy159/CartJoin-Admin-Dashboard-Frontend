@@ -45,6 +45,7 @@ export function tenantVendorColumns(
   const includeTenant = options.includeTenant ?? true;
   return [
     { key: 'id', header: i18n.instant('tenantVendors.list.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     ...(includeTenant
       ? [
           {

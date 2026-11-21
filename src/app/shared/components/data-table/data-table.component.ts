@@ -1,5 +1,6 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { EntityReference } from '@shared/utils/entity-destinations';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -78,6 +79,7 @@ export class DataTableActionsDirective {}
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CdkScrollable,
     NgTemplateOutlet,
     EntityLinkComponent,
     MatCardModule,
@@ -108,7 +110,7 @@ export class DataTableActionsDirective {}
     }
 
     <ng-template #tableChrome>
-      <div class="mat-elevation-z8 tagus-mat-table" [class.tagus-mat-table--compact]="compact()">
+      <div cdkScrollable class="mat-elevation-z8 tagus-mat-table" [class.tagus-mat-table--compact]="compact()">
         <table
           mat-table
           matSort

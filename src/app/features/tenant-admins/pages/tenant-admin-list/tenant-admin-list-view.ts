@@ -29,6 +29,7 @@ export function tenantAdminColumns(
 ): readonly DataTableColumn<TenantAdminListItem>[] {
   const columns: DataTableColumn<TenantAdminListItem>[] = [
     { key: 'id', header: i18n.instant('tenantAdmins.list.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       reference: (row) => ({ type: 'tenant-admin' as const, id: row.id }),
       key: 'identity',
@@ -55,7 +56,7 @@ export function tenantAdminColumns(
   ];
 
   if (options.includeTenant !== false) {
-    columns.splice(4, 0, {
+    columns.splice(5, 0, {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant',
       header: i18n.instant('tenantAdmins.list.columns.tenant'),

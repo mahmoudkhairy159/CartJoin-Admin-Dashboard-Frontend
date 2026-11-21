@@ -77,17 +77,19 @@
         (pageChange)="applyPage($event)"
         (sortChange)="applySort($event)"
       >
-        <ng-template appDataTableCell="name" let-row let-reference="reference" [managesReference]="true">
+        <ng-template appDataTableCell="image" let-row>
           <app-media-cell
-            [nameReference]="reference"
+            layout="thumbnail"
             [previewEnabled]="true"
             [name]="row.name ?? ('products.emptyValue' | translate)"
             [imageUrl]="row.image_url"
             [imageSources]="row.image_variants"
-            shape="rounded"
-            size="sm"
             fallbackIcon="ri-shopping-bag-3-line"
           />
+        </ng-template>
+
+        <ng-template appDataTableCell="name" let-row let-reference="reference" [managesReference]="true">
+          <app-media-cell layout="label" [name]="row.name ?? ('products.emptyValue' | translate)" [nameReference]="reference" />
         </ng-template>
 
         <ng-template appDataTableCell="sku" let-row>

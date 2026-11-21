@@ -47,11 +47,19 @@
         >
           <ng-template appDataTableCell="identity" let-admin let-reference="reference" [managesReference]="true">
             <app-user-info
+              layout="label"
               [nameReference]="reference"
-              [previewEnabled]="true"
               [name]="admin.name"
               [subtitle]="admin.email"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="image" let-admin>
+            <app-user-info
+              layout="thumbnail"
+              [name]="admin.name"
               [imageUrl]="admin.image_url"
+              [previewEnabled]="true"
             />
           </ng-template>
           <ng-template appDataTableCell="email" let-admin>

@@ -88,6 +88,14 @@
           [compact]="true"
           [tableLabel]="'orders.detail.tabs.items' | translate"
         >
+          <ng-template appDataTableCell="image" let-item>
+            <app-media-cell
+              layout="thumbnail"
+              [name]="item.product_name || item.variant_name || item.sku"
+              [imageUrl]="item.image_url"
+              [previewEnabled]="true"
+            />
+          </ng-template>
           <ng-template appDataTableCell="product" let-item>
             <bdi dir="auto">{{ item.product_name ?? emptyValue() }}</bdi>
             @if (item.variant_name) {

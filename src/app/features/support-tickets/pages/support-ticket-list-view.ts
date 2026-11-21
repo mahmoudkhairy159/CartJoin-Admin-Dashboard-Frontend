@@ -55,6 +55,7 @@ export function supportTicketColumns(
 
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       key: 'tenant_name',
       header: i18n.instant('supportTickets.columns.tenant'),

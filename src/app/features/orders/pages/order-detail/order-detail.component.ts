@@ -46,6 +46,7 @@ import {
   StatusTimelineComponent,
   StatusTimelineEntry,
 } from '@shared/components/status-timeline/status-timeline.component';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
 import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
 import { createDetailPage } from '@shared/utils/detail-page';
@@ -109,6 +110,7 @@ import {
     InfoCardComponent,
     StatusChipComponent,
     StatusTimelineComponent,
+    UserInfoComponent,
   ],
   templateUrl: './order-detail.component.html',
   styleUrl: './order-detail.component.scss',
@@ -210,6 +212,7 @@ export class OrderDetailComponent {
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<OrderItem>[]>(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'image', header: this.i18n.instant('imagePreview.column') },
     {
       reference: (item) => ({ type: 'product' as const, id: item.product_id }),
       key: 'product',

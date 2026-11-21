@@ -86,6 +86,7 @@ describe('CategoryListComponent', () => {
     const keys = fixture.componentInstance.columns().map((column) => column.key);
     expect(keys).toEqual([
       'id',
+      'image',
       'name',
       'slug',
       'parent',
