@@ -11,6 +11,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -33,6 +34,7 @@ import {
   bannerModerationFlag,
   bannerPlacementLabels,
   bannerStatusLabels,
+  bannerTitle,
 } from '../banner-list-view';
 
 @Component({
@@ -41,6 +43,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AppImageComponent,
+    ImagePreviewComponent,
     RelativeDateComponent,
     DetailSectionComponent,
     TechnicalDetailsComponent,
@@ -119,10 +122,14 @@ export class BannerDetailComponent {
     });
   }
 
+  title(record: Banner): string | null {
+    return bannerTitle(record, this.i18n.language());
+  }
+
   private actionTarget(record: Banner) {
     return {
       id: record.id,
-      label: record.translations?.['en']?.title ?? record.translations?.['ar']?.title ?? null,
+      label: this.title(record),
       is_active: this.moderationFlag(record),
     };
   }

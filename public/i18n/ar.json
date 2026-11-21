@@ -8920,6 +8920,12 @@
       "scopedChip": "المتجر: {{tenant}}"
     }
   },
+  "imagePreview": {
+    "open": "معاينة الصورة",
+    "openNamed": "معاينة صورة {{name}}",
+    "title": "معاينة الصورة",
+    "unavailable": "تعذّر تحميل هذه الصورة."
+  },
   "detailPresentation": {
     "noImage": "لا توجد صورة",
     "summary": "الملخص",

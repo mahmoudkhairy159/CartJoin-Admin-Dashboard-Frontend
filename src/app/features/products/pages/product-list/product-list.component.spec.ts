@@ -7,6 +7,7 @@ import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { Pagination } from '@core/models/paginated.model';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
+import { I18nService } from '@core/i18n/i18n.service';
 import { Product } from '@domain/models/product.model';
 import { BrandsApiService } from '@features/brands/services/brands-api.service';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
@@ -95,6 +96,43 @@ describe('ProductListComponent', () => {
     const tenantColumn = fixture.componentInstance.columns().find((c) => c.key === 'tenant_name')!;
     expect(tenantColumn.cell!(row(1, 7))).toBe('Acme Store (ACME)');
     expect(tenantColumn.cell!(row(2, 8))).toBe('#8'); // no tenant object → fallback
+  });
+
+  it('refreshes localized product rows without resetting the current page or tenant filter', () => {
+    const i18n = TestBed.inject(I18nService);
+    i18n.use('en');
+    query$.next(convertToParamMap({ tenantId: '7', page: '2' }));
+    productsApi.listRecords.mockImplementation(() =>
+      of(page([{ ...row(10, 7), name: i18n.language() === 'ar' ? 'كرسي' : 'Chair' }])),
+    );
+    fixture = TestBed.createComponent(ProductListComponent);
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-media-cell')?.textContent)
+      .toContain('Chair');
+    i18n.use('ar');
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('app-media-cell')?.textContent)
+      .toContain('كرسي');
+    expect(productsApi.listRecords).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 2, tenantId: 7 }),
+    );
+    i18n.use('en');
+  });
+
+  it('renders the product preview button separately from the product detail link', () => {
+    productsApi.listRecords.mockReturnValueOnce(
+      of(page([{ ...row(10, 7), image_url: 'https://assets.example/chair.webp' }])),
+    );
+    fixture = TestBed.createComponent(ProductListComponent);
+    fixture.detectChanges();
+
+    const cell = (fixture.nativeElement as HTMLElement).querySelector('app-media-cell')!;
+    const preview = cell.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
+    expect(cell.querySelector('a')?.getAttribute('href')).toBe('/products/10');
+    expect(preview.closest('a')).toBeNull();
+    preview.click();
+    expect(dialog.open).toHaveBeenCalledOnce();
   });
 
   it('exposes the seven scalar filters', () => {

@@ -63,8 +63,10 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="name" let-row>
+          <ng-template appDataTableCell="name" let-row let-reference="reference" [managesReference]="true">
             <app-media-cell
+              [nameReference]="reference"
+              [previewEnabled]="true"
               [name]="row.name"
               [imageUrl]="row.image_url"
               shape="rounded"

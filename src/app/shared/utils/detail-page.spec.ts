@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ParamMap, convertToParamMap } from '@angular/router';
+import { notifyDashboardLanguageChange } from '@cartjoin/dashboard-core';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
@@ -149,6 +150,20 @@ describe('createDetailPage', () => {
     expect(page.record()).toEqual({ id: 5, name: 'Reloaded' });
     expect(page.status()).toBe('ready');
     expect(page.refreshing()).toBe(false);
+  });
+
+  it('cancels a pending response when a language change refetches the current id', () => {
+    const page = makePage();
+    const original = new Subject<Profile>();
+    fetch.mockReturnValueOnce(original);
+    navigate({ id: '5' });
+
+    fetch.mockReturnValueOnce(of({ id: 5, name: 'اسم جديد' }));
+    notifyDashboardLanguageChange();
+    original.next({ id: 5, name: 'Stale language' });
+
+    expect(fetch.mock.calls).toEqual([[5], [5]]);
+    expect(page.record()).toEqual({ id: 5, name: 'اسم جديد' });
   });
 
   it('markNotFound forces the not-found state from outside the load pipeline', () => {

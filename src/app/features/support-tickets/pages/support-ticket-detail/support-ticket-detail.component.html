@@ -118,18 +118,17 @@
                             ><i class="ri-attachment-line" aria-hidden="true"></i
                             >{{ 'supportTickets.detail.attachment' | translate }}</a
                           >
-                          <a
+                          <button
                             class="support-ticket-detail__attachment-link"
-                            [href]="current.image_url"
-                            target="_blank"
-                            rel="noopener"
+                            [appImagePreview]="current.image_url"
+                            [imagePreviewLabel]="'supportTickets.detail.attachmentAlt' | translate"
                             ><img
                               appImage
                               class="support-ticket-detail__attachment-image"
                               [src]="current.image_url"
                               [alt]="'supportTickets.detail.attachmentAlt' | translate"
                               (error)="onPreviewError()"
-                          /></a>
+                          /></button>
                         } @else if (previewFailed()) {
                           <span class="muted-color">{{
                             'supportTickets.detail.linkExpired' | translate

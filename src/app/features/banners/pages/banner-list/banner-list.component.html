@@ -56,14 +56,13 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="title" let-row>
+          <ng-template appDataTableCell="title" let-row let-reference="reference" [managesReference]="true">
             <app-media-cell
-              [name]="
-                row.translations?.['en']?.title ??
-                row.translations?.['ar']?.title ??
-                ('banners.emptyValue' | translate)
-              "
+              [nameReference]="reference"
+              [previewEnabled]="true"
+              [name]="title(row) ?? ('banners.emptyValue' | translate)"
               [imageUrl]="row.image_url"
+              [imageSources]="row.image_variants"
               shape="rounded"
               size="sm"
               fallbackIcon="ri-image-line"
@@ -120,7 +119,7 @@
                 [attr.data-testid]="'banner-row-menu-' + row.id"
                 [attr.aria-label]="
                   'banners.list.actionsFor'
-                    | translate: { name: row.translations?.['en']?.title ?? '#' + row.id }
+                    | translate: { name: title(row) ?? '#' + row.id }
                 "
                 [matMenuTriggerFor]="rowActionsMenu"
               >

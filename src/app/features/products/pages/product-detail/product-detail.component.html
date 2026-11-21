@@ -141,7 +141,9 @@
                       [class.entity-detail__media--empty]="!current.image_url"
                     >
                       @if (current.image_url; as url) {
-                        <img appImage appImagePlaceholder appImagePriority [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px" [alt]="current.name ?? ''" />
+                        <button [appImagePreview]="url" [imagePreviewLabel]="current.name ?? ''">
+                          <img appImage appImagePlaceholder appImagePriority [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px" [alt]="current.name ?? ''" />
+                        </button>
                       } @else {
                         <span class="entity-detail__media-placeholder" aria-hidden="true">
                           <i class="ri-image-line"></i>
@@ -252,13 +254,15 @@
                           class="product-detail__gallery-item"
                           [class.product-detail__gallery-item--primary]="image.is_primary"
                         >
-                          <img
-                            appImage appImagePlaceholder
-                            [src]="image.url"
-                            [appImageSources]="image.image_variants"
-                            appImageSizes="(max-width: 600px) 40vw, 192px"
-                            [alt]="image.alt_text ?? current.name ?? ''"
-                          />
+                          <button [appImagePreview]="image.url" [imagePreviewLabel]="image.alt_text ?? current.name ?? ''">
+                            <img
+                              appImage appImagePlaceholder
+                              [src]="image.url"
+                              [appImageSources]="image.image_variants"
+                              appImageSizes="(max-width: 600px) 40vw, 192px"
+                              [alt]="image.alt_text ?? current.name ?? ''"
+                            />
+                          </button>
                           @if (image.is_primary) {
                             <span class="product-detail__gallery-badge">{{
                               'products.detail.primaryImage' | translate
@@ -337,9 +341,21 @@
                 <app-entity-label [name]="variant.sku ?? variant.name ?? null" [id]="variant.id" />
               </ng-template>
               <ng-template appDataTableCell="name" let-variant>
-                <bdi dir="auto" class="product-detail__variant-name">{{
-                  variantDisplayName(variant)
-                }}</bdi>
+                @if (variant.image_url) {
+                  <app-media-cell
+                    [name]="variantDisplayName(variant)"
+                    [imageUrl]="variant.image_url"
+                    [imageSources]="variant.image_variants"
+                    [previewEnabled]="true"
+                    shape="rounded"
+                    size="sm"
+                    fallbackIcon="ri-image-line"
+                  />
+                } @else {
+                  <bdi dir="auto" class="product-detail__variant-name">{{
+                    variantDisplayName(variant)
+                  }}</bdi>
+                }
               </ng-template>
               <ng-template appDataTableCell="sku" let-variant>
                 <bdi dir="ltr">{{ variant.sku ?? '—' }}</bdi>

@@ -1,3 +1,4 @@
+import { translationField } from '@shared/utils/translations';
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { I18nService } from '@core/i18n/i18n.service';
 import { BannerPlacement, BannerPlacementValues } from '@domain/enums/banner-placement';
@@ -70,6 +71,12 @@ export function bannerPlacementOptions(i18n: I18nService): readonly FilterOption
   }));
 }
 
+export function bannerTitle(row: Banner, language: 'en' | 'ar'): string | null {
+  const fallback = language === 'ar' ? 'en' : 'ar';
+  return translationField(row.translations, language, 'title').trim() ||
+    translationField(row.translations, fallback, 'title').trim() || null;
+}
+
 export function bannerColumns(
   i18n: I18nService,
   locale: string,
@@ -80,7 +87,7 @@ export function bannerColumns(
     {
       key: 'title',
       header: i18n.instant('banners.columns.title'),
-      cell: (row) => row.translations?.['en']?.title ?? row.translations?.['ar']?.title,
+      cell: (row) => bannerTitle(row, i18n.language()),
     },
     {
       key: 'placement',

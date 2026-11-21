@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { personInitials } from '@shared/utils/person-initials';
 import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admin-auth.validators';
@@ -34,14 +35,16 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
   selector: 'app-avatar-field',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppImageComponent, TranslatePipe],
+  imports: [AppImageComponent, ImagePreviewComponent, TranslatePipe],
   template: `
     <div class="avatar-field">
-      <div class="avatar-field__preview" aria-hidden="true">
+      <div class="avatar-field__preview">
         @if (previewUrl(); as url) {
-          <img appImage appImagePlaceholder [src]="url" alt="" />
+          <button [appImagePreview]="url" [imagePreviewLabel]="labelKey() | translate">
+            <img appImage appImagePlaceholder [src]="url" alt="" />
+          </button>
         } @else {
-          <span class="avatar-field__initials">{{ initials() }}</span>
+          <span class="avatar-field__initials" aria-hidden="true">{{ initials() }}</span>
         }
       </div>
 

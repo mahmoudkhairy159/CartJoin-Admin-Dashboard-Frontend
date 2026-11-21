@@ -3,6 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 
+import { I18nService } from '@core/i18n/i18n.service';
 import { Product, ProductVariantSummary } from '@domain/models/product.model';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { signInWith } from '../../../../../testing/session.stub';
@@ -59,6 +60,30 @@ describe('ProductDetailComponent', () => {
     expect(text()).toContain('DualSense Wireless Controller');
     expect(text()).toContain('Zumra Food');
     expect(text()).toContain('Sony');
+  });
+
+  it('refreshes product and related names when switching the language in either direction', () => {
+    const i18n = TestBed.inject(I18nService);
+    i18n.use('en');
+    productsApi.show.mockImplementation(() =>
+      of(i18n.language() === 'ar' ? {
+        ...productDetail(),
+        name: 'اسم المنتج بالعربية',
+        brand: { id: 9, name: 'سوني' },
+      } : productDetail()),
+    );
+    create();
+
+    expect(query('h1')?.textContent).toContain('DualSense Wireless Controller');
+    i18n.use('ar');
+    fixture.detectChanges();
+    expect(query('h1')?.textContent).toContain('اسم المنتج بالعربية');
+    expect(query('.entity-detail__facts')?.textContent).toContain('سوني');
+
+    i18n.use('en');
+    fixture.detectChanges();
+    expect(query('h1')?.textContent).toContain('DualSense Wireless Controller');
+    expect(productsApi.show.mock.calls).toEqual([[1113], [1113], [1113]]);
   });
 
   it('groups localized content into distinct English and Arabic panels', () => {

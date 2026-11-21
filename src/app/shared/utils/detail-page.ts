@@ -1,8 +1,9 @@
 import { DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { EMPTY, Observable, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { EMPTY, Observable, Subject, catchError, merge, of, startWith, switchMap, tap } from 'rxjs';
 
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { ApiError } from '@core/models/api-error.model';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -19,7 +20,7 @@ import { numericRouteId } from '@shared/utils/route-params';
  * - any other failure → `error` on first load, but only the inline message on
  *   a refresh (stale content stays visible);
  * - id change resets to `loading`; same id reload runs as `refreshing`;
- * - `reload()` refetches the current id.
+ * - `reload()` or a language change refetches the current id.
  *
  * Exposes readonly signals plus `reload()`, so a page aliases them into its
  * public surface (`readonly status = detail.status;`) and templates keep
@@ -132,7 +133,7 @@ export function createDetailPage<T extends { id: number }>(options: {
           return EMPTY;
         }
 
-        return reloadRequest.pipe(
+        return merge(reloadRequest, dashboardLanguageChanges).pipe(
           startWith(undefined),
           switchMap(() => load(id)),
         );

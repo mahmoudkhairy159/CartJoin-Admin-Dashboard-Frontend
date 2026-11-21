@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -73,6 +74,7 @@ interface SupportTicketActorLike {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AppImageComponent,
+    ImagePreviewComponent,
     RelativeDateComponent,
     DetailSectionComponent,
     SummaryStripComponent,

@@ -1,3 +1,4 @@
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
@@ -15,8 +16,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { EMPTY, Subject, catchError, of, startWith, switchMap, tap, merge } from 'rxjs';
 
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -85,6 +87,7 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AppImageComponent,
+    ImagePreviewComponent,
     AlertComponent,
     RelativeDateComponent,
     DetailSectionComponent,
@@ -127,8 +130,8 @@ export class ReviewDetailComponent {
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<Review | null>(null);
 
-  /** Images that failed to load, so a broken `path` degrades to a caption. */
-  private readonly brokenImages = signal<ReadonlySet<number>>(new Set());
+  /** Keep the failed URL so a refreshed signed URL can be tried again. */
+  private readonly brokenImages = signal<ReadonlyMap<number, string>>(new Map());
 
   readonly statusLabels = translatedComputed(() => reviewStatusLabels(this.i18n));
 
@@ -187,7 +190,7 @@ export class ReviewDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(
+          return merge(this.reloadRequest, dashboardLanguageChanges).pipe(
             startWith(undefined),
             switchMap(() => this.load(id)),
           );
@@ -231,13 +234,14 @@ export class ReviewDetailComponent {
     return response.body?.trim() || this.emptyValue();
   }
 
-  imageIsBroken(image: ReviewImage): boolean {
-    return this.brokenImages().has(image.id);
+  imageUrl(image: ReviewImage): string | null {
+    const path = image.path && /^https?:\/\//i.test(image.path) ? image.path : null;
+    const url = image.url || path;
+    return url === this.brokenImages().get(image.id) ? null : url;
   }
 
-  /** Show the unavailable caption after the available image sources fail. */
-  onImageError(image: ReviewImage): void {
-    this.brokenImages.update((current) => new Set(current).add(image.id));
+  onImageError(id: number, url: string): void {
+    this.brokenImages.update((current) => new Map(current).set(id, url));
   }
 
   emptyValue(): string {
@@ -291,7 +295,7 @@ export class ReviewDetailComponent {
       this.refreshing.set(true);
     } else {
       this.record.set(null);
-      this.brokenImages.set(new Set());
+      this.brokenImages.set(new Map());
       this.status.set('loading');
     }
 

@@ -1,8 +1,12 @@
 import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { personInitials } from '@shared/utils/person-initials';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { EntityReference } from '@shared/utils/entity-destinations';
 
 /** Media slot outline: circles for people/organisations, rounded squares for catalog media. */
 export type MediaCellShape = 'circle' | 'rounded';
@@ -21,7 +25,7 @@ export type MediaCellSize = 'md' | 'sm';
  * subtitle text are bidi-isolated. Project extra chips into the title row.
  */
 @Component({
-  imports: [AppImageComponent],
+  imports: [AppImageComponent, EntityLinkComponent, ImagePreviewComponent, NgTemplateOutlet],
   selector: 'app-user-info, app-media-cell',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,26 +35,41 @@ export type MediaCellSize = 'md' | 'sm';
       [class.app-media-cell--rounded]="shape() === 'rounded'"
       [class.app-media-cell--sm]="size() === 'sm'"
     >
-      <span class="app-media-cell__media" aria-hidden="true">
+      <span class="app-media-cell__media">
         @if (visibleImageUrl(); as url) {
-          <img
-            appImage
-            class="app-media-cell__image"
-            [src]="url"
-            [appImageSources]="imageSources()"
-            [appImageSizes]="size() === 'sm' ? '36px' : '42px'"
-            alt=""
-            (appImageFailed)="markFailed(url)"
-          />
+          <ng-template #thumbnail>
+            <img
+              appImage
+              class="app-media-cell__image"
+              [src]="url"
+              [appImageSources]="imageSources()"
+              [appImageSizes]="size() === 'sm' ? '36px' : '42px'"
+              alt=""
+              (appImageFailed)="markFailed(url)"
+            />
+          </ng-template>
+          @if (previewEnabled()) {
+            <button [appImagePreview]="url" [imagePreviewLabel]="name()">
+              <ng-container [ngTemplateOutlet]="thumbnail" />
+            </button>
+          } @else {
+            <ng-container [ngTemplateOutlet]="thumbnail" />
+          }
         } @else if (fallbackIcon(); as icon) {
-          <i class="app-media-cell__icon" [class]="icon"></i>
+          <i class="app-media-cell__icon" [class]="icon" aria-hidden="true"></i>
         } @else {
-          <span class="user-info__initials">{{ initials() }}</span>
+          <span class="user-info__initials" aria-hidden="true">{{ initials() }}</span>
         }
       </span>
       <div class="title app-media-cell__text">
         <span class="app-media-cell__title fw-semibold">
-          <bdi class="app-media-cell__name" dir="auto">{{ name() }}</bdi>
+          @if (nameReference(); as reference) {
+            <app-entity-link [type]="reference.type" [id]="reference.id">
+              <bdi class="app-media-cell__name" dir="auto">{{ name() }}</bdi>
+            </app-entity-link>
+          } @else {
+            <bdi class="app-media-cell__name" dir="auto">{{ name() }}</bdi>
+          }
           <ng-content />
         </span>
         @if (subtitle()) {
@@ -64,9 +83,11 @@ export type MediaCellSize = 'md' | 'sm';
 })
 export class UserInfoComponent {
   readonly name = input.required<string | null | undefined>();
+  readonly nameReference = input<EntityReference | null>();
   readonly subtitle = input<string | null | undefined>('');
   readonly imageSources = input<readonly ImageSource[]>();
   readonly imageUrl = input<string | null | undefined>(null);
+  readonly previewEnabled = input(false);
   readonly shape = input<MediaCellShape>('circle');
   readonly size = input<MediaCellSize>('md');
   /** Remix icon class for the no-image fallback; `null` renders initials. */

@@ -15,6 +15,7 @@ import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 /**
  * Tagus profile/products-customers identity composition scaled for a detail
@@ -24,7 +25,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppImageComponent, MatCardModule, MatMenuModule, MatButtonModule, EntityLinkComponent, TranslatePipe],
+  imports: [AppImageComponent, ImagePreviewComponent, MatCardModule, MatMenuModule, MatButtonModule, EntityLinkComponent, TranslatePipe],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -38,7 +39,9 @@ import { TranslatePipe } from '@ngx-translate/core';
                 "
               >
                 @if (visibleImageUrl(); as url) {
-                  <img appImage [src]="url" alt="" (error)="failedImageUrl.set(url)" />
+                  <button [appImagePreview]="url" [imagePreviewLabel]="title()">
+                    <img appImage [src]="url" alt="" (appImageFailed)="failedImageUrl.set(url)" />
+                  </button>
                 } @else if (initials(); as fallbackInitials) {
                   <span aria-hidden="true">{{ fallbackInitials }}</span>
                 } @else if (icon(); as fallbackIcon) {

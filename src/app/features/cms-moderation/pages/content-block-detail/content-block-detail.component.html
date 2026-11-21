@@ -110,7 +110,7 @@
                       testId="cms-block-content"
                       [content]="current.content"
                       [type]="current.type"
-                      [locale]="uiLocale"
+                      [locale]="uiLocale()"
                     />
                   </app-info-card>
                   @if (current.type === imageCtaType || current.type === productListType) {

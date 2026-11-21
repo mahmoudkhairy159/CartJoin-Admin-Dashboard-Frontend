@@ -8920,6 +8920,12 @@
       "scopedChip": "Store: {{tenant}}"
     }
   },
+  "imagePreview": {
+    "open": "Preview image",
+    "openNamed": "Preview image of {{name}}",
+    "title": "Image preview",
+    "unavailable": "This image couldn’t be loaded."
+  },
   "detailPresentation": {
     "noImage": "No image",
     "summary": "Summary",

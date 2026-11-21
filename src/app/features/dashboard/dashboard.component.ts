@@ -15,6 +15,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { catchError, of, tap } from 'rxjs';
 
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -101,8 +102,8 @@ import { DashboardWidgetsApiService } from './services/dashboard-widgets-api.ser
  *   are only digit-grouped as text by `formatMoney` (CLAUDE.md hard rule 6).
  *   The trend chart is the one place a figure is coerced — to *plot* it,
  *   never to add or display it — and that is confined to {@link trendSeries}.
- * - **No auto-refresh.** The server caches for `cache_ttl_seconds` (300);
- *   refresh is manual and opts out of the global loading bar.
+ * - **No polling.** The server caches for `cache_ttl_seconds` (300).
+ *   Manual and language-change refreshes opt out of the global loading bar.
  * - **Every link is gated on its destination key**, never on
  *   `dashboard.show` — the widgets are telemetry with no drill-down endpoint.
  */
@@ -353,6 +354,9 @@ export class DashboardComponent {
 
   constructor() {
     this.loadAll();
+    dashboardLanguageChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.loadAll({ background: true });
+    });
   }
 
   // ------------------------------------------------------------------

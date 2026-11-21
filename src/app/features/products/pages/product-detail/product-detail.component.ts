@@ -16,6 +16,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { ChangeDetectionStrategy, Component, HostListener, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -27,6 +28,7 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 
 import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { translationField } from '@shared/utils/translations';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
@@ -44,6 +46,7 @@ import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-a
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AppImageComponent,
+    ImagePreviewComponent,
     RelativeDateComponent,
     DetailSectionComponent,
     TechnicalDetailsComponent,
@@ -59,6 +62,7 @@ import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-a
     EntityLabelComponent,
     HasPermissionDirective,
     StatusChipComponent,
+    UserInfoComponent,
     DataTableComponent,
     DataTableCellDirective,
     ProductReviewComponent,

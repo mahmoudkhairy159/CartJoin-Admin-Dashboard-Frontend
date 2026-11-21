@@ -4,7 +4,7 @@ import { CmsPublicationStateComponent } from '../../components/cms-publication-s
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -78,7 +78,7 @@ export class ContentBlockDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly tenantLookup = inject(TenantLookup);
-  readonly uiLocale = inject(LOCALE_ID);
+  readonly uiLocale = this.i18n.language;
 
   readonly permissions = CONTENT_BLOCK_PERMISSIONS;
 

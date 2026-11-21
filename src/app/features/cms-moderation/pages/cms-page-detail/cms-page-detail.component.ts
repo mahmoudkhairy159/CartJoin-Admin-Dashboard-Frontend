@@ -5,9 +5,10 @@ import { CmsPublicationStateComponent } from '../../components/cms-publication-s
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -60,6 +61,7 @@ import { cmsPageStatusLabels, cmsPageStatusVariant } from '../cms-list-view';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AppImageComponent,
+    ImagePreviewComponent,
     CmsHistoryComponent,
     CmsStorefrontPreviewComponent,
     CmsPublicationStateComponent,
@@ -88,7 +90,7 @@ export class CmsPageDetailComponent {
   private readonly i18n = inject(I18nService);
   private readonly tenantLookup = inject(TenantLookup);
   /** The operator's UI locale — used only for the ambient-locale content card. */
-  readonly uiLocale = inject(LOCALE_ID);
+  readonly uiLocale = this.i18n.language;
 
   readonly permissions = CMS_PAGE_PERMISSIONS;
   readonly statusVariant = cmsPageStatusVariant;

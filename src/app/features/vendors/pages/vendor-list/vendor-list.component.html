@@ -70,8 +70,10 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="identity" let-vendor>
+          <ng-template appDataTableCell="identity" let-vendor let-reference="reference" [managesReference]="true">
             <app-user-info
+              [nameReference]="reference"
+              [previewEnabled]="true"
               [name]="vendor.name"
               [subtitle]="vendor.website"
               [imageUrl]="vendor.logo_url"

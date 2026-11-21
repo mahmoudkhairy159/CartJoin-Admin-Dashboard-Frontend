@@ -15,8 +15,9 @@ import { KeyValuePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
+import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap, merge } from 'rxjs';
 
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -199,7 +200,7 @@ export class GeoDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(
+          return merge(this.reloadRequest, dashboardLanguageChanges).pipe(
             startWith(undefined),
             switchMap(() => this.load(id)),
           );

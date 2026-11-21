@@ -1,7 +1,7 @@
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, finalize } from 'rxjs';
+import { Observable, Subscription, finalize } from 'rxjs';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { CategoryTreeNode } from '@domain/models/category.model';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { CATEGORY_PERMISSIONS } from '../../categories.permissions';
@@ -47,6 +48,8 @@ export class CategoryTreeNodeComponent {
     parentId: number, query: PaginatorPageEvent,
   ) => Observable<Paginated<CategoryTreeNode> | undefined>>();
   private readonly destroyRef = inject(DestroyRef);
+  private request?: Subscription;
+  private query: PaginatorPageEvent = { page: 1, per_page: DEFAULT_PAGE_SIZE };
   readonly page = signal<Paginated<CategoryTreeNode> | null>(null);
   readonly loading = signal(false);
   readonly failed = signal(false);
@@ -56,6 +59,17 @@ export class CategoryTreeNodeComponent {
   readonly children = computed(() => this.page()?.items ?? []);
   readonly hasChildren = computed(() => this.node().children_count > 0);
   readonly expanded = computed(() => this.expandedIds().has(this.node().id));
+
+  constructor() {
+    dashboardLanguageChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.request?.unsubscribe();
+      if (this.expanded() && this.hasChildren()) {
+        this.loadPage(this.query);
+      } else {
+        this.page.set(null);
+      }
+    });
+  }
 
   toggle(): void {
     const next = new Set(this.expandedIds());
@@ -73,9 +87,10 @@ export class CategoryTreeNodeComponent {
 
   loadPage(query: PaginatorPageEvent = { page: 1, per_page: DEFAULT_PAGE_SIZE }): void {
     if (this.loading()) return;
+    this.query = query;
     this.loading.set(true);
     this.failed.set(false);
-    this.branchSource()(this.node().id, query)
+    this.request = this.branchSource()(this.node().id, query)
       .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false)))
       .subscribe({
         next: (page) => this.page.set(page ?? null),

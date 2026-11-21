@@ -145,7 +145,7 @@ export class DataTableActionsDirective {}
                 *matCellDef="let row"
                 [class.app-datatable__cell--end]="column.align === 'end' || isMoneyColumn(column)"
               >
-                @if (column.reference?.(row); as reference) {
+                @if (wrappedReference(column, row); as reference) {
                   <app-entity-link
                     [type]="reference.type"
                     [id]="reference.id"
@@ -154,7 +154,7 @@ export class DataTableActionsDirective {}
                     @if (cellTemplate(column); as template) {
                       <ng-container
                         [ngTemplateOutlet]="template"
-                        [ngTemplateOutletContext]="cellContext(row)"
+                        [ngTemplateOutletContext]="cellContext(row, column)"
                       />
                     } @else {
                       <bdi dir="auto">{{ value(row, column) }}</bdi>
@@ -164,7 +164,7 @@ export class DataTableActionsDirective {}
                   @if (cellTemplate(column); as template) {
                     <ng-container
                       [ngTemplateOutlet]="template"
-                      [ngTemplateOutletContext]="cellContext(row)"
+                      [ngTemplateOutletContext]="cellContext(row, column)"
                     />
                   } @else {
                     <bdi dir="auto">{{ value(row, column) }}</bdi>
@@ -209,7 +209,7 @@ export class DataTableActionsDirective {}
                     [class.app-order-reference]="isReferenceColumn(column)"
                     [class.app-reference--muted]="isIdFallback(column, row)"
                   >
-                    @if (column.reference?.(row); as reference) {
+                    @if (wrappedReference(column, row); as reference) {
                       <app-entity-link
                         [type]="reference.type"
                         [id]="reference.id"
@@ -218,7 +218,7 @@ export class DataTableActionsDirective {}
                         @if (cellTemplate(column); as template) {
                           <ng-container
                             [ngTemplateOutlet]="template"
-                            [ngTemplateOutletContext]="cellContext(row)"
+                            [ngTemplateOutletContext]="cellContext(row, column)"
                           />
                         } @else {
                           <bdi dir="auto">{{ value(row, column) }}</bdi>
@@ -228,7 +228,7 @@ export class DataTableActionsDirective {}
                       @if (cellTemplate(column); as template) {
                         <ng-container
                           [ngTemplateOutlet]="template"
-                          [ngTemplateOutletContext]="cellContext(row)"
+                          [ngTemplateOutletContext]="cellContext(row, column)"
                         />
                       } @else {
                         <bdi dir="auto">{{ value(row, column) }}</bdi>
@@ -349,12 +349,12 @@ export class DataTableComponent<T extends object> {
     () => this.showPaginator() && this.rows() === null && this.data() !== null,
   );
   readonly columnKeys = computed(() => this.columns().map((column) => column.key));
-  readonly cellTemplatesByKey = computed(
+  private readonly cellDefinitionsByKey = computed(
     () =>
       new Map(
         this.cellTemplates().map((cellTemplate) => [
           cellTemplate.columnKey(),
-          cellTemplate.template,
+          cellTemplate,
         ]),
       ),
   );
@@ -453,11 +453,17 @@ export class DataTableComponent<T extends object> {
   }
 
   cellTemplate(column: DataTableColumn<T>): TemplateRef<DataTableCellContext> | null {
-    return this.cellTemplatesByKey().get(column.key) ?? null;
+    return this.cellDefinitionsByKey().get(column.key)?.template ?? null;
   }
 
-  cellContext(row: T): DataTableCellContext<T> {
-    return { $implicit: row, row };
+  wrappedReference(column: DataTableColumn<T>, row: T): EntityReference | null | undefined {
+    return this.cellDefinitionsByKey().get(column.key)?.managesReference()
+      ? null
+      : column.reference?.(row);
+  }
+
+  cellContext(row: T, column: DataTableColumn<T>): DataTableCellContext<T> {
+    return { $implicit: row, row, reference: column.reference?.(row) };
   }
 
   rowClassFor(row: T): string {

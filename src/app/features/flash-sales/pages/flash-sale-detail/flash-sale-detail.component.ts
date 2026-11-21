@@ -29,6 +29,7 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 import { FlashSaleStatus } from '@domain/enums/flash-sale-status';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { SessionStore } from '@core/auth/session.store';
@@ -54,6 +55,7 @@ import { flashSaleStatusLabels, flashSaleStatusVariant } from '../flash-sale-lis
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AppImageComponent,
+    ImagePreviewComponent,
     RelativeDateComponent,
     DetailSectionComponent,
     TechnicalDetailsComponent,

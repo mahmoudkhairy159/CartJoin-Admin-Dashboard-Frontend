@@ -26,6 +26,8 @@
 
 .support-ticket-detail__attachment-link {
   display: inline-block;
+  inline-size: auto;
+  block-size: auto;
   border-radius: var(--cj-radius-md);
   overflow: hidden;
   line-height: 0;

@@ -14,7 +14,7 @@
   @if (record(); as current) {
     <app-detail-header
       detailPageHeader
-      [title]="translation(current, 'en', 'title')"
+      [title]="title(current) ?? ('banners.emptyValue' | translate)"
       [subtitle]="placementLabel(current.placement)"
       icon="ri-advertisement-line"
     >
@@ -131,11 +131,13 @@
                       [class.entity-detail__media--empty]="!current.image_url"
                     >
                       @if (current.image_url; as url) {
-                        <img
-                          appImage appImagePlaceholder appImagePriority
-                          [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px"
-                          [alt]="translation(current, 'en', 'title')"
-                        />
+                        <button [appImagePreview]="url" [imagePreviewLabel]="title(current)">
+                          <img
+                            appImage appImagePlaceholder appImagePriority
+                            [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px"
+                            [alt]="title(current) ?? ''"
+                          />
+                        </button>
                       } @else {
                         <span class="entity-detail__media-placeholder" aria-hidden="true">
                           <i class="ri-image-line"></i>
@@ -267,7 +269,9 @@
                     [class.entity-detail__media--empty]="!current.mobile_image_url"
                   >
                     @if (current.mobile_image_url; as url) {
-                      <img appImage appImagePlaceholder [src]="url" [appImageSources]="current.mobile_image_variants" appImageSizes="144px" [alt]="translation(current, 'en', 'title')" />
+                      <button [appImagePreview]="url" [imagePreviewLabel]="title(current)">
+                        <img appImage appImagePlaceholder [src]="url" [appImageSources]="current.mobile_image_variants" appImageSizes="144px" [alt]="title(current) ?? ''" />
+                      </button>
                     } @else {
                       <span class="entity-detail__media-placeholder" aria-hidden="true">
                         <i class="ri-smartphone-line"></i>

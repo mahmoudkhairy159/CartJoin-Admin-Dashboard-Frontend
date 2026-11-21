@@ -57,6 +57,7 @@ import {
   bannerPlacementLabels,
   bannerSortDefinition,
   bannerStatusLabels,
+  bannerTitle,
 } from '../banner-list-view';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 
@@ -210,9 +211,12 @@ export class BannerListComponent implements OnInit {
     return this.placementLabels()[row.placement];
   }
 
-  /** Banner rows carry no top-level `title` (translations only) — the prompt renders `#id`. */
+  title(record: Banner): string | null {
+    return bannerTitle(record, this.i18n.language());
+  }
+
   private actionTarget(row: Banner) {
-    return { id: row.id, label: null, is_active: this.moderationFlag(row) };
+    return { id: row.id, label: this.title(row), is_active: this.moderationFlag(row) };
   }
 
   confirmDelete(row: Banner): void {

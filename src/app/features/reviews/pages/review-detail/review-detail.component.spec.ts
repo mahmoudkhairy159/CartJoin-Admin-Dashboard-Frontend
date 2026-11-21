@@ -292,31 +292,29 @@ describe('ReviewDetailComponent', () => {
   });
 
   describe('broken images', () => {
-    it('falls back to a caption when a raw path fails to load', async () => {
+    it('suppresses a failed URL and retries when the API returns a fresh one', async () => {
       const scoped = await create();
       const component = scoped.componentInstance;
       const image = component.images()[0]!;
 
-      expect(component.imageIsBroken(image)).toBe(false);
-      component.onImageError(image);
-      expect(component.imageIsBroken(image)).toBe(true);
-      expect(component.imageIsBroken(component.images()[1]!)).toBe(false);
+      expect(component.imageUrl(image)).toBe('https://assets.example/reviews/501/a.jpg');
+      component.onImageError(image.id, image.url!);
+      expect(component.imageUrl(image)).toBeNull();
+      const freshUrl = 'https://assets.example/reviews/501/a.jpg?fresh';
+      expect(component.imageUrl({ ...image, url: freshUrl })).toBe(freshUrl);
+      expect(component.imageUrl({ ...image, url: null, path: freshUrl })).toBe(freshUrl);
+      expect(component.imageUrl({ ...image, url: null })).toBeNull();
     });
 
-    /**
-     * Gallery treatment: resolvable thumbnails open the full image in a new
-     * tab, the broken path degrades to the readable fallback, and every
-     * entry keeps its canonical muted `#id` caption.
-     */
-    it('renders resolvable images as new-tab gallery thumbnails', async () => {
+    it('offers a full image preview and keeps the unavailable-image caption', async () => {
       const scoped = await create(undefined, ALL_PERMISSIONS, undefined, { tab: 'images' });
       const host = scoped.nativeElement as HTMLElement;
-      const links = host.querySelectorAll<HTMLAnchorElement>('.review-detail__image-link');
+      const previews = host.querySelectorAll<HTMLButtonElement>('button.review-detail__image-link');
 
-      expect(links).toHaveLength(1);
-      expect(links[0]?.getAttribute('href')).toBe('reviews/501/a.jpg');
-      expect(links[0]?.target).toBe('_blank');
-      expect(links[0]?.rel).toContain('noopener');
+      expect(previews).toHaveLength(1);
+      expect(previews[0]?.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(previews[0]?.querySelector('img')?.getAttribute('src'))
+        .toBe('https://assets.example/reviews/501/a.jpg');
       expect(host.querySelector('.review-detail__image-fallback')).not.toBeNull();
       expect(host.querySelectorAll('.review-detail__image-caption')).toHaveLength(2);
     });
@@ -343,10 +341,10 @@ describe('ReviewDetailComponent', () => {
         { tab: 'images' },
       );
       const host = scoped.nativeElement as HTMLElement;
-      const link = host.querySelector('.review-detail__image-link')!;
-      const thumbnail = link.querySelector('img')!;
+      const preview = host.querySelector('button.review-detail__image-link')!;
+      const thumbnail = preview.querySelector('img')!;
 
-      expect(link.getAttribute('href')).toBe(original);
+      expect(preview.getAttribute('aria-haspopup')).toBe('dialog');
       expect(thumbnail.getAttribute('src')).toBe(original);
       expect(thumbnail.getAttribute('srcset')).toBe(`${variant} 320w`);
       expect(thumbnail.getAttribute('sizes')).toBe('auto, 200px');
@@ -381,7 +379,13 @@ function reviewRecord(): Review {
     is_verified_purchase: true,
     helpful_count: 3,
     images: [
-      { id: 9, path: 'reviews/501/a.jpg', sort_order: 1, created_at: null },
+      {
+        id: 9,
+        path: 'reviews/501/a.jpg',
+        url: 'https://assets.example/reviews/501/a.jpg',
+        sort_order: 1,
+        created_at: null,
+      },
       { id: 10, path: null, sort_order: 2, created_at: null },
     ],
     responses: [

@@ -11,8 +11,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subject, Subscription, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { Subject, Subscription, catchError, of, startWith, switchMap, tap, merge } from 'rxjs';
 
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -218,7 +219,7 @@ export class ReportViewComponent {
     this.fromControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.onRangeChange());
     this.toControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.onRangeChange());
 
-    this.loadRequest
+    merge(this.loadRequest, dashboardLanguageChanges)
       .pipe(
         startWith(undefined),
         switchMap(() => this.fetch()),

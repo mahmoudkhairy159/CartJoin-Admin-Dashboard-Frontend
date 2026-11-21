@@ -12,6 +12,7 @@ import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -37,6 +38,7 @@ import { brandStatusLabels } from '../brand-list-view';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AppImageComponent,
+    ImagePreviewComponent,
     RelativeDateComponent,
     DetailSectionComponent,
     TechnicalDetailsComponent,

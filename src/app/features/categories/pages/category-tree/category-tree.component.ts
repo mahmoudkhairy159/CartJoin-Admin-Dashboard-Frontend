@@ -1,4 +1,5 @@
 import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
+import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
@@ -13,7 +14,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { EMPTY, Subject, catchError, of, startWith, switchMap, tap, merge } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -112,7 +113,7 @@ export class CategoryTreeComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(
+          return merge(this.reloadRequest, dashboardLanguageChanges).pipe(
             startWith(undefined),
             switchMap(() => this.load(nextTenantId)),
           );
