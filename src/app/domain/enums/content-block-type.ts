@@ -25,8 +25,8 @@ export const ContentBlockTypeLabels: Record<ContentBlockType, string> = {
   [ContentBlockType.HTML]: 'Html',
   [ContentBlockType.TEXT]: 'Text',
   [ContentBlockType.MARKDOWN]: 'Markdown',
-  [ContentBlockType.IMAGE_CTA]: 'Image and call to action',
-  [ContentBlockType.PRODUCT_LIST]: 'Product list',
+  [ContentBlockType.IMAGE_CTA]: 'Image Cta',
+  [ContentBlockType.PRODUCT_LIST]: 'Product List',
 };
 
 export function isContentBlockType(value: unknown): value is ContentBlockType {

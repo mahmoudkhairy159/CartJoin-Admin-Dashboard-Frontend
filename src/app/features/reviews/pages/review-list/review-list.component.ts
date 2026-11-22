@@ -15,7 +15,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -27,7 +26,7 @@ import { Review } from '@domain/models/review.model';
 import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
 
-import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { canHideReview, createReviewModerationAction } from '../../review-moderation-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -66,32 +65,8 @@ import {
 } from '../review-list-view';
 
 /**
- * Cross-tenant product-review oversight: a read-mostly stream with exactly one
- * write — the platform **hide**.
- *
- * The backend surface is three routes
- * (`Modules/Review/routes/admin-api.php:17-21`), and the screen is shaped by
- * what is *absent* from them:
- *
- * - **No approve, no reject-as-tenant.** Approval/rejection is tenant-owned;
- *   `Admin\ReviewController` exposes no such action (the tenant guard's
- *   `RejectReviewRequest` belongs to `tenant-api`). The platform holds a
- *   visibility veto and nothing else.
- * - **No edit, no response authoring, no image mutation.** There is no POST and
- *   no PUT on this guard at all.
- * - **No bulk moderation.** `destroy` takes a single `{review}` id.
- * - **No export.** The Review module publishes no export route of either C4
- *   pattern.
- * - **No sort control.** `ReviewRepository::listGlobal()` pins `->latest()`
- *   (`ReviewRepository.php:160-162`), so `sortableColumns` is never bound and
- *   `sortBy`/`sortDirection` never leave the browser.
- *
- * **The hide keeps the row.** `DELETE /reviews/{review}` returns 200 with the
- * updated resource whose status is `HIDDEN (4)`
- * (`Admin/ReviewController.php:77-82`), so the row is patched in place from the
- * response and the list is reloaded — it is never spliced out. Nothing here is
- * deleted, and there is no admin un-hide endpoint, so the confirm dialog says
- * so.
+ * Cross-tenant review oversight. Platform staff can hide reviews and restore
+ * them to the store's moderation queue.
  *
  * `title` and `body` are untrusted shopper input: both render through Angular
  * interpolation inside `<bdi dir="auto">`, never `innerHTML`.
@@ -134,7 +109,7 @@ export class ReviewListComponent implements OnInit {
   private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
-  private readonly confirm = createConfirmAction();
+  private readonly moderate = createReviewModerationAction();
 
   readonly permissions = REVIEW_PERMISSIONS;
   readonly pageSizeOptions = REVIEW_PAGE_SIZE_OPTIONS;
@@ -145,6 +120,7 @@ export class ReviewListComponent implements OnInit {
   readonly statusVariant = reviewStatusVariant;
   readonly statusActorKey = reviewStatusActorKey;
   readonly isHidden = isHidden;
+  readonly canHide = canHideReview;
 
   private list!: ListPageController<Review, ReviewFilters>;
 
@@ -240,60 +216,12 @@ export class ReviewListComponent implements OnInit {
     void this.router.navigate(['/reviews', review.id]);
   }
 
-  /**
-   * The single write on this surface.
-   *
-   * The dialog body has to carry two facts the operator cannot recover
-   * elsewhere: the review disappears from the storefront, and **no admin
-   * un-hide endpoint exists** — the reversal is tenant-side only (the admin ACL
-   * has exactly `reviews.show` and `reviews.reject`,
-   * `Modules/Review/config/acl.php:7-16`).
-   *
-   * On success the response *is* the updated review, so the row is patched from
-   * it before the reload — the row stays on screen and visibly flips to
-   * `hidden`, rather than vanishing and leaving the operator unsure what
-   * happened. `reload()` then reconciles paging and any concurrent change.
-   */
   confirmHide(review: Review): void {
-    this.confirm.run(
-      {
-        title: 'reviews.hide.title',
-        body: 'reviews.hide.prompt',
-        bodyParams: { id: review.id },
-        confirmLabel: 'reviews.actions.hide',
-        destructive: true,
-      },
-      () =>
-        this.api
-          .hide(review.id)
-          // The 200 body is the authoritative post-hide resource. Patch from it
-          // rather than assuming `HIDDEN`; fall back to the known transition
-          // only if the envelope somehow carried no data.
-          .pipe(tap((updated) => this.patchRow(review.id, updated))),
-      {
-        success: 'reviews.hide.success',
-        onSuccess: () => this.list.reload(),
-      },
-    );
+    this.moderate('hide', review, () => this.list.reload());
   }
 
-  /**
-   * Replaces one row in place. The row is **never** removed: `hide()` is a
-   * status transition, and a review that vanished from the list after a
-   * takedown would read as a deletion the backend did not perform.
-   */
-  private patchRow(id: number, updated: Review | undefined): void {
-    const current = this.list.page();
-    if (!current) {
-      return;
-    }
-
-    this.list.page.set({
-      ...current,
-      items: current.items.map((row) =>
-        row.id === id ? (updated ?? { ...row, status: ReviewStatus.HIDDEN }) : row,
-      ),
-    });
+  confirmRestore(review: Review): void {
+    this.moderate('restore', review, () => this.list.reload());
   }
 
   applyFilters(query: FilterBarQuery): void {

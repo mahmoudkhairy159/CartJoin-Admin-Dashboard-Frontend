@@ -3,11 +3,11 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// Source: Modules/Invoice/App/Enums/CreditNoteSource.php  (backed by string)
+// Source: Modules/Invoice/App/Enums/CreditNoteSource.php  (backed by int)
 
 export const CreditNoteSource = {
-  REFUND: 'refund',
-  ORDER_CANCELLATION: 'order_cancellation',
+  REFUND: 1,
+  ORDER_CANCELLATION: 2,
 } as const;
 
 export type CreditNoteSource = (typeof CreditNoteSource)[keyof typeof CreditNoteSource];

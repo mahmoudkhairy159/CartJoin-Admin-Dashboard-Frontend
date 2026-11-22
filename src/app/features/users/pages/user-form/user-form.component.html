@@ -131,28 +131,10 @@
 
         <fieldset class="user-form__section">
           <legend>{{ 'users.form.sections.account' | translate }}</legend>
+          @if (isCreate()) {
+            <p class="user-form__field-hint">{{ 'users.form.setupPasswordPolicy' | translate }}</p>
+          }
           <div class="row">
-            <div class="col-lg-6 col-md-6">
-              <app-password-field
-                formControlName="password"
-                [label]="passwordLabelKey() | translate"
-                [hint]="isCreate() ? '' : ('users.form.passwordOptional' | translate)"
-                [error]="controlError('password')"
-                [confirmation]="form.controls.password_confirmation.value"
-                [showPolicy]="isCreate() || !!form.controls.password.value"
-                [required]="isCreate()"
-                autocomplete="new-password"
-              />
-            </div>
-            <div class="col-lg-6 col-md-6">
-              <app-password-field
-                formControlName="password_confirmation"
-                [label]="'users.form.fields.passwordConfirmation' | translate"
-                [error]="controlError('password_confirmation')"
-                [required]="isCreate()"
-                autocomplete="new-password"
-              />
-            </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
                 <span class="d-block mb-12 fw-semibold gray-color">{{

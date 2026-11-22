@@ -3,7 +3,6 @@ import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   ChangeDetectionStrategy,
@@ -26,7 +25,6 @@ import { ApiError } from '@core/models/api-error.model';
 import { ReviewStatus } from '@domain/enums/review-status';
 import { Review, ReviewImage, ReviewResponse } from '@domain/models/review.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import {
@@ -57,9 +55,11 @@ import {
 } from '../../review-display.util';
 import { ReviewsApiService } from '../../services/reviews-api.service';
 import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
+import { canHideReview, createReviewModerationAction } from '../../review-moderation-action';
+import { PlatformReviewAction } from '../../review-moderation-dialog.component';
 
 /**
- * One review, read-only apart from the platform hide.
+ * One review and its platform moderation controls.
  *
  * `GET /reviews/{review}` (`Admin/ReviewController.php:51-63`) returns a single
  * `ReviewResource` with `images` and `responses` eager-loaded
@@ -91,7 +91,6 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
     AlertComponent,
     RelativeDateComponent,
     DetailSectionComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     TranslatePipe,
     HasPermissionDirective,
@@ -113,7 +112,7 @@ export class ReviewDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
-  private readonly confirm = createConfirmAction();
+  private readonly moderate = createReviewModerationAction();
 
   private readonly reloadRequest = new Subject<void>();
 
@@ -124,6 +123,7 @@ export class ReviewDetailComponent {
   readonly statusVariant = reviewStatusVariant;
   readonly statusActorKey = reviewStatusActorKey;
   readonly isHidden = isHidden;
+  readonly canHide = canHideReview;
 
   readonly status = signal<PageStatus>('loading');
   readonly refreshing = signal(false);
@@ -234,6 +234,10 @@ export class ReviewDetailComponent {
     return response.body?.trim() || this.emptyValue();
   }
 
+  moderationActor(type: string | null, id: number | null): string {
+    return actorLabelText(this.i18n, type, id);
+  }
+
   imageUrl(image: ReviewImage): string | null {
     const path = image.path && /^https?:\/\//i.test(image.path) ? image.path : null;
     const url = image.url || path;
@@ -248,45 +252,24 @@ export class ReviewDetailComponent {
     return this.i18n.instant('reviews.emptyValue');
   }
 
-  /**
-   * The one write. Same copy as the list, including the fact that no admin
-   * un-hide endpoint exists (`Modules/Review/config/acl.php` grants exactly
-   * `reviews.show` and `reviews.reject`).
-   *
-   * The 200 body is the updated resource, so the record is replaced from it
-   * immediately — the page stays on this review and its chip flips to `hidden`.
-   * A 404 mid-flight (the row vanished between load and action) becomes the
-   * not-found state rather than a toast, and never a sign-out.
-   */
   confirmHide(review: Review): void {
-    this.confirm.run(
-      {
-        title: 'reviews.hide.title',
-        body: 'reviews.hide.prompt',
-        bodyParams: { id: review.id },
-        confirmLabel: 'reviews.actions.hide',
-        destructive: true,
-      },
-      () =>
-        this.api
-          .hide(review.id)
-          .pipe(tap((updated) => this.record.set(updated ?? this.hiddenFallback(review)))),
-      {
-        success: 'reviews.hide.success',
-        onError: (error: ApiError) => {
-          if (error.statusCode === 404) {
-            this.status.set('not-found');
-            this.record.set(null);
-            return true;
-          }
-          return false;
-        },
-      },
-    );
+    this.moderateReview('hide', review);
   }
 
-  private hiddenFallback(review: Review): Review {
-    return { ...review, status: ReviewStatus.HIDDEN };
+  confirmRestore(review: Review): void {
+    this.moderateReview('restore', review);
+  }
+
+  private moderateReview(action: PlatformReviewAction, review: Review): void {
+    this.moderate(action, review, (status) => {
+      if (this.record()?.id !== review.id) return;
+      if (status === 404) {
+        this.record.set(null);
+        this.status.set('not-found');
+      } else {
+        this.reload();
+      }
+    });
   }
 
   private load(id: number) {

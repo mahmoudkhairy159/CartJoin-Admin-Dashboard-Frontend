@@ -3,10 +3,6 @@
   [count]="page()?.pagination?.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-center review-list__toolbar">
-    <!--
-      No create button, no export button: the Review module's admin guard has
-      exactly three routes (index, show, destroy-as-hide), so neither exists.
-    -->
     <app-filter-bar
       class="review-list__filters"
       [searchLabel]="'reviews.filters.searchPlaceholder' | translate"
@@ -156,23 +152,31 @@
                 <span>{{ 'reviews.actions.view' | translate }}</span>
               </button>
 
-              <!--
-                The only write. Already-hidden rows offer nothing: hiding a
-                hidden review is a no-op, and there is no un-hide endpoint on
-                this guard to offer instead.
-              -->
-              @if (!isHidden(row)) {
+              @if (canHide(row)) {
                 <mat-divider />
                 <button
                   *appHasPermission="permissions.hide"
                   mat-menu-item
                   type="button"
                   class="menu-item--danger"
+                  [disabled]="!row.revision"
                   [attr.data-testid]="'hide-review-' + row.id"
                   (click)="confirmHide(row)"
                 >
                   <i class="ri-eye-off-line" aria-hidden="true"></i>
                   <span>{{ 'reviews.actions.hide' | translate }}</span>
+                </button>
+              } @else if (isHidden(row)) {
+                <button
+                  *appHasPermission="permissions.hide"
+                  mat-menu-item
+                  type="button"
+                  [disabled]="!row.revision"
+                  [attr.data-testid]="'restore-review-' + row.id"
+                  (click)="confirmRestore(row)"
+                >
+                  <i class="ri-refresh-line" aria-hidden="true"></i>
+                  <span>{{ 'reviews.actions.restore' | translate }}</span>
                 </button>
               }
             </mat-menu>

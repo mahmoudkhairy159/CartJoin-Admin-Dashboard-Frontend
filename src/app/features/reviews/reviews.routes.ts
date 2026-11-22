@@ -4,14 +4,8 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import { REVIEW_PERMISSIONS } from './reviews.permissions';
 
 /**
- * Two routes, matching the two GET endpoints
- * (`Modules/Review/routes/admin-api.php:18-19`). There is **no** form route:
- * the module publishes no POST and no PUT on the admin guard, so a `new`/`edit`
- * path would resolve to a page with nothing to submit.
- *
- * Both are gated on `reviews.show`. The hide action lives inside these screens
- * and carries its own `reviews.reject` gate (`*appHasPermission`); it is not a
- * route, so it gets no route-level guard.
+ * The list and detail require review read access. The platform hide and
+ * restore actions use the separate `reviews.reject` permission.
  */
 export const reviewsRoutes: Routes = [
   {

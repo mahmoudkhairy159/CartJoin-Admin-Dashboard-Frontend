@@ -19,7 +19,7 @@ describe('ReviewDetailComponent', () => {
   let fixture: ComponentFixture<ReviewDetailComponent>;
   let api: { show: ReturnType<typeof vi.fn>; hide: ReturnType<typeof vi.fn> };
   let dialog: { open: ReturnType<typeof vi.fn> };
-  let confirmed: boolean;
+  let reason: string | undefined;
 
   function configure(
     record: Review | Observable<Review | undefined> = reviewRecord(),
@@ -28,14 +28,15 @@ describe('ReviewDetailComponent', () => {
   ) {
     const paramMap = convertToParamMap({ id });
     const queryParamMap = convertToParamMap(query);
-    confirmed = true;
+    reason = 'Policy violation';
     api = {
       show: vi.fn(() => (record instanceof Observable ? record : of({ ...(record as Review) }))),
-      hide: vi.fn((reviewId: number) =>
-        of({ ...reviewRecord(), id: reviewId, status: ReviewStatus.HIDDEN }),
-      ),
+      hide: vi.fn((reviewId: number) => {
+        record = { ...reviewRecord(), id: reviewId, status: ReviewStatus.HIDDEN, revision: 2 };
+        return of(record);
+      }),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(confirmed) })) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of(reason) })) };
 
     return TestBed.configureTestingModule({
       imports: [ReviewDetailComponent],
@@ -179,8 +180,8 @@ describe('ReviewDetailComponent', () => {
         'reviews.statusActor.platform',
       );
       expect(host.querySelector('[data-testid="review-hidden-notice"]')).not.toBeNull();
-      // Already hidden and there is no un-hide route, so no action is offered.
       expect(actionQuery('[data-testid="hide-review"]', host)).toBeNull();
+      expect(actionQuery('[data-testid="restore-review"]', host)).not.toBeNull();
     });
 
     it('marks a rejected review as the tenant outcome and still offers the hide', async () => {
@@ -208,8 +209,8 @@ describe('ReviewDetailComponent', () => {
       ).click();
 
       expect(dialog.open).toHaveBeenCalled();
-      expect(dialog.open.mock.calls[0]![1].data.destructive).toBe(true);
-      expect(api.hide).toHaveBeenCalledWith(501);
+      expect(dialog.open.mock.calls[0]![1].data).toBe('hide');
+      expect(api.hide).toHaveBeenCalledWith(501, { expected_revision: 1, reason: 'Policy violation' });
       // The record stays on screen; only its status changes.
       expect(fixture.componentInstance.record()?.id).toBe(501);
       expect(fixture.componentInstance.record()?.status).toBe(ReviewStatus.HIDDEN);
@@ -367,6 +368,7 @@ const ALL_PERMISSIONS: readonly PermissionKey[] = ['reviews.show', 'reviews.reje
 function reviewRecord(): Review {
   return {
     id: 501,
+    revision: 1,
     product_id: 77,
     user_id: 12,
     product_name: 'Running Shoe',

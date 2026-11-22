@@ -18,6 +18,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { User } from '@domain/models/user.model';
 import { validateUserImportFile } from '@shared/validators/user.validators';
+import { CustomerClosure, DuplicateCustomerCase } from '../models/customer-operations.model';
 import { UserListQuery } from '../models/user-filters.model';
 import { UserCreatePayload, UserUpdatePayload } from '../models/user-payload.model';
 
@@ -92,7 +93,8 @@ export class UsersApiService extends CrudApiService<User, number> {
     payload: UserUpdatePayload | Partial<User>,
     options: UserWriteOptions = {},
   ): Observable<User | undefined> {
-    const requestBody = toRequestBody(toUpdateRequestPayload(payload));
+    const { name, is_active, blocked, image } = payload as Partial<UserUpdatePayload>;
+    const requestBody = toRequestBody({ name, is_active, blocked, image });
     if (isFormData(requestBody)) {
       return this.updateMultipart(id, requestBody, options);
     }
@@ -102,6 +104,29 @@ export class UsersApiService extends CrudApiService<User, number> {
   /** Reverses a shopper self-delete (`deleted_by_user_at`), gated by `users.update`. */
   restoreAccount(id: number): Observable<void | undefined> {
     return this.api.post<void>(`${this.resourcePath}/${id}/restore-account`);
+  }
+
+  invite(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/invite`);
+  }
+
+  closure(id: number): Observable<CustomerClosure | undefined> {
+    return this.api.get<CustomerClosure>(`${this.resourcePath}/${id}/closure`);
+  }
+
+  eraseAccount(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/erase`, { confirm: true });
+  }
+
+  previewDuplicateCase(first: number, second: number): Observable<DuplicateCustomerCase | undefined> {
+    return this.api.post<DuplicateCustomerCase>(`${this.resourcePath}/duplicate-cases/preview`, {
+      first_customer_id: first,
+      second_customer_id: second,
+    });
+  }
+
+  resolveDuplicateCase(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/duplicate-cases/${id}/resolve`, { confirm: true });
   }
 
   /**
@@ -158,31 +183,4 @@ function toCreateRequestPayload(
   const trimmedUsername = typeof username === 'string' ? username.trim() : undefined;
 
   return trimmedUsername ? { ...rest, username: trimmedUsername } : rest;
-}
-
-/**
- * Update: `username` is never sent — `UpdateUserRequest` has no rule for it,
- * so the server drops it anyway — and blank password halves are omitted so a
- * skipped password change is not validated as a mismatched pair.
- */
-function toUpdateRequestPayload(payload: UserUpdatePayload | Partial<User>): UserUpdatePayload {
-  const {
-    username: _username,
-    password,
-    password_confirmation,
-    ...rest
-  } = payload as UserUpdatePayload;
-  const requestPayload = { ...rest } as UserUpdatePayload;
-  const changesPassword = hasText(password) || hasText(password_confirmation);
-
-  if (changesPassword) {
-    requestPayload.password = password ?? '';
-    requestPayload.password_confirmation = password_confirmation ?? '';
-  }
-
-  return requestPayload;
-}
-
-function hasText(value: string | null | undefined): boolean {
-  return !!value?.trim();
 }

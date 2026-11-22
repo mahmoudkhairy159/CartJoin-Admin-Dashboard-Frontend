@@ -16,6 +16,12 @@
     />
 
     <div class="user-list__actions-group d-flex align-items-center">
+      <a *appHasPermission="'users.update'" routerLink="closed" class="btn btn-secondary">
+        {{ 'users.closure.title' | translate }}
+      </a>
+      <a *appHasPermission="'users.duplicate_review'" routerLink="duplicate-cases" class="btn btn-secondary">
+        {{ 'users.duplicates.title' | translate }}
+      </a>
       <app-export-button
         *appHasPermission="exportPermission"
         [api]="exportApi"

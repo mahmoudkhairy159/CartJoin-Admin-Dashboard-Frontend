@@ -20,9 +20,7 @@ export interface ReviewImage {
  * authored by a tenant or vendor operator: both are untrusted for rendering
  * purposes and must go through interpolation, never `innerHTML`.
  *
- * The platform admin surface has **no** response route of any kind (the Review
- * module's `admin-api.php` has exactly three routes), so these are read-only
- * here — no authoring, no editing, no deletion.
+ * Replies are read-only on the platform admin surface.
  */
 export interface ReviewResponse {
   id: number;
@@ -35,29 +33,21 @@ export interface ReviewResponse {
   updated_at: string | null;
 }
 
-/**
- * `Modules/Review/App/Http/Resources/User/Review/ReviewResource.php:13-28` —
- * the complete field set. The platform-admin controller reuses this
- * **User-namespace** resource verbatim
- * (`Admin/ReviewController.php:14-15`), so nothing admin-specific is added.
- *
- * Two consequences worth stating loudly, both verified against the resource:
- *
- * - **There is no `tenant_id` and no embedded tenant object.** The column
- *   exists on the table (`create_reviews_table.php:14-15`) and `?tenantId=` is
- *   a working filter (`ReviewFilter::tenantId()`), but the resource never emits
- *   it. A per-row owning-tenant column is therefore impossible on this screen;
- *   the tenant scope is communicated through the active filter instead
- *   (REVIEW-OPEN-1).
- * - **There is no rejection/hide reason.** `ReviewModerationService::transition()`
- *   comments that the schema has no `rejection_reason` column, so no reason
- *   field can be displayed or captured.
- *
- * `images`/`responses` are `whenLoaded` and only the show route eager-loads
- * them (`Admin/ReviewController.php:60`), so they are absent on list rows.
- */
+export interface ReviewModerationEvent {
+  action: string;
+  previous_status: number | null;
+  status: number | null;
+  actor_type: string | null;
+  actor_id: number | null;
+  reason: string | null;
+  revision: number;
+  created_at: string | null;
+}
+
 export interface Review {
   id: number;
+  revision: number;
+  moderation_history?: readonly ReviewModerationEvent[];
   /**
    * Soft reference — `reviews.product_id` has no FK constraint
    * (`Review.php:63-71`), so the product may no longer exist.

@@ -11,6 +11,7 @@ export const ApplicationStatus = {
   APPROVED: 3,
   REJECTED: 4,
   PROVISIONED: 5,
+  CLOSED: 6,
 } as const;
 
 export type ApplicationStatus = (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
@@ -27,6 +28,7 @@ export const ApplicationStatusLabels: Record<ApplicationStatus, string> = {
   [ApplicationStatus.APPROVED]: 'Approved',
   [ApplicationStatus.REJECTED]: 'Rejected',
   [ApplicationStatus.PROVISIONED]: 'Provisioned',
+  [ApplicationStatus.CLOSED]: 'Closed',
 };
 
 export function isApplicationStatus(value: unknown): value is ApplicationStatus {

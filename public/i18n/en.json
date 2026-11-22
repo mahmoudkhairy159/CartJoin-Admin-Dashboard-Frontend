@@ -2482,6 +2482,36 @@
     }
   },
   "users": {
+    "closure": {
+      "title": "Find a closed account", "id": "Customer ID", "lookup": "Find account",
+      "outstanding": "Open transactions or balances require review before retained data can be removed.",
+      "erase": "Erase account profile", "erased": "Account profile erased.",
+      "eraseConfirm": "Permanently remove the customer profile and credentials. Required records remain under retention.",
+      "failed": "Couldn’t find or restore a closed account for this customer ID."
+    },
+    "duplicates": {
+      "title": "Review duplicate customer accounts",
+      "resolve": "Resolve case", "resolved": "Case resolved.",
+      "resolveConfirm": "Close the duplicate and keep customer #{{id}}. The duplicate’s profile will be erased.",
+      "awaitingResolution": "Both customers must approve. Cases with records that require reconciliation stay open.",
+      "description": "Enter two customer IDs to open a case and see which records and balances need review.",
+      "first": "First customer ID",
+      "second": "Second customer ID",
+      "preview": "Preview case",
+      "failed": "Couldn’t preview this case. Check that you entered two different customer IDs.",
+      "caseNumber": "Case #{{id}}",
+      "financialReview": "A wallet balance, active hold or loyalty balance needs review.",
+      "overlappingReviews": "Products reviewed by both accounts in the same store: {{count}}",
+      "records": "Record type",
+      "fields": {
+        "addresses": "Addresses", "purchases": "Purchases", "store_relationships": "Store relationships",
+        "consents": "Consent records", "group_memberships": "Group memberships", "reviews": "Reviews",
+        "wallet_balances": "Wallet accounts with balances", "wallet_holds": "Active wallet holds",
+        "loyalty_balances": "Loyalty accounts with balances", "open_orders": "Open orders",
+        "open_refunds": "Open refunds", "open_returns": "Open returns", "open_support_cases": "Open support cases",
+        "open_payments": "Payments in progress"
+      }
+    },
     "title": "Users",
     "actions": {
       "backToList": "Back to users",
@@ -2489,6 +2519,7 @@
       "create": "Create user",
       "delete": "Delete",
       "edit": "Edit",
+      "invite": "Send setup invitation",
       "restore": "Restore account",
       "save": "Save user",
       "toggleActive": "Toggle active state",
@@ -2501,6 +2532,9 @@
       "success": "User deleted"
     },
     "lifecycle": {
+      "inviteTitle": "Send a setup invitation?",
+      "invitePrompt": "Send account setup instructions to the phone number on file for {{name}}?",
+      "inviteAccepted": "Setup invitation requested",
       "toggleTitle": "Toggle active state?",
       "togglePrompt": "Flip the active state of {{name}}'s account? The current state is reversed",
       "toggleSuccess": "Active state updated",
@@ -2602,8 +2636,8 @@
         "account": "Account & security"
       },
       "signupOriginManaged": "The registration store is fixed when the customer is created and cannot be reassigned.",
-      "usernameManaged": "Usernames are managed by the platform and cannot be changed here",
-      "passwordOptional": "Leave blank to keep the current password",
+      "usernameManaged": "The customer manages their sign-in details from their account.",
+      "setupPasswordPolicy": "After creating the customer, open their profile to send a setup invitation. The customer verifies their phone number and chooses a password.",
       "avatarHint": "PNG, JPG or GIF up to 10 MB",
       "avatarInvalidType": "The image must be a JPG, PNG or GIF file",
       "avatarTooLarge": "The image exceeds 10 MB",
@@ -2620,9 +2654,6 @@
         "email": "Email",
         "phone": "Phone",
         "username": "Username",
-        "password": "Password",
-        "newPassword": "New password",
-        "passwordConfirmation": "Confirm password",
         "active": "Active",
         "blocked": "Blocked"
       }
@@ -2634,7 +2665,8 @@
       "notBlocked": "Not blocked",
       "verified": "Verified",
       "unverified": "Unverified",
-      "selfDeleted": "Self-deleted"
+      "selfDeleted": "Self-deleted",
+      "setupRequired": "Setup required"
     }
   },
   "vendors": {
@@ -8653,6 +8685,20 @@
   "reviews": {
     "title": "Reviews",
     "emptyValue": "—",
+    "history": {
+      "title": "Moderation history",
+      "reason": "Reason",
+      "actions": {
+        "approve": "Review approved",
+        "reject": "Review rejected",
+        "platform_hide": "Hidden by the platform",
+        "platform_restore": "Restored for moderation by the platform",
+        "author_edit": "Review edited by its author",
+        "author_upload": "Image added by the author",
+        "author_remove_image": "Image removed by the author",
+        "author_delete": "Image removed by the author"
+      }
+    },
     "untitled": "Untitled review",
     "ratingOutOfFive": "{{rating}} out of 5 stars",
     "columns": {
@@ -8692,6 +8738,7 @@
     "actions": {
       "view": "View review",
       "hide": "Hide from storefront",
+      "restore": "Restore for moderation",
       "backToList": "Back to reviews"
     },
     "filters": {
@@ -8709,8 +8756,13 @@
     },
     "hide": {
       "title": "Hide this review?",
-      "prompt": "Hide review #{{id}} from all stores? The review will stay on file. Only the owner of the original store can restore it from the store dashboard.",
+      "prompt": "The review will disappear from the storefront and stay on file.",
       "success": "The review is now hidden from the storefront"
+    },
+    "restore": {
+      "title": "Restore this review for moderation?",
+      "prompt": "The review will return to the moderation queue. It will appear on the storefront after store approval.",
+      "success": "Review returned to the moderation queue"
     },
     "tabs": {
       "overview": "Overview",
@@ -8755,7 +8807,7 @@
       "content": "Review",
       "feedback": "Rating & feedback",
       "references": "References",
-      "hiddenNotice": "This review is hidden from all stores. Only the owner of the original store can restore it from the store dashboard.",
+      "hiddenNotice": "The platform hid this review. An authorized platform admin can return it to the store’s moderation queue.",
       "notFound": {
         "title": "Review not found",
         "description": "This review no longer exists, or the id in the address is wrong"

@@ -7,14 +7,14 @@ import { PermissionKey } from '@core/authorization/permission-keys';
  *
  * ```php
  * $this->middleware('permission:reviews.show')->only(['index', 'show']);
- * $this->middleware('permission:reviews.reject')->only(['destroy']);
+ * $this->middleware('permission:reviews.reject')->only(['destroy', 'restore']);
  * ```
  *
- * `reject` is the ACL key's spelling, but the action it guards is a **hide**:
+ * `reject` is the ACL key for platform visibility:
  * `destroy()` calls `ReviewModerationService::hide()`, which transitions the
  * row to `ReviewStatus::HIDDEN (4)` — a different value from `REJECTED (3)`,
- * which is the tenant's own moderation outcome. The name is the backend's; the
- * behaviour is the takedown.
+ * which is the tenant's own moderation outcome. Restore returns the review
+ * to the store's moderation queue.
  *
  * There is no create, update, approve, export or import key here because there
  * is no such route on this surface.

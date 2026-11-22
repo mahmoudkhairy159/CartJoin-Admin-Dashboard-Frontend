@@ -69,20 +69,27 @@
         </app-action-button>
       </ng-container>
       <ng-container detailHeaderSecondaryActions>
-        <!--
-          Two actions, total. There is no edit, no approve, no reject and no
-          delete on this guard — the module publishes index, show and a
-          destroy-that-hides, and nothing else.
-        -->
-        @if (!isHidden(current)) {
+        @if (canHide(current)) {
           <app-action-button
             *appHasPermission="permissions.hide"
             variant="danger"
             icon="ri-eye-off-line"
             testId="hide-review"
+            [disabled]="!current.revision || refreshing()"
             (clicked)="confirmHide(current)"
           >
             {{ 'reviews.actions.hide' | translate }}
+          </app-action-button>
+        } @else if (isHidden(current)) {
+          <app-action-button
+            *appHasPermission="permissions.hide"
+            variant="secondary"
+            icon="ri-refresh-line"
+            testId="restore-review"
+            [disabled]="!current.revision || refreshing()"
+            (clicked)="confirmRestore(current)"
+          >
+            {{ 'reviews.actions.restore' | translate }}
           </app-action-button>
         }
       </ng-container>
@@ -91,11 +98,6 @@
 
   @if (record(); as current) {
     @if (isHidden(current)) {
-      <!--
-        Stated on the record itself, not just in the dialog that preceded it:
-        the admin ACL has exactly `reviews.show` and `reviews.reject`, so there
-        is no route that could put this review back.
-      -->
       <app-alert
         tone="warning"
         class="review-detail__notice"
@@ -154,6 +156,26 @@
                   </p>
                 </div>
               </app-detail-section>
+
+              @if (current.moderation_history?.length) {
+                <app-detail-section [title]="'reviews.history.title' | translate">
+                  <ul class="list-unstyled mb-0">
+                    @for (event of current.moderation_history; track event.revision) {
+                      <li class="mb-12">
+                        <div>
+                          <strong>{{ ('reviews.history.actions.' + event.action) | translate }}</strong>
+                          <span class="muted-color"> · {{ moderationActor(event.actor_type, event.actor_id) }}</span>
+                        </div>
+                        <div class="muted-color">
+                          <app-relative-date [value]="event.created_at" />
+                          @if (event.status !== null) { · {{ statusLabels()[event.status] }} }
+                        </div>
+                        @if (event.reason) { <bdi dir="auto">{{ event.reason }}</bdi> }
+                      </li>
+                    }
+                  </ul>
+                </app-detail-section>
+              }
 
               <app-info-card [title]="'reviews.detail.feedback' | translate">
                 <ng-container infoCardRow>

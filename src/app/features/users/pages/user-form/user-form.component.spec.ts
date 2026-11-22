@@ -56,13 +56,12 @@ describe('UserFormComponent', () => {
     }).compileComponents();
   });
 
-  it('requires the tenant, name, phone and password on create', () => {
+  it('requires the tenant, name and phone on create', () => {
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();
     expect(fixture.componentInstance.form.controls.tenant_id.hasError('required')).toBe(true);
     expect(fixture.componentInstance.form.controls.name.hasError('required')).toBe(true);
     expect(fixture.componentInstance.form.controls.phone.hasError('required')).toBe(true);
-    expect(fixture.componentInstance.form.controls.password.hasError('required')).toBe(true);
     expect(fixture.componentInstance.isCreate()).toBe(true);
   });
 
@@ -123,16 +122,20 @@ describe('UserFormComponent', () => {
     expect(accept?.getAttribute('accept')).not.toContain('svg');
   });
 
-  it('locks the username field on edit and keeps it editable on create', () => {
+  it('locks sign-in fields on edit and keeps them editable on create', () => {
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();
-    expect(fixture.componentInstance.form.controls.username.enabled).toBe(true);
+    for (const field of ['username', 'email', 'phone'] as const) {
+      expect(fixture.componentInstance.form.controls[field].enabled).toBe(true);
+    }
     fixture.destroy();
 
     params$.next(convertToParamMap({ id: '4' }));
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();
-    expect(fixture.componentInstance.form.controls.username.enabled).toBe(false);
+    for (const field of ['username', 'email', 'phone'] as const) {
+      expect(fixture.componentInstance.form.controls[field].disabled).toBe(true);
+    }
     expect(text()).toContain('users.form.usernameManaged');
   });
 
@@ -143,19 +146,11 @@ describe('UserFormComponent', () => {
     expect(fixture.componentInstance.form.controls.tenant_id.value).toBe(7);
   });
 
-  it('requires password on create but leaves it optional on edit until typed', () => {
+  it('offers account setup guidance instead of password fields on create', () => {
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();
-    expect(fixture.componentInstance.form.controls.password.hasError('required')).toBe(true);
-    fixture.destroy();
-
-    params$.next(convertToParamMap({ id: '4' }));
-    fixture = TestBed.createComponent(UserFormComponent);
-    fixture.detectChanges();
-    expect(fixture.componentInstance.form.controls.password.valid).toBe(true);
-    fixture.componentInstance.form.controls.password.setValue('weak');
-    fixture.componentInstance.submit();
-    expect(fixture.componentInstance.form.controls.password.valid).toBe(false);
+    expect(fixture.nativeElement.querySelector('app-password-field')).toBeNull();
+    expect(text()).toContain('users.form.setupPasswordPolicy');
   });
 
   it('renders loading, error, retry and not-found states on edit', () => {
@@ -193,8 +188,6 @@ describe('UserFormComponent', () => {
         tenant_id: 7,
         name: 'Jane Shopper',
         phone: '+201234567890',
-        password: 'Str0ng!Pass',
-        password_confirmation: 'Str0ng!Pass',
         is_active: 1,
         blocked: 0,
       }),
@@ -203,9 +196,11 @@ describe('UserFormComponent', () => {
     const payload = usersApi.create.mock.calls[0]?.[0];
     expect('username' in payload && payload.username).toBeFalsy();
     expect('email' in payload && payload.email).toBeFalsy();
+    expect(payload).not.toHaveProperty('password');
+    expect(payload).not.toHaveProperty('password_confirmation');
   });
 
-  it('omits unchanged passwords from the update payload and never sends username', () => {
+  it('sends only writable fields on edit', () => {
     params$.next(convertToParamMap({ id: '4' }));
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();
@@ -213,16 +208,7 @@ describe('UserFormComponent', () => {
 
     expect(usersApi.update).toHaveBeenCalledWith(
       4,
-      expect.not.objectContaining({ password: expect.anything(), username: expect.anything() }),
-      expect.anything(),
-    );
-
-    fixture.componentInstance.form.controls.password.setValue('N3w!Passwor');
-    fixture.componentInstance.form.controls.password_confirmation.setValue('N3w!Passwor');
-    fixture.componentInstance.submit();
-    expect(usersApi.update).toHaveBeenLastCalledWith(
-      4,
-      expect.objectContaining({ password: 'N3w!Passwor', password_confirmation: 'N3w!Passwor' }),
+      { name: 'Jane Shopper', is_active: 1, blocked: 0 },
       expect.anything(),
     );
   });
@@ -296,8 +282,6 @@ function fillValid(component: UserFormComponent): void {
   component.form.controls.tenant_id.setValue(7);
   component.form.controls.name.setValue('Jane Shopper');
   component.form.controls.phone.setValue('+201234567890');
-  component.form.controls.password.setValue('Str0ng!Pass');
-  component.form.controls.password_confirmation.setValue('Str0ng!Pass');
 }
 
 describe('user form payloads', () => {
@@ -307,8 +291,6 @@ describe('user form payloads', () => {
     username: '  ',
     email: ' jane@example.com ',
     phone: '+201234567890',
-    password: 'Str0ng!Pass',
-    password_confirmation: 'Str0ng!Pass',
     is_active: 1 as const,
     blocked: 0 as const,
   };
@@ -320,20 +302,17 @@ describe('user form payloads', () => {
       username: null,
       email: 'jane@example.com',
       phone: '+201234567890',
-      password: 'Str0ng!Pass',
-      password_confirmation: 'Str0ng!Pass',
       is_active: 1,
       blocked: 0,
     });
   });
 
-  it('keeps the password pair on update only when one half has text', () => {
-    expect(
-      toUserUpdatePayload({ ...value, password: '', password_confirmation: '' }, null),
-    ).not.toHaveProperty('password');
-    expect(
-      toUserUpdatePayload({ ...value, password: 'N3w!Passwor', password_confirmation: '' }, null),
-    ).toMatchObject({ password: 'N3w!Passwor', password_confirmation: '' });
+  it('keeps sign-in identity and signup origin out of updates', () => {
+    expect(toUserUpdatePayload(value, null)).toEqual({
+      name: 'Jane Shopper',
+      is_active: 1,
+      blocked: 0,
+    });
   });
 
   it('attaches the avatar file when present', () => {

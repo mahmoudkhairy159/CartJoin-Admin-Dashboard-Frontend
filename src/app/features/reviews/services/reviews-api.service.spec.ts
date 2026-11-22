@@ -61,14 +61,13 @@ describe('ReviewsApiService', () => {
      */
     it('hides on DELETE /reviews/{review} and parses the returned resource', () => {
       let result: Review | undefined;
-      service.hide(501).subscribe((value) => {
+      service.hide(501, { expected_revision: 1, reason: 'Policy violation' }).subscribe((value) => {
         result = value;
       });
 
       const request = http.expectOne(apiUrl('/reviews/501'));
       expect(request.request.method).toBe('DELETE');
-      // No FormRequest exists for this route: no body, no reason field.
-      expect(request.request.body).toBeNull();
+      expect(request.request.body).toEqual({ expected_revision: 1, reason: 'Policy violation' });
 
       request.flush(resourceEnvelope({ ...reviewRow(), status: ReviewStatus.HIDDEN }), {
         status: 200,
@@ -83,7 +82,7 @@ describe('ReviewsApiService', () => {
 
     it('surfaces a 404 from the hide as a 404 ApiError, not a session error', () => {
       let error: ApiError | undefined;
-      service.hide(999).subscribe({
+      service.hide(999, { expected_revision: 1, reason: 'Policy violation' }).subscribe({
         next: () => undefined,
         error: (value: ApiError) => {
           error = value;
@@ -215,7 +214,7 @@ describe('ReviewsApiService', () => {
   });
 
   describe('tenant scoping', () => {
-    it('never attaches X-Tenant-ID on any of the three routes', () => {
+    it('never attaches X-Tenant-ID on review routes', () => {
       service.listRecords({ tenantId: 4 }).subscribe();
       const list = http.expectOne((candidate) => candidate.url === apiUrl('/reviews'));
       expect(list.request.headers.has('X-Tenant-ID')).toBe(false);
@@ -226,7 +225,7 @@ describe('ReviewsApiService', () => {
       expect(show.request.headers.has('X-Tenant-ID')).toBe(false);
       show.flush(resourceEnvelope(reviewRow()));
 
-      service.hide(501).subscribe();
+      service.hide(501, { expected_revision: 1, reason: 'Policy violation' }).subscribe();
       const hide = http.expectOne(apiUrl('/reviews/501'));
       expect(hide.request.headers.has('X-Tenant-ID')).toBe(false);
       hide.flush(resourceEnvelope(reviewRow()));
@@ -259,6 +258,7 @@ function resourceEnvelope(review: Review) {
 function reviewRow(): Review {
   return {
     id: 501,
+    revision: 1,
     product_id: 77,
     user_id: 12,
     rating: 1,

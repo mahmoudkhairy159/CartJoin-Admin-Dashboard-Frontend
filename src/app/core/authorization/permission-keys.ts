@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 233 permission keys from 45 module acl.php files.
+// 241 permission keys from 45 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -115,11 +115,14 @@ export type PermissionKey =
   | 'faqs.show'
   | 'faqs.update'
   // FlashSale
+  | 'flash-sales.moderate'
   | 'flash-sales.show'
   | 'flash-sales.update'
   // GiftCard
   | 'gift-cards.reconcile'
+  | 'gift-cards.reconciliation.manage'
   | 'gift-cards.security-monitor'
+  | 'gift-cards.security.manage'
   | 'gift-cards.show'
   // Inventory
   | 'inventory.balances.show'
@@ -144,6 +147,7 @@ export type PermissionKey =
   // OrderReturn
   | 'returns.show'
   // Payment
+  | 'payment-reconciliation.review'
   | 'payment-reconciliation.show'
   | 'payments.export'
   | 'payments.gateways.manage'
@@ -229,6 +233,7 @@ export type PermissionKey =
   | 'tenants.export'
   | 'tenants.import'
   | 'tenants.show'
+  | 'tenants.support-access'
   | 'tenants.update'
   // TenantAdmin
   | 'tenant-admins.create'
@@ -244,8 +249,11 @@ export type PermissionKey =
   // User
   | 'users.create'
   | 'users.destroy'
+  | 'users.duplicate_review'
+  | 'users.erase'
   | 'users.export'
   | 'users.import'
+  | 'users.merge'
   | 'users.show'
   | 'users.update'
   // Vendor
@@ -373,10 +381,13 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'faqs.export',
   'faqs.show',
   'faqs.update',
+  'flash-sales.moderate',
   'flash-sales.show',
   'flash-sales.update',
   'gift-cards.reconcile',
+  'gift-cards.reconciliation.manage',
   'gift-cards.security-monitor',
+  'gift-cards.security.manage',
   'gift-cards.show',
   'import-templates.show',
   'inventory.balances.show',
@@ -397,6 +408,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'notifications.show',
   'notifications.update',
   'orders.show',
+  'payment-reconciliation.review',
   'payment-reconciliation.show',
   'payments.export',
   'payments.gateways.manage',
@@ -485,13 +497,17 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'tenants.export',
   'tenants.import',
   'tenants.show',
+  'tenants.support-access',
   'tenants.update',
   'uploads.generate',
   'user_groups.show',
   'users.create',
   'users.destroy',
+  'users.duplicate_review',
+  'users.erase',
   'users.export',
   'users.import',
+  'users.merge',
   'users.show',
   'users.update',
   'vendor-admins.create',

@@ -21,11 +21,11 @@ describe('ReviewListComponent', () => {
   let fixture: ComponentFixture<ReviewListComponent>;
   let api: { listRecords: ReturnType<typeof vi.fn>; hide: ReturnType<typeof vi.fn> };
   let dialog: { open: ReturnType<typeof vi.fn> };
-  let confirmed: boolean;
+  let reason: string | undefined;
 
   function configure(rows: readonly Review[] = [reviewRow()]) {
     const queryParamMap = convertToParamMap({ page: '1' });
-    confirmed = true;
+    reason = 'Policy violation';
 
     // Models the backend honestly: `hide()` transitions the row's status and
     // returns it; the row is never removed from the collection, so the reload
@@ -41,7 +41,7 @@ describe('ReviewListComponent', () => {
         return of(serverRows.find((row) => row.id === id)!);
       }),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(confirmed) })) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => of(reason) })) };
 
     return TestBed.configureTestingModule({
       imports: [ReviewListComponent],
@@ -172,16 +172,12 @@ describe('ReviewListComponent', () => {
       (document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement).click();
 
       expect(dialog.open).toHaveBeenCalled();
-      const data = dialog.open.mock.calls[0]![1].data;
-      expect(data.destructive).toBe(true);
-      expect(data.title).toBe('reviews.hide.title');
-      // The body has to say that the reversal is tenant-side only.
-      expect(data.body).toBe('reviews.hide.prompt');
-      expect(api.hide).toHaveBeenCalledWith(501);
+      expect(dialog.open.mock.calls[0]![1].data).toBe('hide');
+      expect(api.hide).toHaveBeenCalledWith(501, { expected_revision: 1, reason: 'Policy violation' });
     });
 
     it('does not call the API when the dialog is dismissed', () => {
-      confirmed = false;
+      reason = undefined;
       openRowMenu();
       (document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement).click();
 
@@ -204,13 +200,14 @@ describe('ReviewListComponent', () => {
       expect(rows[0]?.status).toBe(ReviewStatus.HIDDEN);
     });
 
-    it('is absent on an already-hidden row — there is no un-hide endpoint', async () => {
+    it('offers restore on an already-hidden row', async () => {
       const scoped = await create([{ ...reviewRow(), status: ReviewStatus.HIDDEN }]);
       const host = scoped.nativeElement as HTMLElement;
       (host.querySelector('[data-testid="review-row-menu-501"]') as HTMLButtonElement).click();
       scoped.detectChanges();
 
       expect(document.querySelector('[data-testid="hide-review-501"]')).toBeNull();
+      expect(document.querySelector('[data-testid="restore-review-501"]')).not.toBeNull();
       expect(document.querySelector('[data-testid="view-review-501"]')).not.toBeNull();
     });
 
@@ -337,6 +334,7 @@ function dropdown(items: readonly { id: number; name: string }[]) {
 function reviewRow(): Review {
   return {
     id: 501,
+    revision: 1,
     product_id: 77,
     user_id: 12,
     rating: 2,

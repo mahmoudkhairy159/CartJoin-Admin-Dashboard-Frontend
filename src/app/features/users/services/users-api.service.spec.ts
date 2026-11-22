@@ -90,8 +90,6 @@ describe('UsersApiService', () => {
         tenant_id: 7,
         name: 'Jane Shopper',
         phone: '+201234567890',
-        password: 'Str0ng!Pass',
-        password_confirmation: 'Str0ng!Pass',
         is_active: 1,
         blocked: 0,
         username: '   ',
@@ -106,8 +104,6 @@ describe('UsersApiService', () => {
       tenant_id: 7,
       name: 'Jane Shopper',
       phone: '+201234567890',
-      password: 'Str0ng!Pass',
-      password_confirmation: 'Str0ng!Pass',
       is_active: 1,
       blocked: 0,
       // A nullable field with no value rides as JSON null — the requests'
@@ -126,8 +122,6 @@ describe('UsersApiService', () => {
         tenant_id: 7,
         name: 'Jane Shopper',
         phone: '+201234567890',
-        password: 'Str0ng!Pass',
-        password_confirmation: 'Str0ng!Pass',
         is_active: 1,
         blocked: 0,
         image: new File(['avatar'], 'avatar.png', { type: 'image/png' }),
@@ -147,7 +141,7 @@ describe('UsersApiService', () => {
     );
   });
 
-  it('updates without an image as a JSON PUT, never sending username or blank passwords', () => {
+  it('updates without an image as a JSON PUT and omits existing identity fields', () => {
     service
       .update(4, {
         tenant_id: 7,
@@ -155,9 +149,8 @@ describe('UsersApiService', () => {
         phone: '+201234567891',
         is_active: 0,
         blocked: 1,
-        username: 'hacker',
-        password: '',
-        password_confirmation: '',
+        username: 'another_username',
+        email: 'another@example.com',
       })
       .subscribe();
 
@@ -165,9 +158,7 @@ describe('UsersApiService', () => {
     expect(request.request.method).toBe('PUT');
     expect(request.request.body instanceof FormData).toBe(false);
     expect(request.request.body).toEqual({
-      tenant_id: 7,
       name: 'Jane Shopper',
-      phone: '+201234567891',
       is_active: 0,
       blocked: 1,
     });
@@ -177,14 +168,10 @@ describe('UsersApiService', () => {
   it('updates an image-bearing user through method-spoofed multipart PUT', () => {
     service
       .update(4, {
-        tenant_id: 7,
         name: 'Jane Shopper',
-        phone: '+201234567890',
         is_active: 1,
         blocked: 0,
         image: new File(['avatar'], 'avatar.png', { type: 'image/png' }),
-        password: 'N3w!Passwor',
-        password_confirmation: 'N3w!Passwor',
       })
       .subscribe();
 
@@ -193,7 +180,7 @@ describe('UsersApiService', () => {
     expect(request.request.body).toBeInstanceOf(FormData);
     expect(request.request.body.get('_method')).toBe('PUT');
     expect(request.request.body.get('image')).toBeInstanceOf(File);
-    expect(request.request.body.get('password')).toBe('N3w!Passwor');
+    expect(request.request.body.has('password')).toBe(false);
     expect(request.request.body.has('username')).toBe(false);
     request.flush({ success: true, statusCode: 200, message: 'updated' });
   });

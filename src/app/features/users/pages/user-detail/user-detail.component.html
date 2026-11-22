@@ -34,6 +34,13 @@
       </div>
       <ng-container detailHeaderChips>
         <app-status-chip [value]="currentUser.is_active" [labelMap]="activeLabels()" />
+        @if (currentUser.setup_required) {
+          <app-status-chip
+            value="setup-required"
+            [displayLabel]="'users.status.setupRequired' | translate"
+            variant="warning"
+          />
+        }
         @if (currentUser.blocked === 1) {
           <app-status-chip
             [value]="currentUser.blocked"
@@ -59,6 +66,17 @@
         </app-action-button>
       </ng-container>
       <ng-container detailHeaderSecondaryActions>
+        @if (currentUser.setup_required && currentUser.is_active === 1 && currentUser.blocked === 0 && !currentUser.deleted_by_user_at) {
+          <app-action-button
+            *appHasPermission="createPermission"
+            variant="secondary"
+            icon="ri-mail-send-line"
+            [testId]="'invite-user-' + currentUser.id"
+            (clicked)="confirmInvite(currentUser)"
+          >
+            {{ 'users.actions.invite' | translate }}
+          </app-action-button>
+        }
         @if (currentUser.deleted_by_user_at) {
           <app-action-button
             *appHasPermission="updatePermission"
