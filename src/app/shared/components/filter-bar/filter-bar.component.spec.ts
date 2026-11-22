@@ -47,12 +47,36 @@ describe('FilterBarComponent', () => {
   });
 
   it('debounces search changes by 300 ms', () => {
-    component.onSearch('admin');
+    typeSearch('admin');
     vi.advanceTimersByTime(299);
     expect(emitted).toEqual([]);
 
     vi.advanceTimersByTime(1);
     expect(emitted).toEqual([{ search: 'admin' }]);
+  });
+
+  it('captures the latest search text while leaving the list request debounced', () => {
+    fixture.componentRef.setInput('initialQuery', { search: 'existing', isActive: 0 });
+    fixture.detectChanges();
+
+    typeSearch('  replacement  ');
+
+    expect(component.captureQuery()).toEqual({ search: 'replacement', isActive: 0 });
+    expect(emitted).toEqual([]);
+    vi.advanceTimersByTime(300);
+    expect(emitted).toEqual([{ search: 'replacement', isActive: 0 }]);
+  });
+
+  it('discards pending search and resets its input even when the applied query stays the same', () => {
+    fixture.componentRef.setInput('initialQuery', { search: 'saved', isActive: 1 });
+    fixture.detectChanges();
+    const searchInput = typeSearch('draft to discard');
+
+    component.discardPendingSearch();
+
+    expect(searchInput.value).toBe('saved');
+    vi.advanceTimersByTime(300);
+    expect(emitted).toEqual([]);
   });
 
   it('renders the search control and hides the selects behind the filters popover', () => {
@@ -198,7 +222,7 @@ describe('FilterBarComponent', () => {
   });
 
   it('clears all query values', () => {
-    component.onSearch('admin');
+    typeSearch('admin');
     vi.advanceTimersByTime(300);
     emitted = [];
 
@@ -213,7 +237,7 @@ describe('FilterBarComponent', () => {
     expect(clear).not.toBeNull();
     expect(clear?.disabled).toBe(true);
 
-    component.onSearch('admin');
+    typeSearch('admin');
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
@@ -231,7 +255,7 @@ describe('FilterBarComponent', () => {
   });
 
   it('renders dismissible chips for active search and filters', () => {
-    component.onSearch('admin');
+    typeSearch('admin');
     vi.advanceTimersByTime(300);
     component.onFilterChange('isActive', 0);
     fixture.detectChanges();
@@ -247,7 +271,7 @@ describe('FilterBarComponent', () => {
   });
 
   it('does not count the visible search box as a popover filter', () => {
-    component.onSearch('admin');
+    typeSearch('admin');
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
@@ -284,6 +308,15 @@ describe('FilterBarComponent', () => {
     const selected = document.querySelector('mat-select .mat-mdc-select-value-text');
     expect(selected?.textContent?.trim()).toBe('Active');
   });
+
+  function typeSearch(value: string): HTMLInputElement {
+    const searchInput = fixture.nativeElement.querySelector(
+      '.filter-bar__search-input',
+    ) as HTMLInputElement;
+    searchInput.value = value;
+    searchInput.dispatchEvent(new Event('input'));
+    return searchInput;
+  }
 
   /**
    * The popover is a MatMenu attached to the CDK overlay on `document.body`,

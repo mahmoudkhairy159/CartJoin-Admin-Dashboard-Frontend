@@ -15,7 +15,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenu, MatMenuModule } from '@angular/material/menu';
@@ -158,6 +158,7 @@ const TENANT_FILTER_KEY = 'tenantId';
     BidiTranslateComponent,
     EntitySelectComponent,
     FormsModule,
+    ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatMenuModule,
@@ -223,8 +224,7 @@ const TENANT_FILTER_KEY = 'tenantId';
               [attr.aria-label]="searchLabel() | translate"
               [attr.aria-describedby]="searchHint() ? searchHintId : null"
               [placeholder]="searchLabel() | translate"
-              [value]="query()['search'] ?? ''"
-              (input)="onSearch(inputValue($event))"
+              [formControl]="searchControl"
             />
             <button
               type="submit"
@@ -955,6 +955,7 @@ export class FilterBarComponent {
   readonly sortChange = output<FilterBarSort | null>();
 
   readonly query = signal<FilterBarQuery>({});
+  protected readonly searchControl = new FormControl('', { nonNullable: true });
 
   /**
    * Display names for the currently selected entity options, keyed by filter
@@ -1030,6 +1031,9 @@ export class FilterBarComponent {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.clearTimer());
+    this.searchControl.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => this.debounceSearch(value));
 
     effect(() => {
       const incoming = cleanQuery(this.initialQuery());
@@ -1038,6 +1042,9 @@ export class FilterBarComponent {
           return;
         }
 
+        if (incoming['search'] !== this.lastIncoming['search']) {
+          this.setSearchText(incoming['search']);
+        }
         this.lastIncoming = incoming;
         this.query.set(incoming);
       });
@@ -1101,10 +1108,17 @@ export class FilterBarComponent {
     return value !== undefined && value !== '';
   }
 
-  onSearch(value: string): void {
+  captureQuery(): FilterBarQuery {
+    return cleanQuery({ ...this.query(), search: this.searchControl.value.trim() });
+  }
+
+  discardPendingSearch(): void {
+    this.setSearchText(this.query()['search']);
+  }
+
+  private debounceSearch(value: string): void {
     this.clearTimer();
     this.searchTimer = setTimeout(() => {
-      this.searchTimer = null;
       this.patchQuery('search', value.trim() || undefined);
     }, 300);
   }
@@ -1159,7 +1173,7 @@ export class FilterBarComponent {
   }
 
   clearAll(): void {
-    this.clearTimer();
+    this.setSearchText(undefined);
     this.lastIncoming = {};
     this.query.set({});
     this.queryChange.emit({});
@@ -1179,10 +1193,18 @@ export class FilterBarComponent {
   }
 
   private patchQuery(key: string, value: FilterValue | undefined): void {
+    if (key === 'search') {
+      this.setSearchText(value);
+    }
     const next = cleanQuery({ ...this.query(), [key]: value });
     this.lastIncoming = next;
     this.query.set(next);
     this.queryChange.emit(next);
+  }
+
+  private setSearchText(value: FilterValue | undefined): void {
+    this.clearTimer();
+    this.searchControl.setValue(String(value ?? ''), { emitEvent: false });
   }
 
   private clearTimer(): void {

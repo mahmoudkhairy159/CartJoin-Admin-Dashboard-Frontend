@@ -43,6 +43,8 @@ CMS page, content-block and menu details offer a read-only storefront preview in
 
 Changing the dashboard language refreshes the open catalog list or detail and sends the selected language on new API requests. Lists with images show a dedicated **Image** column immediately after **ID** in English and Arabic reading order. The same field appears in mobile cards. A missing or broken image uses a same-size placeholder. Hover over a thumbnail for a quick look, or click, tap, or press Enter to open the full image. Close the full preview with Escape or the Close button. The full preview is also available on content images in record details, galleries, and upload fields.
 
+On **Products**, **Saved views** keeps the current search text, filters, and sort for your admin account and selected store in this browser. You can save immediately after typing a search. Opening a saved view replaces any search still waiting to apply and returns to the first page.
+
 In a store's **Settings** tab, choose **Import snapshot file** to review and edit the settings in an exported `.json` file before confirming the overwrite. A plain settings object is also accepted. The dashboard reads the file locally and sends the reviewed settings to the import endpoint. **Clone another store** uses the store picker.
 
 ## Run locally and try the demo

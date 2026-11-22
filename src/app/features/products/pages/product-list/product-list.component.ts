@@ -11,6 +11,7 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -102,6 +103,7 @@ export class ProductListComponent implements OnInit {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
+  private readonly filterBar = viewChild(FilterBarComponent);
 
   readonly savedViewScope = computed(() => {
     const actor = this.session.admin();
@@ -116,8 +118,11 @@ export class ProductListComponent implements OnInit {
     remove: this.i18n.instant('savedViews.remove'),
     unavailable: this.i18n.instant('savedViews.unavailable'),
   }));
+  readonly captureViewFilters = (): FilterBarQuery =>
+    this.filterBar()?.captureQuery() ?? this.filterQuery();
 
   restoreView(view: SavedListView): void {
+    this.filterBar()?.discardPendingSearch();
     const sort =
       view.sort && this.sortableColumns.some((field) => field === view.sort?.field)
         ? view.sort
