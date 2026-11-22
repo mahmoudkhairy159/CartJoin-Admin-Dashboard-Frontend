@@ -174,6 +174,7 @@ describe('TenantsApiService', () => {
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual(updatePayload);
     expect('code' in request.request.body).toBe(false);
+    expect('is_active' in request.request.body).toBe(false);
     request.flush({ success: true, statusCode: 200, message: 'updated' });
 
     expect(result).toBeUndefined();
@@ -194,7 +195,7 @@ describe('TenantsApiService', () => {
     expect(request.request.body.get('_method')).toBe('PUT');
     expect(request.request.body.get('image')).toBeInstanceOf(File);
     expect(request.request.body.has('code')).toBe(false);
-    expect(request.request.body.get('is_active')).toBe('1');
+    expect(request.request.body.has('is_active')).toBe(false);
     expect(request.request.body.get('en[name]')).toBe(updatePayload.en.name);
     expect(request.request.body.get('ar[name]')).toBe(updatePayload.ar.name);
     request.flush({ success: true, statusCode: 200, message: 'updated' });
@@ -520,7 +521,6 @@ const updatePayload: TenantUpdatePayload = {
   en: { name: 'Acme Storefront' },
   ar: { name: 'أكمي' },
   type: TenantTypeEnum.RETAILER,
-  is_active: 1,
   email: 'ops@acme.com',
   phone: '+201234567890',
 };

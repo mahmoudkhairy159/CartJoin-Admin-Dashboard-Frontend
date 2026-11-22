@@ -65,7 +65,7 @@ describe('UserFormComponent', () => {
     expect(fixture.componentInstance.isCreate()).toBe(true);
   });
 
-  it('locks the registration store on edit and preserves it in the update payload', () => {
+  it('locks the registration store on edit and omits it from the update payload', () => {
     params$.next(convertToParamMap({ id: '4' }));
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();
@@ -75,9 +75,10 @@ describe('UserFormComponent', () => {
     fixture.componentInstance.submit();
     expect(usersApi.update).toHaveBeenCalledWith(
       4,
-      expect.objectContaining({ tenant_id: 7 }),
+      expect.objectContaining({ name: 'Jane Shopper' }),
       expect.anything(),
     );
+    expect(usersApi.update.mock.calls[0]?.[1]).not.toHaveProperty('tenant_id');
   });
 
   it('applies the create-mode name bound of 6 and the update-mode bound of 3', () => {
