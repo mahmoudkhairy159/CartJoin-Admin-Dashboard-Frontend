@@ -1,4 +1,3 @@
-@use '../../../../../styles/cartjoin-tokens' as cj;
 .notification-edit {
   display: grid;
   gap: 24px;
@@ -87,21 +86,4 @@
   color: var(--appNegativeColor);
   font-size: var(--cj-text-sm);
   line-height: 1.6;
-}
-
-.notification-edit__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: flex-end;
-}
-
-@include cj.cj-down(md) {
-  .notification-edit__actions {
-    justify-content: stretch;
-
-    > * {
-      flex: 1 1 auto;
-    }
-  }
 }

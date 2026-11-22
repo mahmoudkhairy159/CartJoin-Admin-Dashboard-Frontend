@@ -12,6 +12,13 @@
   max-inline-size: 360px;
   min-inline-size: 0;
 }
+
+.category-tree__toolbar > app-action-button {
+  align-items: center;
+  min-block-size: var(--appTouchTarget);
+  margin-inline-start: auto;
+}
+
 .category-tree__body {
   display: grid;
   gap: 8px;

@@ -172,7 +172,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
             (validationChange)="avatarError.set($event)"
           />
 
-          <div class="app-form-actions">
+          <div class="app-form-actions app-form-actions--separated">
             <app-action-button variant="primary" type="submit" [disabled]="busy()">
               {{ 'profile.actions.save' | translate }}
             </app-action-button>

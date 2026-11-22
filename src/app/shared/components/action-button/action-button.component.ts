@@ -70,6 +70,8 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
   styles: `
     :host {
       display: inline-flex;
+      min-inline-size: 0;
+      max-inline-size: 100%;
       vertical-align: middle;
     }
 

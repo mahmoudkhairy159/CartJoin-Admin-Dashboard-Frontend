@@ -1,4 +1,3 @@
-@use '../../../../../styles/cartjoin-tokens' as cj;
 .notification-broadcast {
   display: grid;
   gap: 24px;
@@ -170,13 +169,6 @@
   line-height: 1.6;
 }
 
-.notification-broadcast__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  justify-content: flex-end;
-}
-
 .notification-broadcast__submit {
   display: inline-flex;
   align-items: center;
@@ -186,15 +178,5 @@
 @media (prefers-reduced-motion: reduce) {
   .notification-broadcast__chip-remove {
     transition: none;
-  }
-}
-
-@include cj.cj-down(md) {
-  .notification-broadcast__actions {
-    justify-content: stretch;
-
-    > * {
-      flex: 1 1 auto;
-    }
   }
 }

@@ -35,7 +35,7 @@ export interface DataTableColumn<T extends object> {
   key: string;
   header: string;
   cell?: (row: T) => string | number | null | undefined;
-  /** Right-align the column; numerics scan better against a shared edge. */
+  /** Align to a logical edge. Action columns default to the trailing edge. */
   align?: 'start' | 'end';
 }
 
@@ -93,8 +93,10 @@ export class DataTableActionsDirective {}
     @if (hasHeader()) {
       <mat-card class="tagus-card">
         <mat-card-header>
-          <div class="app-datatable__title"><ng-content select="[appDataTableTitle]" /></div>
-          <div class="d-flex align-items-center">
+          <div class="app-datatable__title app-card-heading">
+            <ng-content select="[appDataTableTitle]" />
+          </div>
+          <div class="d-flex tagus-card-header-actions">
             <ng-content select="[appDataTableActions]" />
           </div>
         </mat-card-header>
@@ -135,7 +137,7 @@ export class DataTableActionsDirective {}
                 mat-sort-header
                 scope="col"
                 [disabled]="!isSortable(column)"
-                [class.app-datatable__cell--end]="column.align === 'end' || isMoneyColumn(column)"
+                [class.app-datatable__cell--end]="isEndAligned(column)"
               >
                 {{ column.header }}
               </th>
@@ -145,7 +147,7 @@ export class DataTableActionsDirective {}
                 [class.app-order-reference]="isReferenceColumn(column)"
                 [class.app-reference--muted]="isIdFallback(column, row)"
                 *matCellDef="let row"
-                [class.app-datatable__cell--end]="column.align === 'end' || isMoneyColumn(column)"
+                [class.app-datatable__cell--end]="isEndAligned(column)"
               >
                 @if (wrappedReference(column, row); as reference) {
                   <app-entity-link
@@ -203,7 +205,7 @@ export class DataTableActionsDirective {}
               (keydown.enter)="openRow(row, $event)"
             >
               @for (column of columns(); track column.key) {
-                <div>
+                <div [class.app-datatable__mobile-actions]="column.key === 'actions'">
                   <span class="tagus-table-card-label">{{ column.header }}</span>
                   <span
                     class="tagus-table-card-value"
@@ -297,6 +299,30 @@ export class DataTableActionsDirective {}
         display: grid;
         padding: 15px;
       }
+
+      .app-datatable__mobile-actions:has(.tagus-table-card-value :is(a, button, [role='button'])) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--appSpace2);
+        margin-block-start: var(--appSpace3);
+        padding-block-start: var(--appSpace2);
+        border-block-start: 1px solid var(--appHairlineColor);
+
+        .tagus-table-card-label {
+          margin-block-end: 0;
+        }
+
+        .tagus-table-card-value {
+          display: flex;
+          flex: 1 1 auto;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: flex-end;
+          gap: var(--appSpace2);
+        }
+      }
     }
   `,
 })
@@ -365,6 +391,14 @@ export class DataTableComponent<T extends object> {
   );
 
   private readonly router = inject(Router);
+
+  isEndAligned(column: DataTableColumn<T>): boolean {
+    return (
+      column.align === 'end' ||
+      this.isMoneyColumn(column) ||
+      (column.align === undefined && column.key === 'actions')
+    );
+  }
 
   hasRowLink(row: T): boolean {
     return !!this.rowLink()?.(row);

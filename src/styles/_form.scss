@@ -1083,14 +1083,28 @@ form,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-block-start: 24px;
-  padding-block-start: 16px;
-  border-block-start: 1px solid var(--appHairlineColor);
+  justify-content: flex-end;
+  gap: var(--appSpace2);
   min-inline-size: 0;
+
   > * {
+    min-inline-size: 0;
     max-inline-size: 100%;
   }
+
+  > .mdc-button:not(.action-button) {
+    min-block-size: var(--appTouchTarget);
+    padding-block: var(--appSpace2) !important;
+    padding-inline: var(--appSpace4) !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.app-form-actions--separated {
+  margin-block-start: var(--appSpace6);
+  padding-block-start: var(--appSpace4);
+  border-block-start: 1px solid var(--appHairlineColor);
 }
 
 // Immutable values keep the same label/control geometry as editable fields.

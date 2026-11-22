@@ -1,66 +1,67 @@
-@use 'cartjoin-tokens' as cj;
-// Shared list-card toolbar layout.
-//
-// `app-filter-bar` uses `display: contents` so its pill row and its active-chip
-// row participate in this flex container. Order keeps:
-//   row 1 — Filters/Search + Export/Create
-//   row 2 — active filter chips (full width)
-// without every feature re-declaring the grid.
-//
-// `.tagus-card-header-actions` must claim the leftover header width. Without
-// that, shrink-to-fit + flex-wrap sizes the cluster to the search box alone and
-// drops Create/Export onto a second line (roles and other search-only lists).
+// Shared list and section card headers. Wrap against the card's available
+// width so the same toolbar works on a page and inside a related tab.
+.mat-mdc-card.tagus-card > .mat-mdc-card-header:has(> .tagus-card-header-actions:not(:empty)) {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--appSpace2) var(--appSpace4);
+
+  > :is(h2, h5) {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--appTouchTarget);
+    margin-block: 0;
+  }
+}
 
 .tagus-card-header-actions {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  justify-content: flex-end;
-  align-items: flex-start !important;
-  gap: 8px;
-}
-
-.tagus-card-header-actions > .d-flex {
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: flex-start !important;
-  justify-content: flex-end;
-  gap: 8px;
-  min-inline-size: 0;
-  inline-size: 100%;
-}
-
-// Same order value → document order among Export / Create is preserved.
-.tagus-card-header-actions > .d-flex > [class*='__actions-group'],
-.tagus-card-header-actions > .d-flex > app-action-button,
-.tagus-card-header-actions > .d-flex > app-export-button {
-  order: 2;
-  flex: 0 0 auto;
-}
-
-.tagus-card-header-actions > .d-flex > [class*='__actions-group'],
-.tagus-card-header-actions > .d-flex > [class*='__actions'] {
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-// Center the title on the first 44px control row, even when hints or chips wrap.
-.mat-mdc-card.tagus-card > .mat-mdc-card-header {
-  align-items: flex-start !important;
-}
-
-.mat-mdc-card.tagus-card > .mat-mdc-card-header:has(.tagus-card-header-actions > *) > :is(h2, h5) {
   display: flex;
-  align-items: center;
-  flex: 0 1 auto;
-  gap: 8px;
-  min-block-size: 44px;
-  margin-block: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--appSpace2);
+
+  &:empty {
+    display: none;
+  }
+
+  &:has(.filter-bar) {
+    flex-basis: min(100%, 32rem);
+  }
 }
 
-// Override the old Tagus card-header gap on the shared filter control row.
-.mat-mdc-card.tagus-card .mat-mdc-card-header .filter-bar {
+// A projected div/form is a toolbar, while projected controls (including the
+// display: contents filter bar) can still participate directly in the parent.
+.tagus-card-header-actions
+  > :is(div, form):is([entityCardActions], [detailSectionActions], [appDataTableActions]) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-flow: row wrap;
   align-items: flex-start !important;
-  gap: 8px;
+  justify-content: flex-end;
+  gap: var(--appSpace2);
+  min-inline-size: 0;
+
+  &:empty {
+    display: none !important;
+  }
+
+  // Keep utilities and commands after Filters/Search and ahead of its chips.
+  > :is([class*='__actions-group'], app-action-button, app-export-button, cj-saved-views) {
+    order: 2;
+    max-inline-size: 100%;
+  }
+
+  > [class*='__actions'] {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--appSpace2);
+  }
+
+  > [class*='__actions-group']:empty {
+    display: none !important;
+  }
 }
 
 // Scope / meta markers ("All tenants", a code beside an enum) use the
@@ -85,28 +86,17 @@
   }
 }
 
-@include cj.cj-down(md) {
-  .tagus-card-header-actions > .d-flex {
-    justify-content: stretch;
-  }
-
-  .tagus-card-header-actions > .d-flex > [class*='__actions-group'] {
-    inline-size: 100%;
-    justify-content: flex-end;
-  }
-}
-
 // Scope markers occupy the same control lane as Filters/Search, on every list.
-.tagus-card-header-actions > .d-flex > .badge {
+.tagus-card-header-actions > [entityCardActions] > .badge {
   order: 0;
   display: inline-flex;
   align-items: center;
   flex: 0 1 auto;
   gap: 8px;
   box-sizing: border-box;
-  block-size: 44px;
-  min-block-size: 44px;
+  block-size: var(--appTouchTarget);
   max-inline-size: 100%;
+  margin-inline-end: auto;
   padding: 8px 12px;
   border: 1px solid var(--appControlBorderColor);
   border-radius: var(--appRadiusControl);
@@ -122,18 +112,18 @@
 }
 
 .mat-mdc-card.tagus-card > .mat-mdc-card-header {
-  gap: 16px;
   .app-card-heading {
     min-inline-size: 0;
     flex: 0 1 auto;
+    overflow-wrap: anywhere;
   }
   .app-card-heading > h2 {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--appSpace2);
   }
-  &:has(.tagus-card-header-actions > *) .app-card-heading > h2 {
-    min-block-size: 44px;
+  &:has(> .tagus-card-header-actions:not(:empty)) .app-card-heading > h2 {
+    min-block-size: var(--appTouchTarget);
   }
   .app-card-subtitle {
     max-inline-size: 72ch;
@@ -143,16 +133,13 @@
     line-height: 1.5;
   }
 }
-.tagus-card-header-actions > .d-flex > .badge {
-  font-weight: 400;
-}
 .app-list-quick-filter {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   box-sizing: border-box;
-  block-size: 44px;
+  block-size: var(--appTouchTarget);
   padding: 0 12px;
   border: 1px solid var(--appControlBorderColor);
   border-radius: var(--cj-radius-sm);
@@ -176,9 +163,6 @@
   }
 }
 
-.tagus-card-header-actions .action-button--secondary {
-  font-weight: 400;
-}
 .app-list-quick-filter {
   white-space: nowrap;
 }
@@ -196,8 +180,4 @@
 }
 .tagus-card-header-actions .action-button.action-button--secondary i {
   color: var(--appMutedTextColor) !important;
-}
-.tagus-card-header-actions .action-button.mat-mdc-unelevated-button {
-  block-size: 44px !important;
-  min-block-size: 44px !important;
 }

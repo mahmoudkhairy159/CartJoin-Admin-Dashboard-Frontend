@@ -20,14 +20,14 @@
       <ng-container detailHeaderChips
         ><app-status-chip [value]="current.status" [labelMap]="statusLabels()"
       /></ng-container>
-      <div detailHeaderActions>
-        <a mat-stroked-button routerLink="/marketplace-operations">{{
-          'operations.backToCases' | translate
-        }}</a
-        ><button mat-button [disabled]="busy() || refreshing()" (click)="reload()">
+      <ng-container detailHeaderActions>
+        <app-action-button routerLink="/marketplace-operations">
+          {{ 'operations.backToCases' | translate }}
+        </app-action-button>
+        <app-action-button [disabled]="busy() || refreshing()" (clicked)="reload()">
           {{ 'operations.refreshCase' | translate }}
-        </button>
-      </div>
+        </app-action-button>
+      </ng-container>
     </app-detail-header>
   }
   @if (record(); as current) {

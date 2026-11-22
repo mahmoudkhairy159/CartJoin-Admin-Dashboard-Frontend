@@ -1,8 +1,12 @@
-@use '../../../../../styles/cartjoin-tokens' as cj;
+:host {
+  display: block;
+  container: report-view / inline-size;
+}
+
 // The shared report field recipe owns labels, 44px controls and subscript spacing.
 .report-view__toolbar {
   display: grid;
-  grid-template-columns: minmax(224px, 1.25fr) repeat(2, minmax(0, 1fr)) auto;
+  grid-template-columns: minmax(14rem, 1.25fr) repeat(2, minmax(9rem, 1fr)) minmax(0, max-content);
   align-items: start;
   gap: var(--appSpace4);
   min-inline-size: 0;
@@ -47,11 +51,14 @@
 }
 
 .report-view__export {
-  align-self: end;
+  align-self: start;
   justify-self: end;
   min-inline-size: 0;
-  display: inline-flex;
+  min-block-size: var(--appTouchTarget);
+  margin-block-start: calc(var(--appSpace5) + var(--appSpace2));
+  display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--appSpace2);
   flex-wrap: wrap;
 }
@@ -118,7 +125,7 @@
   font-weight: 500;
 }
 
-@include cj.cj-down(lg) {
+@container report-view (max-width: 56rem) {
   .report-view__toolbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -127,18 +134,16 @@
   }
   .report-view__export {
     grid-column: 1 / -1;
+    margin-block-start: 0;
   }
 }
-@include cj.cj-down(md) {
+@container report-view (max-width: 32rem) {
   .report-view__toolbar {
     grid-template-columns: minmax(0, 1fr);
   }
   .report-view__period-group,
   .report-view__export {
     grid-column: auto;
-  }
-  .report-view__export {
-    justify-self: start;
   }
 }
 

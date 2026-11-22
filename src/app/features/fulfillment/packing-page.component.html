@@ -1,13 +1,15 @@
 <app-detail-header [title]="'packing.title' | translate" icon="ri-archive-line">
-  <div detailHeaderActions>
-    <a mat-button routerLink="/shipments">{{ 'packing.backShipments' | translate }}</a>
-    <a mat-button *appHasPermission="orderPermissions.show" [routerLink]="['/orders', orderId]">{{
-      'packing.back' | translate
-    }}</a>
-    <button mat-stroked-button type="button" [disabled]="loading()" (click)="refresh()">
+  <ng-container detailHeaderActions>
+    <app-action-button routerLink="/shipments">
+      {{ 'packing.backShipments' | translate }}
+    </app-action-button>
+    <app-action-button *appHasPermission="orderPermissions.show" [routerLink]="['/orders', orderId]">
+      {{ 'packing.back' | translate }}
+    </app-action-button>
+    <app-action-button [disabled]="loading()" (clicked)="refresh()">
       {{ 'packing.refresh' | translate }}
-    </button>
-  </div>
+    </app-action-button>
+  </ng-container>
 </app-detail-header>
 <p class="packing-intro">{{ 'packing.intro' | translate }}</p>
 @if (loading() && !state()) {

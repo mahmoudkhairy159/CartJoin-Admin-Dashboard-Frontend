@@ -255,22 +255,18 @@ td .app-media-cell--thumbnail {
   min-inline-size: var(--cj-size-touch);
 }
 
-/*
- * products-customers in-cell overflow trigger. Tagus also styles this nested
- * under `.tagus-mat-table`; these rules cover the same look when the button
- * sits in a projected cell or stacked mobile card.
- */
-
+// Tagus overflow trigger shared by card headers, table cells and mobile cards.
 .dot-btn {
-  width: 44px;
-  height: 44px !important;
-  line-height: 44px;
+  --overflow-button-size: var(--appTouchTarget);
+  inline-size: var(--overflow-button-size);
+  block-size: var(--overflow-button-size) !important;
+  min-inline-size: 0 !important;
+  line-height: 1;
   padding: 0 !important;
-  min-width: unset !important;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  color: var(--blackColor);
+  color: var(--appTextColor);
   font-size: var(--cj-text-lg) !important;
   border-radius: var(--cj-radius-sm) !important;
   border: 1px solid transparent !important;
@@ -284,10 +280,15 @@ td .app-media-cell--thumbnail {
   }
 }
 
-.tagus-card-header-actions {
-  flex-wrap: wrap;
-  gap: 12px;
-} /*
+@include cj.cj-up(md) {
+  @media (pointer: fine) {
+    .tagus-mat-table .dot-btn {
+      --overflow-button-size: 36px;
+    }
+  }
+}
+
+/*
  * Shared toolbar action buttons (`app-action-button`). Primary = Create
  * (Tagus `.default-btn.tagus.small`); secondary = Export / Import gray pills.
  * Angular Material M3 paints from `--mat-button-filled-*` (not only the
@@ -295,31 +296,48 @@ td .app-media-cell--thumbnail {
  */
 
 .action-button.mat-mdc-unelevated-button {
-  // CartJoin button (DESIGN.md §6): 40px, radius sm, 14/500, press .98.
-  --mat-button-filled-container-height: var(--cj-size-control);
+  // Align with filter controls and leave room for a wrapped label.
+  --mat-button-filled-container-height: var(--appTouchTarget);
   --mat-button-filled-container-shape: var(--cj-radius-sm);
   box-sizing: border-box;
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  gap: var(--cj-space-2);
-  block-size: var(--cj-size-control) !important;
-  min-block-size: var(--cj-size-control);
-  padding-block: 0 !important;
+  block-size: auto !important;
+  min-block-size: var(--appTouchTarget);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-block: var(--cj-space-2) !important;
   padding-inline: var(--cj-space-4) !important;
   border: 1px solid transparent;
   border-radius: var(--cj-radius-sm) !important;
+  font-family: var(--fontFamily);
   font-size: var(--cj-text-md) !important;
   font-weight: var(--cj-weight-medium) !important;
+  letter-spacing: normal;
   line-height: 20px;
-  white-space: nowrap;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
   transition:
     background-color var(--cj-duration-fast) var(--cj-ease-out),
     border-color var(--cj-duration-fast) var(--cj-ease-out),
     color var(--cj-duration-fast) var(--cj-ease-out),
     transform var(--cj-duration-fast) var(--cj-ease-out);
 
+  .mdc-button__label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cj-space-2);
+    min-inline-size: 0;
+  }
+
+  .mat-mdc-button-touch-target {
+    block-size: 100%;
+  }
+
   i {
+    flex: 0 0 auto;
     position: static;
     transform: none;
     margin: 0;
@@ -365,14 +383,6 @@ td .app-media-cell--thumbnail {
   }
 }
 
-body.dark-theme {
-  .dot-btn {
-    color: var(--whiteColor);
-    border-color: transparent !important;
-  }
-
-}
-
 @media (prefers-reduced-motion: reduce) {
   .app-detail-page.is-refreshing .app-detail-header,
   .app-detail-page.is-refreshing .app-detail-page__body {
@@ -380,41 +390,7 @@ body.dark-theme {
   }
 }
 
-@include cj.cj-down(lg) {
-  .app-detail-header .app-detail-header__actions {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
-  .app-detail-header__status {
-    padding-inline-end: 0;
-    border-inline-end: none;
-  }
-}
-
 @include cj.cj-down(md) {
-  .app-detail-header {
-    .app-detail-header__person {
-      gap: 14px;
-    }
-
-    .app-detail-header__avatar {
-      width: 54px;
-      height: 54px;
-      font-size: var(--cj-text-xl);
-
-      &.app-detail-header__avatar--icon {
-        width: 52px;
-        height: 52px;
-        border-radius: var(--cj-radius-md);
-      }
-    }
-
-    .app-detail-header__headline h4 {
-      font-size: var(--cj-text-base);
-    }
-  }
-
   .app-detail-tabs .app-detail-tabs__icon {
     display: none;
   }
@@ -696,15 +672,6 @@ app-empty-state .app-inline-state {
 .app-dialog-table-scroll .mat-column-description {
   min-inline-size: 160px;
 }
-.payout-details mat-dialog-actions {
-  gap: 8px;
-}
-.payout-details mat-dialog-actions .action-button {
-  height: 40px !important;
-  min-height: 40px !important;
-  margin: 0;
-}
-
 .app-detail-tabs .app-detail-tabs__icon,
 .app-detail-tabs .app-detail-tabs__count {
   margin-inline: 0;

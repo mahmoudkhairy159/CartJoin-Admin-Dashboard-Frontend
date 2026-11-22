@@ -113,8 +113,8 @@ html {
 .mat-mdc-progress-spinner {
 }
 
-// Mat Button
-.mdc-button {
+// Shared action and overflow buttons set their own dimensions and label layout.
+.mdc-button:where(:not(.action-button, .dot-btn)) {
   display: inline-block !important;
   padding: 14px 35px !important;
   border-radius: var(--cj-radius-sm) !important;
@@ -1633,7 +1633,7 @@ blockquote {
 
 @include cj.cj-down(md) {
   // Mat Button
-  .mdc-button {
+  .mdc-button:where(:not(.action-button, .dot-btn)) {
     padding: 12px 24px !important;
     font-size: var(--cj-text-md) !important;
   }
@@ -1676,7 +1676,7 @@ blockquote {
 
 @include cj.cj-up(md) { @include cj.cj-down(lg) {
   // Mat Button
-  .mdc-button {
+  .mdc-button:where(:not(.action-button, .dot-btn)) {
     font-size: var(--cj-text-md) !important;
   }
 }}

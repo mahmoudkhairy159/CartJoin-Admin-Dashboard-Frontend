@@ -503,9 +503,106 @@ app-permission-matrix {
 .main-content:has(app-detail-header) app-page-header .app-page-heading > h1 {
   display: none;
 }
+.app-detail-header__identity,
+.app-detail-header__person,
+.app-detail-header__chips,
+.app-detail-header__actions {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.app-detail-header__identity {
+  flex-wrap: wrap;
+  gap: var(--appSpace4) var(--cj-space-6);
+}
+
+.app-detail-header__person {
+  flex: 1 1 min(100%, 22rem);
+  gap: var(--appSpace4);
+}
+
 .app-detail-header__avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--cj-radius-full);
   background: var(--appMutedSoftColor);
   color: var(--appTextColor);
+  font-size: var(--cj-text-xl);
+  font-weight: var(--cj-weight-medium);
+  line-height: 1;
+
+  img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+}
+
+.app-detail-header__headline {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-detail-header__chips,
+.app-detail-header__actions {
+  flex-wrap: wrap;
+  gap: var(--appSpace2);
+}
+
+.app-detail-header__chips:not(:empty) {
+  margin-block-start: var(--appSpace2);
+}
+
+.app-detail-header__actions {
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+  justify-content: flex-end;
+
+  &:not(:has(> :not([hidden]))) {
+    display: none;
+  }
+
+  > * {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+.app-detail-header__status,
+.app-detail-header__meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--appSpace2);
+}
+
+.app-detail-header__status {
+  min-block-size: var(--appTouchTarget);
+}
+
+.app-detail-header__meta-chip {
+  padding: var(--appSpace1) var(--appSpace3);
+  border-radius: var(--cj-radius-full);
+  background: var(--appMutedSoftColor);
+  color: var(--appTextColor);
+  font-size: var(--cj-text-sm);
+}
+
+@include cj.cj-down(sm) {
+  .app-detail-header__person {
+    gap: var(--appSpace3);
+  }
+
+  .app-detail-header__avatar {
+    inline-size: 48px;
+    block-size: 48px;
+  }
 }
 .app-detail-header__subline {
   display: flex;

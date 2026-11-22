@@ -93,7 +93,7 @@ import { ImagePreviewComponent } from '@shared/components/image-preview/image-pr
             <div class="app-detail-header__overflow" [hidden]="!hasSecondary()">
               <button
                 mat-flat-button
-                class="action-button action-button--secondary"
+                class="action-button action-button--secondary app-pressable"
                 type="button"
                 [matMenuTriggerFor]="moreMenu"
                 #moreTrigger="matMenuTrigger"
@@ -121,14 +121,6 @@ import { ImagePreviewComponent } from '@shared/components/image-preview/image-pr
     </mat-card>
   `,
   styles: `
-    .app-detail-header__overflow {
-      min-inline-size: 0;
-    }
-    .app-detail-header__overflow > button {
-      inline-size: auto;
-      min-inline-size: 0;
-      white-space: nowrap;
-    }
     .app-detail-header__overflow[hidden] {
       display: none;
     }

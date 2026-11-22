@@ -26,7 +26,7 @@ import { MatCardModule } from '@angular/material/card';
             <p class="app-card-subtitle">{{ subtitle() }}</p>
           }
         </div>
-        <div class="d-flex align-items-center tagus-card-header-actions">
+        <div class="tagus-card-header-actions">
           <ng-content select="[entityCardActions]" />
         </div>
       </mat-card-header>

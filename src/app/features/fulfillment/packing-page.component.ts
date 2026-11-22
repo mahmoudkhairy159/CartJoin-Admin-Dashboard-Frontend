@@ -14,10 +14,11 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ApiError } from '@core/models/api-error.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { PackingManifestState } from '@domain/enums/packing-manifest-state';
@@ -31,7 +32,7 @@ import { PackingEvent, PackingState } from './packing.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     LoadingBlockComponent,
-    RouterLink,
+    ActionButtonComponent,
     MatButtonModule,
     TranslatePipe,
     DetailHeaderComponent,

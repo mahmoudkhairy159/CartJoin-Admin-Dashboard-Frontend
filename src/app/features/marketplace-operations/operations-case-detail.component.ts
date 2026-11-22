@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -21,6 +21,7 @@ import { OperationsActorType } from '@domain/enums/operations-actor-type';
 import { ServiceCaseStatus, ServiceCaseStatusValues } from '@domain/enums/service-case-status';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { TimeFieldComponent } from '@shared/components/time-field/time-field.component';
@@ -45,7 +46,7 @@ import { OPERATIONS_PERMISSIONS } from './operations.permissions';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    RouterLink,
+    ActionButtonComponent,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,

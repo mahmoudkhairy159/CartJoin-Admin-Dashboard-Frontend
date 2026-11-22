@@ -1,8 +1,3 @@
-@use '../../../../../styles/cartjoin-tokens' as cj;
-.tenant-admin-list__toolbar {
-  gap: 12px;
-}
-
 .tenant-admin-list__email {
   display: block;
   min-inline-size: 0;
@@ -25,12 +20,5 @@
     padding-inline: 16px;
     text-align: end;
     white-space: nowrap;
-  }
-}
-
-@include cj.cj-down(md) {
-  .tenant-admin-list__toolbar {
-    align-items: stretch !important;
-    flex-direction: column;
   }
 }
