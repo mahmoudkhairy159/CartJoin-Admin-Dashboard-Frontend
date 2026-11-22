@@ -1,3 +1,18 @@
+<details *appHasPermission="vendorsCreatePermission">
+  <summary>{{ sellerArabic ? 'طلبات البائعين' : 'Seller applications' }}</summary>
+  <button mat-button type="button" [disabled]="sellerBusy()" (click)="loadSellerApplications()">{{ sellerArabic ? 'تحميل الطلبات' : 'Load pending applications' }}</button>
+  @for (application of sellerApplications(); track application.reference) {
+    <article>
+      <strong>{{ sellerArabic ? application.name_ar : application.name_en }}</strong>
+      <p>{{ application.owner_name }} · {{ application.email }} · {{ application.phone }}</p>
+      <button mat-button type="button" [disabled]="sellerBusy()" (click)="reviewSeller(application.reference, true)">{{ sellerArabic ? 'موافقة' : 'Approve' }}</button>
+      <button mat-button type="button" [disabled]="sellerBusy()" (click)="reviewSeller(application.reference, false)">{{ sellerArabic ? 'رفض' : 'Reject' }}</button>
+    </article>
+  }
+  @if (sellerPage() > 1) { <button mat-button type="button" [disabled]="sellerBusy()" (click)="loadSellerApplications(sellerPage() - 1)">{{ sellerArabic ? 'السابق' : 'Previous' }}</button> }
+  @if (sellerPage() < sellerLastPage()) { <button mat-button type="button" [disabled]="sellerBusy()" (click)="loadSellerApplications(sellerPage() + 1)">{{ sellerArabic ? 'التالي' : 'Next' }}</button> }
+  @if (sellerStatus()) { <p role="alert">{{ sellerStatus() }}</p> }
+</details>
 <app-entity-card
   [title]="'vendors.list.title' | translate"
   [count]="page()?.pagination.total ?? null"

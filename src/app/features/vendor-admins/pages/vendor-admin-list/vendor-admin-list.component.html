@@ -10,6 +10,14 @@
       [initialQuery]="filterQuery()"
       (queryChange)="applyFilters($event)"
     />
+    @if (!relatedScope && !isScoped()) {
+      <app-export-button
+        *appHasPermission="exportPermission"
+        [api]="exportApi"
+        filenamePrefix="vendor-admins"
+        resourceKey="vendorAdmins"
+      />
+    }
     <app-action-button
       *appHasPermission="createPermission"
       variant="primary"

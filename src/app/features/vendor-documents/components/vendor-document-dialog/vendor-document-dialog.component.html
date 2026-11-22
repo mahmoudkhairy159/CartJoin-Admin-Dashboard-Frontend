@@ -109,11 +109,11 @@
             </button>
           </p>
         } @else if (isEdit() && data.document; as document) {
-          @if (document.url) {
+          @if (document.has_file ?? !!document.url) {
             <p class="mb-0 mt-12 gray-color">
-              <a [href]="document.url" target="_blank" rel="noopener">
+              <button mat-button type="button" (click)="openFile(document)">
                 {{ 'vendorDocuments.dialog.currentFile' | translate }}
-              </a>
+              </button>
             </p>
           }
         }

@@ -42,6 +42,7 @@ import { OPERATIONS_PERMISSIONS, RECONCILIATION_READ_PERMISSIONS } from './opera
 import { ReconciliationDetailComponent } from './reconciliation-detail.component';
 import { ReconciliationSelection, isReconciliationQueue } from './reconciliation.models';
 import { productReviewActionLabel } from '@features/products/models/product-review.model';
+import { tenantVendorStatusLabels } from '@features/tenant-vendors/pages/tenant-vendor-list/tenant-vendor-list-view';
 
 type OperationsSection = 'cases' | 'queues' | 'cod-statements';
 
@@ -79,6 +80,9 @@ export class OperationsComponent {
   private readonly permissions = inject(PermissionService);
   readonly scope = inject(TenantScopeService);
   readonly i18n = inject(I18nService);
+  readonly linkStatusLabels = translatedComputed<Readonly<Record<number, string>>>(
+    () => tenantVendorStatusLabels(this.i18n),
+  );
   private readonly params = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,
   });

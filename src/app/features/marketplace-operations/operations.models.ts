@@ -106,6 +106,7 @@ export interface QueueItem {
   tenant_name: string;
   vendor_id: number | null;
   vendor_name: string | null;
+  vendor_is_active?: boolean;
   source_id: number;
   reference?: string | null;
   status?: number;

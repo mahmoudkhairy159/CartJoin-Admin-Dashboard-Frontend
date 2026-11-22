@@ -48,7 +48,7 @@ export function createVendorActions(
     togglingId: togglingId.asReadonly(),
     resultingStateLabel,
 
-    /** Typed-name confirm (D-002): delete is irreversible and cascades unguarded. */
+    /** Confirm permanent deletion of an unused vendor by name. */
     confirmDelete(vendor, outcome) {
       typeToConfirm.run(
         {

@@ -44,6 +44,8 @@ import {
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { ExportButtonComponent } from '@shared/components/export-button/export-button.component';
+import { exportButtonApi } from '@shared/utils/crud-adapters';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { ListPageController } from '@shared/utils/list-page';
@@ -79,6 +81,7 @@ import {
     EmptyStateComponent,
     EntityCardComponent,
     ErrorStateComponent,
+    ExportButtonComponent,
     FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
@@ -117,6 +120,8 @@ export class VendorAdminListComponent implements OnInit {
   readonly createPermission = VENDOR_ADMIN_PERMISSIONS.create;
   readonly updatePermission = VENDOR_ADMIN_PERMISSIONS.update;
   readonly destroyPermission = VENDOR_ADMIN_PERMISSIONS.destroy;
+  readonly exportPermission = VENDOR_ADMIN_PERMISSIONS.export;
+  readonly exportApi = exportButtonApi(this.adminsApi, () => this.list.query());
   readonly sortableColumns = VENDOR_ADMIN_SORTABLE_COLUMNS;
   get query() {
     return this.list.query;

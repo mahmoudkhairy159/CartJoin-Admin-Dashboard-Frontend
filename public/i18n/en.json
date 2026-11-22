@@ -9402,6 +9402,8 @@
     "currencyReference": "Currency ID",
     "openConcern": "Review a concern",
     "emptyQueue": "No matching records in this queue.",
+    "participationLinkStatus": "Workspace link: {{status}}",
+    "participationVendorInactive": "Vendor inactive across all workspaces",
     "newPolicy": "Publish a new version",
     "policyHelp": "Published versions are retained. Vendors accept the exact version. New terms do not rewrite earlier order targets or automatically change approval, commission or payouts.",
     "policyTitle": "Policy title",

@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -9,6 +10,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { VendorDocumentStatus } from '@domain/enums/vendor-document-status';
 import { VendorDocument } from '@domain/models/vendor-document.model';
 import { toListQueryParams } from '@shared/utils/list-query';
+import { openDocumentLink } from '@shared/utils/open-document-link';
 import { VendorDocumentListQuery } from '../models/vendor-document-filters.model';
 import {
   VendorDocumentCreatePayload,
@@ -21,6 +23,7 @@ export interface VendorDocumentWriteOptions {
 
 @Injectable({ providedIn: 'root' })
 export class VendorDocumentsApiService extends CrudApiService<VendorDocument> {
+  private readonly document = inject(DOCUMENT);
   /** No export/import route exists on this controller. */
   override readonly startExport = undefined as never;
   override readonly exportStatus = undefined as never;
@@ -34,6 +37,10 @@ export class VendorDocumentsApiService extends CrudApiService<VendorDocument> {
     const api = inject(ApiClient);
 
     super(api, 'vendor-documents');
+  }
+
+  openFile(id: number): Observable<void> {
+    return openDocumentLink(this.document, () => this.show(id));
   }
 
   override list(

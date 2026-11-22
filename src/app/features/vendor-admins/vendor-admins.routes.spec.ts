@@ -29,9 +29,9 @@ describe('vendorAdminsRoutes', () => {
     });
   });
 
-  it('omits export/import grants, which back dispatch-only routes with no way to retrieve a job', () => {
+  it('declares the export grant used on the staff list', () => {
     const declared: string[] = Object.values(VENDOR_ADMIN_PERMISSIONS);
-    expect(declared).not.toContain('vendor-admins.export');
+    expect(declared).toContain('vendor-admins.export');
     expect(declared).not.toContain('vendor-admins.import');
     vendorAdminsRoutes.forEach((route) => {
       expect(declared).toContain(route.data?.['permission']);

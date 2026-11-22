@@ -1,3 +1,5 @@
+import { ApiClient } from '@core/api/api-client.service';
+import { signal } from '@angular/core';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -56,6 +58,15 @@ import { VendorsApiService } from '../../services/vendors-api.service';
 import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
 
 /** The vendors index has no sort parameter (A-001). */
+interface SellerApplication {
+  reference: string;
+  name_en: string;
+  name_ar: string;
+  owner_name: string;
+  email: string;
+  phone: string;
+}
+
 const SORTABLE_COLUMNS: readonly string[] = [];
 
 @Component({
@@ -86,6 +97,37 @@ const SORTABLE_COLUMNS: readonly string[] = [];
   styleUrl: './vendor-list.component.scss',
 })
 export class VendorListComponent {
+  private readonly sellerApi = inject(ApiClient);
+  readonly sellerApplications = signal<SellerApplication[]>([]);
+  readonly sellerPage = signal(1);
+  readonly sellerLastPage = signal(1);
+  readonly sellerStatus = signal('');
+  readonly sellerBusy = signal(false);
+  readonly sellerArabic = this.localeIsArabic();
+  private localeIsArabic(): boolean { return inject(LOCALE_ID).startsWith('ar'); }
+
+  loadSellerApplications(page = 1): void {
+    this.sellerBusy.set(true);
+    this.sellerApi.get<{ records: SellerApplication[]; last_page: number }>('seller-applications', { params: { page } }).subscribe({
+      next: (result) => {
+        this.sellerApplications.set(result?.records ?? []);
+        this.sellerPage.set(page);
+        this.sellerLastPage.set(result?.last_page ?? 1);
+        this.sellerBusy.set(false);
+      },
+      error: (error: Error) => { this.sellerStatus.set(error.message); this.sellerBusy.set(false); },
+    });
+  }
+
+  reviewSeller(reference: string, approve: boolean): void {
+    if (this.sellerBusy()) return;
+    this.sellerBusy.set(true);
+    this.sellerStatus.set('');
+    this.sellerApi.post(`seller-applications/${reference}/review`, { approve }).subscribe({
+      next: () => this.loadSellerApplications(),
+      error: (error: Error) => { this.sellerStatus.set(error.message); this.sellerBusy.set(false); },
+    });
+  }
   private readonly vendorsApi = inject(VendorsApiService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);

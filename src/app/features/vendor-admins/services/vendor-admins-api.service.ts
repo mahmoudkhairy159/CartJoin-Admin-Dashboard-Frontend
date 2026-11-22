@@ -12,6 +12,7 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { Paginated } from '@core/models/paginated.model';
+import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { VendorAdmin, VendorAdminListItem } from '@domain/models/vendor-admin.model';
 import { VendorAdminListQuery } from '../models/vendor-admin-filters.model';
 import {
@@ -29,10 +30,7 @@ export class VendorAdminsApiService extends CrudApiService<
   number,
   VendorAdminListItem
 > {
-  /** D-004: dispatch-only backend bulk routes are deliberately unreachable. */
-  override readonly startExport = undefined as never;
-  override readonly exportStatus = undefined as never;
-  override readonly downloadExport = undefined as never;
+  /** Platform staff export uses the queued job interface. */
   override readonly downloadSyncExport = undefined as never;
   override readonly startImport = undefined as never;
   override readonly startImportValidation = undefined as never;
@@ -42,6 +40,10 @@ export class VendorAdminsApiService extends CrudApiService<
     const api = inject(ApiClient);
 
     super(api, 'vendor-admins');
+  }
+
+  override startExport(query: VendorAdminListQuery = {}): Observable<ExportJobDispatch | undefined> {
+    return super.startExport(toVendorAdminQueryRecord(query));
   }
 
   override list(

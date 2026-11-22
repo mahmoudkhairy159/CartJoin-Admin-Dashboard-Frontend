@@ -15,7 +15,8 @@ export interface VendorDocument {
   expires_on?: string | null;
   is_expired?: boolean;
   expires_soon?: boolean;
-  path: string;
+  path: string | null;
+  has_file?: boolean;
   url: string | null;
   created_at: string;
   updated_at: string;

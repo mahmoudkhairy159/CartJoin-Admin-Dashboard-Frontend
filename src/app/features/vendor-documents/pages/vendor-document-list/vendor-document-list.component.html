@@ -72,10 +72,10 @@
             }
           </ng-template>
           <ng-template appDataTableCell="preview" let-document>
-            @if (document.url) {
-              <a [href]="document.url" target="_blank" rel="noopener">
+            @if (document.has_file ?? !!document.url) {
+              <button mat-button type="button" (click)="openFile(document)">
                 {{ 'vendorDocuments.actions.openFile' | translate }}
-              </a>
+              </button>
             } @else {
               {{ 'vendorDocuments.list.previewUnavailable' | translate }}
             }

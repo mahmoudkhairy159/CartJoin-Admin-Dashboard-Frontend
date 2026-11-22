@@ -51,7 +51,7 @@ describe('createVendorActions', () => {
     fixture = TestBed.createComponent(VendorActionsHost);
   });
 
-  it('requires the vendor name to be typed before deleting, because delete cascades unguarded', () => {
+  it('requires the vendor name to be typed before deleting', () => {
     const onSuccess = vi.fn();
 
     fixture.componentInstance.actions.confirmDelete(vendor, { onSuccess });

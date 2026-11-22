@@ -108,6 +108,12 @@
         [compact]="true"
       >
         <ng-template appDataTableCell="evidence" let-row>
+          @if (queueKey() === 'participation' && linkStatusLabels()[row.status]; as linkStatus) {
+            <p>{{ 'operations.participationLinkStatus' | translate: { status: linkStatus } }}</p>
+          }
+          @if (queueKey() === 'participation' && row.vendor_is_active === false) {
+            <p>{{ 'operations.participationVendorInactive' | translate }}</p>
+          }
           @if (financeQueue() && row.state) {
             <p>{{ 'operations.finance.state.' + row.state | translate }}</p>
             @if (row.reason) {

@@ -22,6 +22,7 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { ToastService } from '@core/notifications/toast.service';
 import { VendorDocumentStatus } from '@domain/enums/vendor-document-status';
 import { VendorDocumentType } from '@domain/enums/vendor-document-type';
 import { VendorDocument } from '@domain/models/vendor-document.model';
@@ -90,6 +91,7 @@ export class VendorDocumentListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
+  private readonly toast = inject(ToastService);
   private readonly dialog = inject(MatDialog);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
@@ -227,6 +229,12 @@ export class VendorDocumentListComponent implements OnInit {
   }
 
   /** Create and edit share one dialog; `document` absent means create. */
+  openFile(document: VendorDocument): void {
+    this.documentsApi.openFile(document.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      error: () => this.toast.error(this.i18n.instant('vendorDocuments.list.previewUnavailable')),
+    });
+  }
+
   openDialog(document?: VendorDocument): void {
     const data: VendorDocumentDialogData = {
       vendorId: this.vendorId(),

@@ -210,6 +210,12 @@ export class VendorDocumentDialogComponent {
     return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`;
   }
 
+  openFile(document: VendorDocument): void {
+    this.documentsApi.openFile(document.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      error: () => this.toast.error(this.i18n.instant('vendorDocuments.list.previewUnavailable')),
+    });
+  }
+
   close(): void {
     this.dialogRef.close(false);
   }

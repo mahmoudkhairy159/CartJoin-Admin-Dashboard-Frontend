@@ -61,13 +61,16 @@ describe('VendorAdminsApiService', () => {
     request.flush({ success: true, statusCode: 200, message: 'updated' });
   });
 
-  it('keeps export polling helpers unavailable because the backend has no status/download routes', () => {
-    expect(service.startExport).toBeUndefined();
-    expect(service.exportStatus).toBeUndefined();
-    expect(service.downloadExport).toBeUndefined();
+  it('starts a queued export with the current vendor and role filters', async () => {
+    const result = firstValueFrom(service.startExport({ vendorId: 7, roleId: 3 }));
+    const request = http.expectOne(apiUrl('/vendor-admins/export?vendorId=7&roleId=3'));
+    expect(request.request.method).toBe('POST');
+    const dispatch = { job_id: 'job-7', status: 'QUEUED', estimated_count: 12 };
+    request.flush({ success: true, statusCode: 200, data: dispatch });
+    await expect(result).resolves.toEqual(dispatch);
   });
 
-  it('keeps import helpers unavailable for the same reason', () => {
+  it('keeps unavailable import and synchronous export helpers out of the UI contract', () => {
     expect(service.startImport).toBeUndefined();
     expect(service.startImportValidation).toBeUndefined();
     expect(service.importValidationStatus).toBeUndefined();
