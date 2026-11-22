@@ -25,6 +25,7 @@ describe('TenantBranchListComponent', () => {
     listByTenant: ReturnType<typeof vi.fn>;
     show: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
+    removalPreview: ReturnType<typeof vi.fn>;
     startExport: ReturnType<typeof vi.fn>;
     exportStatus: ReturnType<typeof vi.fn>;
     downloadExport: ReturnType<typeof vi.fn>;
@@ -47,6 +48,7 @@ describe('TenantBranchListComponent', () => {
       listByTenant: vi.fn(() => of(page([]))),
       show: vi.fn(() => of(branchDetail(4))),
       destroy: vi.fn(() => of(undefined)),
+      removalPreview: vi.fn(() => of({ can_delete: true, blockers: {} })),
       startExport: vi.fn(() => new Subject()),
       exportStatus: vi.fn(() => new Subject()),
       downloadExport: vi.fn(() => new Subject()),

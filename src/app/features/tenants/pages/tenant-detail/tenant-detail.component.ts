@@ -37,6 +37,8 @@ import { TENANT_VENDOR_PERMISSIONS } from '@features/tenant-vendors/tenant-vendo
 import { TENANT_BRANCH_PERMISSIONS } from '../../../tenant-branches/tenant-branches.permissions';
 import { TENANT_PERMISSIONS } from '../../tenants.permissions';
 import { createTenantActions } from '../../tenant-actions';
+import { MatDialog } from '@angular/material/dialog';
+import { TenantSupportDialogComponent } from '../../tenant-support-dialog.component';
 import { tenantTypeLabels } from '../tenant-list/tenant-list-view';
 import { TenantsApiService } from '../../services/tenants-api.service';
 import { TenantBranchesTabComponent } from './tabs/tenant-branches-tab/tenant-branches-tab.component';
@@ -139,6 +141,7 @@ export class TenantDetailComponent {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly actions = createTenantActions(this.tenantsApi, this.i18n);
+  private readonly dialog = inject(MatDialog);
 
   readonly tenantsShowPermission = TENANT_PERMISSIONS.show;
   readonly tenantsUpdatePermission = TENANT_PERMISSIONS.update;
@@ -168,6 +171,9 @@ export class TenantDetailComponent {
   readonly initials = computed(() => personInitials(this.tenant()?.name ?? ''));
   readonly canToggleActive = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.tenantsUpdatePermission),
+  );
+  readonly canArchive = computed(() =>
+    this.canToggleActive() && this.permissions.has(this.session.admin()?.role, this.tenantsDestroyPermission),
   );
 
   /**
@@ -226,6 +232,22 @@ export class TenantDetailComponent {
     this.actions.confirmToggleActive(tenant, event, {
       onSuccess: () => this.reload(),
       onError: (error) => this.handleMutationNotFound(error),
+    });
+  }
+
+  confirmArchive(tenant: Tenant): void {
+    this.actions.confirmArchive(tenant, {
+      onSuccess: () => this.reload(),
+      onError: (error) => this.handleMutationNotFound(error),
+    });
+  }
+
+  openSupport(tenant: Tenant): void {
+    if (!tenant.support_sessions_enabled) return;
+    this.dialog.open(TenantSupportDialogComponent, {
+      data: { id: tenant.id, name: tenant.name },
+      disableClose: true,
+      panelClass: 'app-dialog-panel',
     });
   }
 

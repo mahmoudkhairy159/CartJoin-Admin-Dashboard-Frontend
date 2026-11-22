@@ -254,6 +254,7 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
             return;
           }
           this.patchAdmin(admin);
+          this.form.controls.tenant_id.disable({ emitEvent: false });
           this.status.set('ready');
         },
         error: (error: ApiError) => {

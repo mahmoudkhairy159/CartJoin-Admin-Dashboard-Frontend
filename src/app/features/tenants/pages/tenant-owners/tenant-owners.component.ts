@@ -248,7 +248,7 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
    * `min:1`; mirror the rule here so the operator is told before submitting
    * rather than by a 422.
    */
-  readonly canSave = computed(() => this.ownersChanged() && this.selected().length > 0);
+  readonly canSave = computed(() => this.ownersChanged() && this.selected().length === 1);
 
   readonly filteredCandidates = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -349,7 +349,7 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
     if (this.selected().some((item) => item.id === owner.id)) {
       return;
     }
-    this.selected.update((current) => [...current, owner]);
+    this.selected.set([owner]);
     this.searchControl.setValue('');
   }
 

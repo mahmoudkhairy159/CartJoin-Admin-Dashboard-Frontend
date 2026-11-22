@@ -77,7 +77,7 @@ export class BillingComponent {
   readonly invoicesLoading = signal(false);
   readonly readiness = signal<SetupReadiness | null>(null);
   readonly quote = signal<BillingQuote | null>(null);
-  readonly resources = ['products', 'vendors', 'staff'] as const;
+  readonly resources = ['products', 'vendors', 'staff', 'branches', 'orders'] as const;
   readonly featureAudiences = FEATURE_AUDIENCES;
   readonly voidTarget = signal<number | null>(null);
   voidReason = '';
@@ -144,7 +144,7 @@ export class BillingComponent {
       complete,
     }));
   }
-  limit(resource: 'products' | 'vendors' | 'staff'): number | null {
+  limit(resource: (typeof this.resources)[number]): number | null {
     return this.overview()?.subscription?.plan[`max_${resource}`] ?? null;
   }
   getQuote(): void {
@@ -179,6 +179,11 @@ export class BillingComponent {
   }
   reconcile(invoice: BillingInvoice): void {
     if (this.tenantId) this.write(this.api.reconcile(invoice.id, this.tenantId));
+  }
+  reconcilePayment(invoice: BillingInvoice): void {
+    if (this.tenantId && invoice.live_payment_available) {
+      this.write(this.api.reconcilePayment(invoice.id, this.tenantId));
+    }
   }
   voidInvoice(): void {
     const id = this.voidTarget();

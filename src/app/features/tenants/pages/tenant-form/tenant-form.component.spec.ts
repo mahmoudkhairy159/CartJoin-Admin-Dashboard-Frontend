@@ -8,6 +8,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
 import { ApiError } from '@core/models/api-error.model';
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
+import { CommercialApiService } from '@features/billing/commercial-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { TENANT_LOGO_MAX_BYTES } from '@shared/validators/tenant.validators';
 import { TenantsApiService } from '../../services/tenants-api.service';
@@ -37,6 +38,7 @@ describe('TenantFormComponent', () => {
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: TenantsApiService, useValue: tenantsApi },
+        { provide: CommercialApiService, useValue: { plans: () => of(undefined) } },
         {
           provide: ActivatedRoute,
           useValue: {

@@ -1,4 +1,5 @@
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
+import { CommerceMode } from '@domain/enums/commerce-mode';
 import { TenantCreatePayload, TenantUpdatePayload } from '../../models/tenant-payload.model';
 import { normalizeOptionalText } from '@shared/utils/text';
 
@@ -11,6 +12,12 @@ export interface TenantFormValue {
   is_active: 0 | 1;
   email: string;
   phone: string;
+  initial_setup?: boolean;
+  provisioning?: {
+    plan_id: number | null;
+    commerce_mode: CommerceMode;
+    owner: { name: string; phone: string; email: string };
+  };
 }
 
 export function toTenantCreatePayload(
@@ -32,6 +39,17 @@ export function toTenantCreatePayload(
   if (image) {
     payload.image = image;
   }
+  const provisioning = value.provisioning;
+  if (value.initial_setup && provisioning?.plan_id != null) {
+    payload.is_active = 1;
+    payload.plan_id = provisioning.plan_id;
+    payload.commerce_mode = provisioning.commerce_mode;
+    payload.owner = {
+      name: provisioning.owner.name.trim(),
+      phone: provisioning.owner.phone.trim(),
+      email: normalizeOptionalText(provisioning.owner.email),
+    };
+  }
   return payload;
 }
 
@@ -48,7 +66,6 @@ export function toTenantUpdatePayload(
     en: { name: value.en.name },
     ar: { name: value.ar.name },
     type: requiredType(value.type),
-    is_active: value.is_active,
     phone: value.phone,
     email: normalizeOptionalText(value.email),
   };

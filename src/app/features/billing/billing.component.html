@@ -329,6 +329,11 @@
               <td>{{ invoice.period_ends_at | localDateTime }}</td>
               <td>
                 <ng-container *appHasPermission="'subscriptions.manage'">
+                  @if (invoice.live_payment_available) {
+                    <button mat-stroked-button [disabled]="busy()" (click)="reconcilePayment(invoice)">
+                      {{ 'billing.reconcilePayment' | translate }}
+                    </button>
+                  }
                   @if (
                     data.test_payments_available &&
                     invoice.is_test &&

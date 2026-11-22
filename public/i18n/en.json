@@ -772,6 +772,56 @@
     "title": "Admins"
   },
   "tenants": {
+    "support": {
+      "title": "Sandbox support view",
+      "sandbox": "This view shows a read-only summary. CartJoin records the operator, reason, access, and end of the session.",
+      "open": "Open support view",
+      "reason": "Reason for opening support view",
+      "expires": "Session expires",
+      "expired": "The support session has expired.",
+      "lifecycle": "Tenant status",
+      "storefront": "Launch status",
+      "staged": "Awaiting launch",
+      "unstaged": "Launch restriction cleared",
+      "branches": "Active branches / total branches",
+      "staff": "Active staff / total staff",
+      "refresh": "Refresh summary",
+      "end": "End support session",
+      "closeView": "Close view and let the session expire",
+      "states": { "active": "Active", "suspended": "Suspended", "archived": "Archived" }
+    },
+    "provisioning": {
+      "enable": "Set up the initial owner and package",
+      "mode": "Selling mode",
+      "store": "Store",
+      "marketplace": "Marketplace",
+      "package": "Package version",
+      "version": "Version {{version}}",
+      "testPlan": "Test",
+      "ownerName": "Owner name",
+      "ownerPhone": "Owner phone for verification",
+      "ownerEmail": "Owner email (optional)",
+      "staged": "The owner verifies their phone and completes the checklist before opening the store to customers.",
+      "permissionChanged": "Your access to set up the owner and package changed. Reload the form to continue.",
+      "created": "Store provisioned",
+      "reference": "Owner setup reference",
+      "receiptUnavailable": "The setup reference could not be read. Retry the same details to recover the result.",
+      "handoff": "Share the setup reference with the initial owner through your approved contact channel. The owner enters the reference and their own phone number in Application status on CartJoin to verify their phone and set a password."
+    },
+    "lifecycle": {
+      "suspend": "Suspend store",
+      "suspendPrompt": "Suspend {{name}} and revoke tenant staff sessions?",
+      "reactivate": "Reactivate store",
+      "reactivatePrompt": "Reactivate {{name}}? Its billing and selling eligibility rules still apply.",
+      "archive": "Archive store",
+      "archivePrompt": "Archive {{name}} and preserve its operational and financial records?",
+      "archived": "Archived",
+      "reason": "Reason",
+      "changed": "Store status updated.",
+      "stale": "The store status changed. Review the current status and try again.",
+      "deleteActive": "Suspend or archive this store before requesting permanent deletion.",
+      "deleteRetained": "This store has records that must be retained. Use Archive to close it while preserving those records."
+    },
     "actions": {
       "backToList": "Back to stores",
       "cancel": "Cancel",
@@ -1290,6 +1340,29 @@
     }
   },
   "tenantBranches": {
+    "operations": {
+      "title": "Branch operations",
+      "manage": "Manage branch operations",
+      "status": "Status",
+      "defaultCurrent": "Default branch",
+      "setDefault": "Make this the default branch",
+      "pickup": "Available for in-person pickup",
+      "dependencies": "Records linked to this branch",
+      "day": "Day",
+      "opens": "Opens",
+      "closes": "Closes",
+      "hoursHelp": "Leave both times blank for a day the branch is closed. The closing time must follow the opening time.",
+      "reason": "Reason for change",
+      "cannotDelete": "This branch cannot be deleted. Check Branch operations for its status and linked records.",
+      "blockers": {
+        "default_branch": "Default branch. Set a replacement before closing.",
+        "inventory_locations": "Inventory locations",
+        "stock_balances": "Stock balances",
+        "active_reservations": "Active stock reservations",
+        "order_history": "Order history",
+        "open_orders": "Open orders"
+      }
+    },
     "title": "Branches",
     "actions": {
       "backToList": "Back to branches",
@@ -8966,6 +9039,8 @@
     "orderBadge": "Guest purchase"
   },
   "billing": {
+    "reconcilePayment": "Check payment provider",
+    "unlimitedWhenEmpty": "Leave blank for unlimited.",
     "title": "Subscription & setup",
     "loading": "Loading subscription…",
     "error": "The action could not be completed. Check the package, usage limits, outstanding obligations and current invoice before retrying.",
@@ -8989,7 +9064,9 @@
     "resources": {
       "products": "Products",
       "vendors": "Approved vendors",
-      "staff": "Active staff"
+      "staff": "Active staff",
+      "branches": "Active branches",
+      "orders": "Orders this billing period"
     },
     "choosePlan": "Choose your next package",
     "quoteHelp": "Review the quote before confirming. Eligible upgrades use the remaining period; downgrades wait until renewal and are checked against usage and obligations.",

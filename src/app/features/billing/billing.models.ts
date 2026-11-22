@@ -39,6 +39,8 @@ export interface BillingPlan {
   max_products: number | null;
   max_vendors: number | null;
   max_staff: number | null;
+  max_branches?: number | null;
+  max_orders?: number | null;
   marketplace_enabled: boolean;
   is_test: boolean;
   is_active: boolean;
@@ -106,6 +108,7 @@ export interface BillingQuote {
   removed_feature_keys?: string[];
 }
 export interface BillingInvoice {
+  live_payment_available?: boolean;
   id: number;
   number: string;
   status: number;

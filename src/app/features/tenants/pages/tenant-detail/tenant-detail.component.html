@@ -23,11 +23,11 @@
         }}</span>
       </div>
       <ng-container detailHeaderChips>
-        <app-status-chip
-          detailHeaderChips
-          [value]="currentTenant.is_active"
-          [labelMap]="activeLabels()"
-        />
+        @if (currentTenant.lifecycle_state === 'archived') {
+          <span class="app-detail-header__status-label">{{ 'tenants.lifecycle.archived' | translate }}</span>
+        } @else {
+          <app-status-chip detailHeaderChips [value]="currentTenant.is_active" [labelMap]="activeLabels()" />
+        }
       </ng-container>
       <app-status-chip
         detailHeaderChips
@@ -45,12 +45,12 @@
         <mat-slide-toggle
           [attr.data-testid]="'toggle-tenant-active-' + currentTenant.id"
           [checked]="currentTenant.is_active === 1"
-          [disabled]="togglingId() === currentTenant.id"
+          [disabled]="togglingId() === currentTenant.id || currentTenant.lifecycle_state === 'archived'"
           [ariaLabel]="'tenants.actions.toggleActive' | translate"
           (click)="confirmToggleActive(currentTenant, $event)"
         />
         <span class="app-detail-header__status-label" aria-hidden="true">
-          {{ activeStateLabel(currentTenant) }}
+          {{ currentTenant.lifecycle_state === 'archived' ? ('tenants.lifecycle.archived' | translate) : activeStateLabel(currentTenant) }}
         </span>
       </div>
 
@@ -94,6 +94,18 @@
       >
         {{ 'tenantSettings.actions.open' | translate }}
       </app-action-button>
+      @if (canArchive() && currentTenant.lifecycle_state !== 'archived') {
+        <app-action-button detailHeaderSecondaryActions variant="secondary" icon="ri-archive-line"
+          [disabled]="togglingId() === currentTenant.id" (clicked)="confirmArchive(currentTenant)">
+          {{ 'tenants.lifecycle.archive' | translate }}
+        </app-action-button>
+      }
+      @if (currentTenant.support_sessions_enabled) {
+        <app-action-button detailHeaderSecondaryActions variant="secondary" icon="ri-customer-service-2-line"
+          (clicked)="openSupport(currentTenant)">
+          {{ 'tenants.support.title' | translate }}
+        </app-action-button>
+      }
       <app-action-button
         detailHeaderSecondaryActions
         *appHasPermission="tenantsDestroyPermission"

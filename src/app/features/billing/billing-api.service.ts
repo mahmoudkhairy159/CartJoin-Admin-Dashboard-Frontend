@@ -57,6 +57,9 @@ export class BillingApiService {
   reconcile(invoiceId: number, tenantId: number) {
     return this.api.post(this.base(tenantId) + `/invoices/${invoiceId}/reconcile`, {});
   }
+  reconcilePayment(invoiceId: number, tenantId: number) {
+    return this.api.post<BillingInvoice>(this.base(tenantId) + `/invoices/${invoiceId}/reconcile-payment`);
+  }
   voidInvoice(invoiceId: number, reason: string, tenantId: number) {
     return this.api.post(this.base(tenantId) + `/invoices/${invoiceId}/void`, { reason });
   }

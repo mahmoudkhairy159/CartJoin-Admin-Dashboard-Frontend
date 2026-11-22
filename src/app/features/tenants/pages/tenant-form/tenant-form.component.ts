@@ -11,20 +11,27 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs';
 
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Tenant } from '@domain/models/tenant.model';
+import { CommerceMode } from '@domain/enums/commerce-mode';
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
+import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
+import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
@@ -50,6 +57,7 @@ import { TenantsApiService } from '../../services/tenants-api.service';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { CommercialApiService } from '@features/billing/commercial-api.service';
 
 @Component({
   selector: 'app-tenant-form',
@@ -61,6 +69,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
+    MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -69,6 +78,9 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
     ErrorStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
+    CopyButtonComponent,
+    EntitySelectComponent,
+    RouterLink,
   ],
   templateUrl: './tenant-form.component.html',
   styleUrl: './tenant-form.component.scss',
@@ -76,6 +88,9 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly tenantsApi = inject(TenantsApiService);
+  private readonly commercialApi = inject(CommercialApiService);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -83,6 +98,7 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
+  private createTenantKey = crypto.randomUUID();
 
   readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
@@ -92,6 +108,15 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
   readonly logoError = signal<string | null>(null);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
+  readonly provisionedTenant = signal<Tenant | null>(null);
+  readonly showProvisioning = signal(false);
+  readonly mode = signal<CommerceMode>(CommerceMode.STORE);
+  readonly modes = CommerceMode;
+  readonly canProvision = computed(() => {
+    const role = this.session.admin()?.role;
+    return (['tenants.update', 'tenant-roles.create', 'tenant-admins.create', 'subscriptions.show', 'subscriptions.manage'] as const)
+      .every((permission) => this.permissions.has(role, permission));
+  });
   /** Bound into the avatar field so the logo limit is the tenant's 15,000 KB, never the avatar's 5,000 (FR-024). */
   readonly validateTenantLogo = validateTenantLogo;
   readonly titleKey = computed(() =>
@@ -113,7 +138,34 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
     is_active: this.fb.control<0 | 1>(1, { validators: [Validators.required] }),
     email: ['', optionalTenantEmailValidators()],
     phone: ['', tenantPhoneValidators()],
+    initial_setup: [false],
+    provisioning: this.fb.group({
+      plan_id: this.fb.control<number | null>(null, Validators.required),
+      commerce_mode: this.fb.control<CommerceMode>(CommerceMode.STORE, Validators.required),
+      owner: this.fb.group({
+        name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(255)]],
+        phone: ['', tenantPhoneValidators()],
+        email: ['', optionalTenantEmailValidators()],
+      }),
+    }),
   });
+
+  readonly planSource: EntitySelectSource = (query) => this.commercialApi.plans({
+    ...query,
+    acquirable: true,
+    marketplace_enabled: this.mode() === CommerceMode.MARKETPLACE ? true : undefined,
+  }).pipe(map((page) => page && ({
+    ...page,
+    items: page.items.map((plan) => {
+      const label = [
+        plan.translations[this.i18n.language()]?.name ?? plan.name,
+        this.i18n.instant('tenants.provisioning.version', { version: plan.version }),
+        `${plan.price} ${plan.currency_code}`,
+      ];
+      if (plan.is_test) label.push(this.i18n.instant('tenants.provisioning.testPlan'));
+      return { id: plan.id, name: label.join(' · ') };
+    }),
+  })));
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('tenants.form.locales.en'), dir: 'ltr' },
@@ -133,7 +185,22 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
   );
 
   constructor() {
+    const setup = this.form.controls.provisioning;
+    setup.disable({ emitEvent: false });
+    this.form.controls.initial_setup.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((enabled) => {
+      this.showProvisioning.set(enabled);
+      if (enabled) setup.enable({ emitEvent: false });
+      else setup.disable({ emitEvent: false });
+    });
+    setup.controls.commerce_mode.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((mode) => {
+      this.mode.set(mode);
+      setup.controls.plan_id.reset();
+    });
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.createTenantKey = crypto.randomUUID();
+    });
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.provisionedTenant.set(null);
       this.tenantId.set(numericRouteId(params.get('id')));
       this.reload();
     });
@@ -182,6 +249,11 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   submit(): void {
+    if (this.provisionedTenant()) return;
+    if (this.showProvisioning() && !this.canProvision()) {
+      this.submitState.setFormError('tenants.provisioning.permissionChanged');
+      return;
+    }
     this.submitState.setFormError(null);
 
     const logoError = this.logoError();
@@ -207,17 +279,26 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
 
     const writeOptions = formWriteOptions();
     const id = this.tenantId();
+    const expectsHandoff = id === null && this.showProvisioning();
     const request =
       id === null
-        ? this.tenantsApi.create(this.toCreatePayload(), writeOptions)
+        ? this.tenantsApi.create(this.toCreatePayload(), { ...writeOptions, idempotencyKey: this.createTenantKey })
         : this.tenantsApi.update(id, this.toUpdatePayload(), writeOptions);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
+      next: (tenant) => {
         this.submitState.finish();
+        if (expectsHandoff && !tenant?.owner_setup_reference) {
+          this.submitState.setFormError('tenants.provisioning.receiptUnavailable');
+          return;
+        }
         this.form.markAsPristine();
         this.logoFile.set(null);
         this.toast.success(id === null ? 'tenants.form.created' : 'tenants.form.updated');
+        if (id === null && tenant?.owner_setup_reference) {
+          this.provisionedTenant.set(tenant);
+          return;
+        }
         void this.router.navigate(['/tenants']);
       },
       error: (error: ApiError) => {
@@ -226,12 +307,23 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
           this.submitState.finish();
           return;
         }
-        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+        this.submitState.fail(error, {
+          form: this.form,
+          defaultMessage: 'errors.generic',
+          validationAliases: {
+            'plan_id': 'provisioning.plan_id',
+            'commerce_mode': 'provisioning.commerce_mode',
+            'owner.name': 'provisioning.owner.name',
+            'owner.phone': 'provisioning.owner.phone',
+            'owner.email': 'provisioning.owner.email',
+          },
+        });
       },
     });
   }
 
   onLogoFile(file: File | null): void {
+    if (file !== this.logoFile()) this.createTenantKey = crypto.randomUUID();
     if (!file) {
       this.logoFile.set(null);
       return;
@@ -253,6 +345,11 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
     return fieldError(this.form.controls[controlName]);
   }
 
+  provisioningError(path: string): string | null {
+    const control = this.form.controls.provisioning.get(path);
+    return control ? fieldError(control) : null;
+  }
+
   backToList(): void {
     void this.router.navigate(['/tenants']);
   }
@@ -269,6 +366,8 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
       is_active: tenant.is_active,
       email: tenant.email ?? '',
       phone: tenant.phone,
+      initial_setup: false,
+      provisioning: { plan_id: null, commerce_mode: CommerceMode.STORE, owner: { name: '', phone: '', email: '' } },
     });
     this.currentImageUrl.set(tenant.image_url);
     this.logoFile.set(null);

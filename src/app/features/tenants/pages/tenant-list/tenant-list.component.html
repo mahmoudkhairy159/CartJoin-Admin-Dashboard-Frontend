@@ -93,7 +93,11 @@
           </ng-template>
 
           <ng-template appDataTableCell="is_active" let-tenant>
-            <app-status-chip [value]="tenant.is_active" [labelMap]="activeLabels()" />
+            @if (tenant.lifecycle_state === 'archived') {
+              <span>{{ 'tenants.lifecycle.archived' | translate }}</span>
+            } @else {
+              <app-status-chip [value]="tenant.is_active" [labelMap]="activeLabels()" />
+            }
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-tenant>
@@ -103,7 +107,7 @@
                 class="tenants-list__status-toggle"
                 [attr.data-testid]="'toggle-tenant-active-' + tenant.id"
                 [checked]="tenant.is_active === 1"
-                [disabled]="togglingId() === tenant.id"
+                [disabled]="togglingId() === tenant.id || tenant.lifecycle_state === 'archived'"
                 [ariaLabel]="'tenants.actions.toggleActive' | translate"
                 (click)="confirmToggleActive(tenant, $event)"
               />

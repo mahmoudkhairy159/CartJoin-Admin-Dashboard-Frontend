@@ -9,7 +9,7 @@ import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantOwnersPayload } from '@domain/models/tenant-admin.model';
-import { Tenant, TenantListItem } from '@domain/models/tenant.model';
+import { Tenant, TenantDeletionPreview, TenantLifecycle, TenantLifecycleAction, TenantListItem } from '@domain/models/tenant.model';
 import { UpdateWorkingHoursPayload } from '@domain/models/working-hours.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
 import type { EntitySelectQuery, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
@@ -19,6 +19,7 @@ import { TenantCreatePayload, TenantUpdatePayload } from '../models/tenant-paylo
 
 export interface TenantWriteOptions {
   context?: HttpContext;
+  idempotencyKey?: string;
 }
 
 /** Accepts a stale `code` so a form model can never resubmit it (FR-021). */
@@ -72,14 +73,18 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
     payload: TenantCreatePayload | Partial<Tenant> | FormData,
     options: TenantWriteOptions = {},
   ): Observable<Tenant | undefined> {
+    const { idempotencyKey, context } = options;
+    const requestOptions = idempotencyKey
+      ? { context, headers: { 'Idempotency-Key': idempotencyKey } }
+      : options;
     if (isFormData(payload)) {
-      return this.api.post<Tenant>(this.resourcePath, payload, options);
+      return this.api.post<Tenant>(this.resourcePath, payload, requestOptions);
     }
 
     return this.api.post<Tenant>(
       this.resourcePath,
       toRequestBody(withoutBlankOptionals(payload)),
-      options,
+      requestOptions,
     );
   }
 
@@ -107,6 +112,20 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
   /** Carries the current list filters so the file matches the screen. */
   override startExport(filters: TenantListQuery = {}): Observable<ExportJobDispatch | undefined> {
     return super.startExport(toTenantQueryRecord(filters));
+  }
+
+  lifecycle(id: number): Observable<TenantLifecycle | undefined> {
+    return this.api.get<TenantLifecycle>(`${this.resourcePath}/${id}/lifecycle`);
+  }
+
+  changeLifecycle(id: number, action: TenantLifecycleAction, reason: string, expectedVersion: number) {
+    return this.api.post<TenantLifecycle>(`${this.resourcePath}/${id}/lifecycle`, {
+      action, reason, expected_version: expectedVersion,
+    });
+  }
+
+  deletionPreview(id: number): Observable<TenantDeletionPreview | undefined> {
+    return this.api.get<TenantDeletionPreview>(`${this.resourcePath}/${id}/deletion-preview`);
   }
 
   /** Replace-all trading week using the action-before-id route (R-107). */

@@ -12,6 +12,7 @@ import {
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { KeyValuePipe } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -27,6 +28,7 @@ import { LocationMapComponent } from '@shared/components/location-picker/locatio
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { TENANT_BRANCH_PERMISSIONS } from '../../tenant-branches.permissions';
 import { createTenantBranchActions } from '../../tenant-branch-actions';
+import { BranchOperationsDialogComponent } from '../../branch-operations-dialog.component';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
@@ -93,6 +95,7 @@ export class TenantBranchDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly actions = createTenantBranchActions(this.branchesApi);
+  private readonly dialog = inject(MatDialog);
 
   readonly branchesUpdatePermission = TENANT_BRANCH_PERMISSIONS.update;
   readonly branchesDestroyPermission = TENANT_BRANCH_PERMISSIONS.destroy;
@@ -188,6 +191,15 @@ export class TenantBranchDetailComponent {
     this.actions.confirmDelete(branch, {
       onSuccess: () => this.navigateToList(),
       onError: (error) => this.handleMutationNotFound(error),
+    });
+  }
+
+  openOperations(branch: TenantBranch): void {
+    this.dialog.open<BranchOperationsDialogComponent, TenantBranch, boolean>(BranchOperationsDialogComponent, {
+      data: branch,
+      panelClass: 'app-dialog-panel',
+    }).afterClosed().subscribe((updated) => {
+      if (updated) this.reload();
     });
   }
 

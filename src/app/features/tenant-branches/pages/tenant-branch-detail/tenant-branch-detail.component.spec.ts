@@ -20,6 +20,7 @@ describe('TenantBranchDetailComponent', () => {
   let branchesApi: {
     show: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
+    removalPreview: ReturnType<typeof vi.fn>;
   };
   let dialog: {
     open: ReturnType<typeof vi.fn>;
@@ -31,6 +32,7 @@ describe('TenantBranchDetailComponent', () => {
     branchesApi = {
       show: vi.fn(() => of(branchDetail(4))),
       destroy: vi.fn(() => of(undefined)),
+      removalPreview: vi.fn(() => of({ can_delete: true, blockers: {} })),
     };
     dialog = {
       open: vi.fn(() => ({

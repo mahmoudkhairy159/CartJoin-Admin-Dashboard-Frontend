@@ -2,6 +2,22 @@ import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 import { TenantOwner } from './tenant-admin.model';
 import { WorkingHour } from './working-hours.model';
 
+export type TenantLifecycleState = 'active' | 'suspended' | 'archived';
+export type TenantLifecycleAction = 'suspend' | 'reactivate' | 'archive';
+
+export interface TenantLifecycle {
+  is_active: 0 | 1;
+  lifecycle_state: TenantLifecycleState;
+  lifecycle_version: number;
+  reason: string | null;
+  changed_at: string | null;
+}
+
+export interface TenantDeletionPreview extends TenantLifecycle {
+  can_delete: boolean;
+  blockers: string[];
+}
+
 interface TenantTranslation {
   locale: 'en' | 'ar';
   name: string;
@@ -18,6 +34,7 @@ export interface TenantListItem {
   code: string | null;
   type: TenantTypeEnum;
   is_active: 0 | 1;
+  lifecycle_state?: TenantLifecycleState;
   image_url: string | null;
   name: string;
   slug: string;
@@ -42,4 +59,12 @@ export interface Tenant extends TenantListItem {
   translations: TenantTranslation[];
   working_hours?: WorkingHour[];
   owners?: TenantOwner[];
+  owner_setup_reference?: string | null;
+  support_sessions_enabled?: boolean;
+  onboarding?: {
+    ready: boolean;
+    launch_required: boolean;
+    launched_at: string | null;
+    owner_setup: string;
+  };
 }

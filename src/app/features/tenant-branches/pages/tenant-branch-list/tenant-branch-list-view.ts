@@ -30,6 +30,11 @@ export function buildTenantBranchColumns(
       // branch seeded another way may not have one — never assume it is there.
       cell: (branch) => branch.address?.address ?? i18n.instant('tenantBranches.detail.emptyValue'),
     },
+    {
+      key: 'status',
+      header: i18n.instant('tenantBranches.operations.status'),
+      cell: (branch) => branch.status_label ?? i18n.instant('tenantBranches.detail.emptyValue'),
+    },
     { key: 'actions', header: i18n.instant('tenantBranches.list.actions') },
   ];
 

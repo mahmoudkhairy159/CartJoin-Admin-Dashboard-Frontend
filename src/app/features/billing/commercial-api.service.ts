@@ -33,6 +33,8 @@ export interface PlanDraft {
   maxProducts: number | null;
   maxVendors: number | null;
   maxStaff: number | null;
+  maxBranches?: number | null;
+  maxOrders?: number | null;
   marketplace: boolean;
   isTest: boolean;
   featureKeys?: string[];
@@ -72,6 +74,8 @@ export class CommercialApiService {
       max_products: d.maxProducts,
       max_vendors: d.marketplace ? d.maxVendors : 0,
       max_staff: d.maxStaff,
+      ...(d.maxBranches !== undefined && { max_branches: d.maxBranches }),
+      ...(d.maxOrders !== undefined && { max_orders: d.maxOrders }),
       marketplace_enabled: d.marketplace,
       is_test: d.isTest ? 1 : 0,
       is_published: 1,

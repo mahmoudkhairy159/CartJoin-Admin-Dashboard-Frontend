@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
+import { ActionReasonDialogComponent } from '@shared/components/action-reason-dialog/action-reason-dialog.component';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
@@ -48,7 +49,9 @@ describe('TenantDetailComponent', () => {
   let tenantsApi: {
     show: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
-    toggleActive: ReturnType<typeof vi.fn>;
+    lifecycle: ReturnType<typeof vi.fn>;
+    deletionPreview: ReturnType<typeof vi.fn>;
+    changeLifecycle: ReturnType<typeof vi.fn>;
   };
   let dialog: {
     open: ReturnType<typeof vi.fn>;
@@ -62,11 +65,13 @@ describe('TenantDetailComponent', () => {
     tenantsApi = {
       show: vi.fn(() => of(tenantDetail(7))),
       destroy: vi.fn(() => of(undefined)),
-      toggleActive: vi.fn(() => of(undefined)),
+      lifecycle: vi.fn(() => of({ lifecycle_state: 'active', lifecycle_version: 2 })),
+      deletionPreview: vi.fn(() => of({ can_delete: true, blockers: [] })),
+      changeLifecycle: vi.fn(() => of(undefined)),
     };
     dialog = {
-      open: vi.fn(() => ({
-        afterClosed: () => of(true),
+      open: vi.fn((component: unknown) => ({
+        afterClosed: () => of(component === ActionReasonDialogComponent ? 'Policy review' : true),
       })),
     };
 
@@ -381,8 +386,8 @@ describe('TenantDetailComponent', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('confirms a state flip naming the tenant and its resulting state before any request', () => {
-    tenantsApi.toggleActive.mockReturnValueOnce(new Subject());
+  it('collects a reason before requesting a versioned suspension', () => {
+    tenantsApi.changeLifecycle.mockReturnValueOnce(new Subject());
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 
@@ -393,14 +398,13 @@ describe('TenantDetailComponent', () => {
       expect.any(Function),
       expect.objectContaining({
         data: expect.objectContaining({
-          title: 'tenants.statusActions.toggle.title',
-          body: 'tenants.statusActions.toggle.body',
-          bodyParams: { name: 'Acme 7', state: 'tenants.status.inactive' },
-          confirmLabel: 'tenants.actions.toggleActive',
+          title: 'tenants.lifecycle.suspend',
+          description: 'tenants.lifecycle.suspendPrompt',
+          name: 'Acme 7',
         }),
       }),
     );
-    expect(tenantsApi.toggleActive).toHaveBeenCalledWith(7);
+    expect(tenantsApi.changeLifecycle).toHaveBeenCalledWith(7, 'suspend', 'Policy review', 2);
   });
 
   it('sends no request when the flip confirmation is dismissed', () => {
@@ -411,13 +415,13 @@ describe('TenantDetailComponent', () => {
     (query('[data-testid="toggle-tenant-active-7"] button') as HTMLElement | null)?.click();
     fixture.detectChanges();
 
-    expect(tenantsApi.toggleActive).not.toHaveBeenCalled();
+    expect(tenantsApi.changeLifecycle).not.toHaveBeenCalled();
     expect(tenantsApi.show).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the displayed state unchanged until the flip resolves, then reloads', () => {
     const flip = new Subject<void | undefined>();
-    tenantsApi.toggleActive.mockReturnValueOnce(flip);
+    tenantsApi.changeLifecycle.mockReturnValueOnce(flip);
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 
@@ -458,7 +462,7 @@ describe('TenantDetailComponent', () => {
   });
 
   it('retains the prior state and surfaces the message when the flip is refused', () => {
-    tenantsApi.toggleActive.mockReturnValueOnce(
+    tenantsApi.changeLifecycle.mockReturnValueOnce(
       throwError(() => ({ statusCode: 400, message: 'tenant::app.tenants.toggle_failed' })),
     );
     const toastError = vi
@@ -483,7 +487,7 @@ describe('TenantDetailComponent', () => {
   });
 
   it('disables the flip control while the request is in flight', () => {
-    tenantsApi.toggleActive.mockReturnValueOnce(new Subject());
+    tenantsApi.changeLifecycle.mockReturnValueOnce(new Subject());
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 

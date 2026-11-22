@@ -75,6 +75,14 @@
             <dd>{{ review.draft.maxStaff ?? ('billing.unlimited' | translate) }}</dd>
           </div>
           <div>
+            <dt>{{ 'billing.resources.branches' | translate }}</dt>
+            <dd>{{ review.draft.maxBranches ?? ('billing.unlimited' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'billing.resources.orders' | translate }}</dt>
+            <dd>{{ review.draft.maxOrders ?? ('billing.unlimited' | translate) }}</dd>
+          </div>
+          <div>
             <dt>{{ 'billingOps.fields.vendors' | translate }}</dt>
             <dd>{{ review.draft.maxVendors ?? ('billing.unlimited' | translate) }}</dd>
           </div>
@@ -259,6 +267,16 @@
             ><mat-label>{{ 'billingOps.fields.staff' | translate }}</mat-label
             ><input matInput type="number" [(ngModel)]="draft.maxStaff" name="maxStaff" min="0"
           /></mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'billing.resources.branches' | translate }}</mat-label>
+            <input matInput type="number" [(ngModel)]="draft.maxBranches" name="maxBranches" min="0" max="1000000" />
+            <mat-hint>{{ 'billing.unlimitedWhenEmpty' | translate }}</mat-hint>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'billing.resources.orders' | translate }}</mat-label>
+            <input matInput type="number" [(ngModel)]="draft.maxOrders" name="maxOrders" min="0" max="1000000" />
+            <mat-hint>{{ 'billing.unlimitedWhenEmpty' | translate }}</mat-hint>
+          </mat-form-field>
           <mat-form-field
             ><mat-label>{{ 'billingOps.fields.cycle' | translate }}</mat-label
             ><mat-select [(ngModel)]="draft.cycle" name="cycle"
