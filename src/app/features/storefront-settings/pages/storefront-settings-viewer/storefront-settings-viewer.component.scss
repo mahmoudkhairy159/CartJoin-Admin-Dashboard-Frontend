@@ -21,6 +21,13 @@
   line-height: 1.35;
   font-weight: 500;
 }
+.storefront-settings__header > div {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+.storefront-settings__scope bdi {
+  overflow-wrap: anywhere;
+}
 .storefront-settings__scope {
   margin-block: 4px 0;
 }
@@ -55,6 +62,10 @@
 }
 .storefront-settings__content {
   padding: 20px;
+}
+.storefront-settings__guest-title {
+  margin: 0 0 var(--cj-space-3);
+  font: 500 var(--cj-text-base)/1.5 var(--fontFamily);
 }
 .storefront-settings__thumbnail {
   inline-size: 64px;
