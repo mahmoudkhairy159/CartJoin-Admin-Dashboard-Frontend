@@ -1,10 +1,19 @@
-/* Tagus's .tagus button, forced full width — the primary action on an
-   auth screen should span the form rather than sit at content width. */
-button {
-  width: 100%;
-  margin-top: 0 !important;
-  padding: 16px 24px !important;
-  font-size: var(--cj-text-base) !important;
+/* Auth routes render before the dashboard action-button stylesheet loads. */
+button.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: auto;
+  min-block-size: var(--cj-size-control);
+  margin-block-start: 0;
+  // The legacy Tagus form rules declare padding and font size as important.
+  padding: var(--cj-space-2) var(--cj-space-4) !important;
+  font-size: var(--cj-text-md) !important;
+  line-height: var(--cj-leading-snug);
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .auth-submit__spinner {

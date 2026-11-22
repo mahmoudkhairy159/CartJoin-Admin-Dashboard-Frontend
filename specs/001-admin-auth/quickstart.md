@@ -160,6 +160,12 @@ Confirm throughout that no URL ever contains the code (FR-023).
    visible (FR-050, SC-010).
 3. Toggle dark appearance and re-check contrast on body text and chips (SC-009).
 
+The shared `app-auth-submit-button` gives sign-in, code verification and password recovery the
+same full-width Tagus control and centered label as the Tenant Dashboard. The component supplies
+the layout on direct auth loads, before the dashboard stylesheet arrives. The Chrome preview
+applied the change to an existing login build and checked mobile and desktop widths, English and
+Arabic, both themes, and both dashboard stylesheet states.
+
 ---
 
 ## Done when

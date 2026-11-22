@@ -678,6 +678,10 @@ input[type='file'] {
     }
   }
 
+  app-auth-submit-button .mat-mdc-button-touch-target {
+    min-block-size: var(--cj-size-touch);
+  }
+
   .info {
     margin-top: 16px;
 
