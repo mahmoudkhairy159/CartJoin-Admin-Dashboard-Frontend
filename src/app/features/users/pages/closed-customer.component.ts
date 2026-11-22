@@ -23,8 +23,8 @@ import { UsersApiService } from '../services/users-api.service';
         </label>
         <button type="submit" class="btn btn-primary" [disabled]="busy()">{{ 'users.closure.lookup' | translate }}</button>
       </form>
-      @if (failed()) {
-        <p role="alert">{{ 'users.closure.failed' | translate }}</p>
+      @if (errorKey(); as message) {
+        <p role="alert">{{ message | translate }}</p>
       }
       @if (restored()) {
         <p role="status">{{ 'users.lifecycle.restoreSuccess' | translate }}</p>
@@ -75,7 +75,7 @@ export class ClosedCustomerComponent {
   private readonly destroyRef = inject(DestroyRef);
   readonly account = signal<CustomerClosure | null>(null);
   readonly busy = signal(false);
-  readonly failed = signal(false);
+  readonly errorKey = signal<string | null>(null);
   readonly restored = signal(false);
   readonly confirming = signal(false);
   readonly confirmingErase = signal(false);
@@ -91,20 +91,20 @@ export class ClosedCustomerComponent {
     this.restored.set(false);
     this.confirming.set(false);
     this.confirmingErase.set(false);
-    this.failed.set(false);
+    this.errorKey.set(null);
     this.busy.set(true);
     this.api.closure(id).pipe(
       finalize(() => this.busy.set(false)), takeUntilDestroyed(this.destroyRef),
     ).subscribe({
       next: (account) => this.account.set(account ?? null),
-      error: () => this.failed.set(true),
+      error: () => this.errorKey.set('users.closure.lookupFailed'),
     });
   }
 
   restore(id: number): void {
     if (this.busy() || !this.confirming()) return;
     this.busy.set(true);
-    this.failed.set(false);
+    this.errorKey.set(null);
     this.api.restoreAccount(id).pipe(
       finalize(() => this.busy.set(false)), takeUntilDestroyed(this.destroyRef),
     ).subscribe({
@@ -113,14 +113,17 @@ export class ClosedCustomerComponent {
         this.restored.set(true);
         this.confirming.set(false);
       },
-      error: () => this.failed.set(true),
+      error: () => {
+        this.confirming.set(false);
+        this.errorKey.set('users.closure.restoreFailed');
+      },
     });
   }
 
   erase(id: number): void {
     if (this.busy() || !this.confirmingErase()) return;
     this.busy.set(true);
-    this.failed.set(false);
+    this.errorKey.set(null);
     this.api.eraseAccount(id).pipe(
       finalize(() => this.busy.set(false)), takeUntilDestroyed(this.destroyRef),
     ).subscribe({
@@ -128,7 +131,10 @@ export class ClosedCustomerComponent {
         this.account.update((owner) => owner ? { ...owner, erased_at: new Date().toISOString() } : null);
         this.confirmingErase.set(false);
       },
-      error: () => this.failed.set(true),
+      error: () => {
+        this.confirmingErase.set(false);
+        this.errorKey.set('users.closure.eraseFailed');
+      },
     });
   }
 }

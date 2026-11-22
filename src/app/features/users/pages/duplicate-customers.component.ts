@@ -30,8 +30,8 @@ import { UsersApiService } from '../services/users-api.service';
           {{ 'users.duplicates.preview' | translate }}
         </button>
       </form>
-      @if (failed()) {
-        <p role="alert">{{ 'users.duplicates.failed' | translate }}</p>
+      @if (errorKey(); as message) {
+        <p role="alert">{{ message | translate }}</p>
       }
       @if (result(); as review) {
         <h2>{{ 'users.duplicates.caseNumber' | translate: { id: review.id } }}</h2>
@@ -90,7 +90,7 @@ export class DuplicateCustomersComponent {
   private readonly fb = inject(NonNullableFormBuilder);
   readonly fields = duplicateCustomerInventoryFields;
   readonly busy = signal(false);
-  readonly failed = signal(false);
+  readonly errorKey = signal<string | null>(null);
   readonly result = signal<DuplicateCustomerCase | null>(null);
   readonly confirming = signal(false);
   readonly form = this.fb.group({
@@ -107,7 +107,7 @@ export class DuplicateCustomersComponent {
     const { first, second } = this.form.getRawValue();
     this.result.set(null);
     this.confirming.set(false);
-    this.failed.set(first === second);
+    this.errorKey.set(first === second ? 'users.duplicates.failed' : null);
     if (first === second) return;
 
     this.busy.set(true);
@@ -117,7 +117,7 @@ export class DuplicateCustomersComponent {
       this.busy.set(false);
     }), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => this.result.set(result ?? null),
-      error: () => this.failed.set(true),
+      error: () => this.errorKey.set('users.duplicates.failed'),
     });
   }
 
@@ -128,7 +128,7 @@ export class DuplicateCustomersComponent {
   resolve(review: DuplicateCustomerCase): void {
     if (this.busy() || !this.confirming() || !this.canResolve(review)) return;
     this.busy.set(true);
-    this.failed.set(false);
+    this.errorKey.set(null);
     this.form.disable({ emitEvent: false });
     this.api.resolveDuplicateCase(review.id).pipe(
       finalize(() => {
@@ -140,7 +140,10 @@ export class DuplicateCustomersComponent {
         this.result.set({ ...review, resolved_at: new Date().toISOString() });
         this.confirming.set(false);
       },
-      error: () => this.failed.set(true),
+      error: () => {
+        this.confirming.set(false);
+        this.errorKey.set('users.duplicates.resolveFailed');
+      },
     });
   }
 }

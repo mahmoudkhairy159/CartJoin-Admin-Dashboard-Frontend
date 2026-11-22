@@ -17,6 +17,7 @@ import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { Paginated } from '@core/models/paginated.model';
+import { CreditNoteSource } from '@domain/enums/credit-note-source';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableColumn,
@@ -60,6 +61,7 @@ const PAGE_SIZE = 10;
   templateUrl: './invoice-sequence-findings.component.html',
 })
 export class InvoiceSequenceFindingsComponent {
+  protected readonly creditNoteSource = CreditNoteSource;
   private readonly api = inject(InvoiceSequenceAuditService);
   private readonly session = inject(SessionStore);
   private readonly permissions = inject(PermissionService);

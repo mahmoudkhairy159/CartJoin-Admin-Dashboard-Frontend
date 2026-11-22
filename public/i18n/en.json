@@ -2487,7 +2487,9 @@
       "outstanding": "Open transactions or balances require review before retained data can be removed.",
       "erase": "Erase account profile", "erased": "Account profile erased.",
       "eraseConfirm": "Permanently remove the customer profile and credentials. Required records remain under retention.",
-      "failed": "Couldn’t find or restore a closed account for this customer ID."
+      "lookupFailed": "Couldn’t find a closed account for this customer ID.",
+      "restoreFailed": "Couldn’t restore this account. Look up the account again to check its current state.",
+      "eraseFailed": "Couldn’t erase this profile. Look up the account again to check for outstanding records."
     },
     "duplicates": {
       "title": "Review duplicate customer accounts",
@@ -2499,6 +2501,7 @@
       "second": "Second customer ID",
       "preview": "Preview case",
       "failed": "Couldn’t preview this case. Check that you entered two different customer IDs.",
+      "resolveFailed": "Couldn’t resolve this case. Preview it again to check both approvals and any outstanding records.",
       "caseNumber": "Case #{{id}}",
       "financialReview": "A wallet balance, active hold or loyalty balance needs review.",
       "overlappingReviews": "Products reviewed by both accounts in the same store: {{count}}",

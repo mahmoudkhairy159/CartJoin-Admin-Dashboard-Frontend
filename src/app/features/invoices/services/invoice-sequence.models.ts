@@ -55,7 +55,7 @@ export interface InvoiceSequenceDocument {
    * note and the id of that record. Optional until the backend rolls out and
    * absent on every invoice document — render only when present.
    */
-  source_type?: CreditNoteSource | null;
+  source_type?: CreditNoteSource | 'refund' | 'order_cancellation' | null;
   source_id?: number | null;
   audited_at: string | null;
   exceptions: InvoiceSequenceException[];

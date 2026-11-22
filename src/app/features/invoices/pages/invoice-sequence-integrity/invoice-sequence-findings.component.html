@@ -120,13 +120,13 @@
             <div class="entity-detail__fact" data-testid="sequence-source-origin">
               <dt>{{ 'invoices.sequences.findings.sourceOrigin' | translate }}</dt>
               <dd>
-                @if (source.source_type === 'refund') {
+                @if (source.source_type === creditNoteSource.REFUND || source.source_type === 'refund') {
                   <app-entity-link type="refund" [id]="source.source_id">
                     <bdi dir="auto">{{
                       'invoices.sequences.findings.sourceRefund' | translate
                     }}</bdi>
                   </app-entity-link>
-                } @else if (source.source_type === 'order_cancellation') {
+                } @else if (source.source_type === creditNoteSource.ORDER_CANCELLATION || source.source_type === 'order_cancellation') {
                   <app-entity-link type="order" [id]="source.source_id">
                     <bdi dir="auto">{{
                       'invoices.sequences.findings.sourceOrderCancellation' | translate
