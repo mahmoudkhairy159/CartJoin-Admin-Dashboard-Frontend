@@ -26,11 +26,6 @@
   .mat-column-image {
     inline-size: 1%;
     white-space: nowrap;
-    text-align: center;
-  }
-
-  th.mat-column-image .mat-sort-header-container {
-    justify-content: center;
   }
 
   .app-datatable__cell--end {
@@ -523,6 +518,15 @@ app-entity-link:has(.app-order-reference, .order-list__number) a,
     .mat-sort-header-arrow {
       order: -1;
       margin-inline: 0 var(--appSpace1);
+    }
+  }
+  .mat-column-image {
+    text-align: center !important;
+    .mat-sort-header-container {
+      justify-content: center !important;
+    }
+    .mat-sort-header-content {
+      text-align: center;
     }
   }
 }

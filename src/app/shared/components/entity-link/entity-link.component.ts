@@ -37,6 +37,8 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
     <ng-template #labelOrContent>
       @if (name() !== undefined) {
         <app-entity-label [name]="name()" [id]="id()" [reference]="isReference()" />
+      } @else if (hasRichContent() === false) {
+        <bdi dir="auto"><ng-container [ngTemplateOutlet]="content" /></bdi>
       } @else {
         <ng-container [ngTemplateOutlet]="content" />
       }
@@ -51,11 +53,11 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
         [routerLink]="target"
         draggable="false"
         (click)="$event.stopPropagation()"
-        ><span #label class="app-entity-link__label" [attr.dir]="labelDir()"
+        ><span #label class="app-entity-link__label"
           ><ng-container [ngTemplateOutlet]="labelOrContent" /></span
       ></a>
     } @else {
-      <span #label class="app-entity-link__fallback" [attr.dir]="labelDir()"
+      <span #label class="app-entity-link__fallback"
         ><ng-container [ngTemplateOutlet]="labelOrContent"
       /></span>
     }
@@ -147,19 +149,8 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
 export class EntityLinkComponent {
   private readonly label = viewChild<ElementRef<HTMLElement>>('label');
   private readonly projectedText = signal('');
-  /** Projected markup beyond plain text/bdi (avatars, media cells, chips…). */
+  /** Keep bidi isolation inline so wrapped lines follow the surrounding layout. */
   readonly hasRichContent = signal<boolean | null>(null);
-
-  /**
-   * `dir="auto"` only ever wraps a plain text label. Rich projected content
-   * (e.g. an avatar + name row) must inherit the document direction: a Latin
-   * first strong character would otherwise flip the whole row to LTR in
-   * Arabic and move the avatar after the name. Names keep their own
-   * `<bdi dir="auto">` isolation inside that content.
-   */
-  readonly labelDir = computed(() =>
-    this.name() !== undefined || this.hasRichContent() === false ? 'auto' : null,
-  );
   readonly isReference = computed(() =>
     ['order', 'invoice', 'payment', 'refund', 'order-return'].includes(this.type()),
   );

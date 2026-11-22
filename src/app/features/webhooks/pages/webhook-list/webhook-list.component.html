@@ -79,8 +79,8 @@
               }
             </span>
             @if (row.block_reason) {
-              <p class="webhook-list__reason mb-0" dir="auto" data-testid="webhook-block-reason">
-                {{ row.block_reason }}
+              <p class="webhook-list__reason mb-0" data-testid="webhook-block-reason">
+                <bdi dir="auto">{{ row.block_reason }}</bdi>
               </p>
             }
           </ng-template>

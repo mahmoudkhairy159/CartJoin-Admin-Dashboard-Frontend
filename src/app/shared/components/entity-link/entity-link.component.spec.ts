@@ -114,7 +114,9 @@ describe('EntityLinkComponent', () => {
     const anchor = fixture.nativeElement.querySelector('a');
     expect(anchor.classList.contains('app-entity-link')).toBe(true);
     expect(anchor.classList.contains('main-color')).toBe(false);
-    expect(anchor.querySelector('.app-entity-link__label').getAttribute('dir')).toBe('auto');
+    const label = anchor.querySelector('.app-entity-link__label');
+    expect(label.getAttribute('dir')).toBeNull();
+    expect(label.querySelector('bdi')?.getAttribute('dir')).toBe('auto');
     const tooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
     expect(tooltip.message).toContain('??? ?????? ?????? Long tenant name');
     expect(tooltip.message).toContain('#42');
@@ -136,13 +138,15 @@ describe('EntityLinkComponent', () => {
     expect(label.querySelector('.app-media-cell__media img')).not.toBeNull();
   });
 
-  it('keeps dir="auto" on plain projected text labels', async () => {
+  it('isolates plain projected labels inline while the wrapper inherits direction', async () => {
     const fixture = TestBed.createComponent(SignalHost);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     const host = fixture.nativeElement.querySelector('app-entity-link');
-    expect(host.querySelector('.app-entity-link__label').getAttribute('dir')).toBe('auto');
+    const label = host.querySelector('.app-entity-link__label');
+    expect(label.getAttribute('dir')).toBeNull();
+    expect(label.querySelector('bdi')?.getAttribute('dir')).toBe('auto');
     expect(host.classList.contains('app-entity-link--rich')).toBe(false);
   });
 
