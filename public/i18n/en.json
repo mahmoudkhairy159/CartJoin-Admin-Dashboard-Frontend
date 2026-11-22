@@ -4033,8 +4033,8 @@
         "slug": "The slug is required per locale and unique within the store. It is derived from the name until you edit it.",
         "tenantLocked": "The owning store cannot change after creation",
         "parent": "Must belong to the same store; the edited category and its descendants are excluded",
-        "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG files aren't accepted.",
-        "icon": "Same rules as the image",
+        "image": "Use a landscape image for the home category tile. JPG, PNG, GIF, BMP or WebP up to 5 MB.",
+        "icon": "Choose a simple icon. Use the same formats and size limit as the category image.",
         "sortOrder": "Siblings are ordered by this value (1 by default)"
       },
       "imageInvalidType": "Only JPG, PNG, GIF, bmp and WebP images are accepted (SVG is not)",
@@ -4482,7 +4482,7 @@
       },
       "translations": {
         "title": "Localized banner content",
-        "description": "Add the customer-facing title, subtitle and description for each supported language"
+        "description": "When the lead banner has an image and appears beside the home introduction, its caption shows the title and subtitle. A blank subtitle uses the description."
       },
       "fields": {
         "title": "Title",
@@ -4503,8 +4503,8 @@
         "tenant": "Select a store"
       },
       "hints": {
-        "image": "Desktop banner image (JPG, PNG, GIF, bmp, WebP up to 5 MB)",
-        "mobileImage": "Mobile banner image — same rules",
+        "image": "Use desktop artwork with a clear subject. JPG, PNG, GIF, BMP or WebP up to 5 MB.",
+        "mobileImage": "Optional. Use artwork that reads clearly on a narrow screen. The desktop formats and size limit also apply.",
         "tenantLocked": "The owning store cannot change after creation",
         "link": "Use a storefront path like /shop or a full HTTP or HTTPS link.",
         "period": "Times use your browser’s time zone. An enabled banner starts immediately with no start time and stays live with no end time."
@@ -8957,7 +8957,7 @@
     "emptyValue": "—",
     "viewer": {
       "title": "Store storefront settings",
-      "description": "Review the storefront settings for the selected store",
+      "description": "Inspect a store’s saved settings. Store operators use Storefront Design to edit and preview the home introduction and color palettes.",
       "readOnly": "Read-only",
       "loading": "Loading storefront settings",
       "scope": "Showing the storefront settings of",
@@ -8986,7 +8986,7 @@
       "advanced": "Advanced configuration",
       "customCss": "Custom CSS",
       "socialLinks": "Social links",
-      "homeConfig": "Home page layout"
+      "homeConfig": "Saved home layout"
     },
     "fields": {
       "announcementBarEnabled": "Announcement bar",
@@ -9024,7 +9024,7 @@
       }
     },
     "customCss": {
-      "note": "Shown as plain text only. This dashboard never applies store CSS and offers no storefront preview.",
+      "note": "Stored CSS is shown here as plain text.",
       "empty": "This store has no custom CSS"
     },
     "layout": {

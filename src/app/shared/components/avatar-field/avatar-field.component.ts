@@ -38,13 +38,15 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
   imports: [AppImageComponent, ImagePreviewComponent, TranslatePipe],
   template: `
     <div class="avatar-field">
-      <div class="avatar-field__preview">
+      <div class="avatar-field__preview" [attr.data-layout]="previewLayout()">
         @if (previewUrl(); as url) {
           <button [appImagePreview]="url" [imagePreviewLabel]="labelKey() | translate">
             <img appImage appImagePlaceholder [src]="url" alt="" />
           </button>
-        } @else {
+        } @else if (previewLayout() === 'avatar') {
           <span class="avatar-field__initials" aria-hidden="true">{{ initials() }}</span>
+        } @else {
+          <i class="ri-image-line avatar-field__placeholder" aria-hidden="true"></i>
         }
       </div>
 
@@ -67,12 +69,14 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
             class="avatar-field__input"
             [accept]="accept()"
             [disabled]="disabled()"
+            [attr.aria-invalid]="error() ? 'true' : null"
+            [attr.aria-describedby]="error() ? hintId + ' ' + errorId : hintId"
             (change)="onChange($event)"
           />
 
           <i class="ri-image-add-line" aria-hidden="true"></i>
           <p class="avatar-field__prompt">{{ 'profile.avatar.prompt' | translate }}</p>
-          <p class="avatar-field__hint">{{ hintKey() | translate }}</p>
+          <p class="avatar-field__hint" [id]="hintId">{{ hintKey() | translate }}</p>
         </div>
 
         @if (selected(); as file) {
@@ -86,7 +90,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
         }
 
         @if (error(); as failure) {
-          <p class="app-field-error" role="alert">{{ failure | translate }}</p>
+          <p class="app-field-error" role="alert" [id]="errorId">{{ failure | translate }}</p>
         }
       </div>
     </div>
@@ -116,6 +120,33 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .avatar-field__preview:is([data-layout='landscape'], [data-layout='icon']) {
+      position: relative;
+      inline-size: min(100%, var(--cj-space-24));
+      block-size: auto;
+      aspect-ratio: 3 / 2;
+      border-radius: var(--appRadiusControl);
+      background: var(--appMutedSurfaceColor);
+    }
+
+    .avatar-field__preview[data-layout='icon'] {
+      aspect-ratio: 1;
+    }
+
+    .avatar-field__preview[data-layout='icon'] img {
+      object-fit: contain;
+    }
+
+    .avatar-field__preview:is([data-layout='landscape'], [data-layout='icon']) button {
+      position: absolute;
+      inset: 0;
+    }
+
+    .avatar-field__placeholder {
+      color: var(--appMutedTextColor);
+      font-size: var(--cj-text-2xl);
     }
 
     .avatar-field__initials {
@@ -265,6 +296,7 @@ export class AvatarFieldComponent {
 
   readonly currentImageUrl = input<string | null>(null);
   readonly displayName = input('');
+  readonly previewLayout = input<'avatar' | 'landscape' | 'icon'>('avatar');
   readonly disabled = input<boolean>(false);
   /** i18n key for the visible upload label. */
   readonly labelKey = input('profile.avatar.upload');
@@ -291,6 +323,9 @@ export class AvatarFieldComponent {
   readonly validationChange = output<string | null>();
 
   readonly inputId = `avatar-${Math.random().toString(36).slice(2, 9)}`;
+
+  readonly hintId = `${this.inputId}-hint`;
+  readonly errorId = `${this.inputId}-error`;
 
   readonly selected = signal<File | null>(null);
   readonly error = signal<string | null>(null);

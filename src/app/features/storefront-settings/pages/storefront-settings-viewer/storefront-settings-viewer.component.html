@@ -2,6 +2,9 @@
   <header class="storefront-settings__header">
     <div>
       <h1 class="mb-0">{{ 'storefrontSettings.title' | translate }}</h1>
+      <p class="storefront-settings__scope muted-color">
+        {{ 'storefrontSettings.viewer.description' | translate }}
+      </p>
       @if (status() === 'ready') {
         @if (selectedTenant(); as tenant) {
           <p class="storefront-settings__scope" data-testid="storefront-scope">
