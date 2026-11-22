@@ -142,14 +142,28 @@ test('keeps the Arabic Saved Views controls inside a mobile viewport', async ({ 
   await page.addInitScript(() => localStorage.setItem('ui.language', JSON.stringify('ar')));
   await page.goto('/products');
 
-  const views = await openSavedViews(page);
-  await expect(views.locator('summary')).toHaveText('طرق العرض المحفوظة');
+  const views = page.locator('cj-saved-views');
+  const trigger = views.locator('summary');
+  await expect(trigger).toHaveText('طرق العرض المحفوظة');
+  await trigger.press('Enter');
   const bounds = await views.locator('.menu').boundingBox();
   expect(bounds).not.toBeNull();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390);
 
-  await views.getByRole('textbox').fill('منتجاتي');
-  await views.getByRole('button', { name: 'حفظ طريقة العرض الحالية' }).click();
+  const name = views.getByRole('textbox');
+  await name.fill('منتجاتي');
+  await name.press('Enter');
   await expect(views.getByRole('button', { name: 'منتجاتي', exact: true })).toBeVisible();
+  await name.evaluate((input) => {
+    const summary = input.closest('details')!.querySelector('summary')!;
+    (input as HTMLInputElement).value = 'مسودة';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    summary.click();
+  });
+  await expect(name).toHaveValue('');
+  await name.press('Escape');
+  await expect(name).toBeHidden();
+  await expect(trigger).toBeFocused();
 });

@@ -10,6 +10,8 @@ Pass the current list filters and sort to `SavedViewsComponent`. Lists with debo
 
 Views from earlier releases remain available. Open tabs in the same browser profile and account/store scope update their menus when a view is saved or deleted. Each named view is written independently, so saving a different name in another tab preserves both views.
 
+The popover uses the dashboard controls and overlay tokens in light and dark mode. Long lists scroll within the panel. Enter submits the name field, and Escape closes the panel and returns focus to the trigger.
+
 ## JSON-backed forms
 
 Use JsonValueEditorComponent from @cartjoin/dashboard-core/json-value-editor with a reactive form control for JSON object fields. It supports typed values, nested lists and objects, row validation, and English and Arabic labels. Bind allowArray when the API permits a list at the root. Use the feature's existing submit action and display server field errors alongside the editor.
