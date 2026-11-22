@@ -12,6 +12,7 @@ import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
+import { refreshSettingsOnFocus } from '@core/api/settings-revision';
 import { SessionStore } from '@core/auth/session.store';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -29,6 +30,8 @@ import { CONFIG_PERMISSIONS } from '../../core.permissions';
 import { CoreConfigEntry, CoreConfigMap } from '../../models/core-config.models';
 import { CoreConfigApiService } from '../../services/core-config-api.service';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { SettingsHistoryComponent } from '@shared/components/settings-history/settings-history.component';
 
 const CONFIG_EDITOR_SECTION_ORDER = [
   'general',
@@ -45,6 +48,8 @@ type ConfigEditorSection = (typeof CONFIG_EDITOR_SECTION_ORDER)[number];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AlertComponent,
+    ActionButtonComponent,
+    SettingsHistoryComponent,
     TranslatePipe,
     MatCardModule,
     ErrorStateComponent,
@@ -69,6 +74,8 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
   readonly formError = signal<string | null>(null);
   readonly submitting = signal(false);
   readonly dirty = signal(false);
+  readonly settingsRevision = signal<string | null>(null);
+  readonly revisionConflict = signal(false);
   readonly configs = signal<CoreConfigMap>({});
   readonly readOnly = computed(
     () => !this.permissions.has(this.session.admin()?.role, CONFIG_PERMISSIONS.update),
@@ -143,21 +150,32 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
 
   constructor() {
     this.reload();
+    refreshSettingsOnFocus(
+      () =>
+        this.status() === 'ready' &&
+        !this.dirty() &&
+        !this.submitting() &&
+        !this.revisionConflict(),
+      () => this.reload(true),
+    );
   }
 
   hasUnsavedChanges(): boolean {
     return this.dirty() && !this.submitting();
   }
 
-  reload(): void {
+  reload(refresh = false): void {
+    if (refresh) this.api.invalidate();
+    this.revisionConflict.set(false);
     this.status.set('loading');
     this.formError.set(null);
     this.api
-      .getConfigs()
+      .getConfigs((revision) => this.settingsRevision.set(revision))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (configs) => {
           this.configs.set(configs ?? {});
+          this.dirty.set(false);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
@@ -168,14 +186,19 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
   }
 
   save(patch: Record<string, unknown>): void {
-    if (this.readOnly() || Object.keys(patch).length === 0 || this.submitting()) {
+    if (
+      this.readOnly() ||
+      Object.keys(patch).length === 0 ||
+      this.submitting() ||
+      this.revisionConflict()
+    ) {
       return;
     }
 
     this.submitting.set(true);
     this.formError.set(null);
     this.api
-      .saveConfigs(patch)
+      .saveConfigs(patch, this.settingsRevision())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -186,6 +209,11 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
         },
         error: (error: ApiError) => {
           this.submitting.set(false);
+          if (error.statusCode === 409) {
+            this.revisionConflict.set(true);
+            this.formError.set('settingsRevision.conflict');
+            return;
+          }
           if (error.statusCode === 422 && error.errors) {
             this.formError.set(
               this.settingsForm()?.applyValidationErrors(

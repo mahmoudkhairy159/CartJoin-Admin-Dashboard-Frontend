@@ -30,6 +30,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, catchError, finalize, of, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { refreshSettingsOnFocus } from '@core/api/settings-revision';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
@@ -68,6 +69,7 @@ import {
 } from '../../models/tenant-settings-snapshot';
 import { TenantSettingsApiService } from '../../services/tenant-settings-api.service';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { SettingsHistoryComponent } from '@shared/components/settings-history/settings-history.component';
 
 type ImportMode = 'snapshot' | 'clone';
 
@@ -84,6 +86,7 @@ interface SnapshotReview {
   imports: [
     BidiTranslateComponent,
     AlertComponent,
+    SettingsHistoryComponent,
     EntityLinkComponent,
     ReactiveFormsModule,
     TranslatePipe,
@@ -126,6 +129,8 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   readonly errorMessage = signal('errors.generic');
   readonly tenantId = signal<number | null>(null);
   readonly settings = signal<TenantSettingDetail | null>(null);
+  readonly settingsRevision = signal<string | null>(null);
+  readonly revisionConflict = signal(false);
   readonly exportSnapshot = signal<TenantSettingExport | null>(null);
   readonly exporting = signal(false);
   readonly exportError = signal<string | null>(null);
@@ -145,6 +150,7 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   );
 
   readonly form = this.fb.group({
+    default_locale: this.fb.control<'en' | 'ar' | null>(null),
     currency_id: this.fb.control<number | null>(null),
     shipping_origin_country_id: this.fb.control<number | null>(null),
     shipping_origin_state_id: this.fb.control<number | null>(null),
@@ -164,6 +170,15 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   });
 
   constructor() {
+    refreshSettingsOnFocus(
+      () =>
+        this.status() === 'ready' &&
+        !this.hasUnsavedChanges() &&
+        !this.busy() &&
+        !this.importBusy() &&
+        !this.revisionConflict(),
+      () => this.reload(),
+    );
     this.importForm.controls.mode.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.clearSnapshot());
@@ -173,6 +188,8 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
         switchMap((params) => {
           const id = numericRouteId(params.get('id'));
           this.tenantId.set(id);
+          this.settingsRevision.set(null);
+          this.revisionConflict.set(false);
           this.importTargetRevision += 1;
           this.resetImport();
           this.exportSnapshot.set(null);
@@ -226,7 +243,7 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
 
   save(): void {
     const id = this.tenantId();
-    if (id === null || this.importBusy()) {
+    if (id === null || this.importBusy() || this.revisionConflict()) {
       return;
     }
 
@@ -236,7 +253,7 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
     }
 
     this.api
-      .update(id, this.toUpdatePayload())
+      .update(id, this.toUpdatePayload(), this.settingsRevision())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -249,6 +266,12 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
         error: (error: ApiError) => {
           if (this.handleNotFound(error)) {
             this.submitState.finish();
+            return;
+          }
+          if (error.statusCode === 409) {
+            this.revisionConflict.set(true);
+            this.submitState.finish();
+            this.submitState.setFormError('settingsRevision.conflict');
             return;
           }
           this.submitState.fail(error, {
@@ -389,6 +412,7 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
     }
 
     const revision = this.importTargetRevision;
+    const settingsRevision = this.settingsRevision();
     const data: ConfirmDialogData = {
       title: 'tenantSettings.import.confirm.title',
       body: 'tenantSettings.import.confirm.body',
@@ -403,8 +427,11 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
       .afterClosed()
       .pipe(
         switchMap((confirmed) =>
-          confirmed === true && revision === this.importTargetRevision
-            ? this.api.importSnapshot(id, payload)
+          confirmed === true &&
+          revision === this.importTargetRevision &&
+          settingsRevision === this.settingsRevision() &&
+          !this.revisionConflict()
+            ? this.api.importSnapshot(id, payload, settingsRevision)
             : EMPTY,
         ),
         takeUntilDestroyed(this.destroyRef),
@@ -421,6 +448,11 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
         },
         error: (error: ApiError) => {
           if (revision === this.importTargetRevision) {
+            if (error.statusCode === 409) {
+              this.revisionConflict.set(true);
+              this.importState.setFormError('settingsRevision.conflict');
+              return;
+            }
             this.importState.fail(error, {
               form: this.importForm,
               statusMessages: { 404: 'tenantSettings.import.errors.storeNotFound' },
@@ -441,32 +473,42 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
 
   private loadSettings(id: number) {
     this.status.set('loading');
-    return this.api.show(id).pipe(
-      tap((settings) => {
-        if (!settings) {
-          this.status.set('not-found');
-          this.settings.set(null);
-          return;
-        }
-        this.settings.set(settings);
-        this.patchForm(settings);
-        this.status.set('ready');
-      }),
-      catchError((error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.settings.set(null);
+    return this.api
+      .show(id, (revision) => {
+        if (this.tenantId() === id) this.settingsRevision.set(revision);
+      })
+      .pipe(
+        tap((settings) => {
+          if (this.tenantId() !== id) return;
+          if (!settings) {
+            this.status.set('not-found');
+            this.settings.set(null);
+            return;
+          }
+          this.settings.set(settings);
+          this.patchForm(settings);
+          if (this.revisionConflict()) this.importState.setFormError(null);
+          this.revisionConflict.set(false);
+          this.submitState.setFormError(null);
+          this.status.set('ready');
+        }),
+        catchError((error: ApiError) => {
+          if (this.tenantId() !== id) return of(undefined);
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            this.settings.set(null);
+            return of(undefined);
+          }
+          this.errorMessage.set(error.message || 'errors.generic');
+          this.status.set('error');
           return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        this.status.set('error');
-        return of(undefined);
-      }),
-    );
+        }),
+      );
   }
 
   private patchForm(settings: TenantSettingDetail): void {
     this.form.reset({
+      default_locale: settings.default_locale ?? null,
       currency_id: settings.currency_id,
       shipping_origin_country_id: settings.shipping_origin_country_id,
       shipping_origin_state_id: settings.shipping_origin_state_id,
@@ -486,7 +528,8 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   }
 
   private toUpdatePayload(): TenantSettingUpdatePayload {
-    return this.form.getRawValue() satisfies TenantSettingValues;
+    const { default_locale, ...fields } = this.form.getRawValue() satisfies TenantSettingValues;
+    return this.form.controls.default_locale.dirty ? { ...fields, default_locale } : fields;
   }
 
   private toImportPayload(): TenantSettingImportPayload | null {
@@ -546,6 +589,14 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
 function snapshotValidators(field: SnapshotEntry): ValidatorFn[] {
   if (field.type === 'boolean') {
     return [];
+  }
+  if (field.type === 'locale') {
+    return [
+      (control) =>
+        control.value === null || control.value === 'en' || control.value === 'ar'
+          ? null
+          : { pattern: true },
+    ];
   }
   const rules: ValidatorFn[] = [
     (control) =>

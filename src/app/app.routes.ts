@@ -4,6 +4,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
+import { SETTINGS_OVERVIEW_PERMISSIONS } from '@features/settings-overview/settings-overview-links';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { OPERATIONS_PERMISSIONS } from '@features/marketplace-operations/operations.permissions';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
@@ -238,6 +239,19 @@ export const routes: Routes = [
         },
       },
       {
+        path: 'settings-overview',
+        canMatch: [permissionGuard],
+        loadComponent: () =>
+          import('@features/settings-overview/settings-overview.component').then(
+            (module) => module.SettingsOverviewComponent,
+          ),
+        data: {
+          permission: SETTINGS_OVERVIEW_PERMISSIONS,
+          title: 'settingsOverview.title',
+          breadcrumb: 'settingsOverview.title',
+        },
+      },
+      {
         path: 'configs',
         canMatch: [permissionGuard],
         loadChildren: () =>
@@ -281,6 +295,20 @@ export const routes: Routes = [
           permission: PLATFORM_SETTINGS_PERMISSIONS.show,
           title: 'platformSettings.title',
           breadcrumb: 'platformSettings.title',
+        },
+      },
+      {
+        path: 'feature-releases',
+        canMatch: [permissionGuard],
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () =>
+          import('@features/feature-releases/feature-releases-page.component').then(
+            (module) => module.FeatureReleasesPageComponent,
+          ),
+        data: {
+          permission: FEATURE_FLAG_PERMISSIONS.show,
+          title: 'featureReleases.title',
+          breadcrumb: 'featureReleases.title',
         },
       },
       {

@@ -37,6 +37,53 @@ describe('PlatformSettingsApiService', () => {
 
   afterEach(() => http.verify());
 
+  it('round-trips the revision header without changing the settings body', () => {
+    const captureRevision = vi.fn();
+    service.all(captureRevision).subscribe();
+    http
+      .expectOne(apiUrl('/settings/platform'))
+      .flush(
+        { success: true, statusCode: 200, data: [] },
+        { headers: { 'X-Settings-Revision': '7' } },
+      );
+    expect(captureRevision).toHaveBeenCalledWith('7');
+
+    const patch = { default_return_window_days: 12 };
+    service.update(patch, '7').subscribe();
+    const request = http.expectOne(apiUrl('/settings/platform'));
+    expect(request.request.headers.get('X-Settings-Revision')).toBe('7');
+    expect(request.request.body).toEqual(patch);
+    request.flush({ success: true, statusCode: 200 });
+  });
+
+  it('keeps encrypted values blank and derives status from old and new responses', () => {
+    let result: readonly PlatformSettingFormEntry[] | undefined;
+    service.all().subscribe((value) => {
+      result = value;
+    });
+
+    const secret = {
+      type: 'string',
+      section: 'payments',
+      display_name: 'Shared secret',
+      is_encrypted: true,
+      value: '********',
+    };
+    http.expectOne(apiUrl('/settings/platform')).flush({
+      success: true,
+      statusCode: 200,
+      data: [
+        { ...secret, key: 'legacy' },
+        { ...secret, key: 'invalid', is_configured: false, secret_status: 'replacement_required' },
+      ],
+    });
+
+    expect(result?.map(({ value, secretStatus }) => [value, secretStatus])).toEqual([
+      [null, 'configured'],
+      [null, 'replacement_required'],
+    ]);
+  });
+
   it('GETs settings/platform with no query parameters and no X-Tenant-ID', () => {
     let result: readonly PlatformSettingFormEntry[] | undefined;
 

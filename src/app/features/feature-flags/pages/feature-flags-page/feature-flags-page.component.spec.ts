@@ -9,7 +9,11 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { FEATURE_FLAG_PERMISSIONS } from '../../feature-flags.permissions';
-import { FeatureFlag, FeatureFlagPage, FeatureFlagsApiService } from '../../services/feature-flags-api.service';
+import {
+  FeatureFlag,
+  FeatureFlagPage,
+  FeatureFlagsApiService,
+} from '../../services/feature-flags-api.service';
 import { FeatureFlagsPageComponent } from './feature-flags-page.component';
 
 /** `noUncheckedIndexedAccess` is on; every spec here works on a seeded list. */
@@ -76,10 +80,12 @@ describe('FeatureFlagsPageComponent', () => {
 
   it('renders each flag with its key, scope and per-scope counts', () => {
     api.all.mockReturnValue(
-      of(flagPage([
-        flag(),
-        flag({ id: 2, key: 'loyalty.tiers', tenant_id: 7, scope: 'tenant', is_enabled: true }),
-      ])),
+      of(
+        flagPage([
+          flag(),
+          flag({ id: 2, key: 'loyalty.tiers', tenant_id: 7, scope: 'tenant', is_enabled: true }),
+        ]),
+      ),
     );
 
     const component = create();
@@ -117,11 +123,11 @@ describe('FeatureFlagsPageComponent', () => {
     component.toggle(firstFlag(component), true);
     fixture.detectChanges();
 
-    expect(api.update).toHaveBeenCalledWith('checkout.split_tender', { is_enabled: true });
+    expect(api.update).toHaveBeenCalledWith(flag(), true);
     expect(firstFlag(component).is_enabled).toBe(true);
     expect(firstFlag(component).updated_at).toBe('2026-09-05T00:00:00+00:00');
     expect(toast.success).toHaveBeenCalledWith('featureFlags.updated');
-    expect(component.isSaving('checkout.split_tender')).toBe(false);
+    expect(component.isSaving(firstFlag(component).id)).toBe(false);
   });
 
   /**
@@ -144,7 +150,7 @@ describe('FeatureFlagsPageComponent', () => {
     expect(firstFlag(component).is_enabled).toBe(false);
     expect(toggleSwitch().getAttribute('aria-checked')).toBe('false');
     expect(toast.error).toHaveBeenCalledWith('Not allowed');
-    expect(component.isSaving('checkout.split_tender')).toBe(false);
+    expect(component.isSaving(firstFlag(component).id)).toBe(false);
   });
 
   it('reports a 5xx with the server copy rather than leaking the raw message', () => {
@@ -166,7 +172,36 @@ describe('FeatureFlagsPageComponent', () => {
     component.toggle(firstFlag(component), false);
 
     expect(api.update).toHaveBeenCalledTimes(1);
-    expect(component.isSaving('checkout.split_tender')).toBe(true);
+    expect(component.isSaving(firstFlag(component).id)).toBe(true);
+  });
+
+  it('keeps a tenant row target and rejects a mismatched platform response', () => {
+    const tenantFlag = flag({ id: 2, scope: 'tenant', tenant_id: 7 });
+    api.all.mockReturnValue(of(flagPage([tenantFlag])));
+    api.update.mockReturnValue(of(flag({ is_enabled: true })));
+
+    const component = create();
+    component.toggle(firstFlag(component), true);
+
+    expect(api.update).toHaveBeenCalledWith(tenantFlag, true);
+    expect(firstFlag(component)).toEqual(tenantFlag);
+    expect(toast.error).toHaveBeenCalledWith('featureFlags.scopeMismatch');
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(api.all).toHaveBeenCalledTimes(2);
+  });
+
+  it('labels legacy flags and preserves their stored value without a write', () => {
+    const legacyFlag = flag({ id: 2, scope: 'tenant', tenant_id: 7, deprecated: true });
+    api.all.mockReturnValue(of(flagPage([legacyFlag])));
+    api.update.mockReturnValue(of({ ...legacyFlag, is_enabled: true }));
+
+    const component = create();
+    component.toggle(firstFlag(component), true);
+
+    expect(toggleSwitch().disabled).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('featureFlags.deprecated');
+    expect(api.update).not.toHaveBeenCalled();
+    expect(firstFlag(component).is_enabled).toBe(legacyFlag.is_enabled);
   });
 
   it('disables every switch and refuses to write without the manage permission', () => {
@@ -194,6 +229,13 @@ describe('FeatureFlagsPageComponent', () => {
 function flagPage(items: FeatureFlag[]): FeatureFlagPage {
   return {
     items,
-    pagination: { total: items.length, current_page: 1, last_page: 1, per_page: 20, from: 1, to: items.length },
+    pagination: {
+      total: items.length,
+      current_page: 1,
+      last_page: 1,
+      per_page: 20,
+      from: 1,
+      to: items.length,
+    },
   };
 }

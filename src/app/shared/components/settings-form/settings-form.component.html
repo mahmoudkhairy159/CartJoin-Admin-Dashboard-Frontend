@@ -241,7 +241,16 @@
           subscriptSizing="dynamic"
           [attr.dir]="fieldInputDirection(entry, contentLocale)"
         >
-          @if (selectOptions(entry); as options) {
+          @if (entry.secretStatus) {
+            <input
+              matInput
+              [id]="controlId(entry.key)"
+              type="password"
+              autocomplete="new-password"
+              [formControlName]="entry.key"
+              dir="ltr"
+            />
+          } @else if (selectOptions(entry); as options) {
             <mat-select
               [id]="controlId(entry.key)"
               [formControlName]="entry.key"
@@ -272,7 +281,9 @@
               [attr.dir]="fieldInputDirection(entry, contentLocale)"
             />
           }
-          @if (fieldHints()[entry.key]; as hint) {
+          @if (entry.secretStatus; as status) {
+            <mat-hint>{{ 'platformSettings.secretStatus.' + status | translate }}</mat-hint>
+          } @else if (fieldHints()[entry.key]; as hint) {
             <mat-hint>{{ hint }}</mat-hint>
           }
           @if (errorMessage(entry.key); as message) {

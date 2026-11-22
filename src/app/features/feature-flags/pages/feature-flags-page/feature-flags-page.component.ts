@@ -65,8 +65,7 @@ export class FeatureFlagsPageComponent {
   readonly loadError = signal('errors.generic');
   readonly page = signal<FeatureFlagPage | null>(null);
   readonly flags = computed(() => this.page()?.items ?? []);
-  /** Keys with an in-flight toggle, so each row disables itself while saving. */
-  readonly savingKeys = signal<readonly string[]>([]);
+  readonly savingIds = signal<readonly number[]>([]);
 
   readonly readOnly = computed(
     () => !this.permissions.has(this.session.admin()?.role, FEATURE_FLAG_PERMISSIONS.manage),
@@ -91,7 +90,8 @@ export class FeatureFlagsPageComponent {
     return {
       total: this.page()?.pagination.total ?? 0,
       enabled: this.page()?.counts?.enabled ?? flags.filter((flag) => flag.is_enabled).length,
-      platform: this.page()?.counts?.platform ?? flags.filter((flag) => flag.scope === 'platform').length,
+      platform:
+        this.page()?.counts?.platform ?? flags.filter((flag) => flag.scope === 'platform').length,
       tenant: this.page()?.counts?.tenant ?? flags.filter((flag) => flag.scope === 'tenant').length,
     } as const;
   });
@@ -100,7 +100,10 @@ export class FeatureFlagsPageComponent {
     this.reload();
   }
 
-  reload(page = this.page()?.pagination.current_page, perPage = this.page()?.pagination.per_page): void {
+  reload(
+    page = this.page()?.pagination.current_page,
+    perPage = this.page()?.pagination.per_page,
+  ): void {
     this.status.set('loading');
     this.api
       .all(page, perPage)
@@ -117,8 +120,8 @@ export class FeatureFlagsPageComponent {
       });
   }
 
-  isSaving(key: string): boolean {
-    return this.savingKeys().includes(key);
+  isSaving(id: number): boolean {
+    return this.savingIds().includes(id);
   }
 
   flagLabel(flag: FeatureFlag): string {
@@ -141,7 +144,7 @@ export class FeatureFlagsPageComponent {
   }
 
   toggle(flag: FeatureFlag, isEnabled: boolean): void {
-    if (this.readOnly() || this.isSaving(flag.key)) {
+    if (this.readOnly() || this.isSaving(flag.id) || flag.deprecated || flag.writable === false) {
       return;
     }
 
@@ -153,21 +156,31 @@ export class FeatureFlagsPageComponent {
     // the row lying about its state. Writing it here means the revert below is a
     // real binding change the switch will honour.
     this.writeEnabled(flag, isEnabled);
-    this.savingKeys.set([...this.savingKeys(), flag.key]);
+    this.savingIds.update((ids) => [...ids, flag.id]);
 
     this.api
-      .update(flag.key, { is_enabled: isEnabled })
+      .update(flag, isEnabled)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {
-          this.clearSaving(flag.key);
-          if (updated) {
-            this.writeEnabled(updated, updated.is_enabled);
+          this.clearSaving(flag.id);
+          if (
+            !updated ||
+            updated.id !== flag.id ||
+            updated.key !== flag.key ||
+            updated.scope !== flag.scope ||
+            updated.tenant_id !== flag.tenant_id
+          ) {
+            this.writeEnabled(flag, previous);
+            this.toast.error('featureFlags.scopeMismatch');
+            this.reload();
+            return;
           }
+          this.writeEnabled(updated, updated.is_enabled);
           this.toast.success('featureFlags.updated');
         },
         error: (error: ApiError) => {
-          this.clearSaving(flag.key);
+          this.clearSaving(flag.id);
           this.writeEnabled(flag, previous);
           this.toast.error(
             error.statusCode === 422 || error.statusCode < 500
@@ -186,14 +199,18 @@ export class FeatureFlagsPageComponent {
       const difference = Number(isEnabled) - Number(current.is_enabled);
       return {
         ...page,
-        items: page.items.map((row) => (row.id === flag.id ? { ...flag, is_enabled: isEnabled } : row)),
-        counts: page.counts ? { ...page.counts, enabled: page.counts.enabled + difference } : undefined,
+        items: page.items.map((row) =>
+          row.id === flag.id ? { ...flag, is_enabled: isEnabled } : row,
+        ),
+        counts: page.counts
+          ? { ...page.counts, enabled: page.counts.enabled + difference }
+          : undefined,
       };
     });
   }
 
-  private clearSaving(key: string): void {
-    this.savingKeys.set(this.savingKeys().filter((saving) => saving !== key));
+  private clearSaving(id: number): void {
+    this.savingIds.update((ids) => ids.filter((savingId) => savingId !== id));
   }
 
   private translatedDynamicLabel(key: string, fallback: string): string {

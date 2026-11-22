@@ -2,6 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { SETTINGS_REVISION, settingsWriteOptions } from '@core/api/settings-revision';
+import { type SettingsFormSecretStatus } from '@shared/components/settings-form/settings-form.component';
 
 /**
  * Single platform-setting entry as returned by
@@ -13,14 +15,19 @@ interface PlatformSettingEntry {
   section: string;
   display_name: string;
   is_encrypted: boolean;
-  /** Masked (never the real value) when `is_encrypted` is true. */
+  is_configured?: boolean;
+  secret_status?: SettingsFormSecretStatus;
   value: string | number | boolean | null;
 }
 
 /** Form-ready entry: booleans normalized to 0/1, matching Core's convention. */
-export interface PlatformSettingFormEntry extends Omit<PlatformSettingEntry, 'value'> {
+export interface PlatformSettingFormEntry extends Omit<
+  PlatformSettingEntry,
+  'value' | 'is_configured' | 'secret_status'
+> {
   value: string | number | null;
   validation: readonly string[];
+  secretStatus?: SettingsFormSecretStatus;
 }
 
 /**
@@ -39,19 +46,35 @@ export class PlatformSettingsApiService {
 
   private readonly api = inject(ApiClient);
 
-  all(): Observable<readonly PlatformSettingFormEntry[] | undefined> {
+  all(
+    onRevision?: (revision: string | null) => void,
+  ): Observable<readonly PlatformSettingFormEntry[] | undefined> {
     return this.api
-      .get<readonly PlatformSettingEntry[]>(this.resourcePath)
-      .pipe(map((entries) => (entries ?? []).map(normalizeEntry)));
+      .requestWithResponse<readonly PlatformSettingEntry[]>('GET', this.resourcePath)
+      .pipe(
+        map(({ data, headers }) => {
+          onRevision?.(headers.get(SETTINGS_REVISION));
+          return (data ?? []).map(normalizeEntry);
+        }),
+      );
   }
 
-  update(patch: Record<string, unknown>): Observable<undefined> {
-    return this.api.put<undefined>(this.resourcePath, patch);
+  update(patch: Record<string, unknown>, revision: string | null = null): Observable<undefined> {
+    return this.api.put<undefined>(this.resourcePath, patch, settingsWriteOptions(revision));
   }
 }
 
 function normalizeEntry(entry: PlatformSettingEntry): PlatformSettingFormEntry {
-  const { value, ...rest } = entry;
+  const { value, is_configured, secret_status, ...rest } = entry;
+  if (entry.is_encrypted) {
+    const configured = is_configured ?? value === '********';
+    return {
+      ...rest,
+      validation: [],
+      value: null,
+      secretStatus: secret_status ?? (configured ? 'configured' : 'not_configured'),
+    };
+  }
 
   if (entry.type === 'boolean') {
     return {

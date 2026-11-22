@@ -155,9 +155,11 @@ describe('NAV_ITEMS information architecture', () => {
 
   it('moves the configuration registries out of their transactional groups', () => {
     expect(childIds('configurations')).toEqual([
+      'settings-overview',
       'platform-settings',
       'storefront-settings',
       'configs',
+      'feature-releases',
       'feature-flags',
       'taxes',
       'currencies',

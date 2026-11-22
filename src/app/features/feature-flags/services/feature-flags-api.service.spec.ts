@@ -53,8 +53,17 @@ describe('FeatureFlagsApiService', () => {
     expect(request.request.method).toBe('GET');
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
 
-    const pagination = { mode: 'offset', total: 11, per_page: 10, current_page: 2, last_page: 2,
-      from: 11, to: 11, next_cursor: null, prev_cursor: null };
+    const pagination = {
+      mode: 'offset',
+      total: 11,
+      per_page: 10,
+      current_page: 2,
+      last_page: 2,
+      from: 11,
+      to: 11,
+      next_cursor: null,
+      prev_cursor: null,
+    };
     const counts = { enabled: 5, platform: 3, tenant: 8 };
     request.flush({ success: true, statusCode: 200, data: { data: [flag()], pagination, counts } });
 
@@ -64,11 +73,13 @@ describe('FeatureFlagsApiService', () => {
   it('PUTs the flag key in the path and sends no tenant_id for a platform-wide flip', () => {
     let result: FeatureFlag | undefined;
 
-    service.update('checkout.split_tender', { is_enabled: true }).subscribe((value) => {
+    service.update(flag(), true).subscribe((value) => {
       result = value;
     });
 
-    const request = http.expectOne(apiUrl('/settings/feature-flags/checkout.split_tender'));
+    const request = http.expectOne(
+      apiUrl('/settings/feature-flags/platform/checkout.split_tender'),
+    );
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({ is_enabled: true });
     expect(request.request.body).not.toHaveProperty('tenant_id');
@@ -82,30 +93,39 @@ describe('FeatureFlagsApiService', () => {
     expect(result?.is_enabled).toBe(true);
   });
 
-  /** A tenant-scoped flip is the same route with `tenant_id` in the body. */
-  it('sends tenant_id when the flip is scoped to one tenant', () => {
-    service.update('checkout.split_tender', { is_enabled: false, tenant_id: 7 }).subscribe();
+  it('sends the tenant in the explicit override path', () => {
+    const tenantFlag = flag({ tenant_id: 7, scope: 'tenant' });
+    service.update(tenantFlag, false).subscribe();
 
-    const request = http.expectOne(apiUrl('/settings/feature-flags/checkout.split_tender'));
-    expect(request.request.body).toEqual({ is_enabled: false, tenant_id: 7 });
+    const request = http.expectOne(
+      apiUrl('/settings/feature-flags/tenants/7/checkout.split_tender'),
+    );
+    expect(request.request.body).toEqual({ is_enabled: false });
 
     request.flush({
       success: true,
       statusCode: 200,
-      data: flag({ tenant_id: 7, scope: 'tenant' }),
+      data: tenantFlag,
     });
+  });
+
+  it('rejects a tenant row without identity instead of using the platform path', () => {
+    const failure = vi.fn();
+    service.update(flag({ scope: 'tenant' }), false).subscribe({ error: failure });
+    expect(failure).toHaveBeenCalledWith(expect.objectContaining({ statusCode: 422 }));
+    http.expectNone((httpRequest) => httpRequest.method === 'PUT');
   });
 
   it('surfaces an unknown key as a 422 with the field errors attached', () => {
     let error: ApiError | undefined;
 
-    service.update('nope', { is_enabled: true }).subscribe({
+    service.update(flag({ key: 'nope' }), true).subscribe({
       error: (received: ApiError) => {
         error = received;
       },
     });
 
-    http.expectOne(apiUrl('/settings/feature-flags/nope')).flush(
+    http.expectOne(apiUrl('/settings/feature-flags/platform/nope')).flush(
       {
         success: false,
         statusCode: 422,
@@ -122,14 +142,14 @@ describe('FeatureFlagsApiService', () => {
   it('surfaces 403 as a permission error rather than a session error', () => {
     let error: ApiError | undefined;
 
-    service.update('checkout.split_tender', { is_enabled: true }).subscribe({
+    service.update(flag(), true).subscribe({
       error: (received: ApiError) => {
         error = received;
       },
     });
 
     http
-      .expectOne(apiUrl('/settings/feature-flags/checkout.split_tender'))
+      .expectOne(apiUrl('/settings/feature-flags/platform/checkout.split_tender'))
       .flush(
         { success: false, statusCode: 403, message: 'Forbidden' },
         { status: 403, statusText: 'Forbidden' },

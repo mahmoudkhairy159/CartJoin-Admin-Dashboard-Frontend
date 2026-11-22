@@ -12,6 +12,7 @@ import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
+import { refreshSettingsOnFocus } from '@core/api/settings-revision';
 import { SessionStore } from '@core/auth/session.store';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -29,6 +30,8 @@ import { PlatformSettingFormEntry } from '../../services/platform-settings-api.s
 import { PlatformSettingsApiService } from '../../services/platform-settings-api.service';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '../../platform-settings.permissions';
 import { AlertComponent } from '@shared/components/alert/alert.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { SettingsHistoryComponent } from '@shared/components/settings-history/settings-history.component';
 
 /**
  * Platform-wide settings editor (`/settings/platform`), reusing the shared
@@ -42,6 +45,8 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     AlertComponent,
+    ActionButtonComponent,
+    SettingsHistoryComponent,
     TranslatePipe,
     MatCardModule,
     ErrorStateComponent,
@@ -65,6 +70,8 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
   readonly formError = signal<string | null>(null);
   readonly submitting = signal(false);
   readonly dirty = signal(false);
+  readonly settingsRevision = signal<string | null>(null);
+  readonly revisionConflict = signal(false);
   readonly settings = signal<readonly PlatformSettingFormEntry[]>([]);
 
   readonly readOnly = computed(
@@ -125,6 +132,14 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
 
   constructor() {
     this.reload();
+    refreshSettingsOnFocus(
+      () =>
+        this.status() === 'ready' &&
+        !this.dirty() &&
+        !this.submitting() &&
+        !this.revisionConflict(),
+      () => this.reload(),
+    );
   }
 
   hasUnsavedChanges(): boolean {
@@ -132,14 +147,16 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
   }
 
   reload(): void {
+    this.revisionConflict.set(false);
     this.status.set('loading');
     this.formError.set(null);
     this.api
-      .all()
+      .all((revision) => this.settingsRevision.set(revision))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (settings) => {
           this.settings.set(settings ?? []);
+          this.dirty.set(false);
           this.status.set('ready');
         },
         error: (error: ApiError) => {
@@ -150,14 +167,19 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
   }
 
   save(patch: Record<string, unknown>): void {
-    if (this.readOnly() || Object.keys(patch).length === 0 || this.submitting()) {
+    if (
+      this.readOnly() ||
+      Object.keys(patch).length === 0 ||
+      this.submitting() ||
+      this.revisionConflict()
+    ) {
       return;
     }
 
     this.submitting.set(true);
     this.formError.set(null);
     this.api
-      .update(patch)
+      .update(patch, this.settingsRevision())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -168,6 +190,11 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
         },
         error: (error: ApiError) => {
           this.submitting.set(false);
+          if (error.statusCode === 409) {
+            this.revisionConflict.set(true);
+            this.formError.set('settingsRevision.conflict');
+            return;
+          }
           if (error.statusCode === 422 && error.errors) {
             this.formError.set(
               this.settingsForm()?.applyValidationErrors(

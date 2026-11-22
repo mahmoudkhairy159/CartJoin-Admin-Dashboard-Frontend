@@ -1,0 +1,199 @@
+<div class="release-page">
+  @if (error()) {
+    <app-alert tone="warning">{{ error() | translate }}</app-alert>
+    @if (conflict() || !release()) {
+      <app-action-button variant="secondary" (clicked)="reload()">{{
+        'settingsRevision.reload' | translate
+      }}</app-action-button>
+    }
+  }
+  @if (loading()) {
+    <app-loading-block [label]="'featureReleases.loading' | translate" />
+  } @else if (release(); as policy) {
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>{{ policy.label }}</mat-card-title>
+        <mat-card-subtitle>{{ policy.description }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <dl class="release-summary">
+          <div>
+            <dt>{{ 'featureReleases.status' | translate }}</dt>
+            <dd>
+              {{
+                'featureReleases.' +
+                  (!policy.enabled ? 'disabled' : policy.expired ? 'expired' : 'enabled')
+                  | translate
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'featureReleases.source' | translate }}</dt>
+            <dd>{{ 'featureReleases.sources.' + policy.source | translate }}</dd>
+          </div>
+          @if (policy.expires_at) {
+            <div>
+              <dt>{{ 'featureReleases.expiry' | translate }}</dt>
+              <dd>{{ policy.expires_at | date: 'medium' }}</dd>
+            </div>
+          }
+        </dl>
+        @if (policy.deployment_override) {
+          <app-alert tone="warning">{{
+            'featureReleases.overrides.' + policy.deployment_override | translate
+          }}</app-alert>
+        }
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <fieldset [disabled]="readOnly() || saving() || previewing()">
+            <label class="release-switch"
+              ><input type="checkbox" formControlName="enabled" />
+              {{ 'featureReleases.enabled' | translate }}</label
+            >
+            <div class="release-fields">
+              <mat-form-field
+                ><mat-label>{{ 'featureReleases.percentage' | translate }}</mat-label
+                ><input
+                  matInput
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  formControlName="percentage"
+              /></mat-form-field>
+              <mat-form-field
+                ><mat-label>{{ 'featureReleases.owner' | translate }}</mat-label
+                ><input matInput formControlName="owner" maxlength="120"
+              /></mat-form-field>
+              <mat-form-field
+                ><mat-label>{{ 'featureReleases.expiry' | translate }}</mat-label
+                ><input matInput type="datetime-local" step="1" formControlName="expiry"
+              /></mat-form-field>
+            </div>
+            <div
+              class="release-tenants"
+              role="group"
+              [attr.aria-label]="'featureReleases.tenants' | translate"
+            >
+              @if (!readOnly()) {
+                @if (canLookupTenants()) {
+                  <app-entity-select
+                    [label]="'featureReleases.tenants' | translate"
+                    [source]="tenantSource"
+                    [formControl]="tenantToAdd"
+                    (selectedOptionChange)="addTenant($event?.id ?? null)"
+                  />
+                } @else {
+                  <div class="release-preview">
+                    <mat-form-field
+                      ><mat-label>{{ 'featureReleases.tenantId' | translate }}</mat-label
+                      ><input matInput type="number" min="1" step="1" [formControl]="tenantToAdd"
+                    /></mat-form-field>
+                    <app-action-button
+                      variant="secondary"
+                      [disabled]="tenantToAdd.value === null"
+                      (clicked)="addTenant(tenantToAdd.value)"
+                      >{{ 'featureReleases.addTenant' | translate }}</app-action-button
+                    >
+                  </div>
+                }
+              }
+              @if (tenantIds().length > 0) {
+                <ul>
+                  @for (tenantId of tenantIds(); track tenantId) {
+                    <li>
+                      <bdi>{{
+                        (canLookupTenants() ? tenantLookup.nameFor(tenantId) : null) ??
+                          '#' + tenantId
+                      }}</bdi>
+                      @if (!readOnly()) {
+                        <button
+                          type="button"
+                          class="release-remove"
+                          (click)="removeTenant(tenantId)"
+                          [attr.aria-label]="
+                            ('featureReleases.removeTenant' | translate) + ' #' + tenantId
+                          "
+                        >
+                          ×
+                        </button>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+            @if (!readOnly()) {
+              <mat-form-field class="release-reason"
+                ><mat-label>{{ 'featureReleases.reason' | translate }}</mat-label
+                ><textarea matInput rows="2" formControlName="reason" maxlength="500"></textarea>
+              </mat-form-field>
+              <app-action-button
+                type="submit"
+                [disabled]="!dirty() || conflict() || saving() || previewing()"
+                >{{ 'actions.save' | translate }}</app-action-button
+              >
+            }
+          </fieldset>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header
+        ><mat-card-title>{{
+          'featureReleases.preview' | translate
+        }}</mat-card-title></mat-card-header
+      >
+      <mat-card-content>
+        <div class="release-preview">
+          @if (canLookupTenants()) {
+            <app-entity-select
+              [label]="'featureReleases.previewTenant' | translate"
+              [source]="tenantSource"
+              [formControl]="tenantToPreview"
+            />
+          } @else {
+            <mat-form-field
+              ><mat-label>{{ 'featureReleases.tenantId' | translate }}</mat-label
+              ><input matInput type="number" min="1" step="1" [formControl]="tenantToPreview"
+            /></mat-form-field>
+          }
+          <app-action-button
+            variant="secondary"
+            [disabled]="tenantToPreview.value === null || previewing() || saving()"
+            (clicked)="dryRun()"
+            >{{ 'featureReleases.check' | translate }}</app-action-button
+          >
+        </div>
+        @if (preview(); as check) {
+          <dl class="release-summary" aria-live="polite">
+            <div>
+              <dt>{{ 'featureReleases.configured' | translate }}</dt>
+              <dd>{{ 'featureReleases.reasons.' + check.configured.reason | translate }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'featureReleases.effective' | translate }}</dt>
+              <dd>{{ 'featureReleases.reasons.' + check.effective.reason | translate }}</dd>
+            </div>
+            @if (check.effective.bucket !== null) {
+              <div>
+                <dt>{{ 'featureReleases.bucket' | translate }}</dt>
+                <dd>
+                  <bdi>{{ check.effective.bucket }}</bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        }
+        <app-settings-history
+          [path]="historyPath"
+          [revision]="revision()"
+          [dirty]="dirty() || saving() || conflict()"
+          [requiresReason]="true"
+          [canWrite]="!readOnly()"
+          (restored)="reload()"
+        />
+      </mat-card-content>
+    </mat-card>
+  }
+</div>

@@ -31,6 +31,12 @@
         }}</app-alert>
       }
 
+      @if (revisionConflict()) {
+        <app-action-button variant="secondary" (clicked)="reload(true)">
+          {{ 'settingsRevision.reload' | translate }}
+        </app-action-button>
+      }
+
       <app-settings-form
         [entries]="entries()"
         [sectionOrder]="sectionOrder"
@@ -42,10 +48,19 @@
         [localeLabels]="localeLabels()"
         [labels]="labels()"
         [readOnly]="readOnly()"
-        [submitting]="submitting()"
+        [submitting]="submitting() || revisionConflict()"
         (dirtyChange)="dirty.set($event)"
         (save)="save($event)"
       />
+      @if (settingsRevision()) {
+        <app-settings-history
+          path="configs"
+          [revision]="settingsRevision()"
+          [dirty]="dirty() || submitting() || revisionConflict()"
+          [canWrite]="!readOnly()"
+          (restored)="reload(true)"
+        />
+      }
     }
   </mat-card-content>
 </mat-card>

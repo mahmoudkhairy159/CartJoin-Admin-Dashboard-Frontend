@@ -36,13 +36,18 @@ const CONFIGS: CoreConfigMap = {
 describe('ConfigsPageComponent', () => {
   let fixture: ComponentFixture<ConfigsPageComponent>;
   let component: ConfigsPageComponent;
-  let api: { getConfigs: ReturnType<typeof vi.fn>; saveConfigs: ReturnType<typeof vi.fn> };
+  let api: {
+    getConfigs: ReturnType<typeof vi.fn>;
+    saveConfigs: ReturnType<typeof vi.fn>;
+    invalidate: ReturnType<typeof vi.fn>;
+  };
   let canUpdate: boolean;
 
   function build(): void {
     api = {
       getConfigs: vi.fn(() => of(structuredClone(CONFIGS))),
       saveConfigs: vi.fn(() => of(undefined)),
+      invalidate: vi.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -122,7 +127,7 @@ describe('ConfigsPageComponent', () => {
 
     component.save(form.dirtyPatch());
 
-    expect(api.saveConfigs).toHaveBeenCalledWith({ title_en: 'Renamed' });
+    expect(api.saveConfigs).toHaveBeenCalledWith({ title_en: 'Renamed' }, null);
     expect(component.hasUnsavedChanges()).toBe(false);
   });
 });

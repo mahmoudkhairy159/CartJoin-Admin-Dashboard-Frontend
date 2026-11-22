@@ -1,7 +1,12 @@
 @if (status() === 'loading') {
   <mat-card class="mb-25 tagus-card">
     <mat-card-content>
-      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'tenantSettings.form.loading' | translate" />
+      <app-loading-block
+        layout="form"
+        [columnCount]="2"
+        [repeat]="3"
+        [label]="'tenantSettings.form.loading' | translate"
+      />
     </mat-card-content>
   </mat-card>
 } @else if (status() === 'not-found') {
@@ -59,6 +64,12 @@
           </div>
         }
 
+        @if (revisionConflict()) {
+          <button mat-button type="button" (click)="reload()">
+            {{ 'settingsRevision.reload' | translate }}
+          </button>
+        }
+
         <form class="tenant-settings__form" [formGroup]="form" (ngSubmit)="save()">
           @if (formError(); as summary) {
             <app-alert tone="danger" data-testid="tenant-settings__summary">{{
@@ -99,6 +110,15 @@
             [cityControl]="form.controls.shipping_origin_city_id"
           />
 
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'tenantSettings.fields.defaultLocale' | translate }}</mat-label>
+            <select matNativeControl formControlName="default_locale">
+              <option [ngValue]="null">{{ 'tenantSettings.locales.inherit' | translate }}</option>
+              <option value="en">{{ 'tenantSettings.locales.en' | translate }}</option>
+              <option value="ar">{{ 'tenantSettings.locales.ar' | translate }}</option>
+            </select>
+          </mat-form-field>
+
           <div class="row">
             <div class="col-lg-6 col-md-6">
               <mat-card class="tagus-card tenant-settings__toggle">
@@ -129,7 +149,7 @@
               class="tagus action-button action-button--primary"
               type="submit"
               *appHasPermission="permissionsMap.manage"
-              [disabled]="busy() || importBusy() || form.pristine"
+              [disabled]="busy() || importBusy() || form.pristine || revisionConflict()"
               [attr.aria-busy]="busy()"
             >
               {{
@@ -141,6 +161,15 @@
             </app-entity-link>
           </div>
         </form>
+        @if (settingsRevision()) {
+          <app-settings-history
+            [path]="'settings/tenants/' + current.tenant_id"
+            [revision]="settingsRevision()"
+            [dirty]="hasUnsavedChanges() || busy() || importBusy() || revisionConflict()"
+            [canWrite]="canManage()"
+            (restored)="reload()"
+          />
+        }
       </mat-card-content>
     </mat-card>
 
@@ -212,7 +241,11 @@
             <h5 class="mb-0">{{ 'tenantSettings.import.title' | translate }}</h5>
           </mat-card-header>
           <mat-card-content>
-            <form class="tenant-settings__form" [formGroup]="importForm" (ngSubmit)="confirmImport()">
+            <form
+              class="tenant-settings__form"
+              [formGroup]="importForm"
+              (ngSubmit)="confirmImport()"
+            >
               @if (importError(); as summary) {
                 <app-alert tone="danger" data-testid="tenant-settings__summary">{{
                   summary | translate
@@ -302,7 +335,9 @@
                     <legend class="fw-semibold">
                       {{ 'tenantSettings.import.reviewTitle' | translate }}
                     </legend>
-                    <p class="gray-color mb-0"><bdi>{{ review.fileName }}</bdi></p>
+                    <p class="gray-color mb-0">
+                      <bdi>{{ review.fileName }}</bdi>
+                    </p>
                     @if (importFieldError('settings'); as error) {
                       <p class="app-field-error mb-0" role="alert">{{ error | translate }}</p>
                     }
@@ -324,6 +359,22 @@
                             >
                               {{ field.label | translate }}
                             </mat-slide-toggle>
+                          }
+                          @case ('locale') {
+                            <mat-form-field appearance="fill">
+                              <mat-label>{{ field.label | translate }}</mat-label>
+                              <select matNativeControl [formControlName]="field.key">
+                                <option [ngValue]="null">
+                                  {{ 'tenantSettings.locales.inherit' | translate }}
+                                </option>
+                                <option value="en">
+                                  {{ 'tenantSettings.locales.en' | translate }}
+                                </option>
+                                <option value="ar">
+                                  {{ 'tenantSettings.locales.ar' | translate }}
+                                </option>
+                              </select>
+                            </mat-form-field>
                           }
                           @case ('number') {
                             <mat-form-field appearance="fill">

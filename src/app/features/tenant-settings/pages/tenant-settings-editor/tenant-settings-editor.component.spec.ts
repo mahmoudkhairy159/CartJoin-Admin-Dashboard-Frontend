@@ -71,7 +71,7 @@ describe('TenantSettingsEditorComponent', () => {
   it('loads a tenant settings row and renders derived read-only values', () => {
     createComponent();
 
-    expect(settingsApi.show).toHaveBeenCalledWith(42);
+    expect(settingsApi.show).toHaveBeenCalledWith(42, expect.any(Function));
     expect(fixture.componentInstance.status()).toBe('ready');
     expect(text()).toContain('Africa/Cairo');
     expect(text()).toContain('14');
@@ -94,6 +94,7 @@ describe('TenantSettingsEditorComponent', () => {
         allow_guest_checkout: false,
         shipping_origin_state_id: 2,
       }),
+      null,
     );
     expect(settingsApi.update.mock.calls[0]?.[1]).not.toHaveProperty('timezone');
     expect(settingsApi.update.mock.calls[0]?.[1]).not.toHaveProperty('tenant_id');
@@ -114,7 +115,7 @@ describe('TenantSettingsEditorComponent', () => {
     fixture.componentInstance.importForm.patchValue({ mode: 'clone', source_tenant_id: 7 });
     fixture.componentInstance.confirmImport();
 
-    expect(settingsApi.importSnapshot).toHaveBeenCalledWith(42, { source_tenant_id: 7 });
+    expect(settingsApi.importSnapshot).toHaveBeenCalledWith(42, { source_tenant_id: 7 }, null);
   });
 
   it('reviews a versioned snapshot and imports just the edited, typed settings after approval', async () => {
@@ -148,10 +149,14 @@ describe('TenantSettingsEditorComponent', () => {
     expect(component.snapshotReview()).not.toBeNull();
 
     component.confirmImport();
-    expect(settingsApi.importSnapshot).toHaveBeenCalledWith(42, {
-      version: 1,
-      settings: { return_window_days: 45, allow_guest_checkout: false },
-    });
+    expect(settingsApi.importSnapshot).toHaveBeenCalledWith(
+      42,
+      {
+        version: 1,
+        settings: { return_window_days: 45, allow_guest_checkout: false },
+      },
+      null,
+    );
     expect(component.snapshotReview()).toBeNull();
   });
 
@@ -188,9 +193,13 @@ describe('TenantSettingsEditorComponent', () => {
 
     component.importForm.controls.settings.get('shipping_origin_city_id')?.setValue(3);
     component.confirmImport();
-    expect(settingsApi.importSnapshot).toHaveBeenLastCalledWith(42, {
-      settings: { wallet_spend_limit_percent: 25, shipping_origin_city_id: 3 },
-    });
+    expect(settingsApi.importSnapshot).toHaveBeenLastCalledWith(
+      42,
+      {
+        settings: { wallet_spend_limit_percent: 25, shipping_origin_city_id: 3 },
+      },
+      null,
+    );
   });
 
   it('ignores a file that finishes reading after the destination store changes', async () => {
@@ -211,6 +220,23 @@ describe('TenantSettingsEditorComponent', () => {
     expect(component.snapshotReading()).toBe(false);
     expect(component.importForm.controls.mode.value).toBe('clone');
     expect(settingsApi.importSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('imports the default locale from exported settings', async () => {
+    createComponent();
+    const component = fixture.componentInstance;
+    component.importForm.controls.mode.setValue('snapshot');
+    await component.readSnapshot(snapshotFile('{"settings":{"default_locale":"ar"}}'));
+    expect(component.importForm.controls.settings.get('default_locale')?.value).toBe('ar');
+
+    component.confirmImport();
+    expect(settingsApi.importSnapshot).toHaveBeenCalledWith(
+      42,
+      {
+        settings: { default_locale: 'ar' },
+      },
+      null,
+    );
   });
 
   it('shows not-found on a 404 without treating it as a session failure', () => {

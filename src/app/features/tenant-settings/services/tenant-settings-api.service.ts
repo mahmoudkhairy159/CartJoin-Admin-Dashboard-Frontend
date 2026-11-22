@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { SETTINGS_REVISION, settingsWriteOptions } from '@core/api/settings-revision';
 import {
   TENANT_SETTING_KEYS,
   TenantSettingDetail,
@@ -22,14 +23,29 @@ export class TenantSettingsApiService {
 
   private readonly resourcePath = 'settings/tenants';
 
-  show(tenantId: number): Observable<TenantSettingDetail | undefined> {
-    return this.api.get<TenantSettingDetail>(`${this.resourcePath}/${tenantId}`);
+  show(
+    tenantId: number,
+    onRevision?: (revision: string | null) => void,
+  ): Observable<TenantSettingDetail | undefined> {
+    return this.api
+      .requestWithResponse<TenantSettingDetail>('GET', `${this.resourcePath}/${tenantId}`)
+      .pipe(
+        map(({ data, headers }) => {
+          onRevision?.(headers.get(SETTINGS_REVISION));
+          return data;
+        }),
+      );
   }
 
-  update(tenantId: number, payload: TenantSettingUpdatePayload): Observable<undefined> {
+  update(
+    tenantId: number,
+    payload: TenantSettingUpdatePayload,
+    revision: string | null = null,
+  ): Observable<undefined> {
     return this.api.put<undefined>(
       `${this.resourcePath}/${tenantId}`,
       stripTenantIdentity(payload),
+      settingsWriteOptions(revision),
     ) as Observable<undefined>;
   }
 
@@ -40,10 +56,12 @@ export class TenantSettingsApiService {
   importSnapshot(
     tenantId: number,
     payload: TenantSettingImportPayload,
+    revision: string | null = null,
   ): Observable<TenantSettingImportResult | undefined> {
     return this.api.post<TenantSettingImportResult>(
       `${this.resourcePath}/${tenantId}/import`,
       payload,
+      settingsWriteOptions(revision),
     );
   }
 }
@@ -52,6 +70,7 @@ function stripTenantIdentity(
   payload: TenantSettingUpdatePayload & { tenant_id?: unknown },
 ): TenantSettingUpdatePayload {
   const sanitized: TenantSettingUpdatePayload = {
+    ...(hasOwn(payload, 'default_locale') ? { default_locale: payload.default_locale } : {}),
     ...(hasOwn(payload, 'currency_id') ? { currency_id: payload.currency_id } : {}),
     ...(hasOwn(payload, 'shipping_origin_country_id')
       ? { shipping_origin_country_id: payload.shipping_origin_country_id }

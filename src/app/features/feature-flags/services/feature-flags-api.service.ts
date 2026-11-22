@@ -1,7 +1,7 @@
 import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { Paginated } from '@core/models/paginated.model';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 
@@ -13,15 +13,15 @@ export interface FeatureFlag {
   /** null = platform-wide default row. */
   tenant_id: number | null;
   scope: 'platform' | 'tenant';
+  deprecated?: boolean;
+  writable?: boolean;
   is_enabled: boolean;
   updated_at: string;
 }
 
 /**
- * `GET /settings/feature-flags`, `PUT /settings/feature-flags/{key}` —
- * verified against Modules/Settings/routes/admin-api.php and
- * FeatureFlagController. PUT body: `{ is_enabled: boolean, tenant_id?: number }`.
- * Unknown keys 422 with an `errors.key` entry.
+ * Settings exposes a paginated inventory and distinct write paths for
+ * platform rows and tenant overrides. The write body only carries the value.
  */
 export interface FeatureFlagPage extends Paginated<FeatureFlag> {
   counts?: { enabled: number; platform: number; tenant: number };
@@ -40,9 +40,26 @@ export class FeatureFlagsApiService {
   }
 
   update(
-    key: string,
-    payload: { is_enabled: boolean; tenant_id?: number },
+    flag: Pick<FeatureFlag, 'key' | 'scope' | 'tenant_id'>,
+    isEnabled: boolean,
   ): Observable<FeatureFlag | undefined> {
-    return this.api.put<FeatureFlag>(`${this.resourcePath}/${key}`, payload);
+    const key = encodeURIComponent(flag.key);
+    const tenantId = flag.tenant_id;
+    if (flag.scope === 'platform' && tenantId === null) {
+      return this.api.put<FeatureFlag>(`${this.resourcePath}/platform/${key}`, {
+        is_enabled: isEnabled,
+      });
+    }
+    if (
+      flag.scope === 'tenant' &&
+      tenantId !== null &&
+      Number.isSafeInteger(tenantId) &&
+      tenantId > 0
+    ) {
+      return this.api.put<FeatureFlag>(`${this.resourcePath}/tenants/${tenantId}/${key}`, {
+        is_enabled: isEnabled,
+      });
+    }
+    return throwError(() => ({ statusCode: 422, message: 'errors.generic' }));
   }
 }

@@ -1,0 +1,67 @@
+.release-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 76rem;
+}
+
+.release-summary,
+.release-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+
+.release-summary dt {
+  font-weight: 600;
+}
+.release-summary dd {
+  margin-inline-start: 0;
+  margin-block-start: 0.25rem;
+}
+
+fieldset {
+  border: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+.release-switch {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.release-reason {
+  width: 100%;
+  margin-block-start: 1rem;
+}
+.release-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block-start: 0.75rem;
+}
+.release-preview app-entity-select {
+  flex: 1 1 15rem;
+}
+.release-tenants ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+}
+.release-tenants li {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 0.4rem;
+  padding-inline: 0.5rem;
+}
+.release-remove {
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-size: 1.2rem;
+}

@@ -32,6 +32,8 @@ import { QuillEditorComponent, QuillModules } from 'ngx-quill';
 import { fieldError } from '@shared/forms/form-errors';
 import { LaravelValidationErrors, mapLaravelErrorsToForm } from '@shared/forms/form-errors';
 
+export type SettingsFormSecretStatus = 'not_configured' | 'configured' | 'replacement_required';
+
 export interface SettingsFormEntry {
   key: string;
   type: 'string' | 'boolean' | 'number' | 'file';
@@ -39,6 +41,7 @@ export interface SettingsFormEntry {
   validation: readonly string[];
   section: string;
   display_name: string;
+  secretStatus?: SettingsFormSecretStatus;
 }
 
 export interface SettingsFormSection {
@@ -208,6 +211,14 @@ export class SettingsFormComponent implements OnChanges {
 
       const control = this.form.get(entry.key);
       if (!control?.dirty) {
+        return;
+      }
+
+      if (entry.secretStatus) {
+        const secret = control.value;
+        if (typeof secret === 'string' && secret.trim() !== '' && secret.trim() !== '********') {
+          patch[entry.key] = secret;
+        }
         return;
       }
 
@@ -418,6 +429,9 @@ function sortLocaleEntries(entries: readonly SettingsFormEntry[]): SettingsFormE
 }
 
 function controlValue(entry: SettingsFormEntry): string | number | boolean | null {
+  if (entry.secretStatus) {
+    return '';
+  }
   if (entry.type === 'boolean') {
     return entry.value === 1 || entry.value === '1';
   }

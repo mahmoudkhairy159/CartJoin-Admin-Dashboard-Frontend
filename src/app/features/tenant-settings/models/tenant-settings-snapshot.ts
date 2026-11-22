@@ -1,15 +1,21 @@
 import { TenantSettingSnapshotValues } from './tenant-settings.model';
 
 type SnapshotKey = keyof TenantSettingSnapshotValues;
-export type SnapshotValue = number | boolean | null;
+export type SnapshotValue = number | boolean | 'en' | 'ar' | null;
 
 type SnapshotField = { key: SnapshotKey; label: string } & (
   | { type: 'boolean' }
   | { type: 'currency' }
+  | { type: 'locale' }
   | { type: 'number'; min: number; max?: number; required?: boolean }
 );
 
 const SNAPSHOT_FIELDS: Readonly<Record<SnapshotKey, SnapshotField>> = {
+  default_locale: {
+    key: 'default_locale',
+    label: 'tenantSettings.fields.defaultLocale',
+    type: 'locale',
+  },
   currency_id: { key: 'currency_id', label: 'tenantSettings.fields.currency', type: 'currency' },
   shipping_origin_country_id: {
     key: 'shipping_origin_country_id',
@@ -107,12 +113,7 @@ export function parseTenantSettingsSnapshot(text: string): SnapshotParseResult {
     }
 
     const field = SNAPSHOT_FIELDS[key as SnapshotKey];
-    const value =
-      field.type === 'boolean'
-        ? booleanValue(rawValue)
-        : rawValue === null
-          ? null
-          : integerValue(rawValue);
+    const value = parseFieldValue(field, rawValue);
     if (value === undefined) {
       return { error: { message: 'tenantSettings.import.errors.invalidSetting', params: { key } } };
     }
@@ -120,6 +121,13 @@ export function parseTenantSettingsSnapshot(text: string): SnapshotParseResult {
   }
 
   return { version, fields };
+}
+
+function parseFieldValue(field: SnapshotField, value: unknown): SnapshotValue | undefined {
+  if (field.type === 'boolean') return booleanValue(value);
+  if (value === null) return null;
+  if (field.type === 'locale') return value === 'en' || value === 'ar' ? value : undefined;
+  return integerValue(value);
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

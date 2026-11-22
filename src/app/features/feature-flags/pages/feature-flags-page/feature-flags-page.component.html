@@ -55,6 +55,11 @@
             <div class="feature-flags-page__info">
               <span class="feature-flags-page__name">{{ flagLabel(flag) }}</span>
               <span class="feature-flags-page__key">{{ flag.key }}</span>
+              @if (flag.deprecated) {
+                <span class="feature-flags-page__key">{{
+                  'featureFlags.deprecated' | translate
+                }}</span>
+              }
             </div>
 
             <app-status-chip [value]="flag.scope" [labelMap]="scopeLabels()" />
@@ -68,7 +73,9 @@
             <div class="feature-flags-page__toggle">
               <mat-slide-toggle
                 [checked]="flag.is_enabled"
-                [disabled]="readOnly() || isSaving(flag.key)"
+                [disabled]="
+                  readOnly() || isSaving(flag.id) || flag.deprecated || flag.writable === false
+                "
                 (change)="toggle(flag, $event.checked)"
                 [aria-label]="flagLabel(flag)"
               />
@@ -78,7 +85,7 @@
       </div>
       <app-paginator
         [data]="page()"
-        [disabled]="savingKeys().length > 0"
+        [disabled]="savingIds().length > 0"
         (pageChange)="reload($event.page, $event.per_page)"
       />
     }

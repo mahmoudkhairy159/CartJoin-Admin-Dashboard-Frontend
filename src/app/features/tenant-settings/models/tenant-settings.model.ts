@@ -1,4 +1,5 @@
 export const TENANT_SETTING_KEYS = [
+  'default_locale',
   'currency_id',
   'shipping_origin_country_id',
   'shipping_origin_state_id',
@@ -23,6 +24,7 @@ export interface TenantSettingDetail extends TenantSettingValues {
 }
 
 export interface TenantSettingValues {
+  default_locale?: 'en' | 'ar' | null;
   currency_id: number | null;
   shipping_origin_country_id: number | null;
   shipping_origin_state_id: number | null;

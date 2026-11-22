@@ -1,4 +1,5 @@
 import { NavItem } from '@core/models/nav-item.model';
+import { SETTINGS_OVERVIEW_PERMISSIONS } from '@features/settings-overview/settings-overview-links';
 import { OPERATIONS_PERMISSIONS } from '@features/marketplace-operations/operations.permissions';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -752,6 +753,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     section: SYSTEM_SECTION,
     children: [
       {
+        id: 'settings-overview',
+        label: 'settingsOverview.title',
+        icon: 'ri-settings-2-line',
+        route: '/settings-overview',
+        permission: SETTINGS_OVERVIEW_PERMISSIONS,
+      },
+      {
         id: 'platform-settings',
         label: 'nav.platformSettings',
         icon: 'ri-settings-5-line',
@@ -773,9 +781,16 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: CONFIG_PERMISSIONS.show,
       },
       {
+        id: 'feature-releases',
+        label: 'nav.featureReleases',
+        icon: 'ri-flag-line',
+        route: '/feature-releases',
+        permission: FEATURE_FLAG_PERMISSIONS.show,
+      },
+      {
         id: 'feature-flags',
         label: 'nav.featureFlags',
-        icon: 'ri-flag-line',
+        icon: 'ri-archive-line',
         route: '/feature-flags',
         permission: FEATURE_FLAG_PERMISSIONS.show,
       },

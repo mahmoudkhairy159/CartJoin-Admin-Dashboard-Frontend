@@ -1,4 +1,24 @@
 {
+  "settingsOverview": {
+    "title": "Settings overview"
+  },
+  "settingsRevision": {
+    "conflict": "Someone saved a newer version. Your edits are still here. Review them before loading the latest settings.",
+    "reload": "Discard edits and load latest settings",
+    "history": {
+      "show": "Show change history",
+      "hide": "Hide change history",
+      "loading": "Loading change history",
+      "unavailable": "Could not load change history.",
+      "empty": "No recorded settings changes.",
+      "version": "Revision {{revision}}",
+      "redacted": "Credential status changed.",
+      "restore": "Restore earlier values",
+      "reason": "Reason for restoring",
+      "confirm": "Restore the earlier values for the settings in this change?",
+      "restored": "Earlier settings restored."
+    }
+  },
   "shippingCharges": {
     "priority": "Rate priority",
     "priorityHint": "If several rate bands match, the highest priority applies. Overlapping bands require different priorities.",
@@ -267,6 +287,7 @@
     "vendorAdmins": "Vendor admins",
     "platformSettings": "Platform settings",
     "featureFlags": "Feature flags",
+    "featureReleases": "Feature releases",
     "banners": "Banners",
     "flashSales": "Flash sales",
     "coupons": "Coupons",
@@ -2483,9 +2504,12 @@
   },
   "users": {
     "closure": {
-      "title": "Find a closed account", "id": "Customer ID", "lookup": "Find account",
+      "title": "Find a closed account",
+      "id": "Customer ID",
+      "lookup": "Find account",
       "outstanding": "Open transactions or balances require review before retained data can be removed.",
-      "erase": "Erase account profile", "erased": "Account profile erased.",
+      "erase": "Erase account profile",
+      "erased": "Account profile erased.",
       "eraseConfirm": "Permanently remove the customer profile and credentials. Required records remain under retention.",
       "lookupFailed": "Couldn’t find a closed account for this customer ID.",
       "restoreFailed": "Couldn’t restore this account. Look up the account again to check its current state.",
@@ -2493,7 +2517,8 @@
     },
     "duplicates": {
       "title": "Review duplicate customer accounts",
-      "resolve": "Resolve case", "resolved": "Case resolved.",
+      "resolve": "Resolve case",
+      "resolved": "Case resolved.",
       "resolveConfirm": "Close the duplicate and keep customer #{{id}}. The duplicate’s profile will be erased.",
       "awaitingResolution": "Both customers must approve. Cases with records that require reconciliation stay open.",
       "description": "Enter two customer IDs to open a case and see which records and balances need review.",
@@ -2507,11 +2532,19 @@
       "overlappingReviews": "Products reviewed by both accounts in the same store: {{count}}",
       "records": "Record type",
       "fields": {
-        "addresses": "Addresses", "purchases": "Purchases", "store_relationships": "Store relationships",
-        "consents": "Consent records", "group_memberships": "Group memberships", "reviews": "Reviews",
-        "wallet_balances": "Wallet accounts with balances", "wallet_holds": "Active wallet holds",
-        "loyalty_balances": "Loyalty accounts with balances", "open_orders": "Open orders",
-        "open_refunds": "Open refunds", "open_returns": "Open returns", "open_support_cases": "Open support cases",
+        "addresses": "Addresses",
+        "purchases": "Purchases",
+        "store_relationships": "Store relationships",
+        "consents": "Consent records",
+        "group_memberships": "Group memberships",
+        "reviews": "Reviews",
+        "wallet_balances": "Wallet accounts with balances",
+        "wallet_holds": "Active wallet holds",
+        "loyalty_balances": "Loyalty accounts with balances",
+        "open_orders": "Open orders",
+        "open_refunds": "Open refunds",
+        "open_returns": "Open returns",
+        "open_support_cases": "Open support cases",
         "open_payments": "Payments in progress"
       }
     },
@@ -3779,6 +3812,11 @@
     }
   },
   "tenantSettings": {
+    "locales": {
+      "inherit": "Use storefront default",
+      "en": "English",
+      "ar": "Arabic"
+    },
     "title": "Store settings",
     "subtitle": "Store #{{tenantId}} configuration",
     "emptyValue": "Not set",
@@ -3794,6 +3832,7 @@
       "shippingOrigin": "Shipping origin",
       "returnWindowDays": "Return window days",
       "allowGuestCheckout": "Allow guest checkout",
+      "defaultLocale": "Default storefront language",
       "vendorMarketplaceEnabled": "Vendor marketplace enabled",
       "vendorProductAutoPublish": "Vendor product auto-publish"
     },
@@ -3910,22 +3949,71 @@
     },
     "hints": {
       "default_currency_id": "Optional. Saves a currency ID for new stores. Checkout currently uses the cart currency configuration.",
-      "default_allow_guest_checkout": "Stored for new stores. Checkout still requires a signed-in customer.",
+      "default_allow_guest_checkout": "Sets the initial guest checkout preference when provisioning a store.",
       "default_vendor_marketplace_enabled": "Stored for new stores. This switch does not currently gate marketplace access.",
       "default_return_window_days": "Days after delivery during which a return can be requested",
       "default_vendor_product_auto_publish": "Stored for new stores. Vendor product publication does not currently read this switch.",
       "payment_providers_enabled": "Enter cod, bank_transfer, or paymob, separated by commas. Leave blank to allow every active store gateway.",
-      "payment_provider_shared_secret": "Legacy setting, stored encrypted and masked. Webhooks use the store gateway secret.",
       "max_vendors_per_tenant": "Counts approved vendor links in each store. 0 means unlimited.",
       "max_products_per_vendor": "Counts active products for each vendor within a store. 0 means unlimited.",
       "default_commission_percentage": "0–100%. Applies when no higher-priority commission rate is resolved."
+    },
+    "secretStatus": {
+      "not_configured": "No secret configured. Enter a value to configure it.",
+      "configured": "Secret configured. Enter a new value to replace it.",
+      "replacement_required": "Replace this stored secret before relying on it."
+    }
+  },
+  "featureReleases": {
+    "title": "Feature releases",
+    "loading": "Loading feature release",
+    "status": "Current status",
+    "source": "Policy source",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "expired": "Expired",
+    "percentage": "Percentage of stores",
+    "owner": "Release owner",
+    "expiry": "Expiration (local time)",
+    "tenants": "Include a named store",
+    "addTenant": "Include store",
+    "tenantId": "Store ID",
+    "removeTenant": "Remove store",
+    "reason": "Reason for this change",
+    "preview": "Preview eligibility",
+    "previewTenant": "Choose a store to check",
+    "check": "Check eligibility",
+    "configured": "Configured policy",
+    "effective": "Effective policy",
+    "bucket": "Store rollout bucket",
+    "invalid": "Enter a whole percentage from 0 to 100 and a change reason. Enabled releases also require an owner and a future expiration.",
+    "saved": "Feature release saved",
+    "sources": {
+      "database": "Saved release policy",
+      "legacy_snapshot": "Imported deployment allowlist",
+      "legacy_environment": "Deployment allowlist fallback"
+    },
+    "overrides": {
+      "off": "Deployment override: Off. No stores are eligible while this override is active.",
+      "legacy": "Deployment rollback: The original deployment allowlist is active. The saved release policy is bypassed."
+    },
+    "reasons": {
+      "invalid_tenant": "Store unavailable",
+      "deployment_off": "Blocked by the deployment override",
+      "disabled": "Disabled by the release policy",
+      "expired": "The release has expired",
+      "named_tenant": "Included by name",
+      "percentage": "Included in percentage rollout",
+      "outside_cohort": "Outside the rollout cohort"
     }
   },
   "featureFlags": {
     "title": "Feature flags",
-    "subtitle": "Roll out features platform-wide or per store",
+    "subtitle": "Review saved values for retired platform and store flags",
     "loading": "Loading feature flags",
     "updated": "Feature flag updated",
+    "deprecated": "Legacy flag retained for compatibility.",
+    "scopeMismatch": "The response did not confirm the selected scope. The list was refreshed.",
     "tenant": "Store #{{id}}",
     "scope": {
       "platform": "Platform",

@@ -70,6 +70,26 @@ describe('SettingsFormComponent', () => {
     expect(component.form.disabled).toBe(true);
   });
 
+  it('starts a secret replacement blank and submits only a new value', () => {
+    fixture.componentRef.setInput('entries', [
+      { ...entry('shared_secret', 'string', '********'), secretStatus: 'configured' },
+    ]);
+    fixture.detectChanges();
+
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('#config-shared_secret');
+    const control = component.form.get('shared_secret') as unknown as FormControl<string>;
+    expect(input.type).toBe('password');
+    expect(input.value).toBe('');
+
+    control.markAsDirty();
+    for (const value of ['', ' ', '********']) {
+      control.setValue(value);
+      expect(component.dirtyPatch()).toEqual({});
+    }
+    control.setValue('replacement value');
+    expect(component.dirtyPatch()).toEqual({ shared_secret: 'replacement value' });
+  });
+
   it('renders backend-driven sections as tabs without changing sparse patch behavior', () => {
     const saves: Record<string, unknown>[] = [];
     fixture.componentRef.setInput('sectionLabels', {
