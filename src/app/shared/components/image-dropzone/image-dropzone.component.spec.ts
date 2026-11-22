@@ -1,7 +1,13 @@
 import { TestBed } from '@angular/core/testing';
+
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { ImageDropzoneComponent } from './image-dropzone.component';
 
 describe('ImageDropzoneComponent', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideTranslateStub()] });
+  });
+
   function create(multiple = false) {
     const fixture = TestBed.createComponent(ImageDropzoneComponent);
     fixture.componentRef.setInput('label', 'Upload image');
@@ -45,7 +51,8 @@ describe('ImageDropzoneComponent', () => {
     fixture.componentRef.setInput('removable', false);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe('/cover.png');
-    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('button[aria-haspopup="dialog"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.image-dropzone__remove')).toBeNull();
     expect(fixture.nativeElement.querySelector('label').htmlFor).toBe('image');
   });
 });
