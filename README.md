@@ -39,7 +39,7 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 - **Shared-component discipline** — detail pages, data tables, filter bars, dialogs and status chips are one component each; pages compose them instead of re-styling
 - **Detail-page pattern** — every entity gets the same fact-card overview + related-tabs anatomy (orders under a product, statement lines under a settlement)
 
-**Storefront settings** displays an individual store’s saved configuration. Store operators edit and preview the home introduction and color palettes in their **Storefront Design** workspace.
+**Storefront settings** displays an individual store’s saved configuration. Store operators edit and preview the home introduction and color palettes in their **Storefront Design** workspace. [Storefront settings guide](docs/storefront-settings.md)
 
 CMS page, content-block and menu details offer a read-only storefront preview in English and Arabic at desktop and mobile widths. The storefront frame receives the record after a handshake with the configured tenant preview origin.
 

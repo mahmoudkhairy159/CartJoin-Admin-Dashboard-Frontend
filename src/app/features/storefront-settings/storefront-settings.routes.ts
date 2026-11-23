@@ -26,7 +26,7 @@ export const storefrontSettingsRoutes: Routes = [
     canMatch: [permissionGuard],
     data: {
       permission: STOREFRONT_SETTINGS_PERMISSIONS.show,
-      title: 'storefrontSettings.viewer.title',
+      title: 'storefrontSettings.title',
       breadcrumb: 'storefrontSettings.title',
     },
   },

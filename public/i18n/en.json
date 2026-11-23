@@ -9044,8 +9044,7 @@
     "title": "Storefront settings",
     "emptyValue": "—",
     "viewer": {
-      "title": "Store storefront settings",
-      "description": "Inspect a store’s saved settings. Store operators use Storefront Design to edit and preview the home introduction and color palettes.",
+      "description": "Review a store’s saved settings. Store operators edit and preview the homepage introduction and color palettes in Storefront Design.",
       "readOnly": "Read-only",
       "loading": "Loading storefront settings",
       "scope": "Showing the storefront settings of",
@@ -9120,7 +9119,13 @@
       "sections": "{{count}} sections"
     },
     "social": {
-      "empty": "No social links set"
+      "empty": "No social links set",
+      "platforms": {
+        "facebook": "Facebook",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "whatsapp": "WhatsApp"
+      }
     }
   },
   "header": {

@@ -1,8 +1,7 @@
 <section class="storefront-settings__card">
   <header class="storefront-settings__header">
     <div>
-      <h1 class="mb-0">{{ 'storefrontSettings.title' | translate }}</h1>
-      <p class="storefront-settings__scope muted-color">
+      <p class="storefront-settings__description">
         {{ 'storefrontSettings.viewer.description' | translate }}
       </p>
       @if (status() === 'ready') {
@@ -109,32 +108,38 @@
               Labelled as a possibility, never as a fact: a tenant that saved
               its own settings a moment ago produces the same timestamp.
             -->
-          <app-alert
-            tone="info"
-            class="storefront-settings__hint storefront-settings__wide"
-            data-testid="storefront-upsert-hint"
-          >
+          <app-alert tone="info" data-testid="storefront-upsert-hint">
             {{ 'storefrontSettings.viewer.upsertHint' | translate }}
           </app-alert>
         }
         <div class="app-detail-columns">
           <div class="app-detail-stack">
-            <section class="storefront-settings__card storefront-settings__content">
-              <h2 class="storefront-settings__guest-title">{{ 'guest.checkoutTitle' | translate }}</h2>
-              <p>
-                {{
-                  (record.guest_checkout_enabled ? 'guest.enabled' : 'guest.disabled') | translate
-                }}
+            <section class="storefront-settings__card">
+              <header class="storefront-settings__section-heading">
+                <h2>{{ 'guest.checkoutTitle' | translate }}</h2>
+                <app-status-chip
+                  [variant]="record.guest_checkout_enabled ? 'success' : 'muted'"
+                  [value]="
+                    (record.guest_checkout_enabled
+                      ? 'storefrontSettings.values.enabled'
+                      : 'guest.disabled'
+                    ) | translate
+                  "
+                />
+              </header>
+              <p class="storefront-settings__content storefront-settings__description">
+                {{ 'guest.checkoutPolicy' | translate }}
               </p>
-              <p class="mb-0 muted-color">{{ 'guest.checkoutPolicy' | translate }}</p>
             </section>
             <section class="storefront-settings__card">
               <h2 class="storefront-settings__section-title">
                 {{ 'storefrontSettings.sections.announcement' | translate }}
               </h2>
-              <app-definition-list class="storefront-settings__rows">
-                <div>
-                  <dt class="fw-semibold">
+              <app-definition-list
+                class="storefront-settings__rows storefront-settings__rows--paired"
+              >
+                <div class="storefront-settings__row">
+                  <dt>
                     {{ 'storefrontSettings.fields.status' | translate }}
                   </dt>
                   <dd>
@@ -150,21 +155,21 @@
                     />
                   </dd>
                 </div>
-                <div>
-                  <dt class="fw-semibold">
+                <div class="storefront-settings__row">
+                  <dt>
                     {{ 'storefrontSettings.fields.announcementBarText' | translate }}
                   </dt>
-                  <dd class="gray-color">
+                  <dd [class.storefront-settings__muted]="!record.announcement_bar_text">
                     <bdi dir="auto">{{
                       record.announcement_bar_text || ('storefrontSettings.emptyValue' | translate)
                     }}</bdi>
                   </dd>
                 </div>
-                <div>
-                  <dt class="fw-semibold">
+                <div class="storefront-settings__row">
+                  <dt>
                     {{ 'storefrontSettings.fields.announcementBarUrl' | translate }}
                   </dt>
-                  <dd class="gray-color">
+                  <dd [class.storefront-settings__muted]="!record.announcement_bar_url">
                     <bdi dir="ltr">{{
                       record.announcement_bar_url || ('storefrontSettings.emptyValue' | translate)
                     }}</bdi>
@@ -176,9 +181,11 @@
               <h2 class="storefront-settings__section-title">
                 {{ 'storefrontSettings.sections.availability' | translate }}
               </h2>
-              <app-definition-list class="storefront-settings__rows">
-                <div>
-                  <dt class="fw-semibold">
+              <app-definition-list
+                class="storefront-settings__rows storefront-settings__rows--paired"
+              >
+                <div class="storefront-settings__row">
+                  <dt>
                     {{ 'storefrontSettings.fields.maintenanceMode' | translate }}
                   </dt>
                   <dd>
@@ -194,18 +201,18 @@
                     />
                   </dd>
                 </div>
-                <div>
-                  <dt class="fw-semibold">
+                <div class="storefront-settings__row">
+                  <dt>
                     {{ 'storefrontSettings.fields.maintenanceMessage' | translate }}
                   </dt>
-                  <dd class="gray-color">
+                  <dd [class.storefront-settings__muted]="!record.maintenance_message">
                     <bdi dir="auto">{{
                       record.maintenance_message || ('storefrontSettings.emptyValue' | translate)
                     }}</bdi>
                   </dd>
                 </div>
-                <div>
-                  <dt class="fw-semibold">
+                <div class="storefront-settings__row">
+                  <dt>
                     {{ 'storefrontSettings.fields.cookieConsentEnabled' | translate }}
                   </dt>
                   <dd>
@@ -221,11 +228,11 @@
                     />
                   </dd>
                 </div>
-                <div>
-                  <dt class="fw-semibold">
+                <div class="storefront-settings__row">
+                  <dt>
                     {{ 'storefrontSettings.fields.footerCopyrightText' | translate }}
                   </dt>
-                  <dd class="gray-color">
+                  <dd [class.storefront-settings__muted]="!record.footer_copyright_text">
                     <bdi dir="auto">{{
                       record.footer_copyright_text || ('storefrontSettings.emptyValue' | translate)
                     }}</bdi>
@@ -236,7 +243,7 @@
             <section class="storefront-settings__card" data-testid="storefront-home-config">
               <h2 class="storefront-settings__section-title">{{ homeConfigTitle() }}</h2>
               <div class="storefront-settings__content">
-                <p class="gray-color">
+                <p class="storefront-settings__layout-count">
                   {{
                     (homeSections().length
                       ? 'storefrontSettings.layout.sections'
@@ -252,14 +259,14 @@
                 }
               </div>
             </section>
-            <section class="storefront-settings__card storefront-settings__content">
+            <section class="storefront-settings__card">
               <details class="storefront-settings__disclosure">
                 <summary>
                   {{ 'storefrontSettings.sections.customCss' | translate }}
                   <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
                 </summary>
                 <div class="storefront-settings__disclosure-content">
-                  <p class="gray-color storefront-settings__note">
+                  <p class="storefront-settings__note">
                     {{ 'storefrontSettings.customCss.note' | translate }}
                   </p>
                   @if (record.custom_css) {
@@ -270,7 +277,10 @@
                       data-testid="storefront-custom-css"
                       >{{ record.custom_css }}</pre>
                   } @else {
-                    <p class="gray-color mb-0" data-testid="storefront-custom-css-empty">
+                    <p
+                      class="storefront-settings__description"
+                      data-testid="storefront-custom-css-empty"
+                    >
                       {{ 'storefrontSettings.customCss.empty' | translate }}
                     </p>
                   }
@@ -283,27 +293,39 @@
               <h2 class="storefront-settings__section-title">
                 {{ 'storefrontSettings.sections.branding' | translate }}
               </h2>
-              <app-definition-list class="storefront-settings__rows">
+              <app-definition-list
+                class="storefront-settings__rows storefront-settings__rows--assets"
+              >
                 @for (key of assetKeys; track key) {
-                  <div [attr.data-testid]="'storefront-asset-' + key">
+                  <div
+                    class="storefront-settings__row"
+                    [attr.data-testid]="'storefront-asset-' + key"
+                  >
                     <dt>{{ 'storefrontSettings.assets.' + key + '.label' | translate }}</dt>
                     <dd>
                       @if (assetUrl(key); as source) {
-                        <span class="storefront-settings__asset-link">
+                        <div class="storefront-settings__asset-link">
                           <button
+                            type="button"
                             class="storefront-settings__thumbnail"
                             [appImagePreview]="source"
-                            [imagePreviewLabel]="'storefrontSettings.assets.' + key + '.alt' | translate"
+                            [imagePreviewLabel]="
+                              'storefrontSettings.assets.' + key + '.alt' | translate
+                            "
                           >
                             <img
                               appImage
-                              class="storefront-settings__thumbnail"
                               [src]="source"
                               [alt]="'storefrontSettings.assets.' + key + '.alt' | translate"
                               (error)="onAssetLoadError(key)"
                             />
                           </button>
-                          <a [href]="source" target="_blank" rel="noopener noreferrer">
+                          <a
+                            class="storefront-settings__link"
+                            [href]="source"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
                             <bdi
                               class="storefront-settings__asset-url"
                               dir="ltr"
@@ -311,10 +333,10 @@
                               >{{ rawAssetValue(key) }}</bdi
                             >
                           </a>
-                        </span>
+                        </div>
                       } @else {
                         <span
-                          class="gray-color"
+                          class="storefront-settings__muted"
                           [attr.data-testid]="'storefront-asset-fallback-' + key"
                           >{{
                             (rawAssetValue(key)
@@ -339,25 +361,32 @@
             </section>
             <section class="storefront-settings__card" data-testid="storefront-social-links">
               <h2 class="storefront-settings__section-title">{{ socialLinksTitle() }}</h2>
-              <app-definition-list class="storefront-settings__rows">
-                @for (link of socialLinks(); track link.platform) {
-                  <div>
-                    <dt>
-                      <bdi>{{ link.platform }}</bdi>
-                    </dt>
-                    <dd>
-                      @if (link.href) {
-                        <a [href]="link.href" target="_blank" rel="noopener noreferrer"
-                          ><bdi dir="ltr">{{ link.url }}</bdi></a
-                        >
-                      } @else {
-                        <bdi dir="ltr">{{ link.url }}</bdi>
-                      }
-                    </dd>
-                  </div>
-                }
-              </app-definition-list>
-              @if (!socialLinks().length) {
+              @if (socialLinks().length) {
+                <app-definition-list class="storefront-settings__rows">
+                  @for (link of socialLinks(); track link.platform) {
+                    <div class="storefront-settings__row">
+                      <dt>
+                        <bdi class="storefront-settings__platform">{{
+                          link.labelKey ? (link.labelKey | translate) : link.platform
+                        }}</bdi>
+                      </dt>
+                      <dd>
+                        @if (link.href) {
+                          <a
+                            class="storefront-settings__link"
+                            [href]="link.href"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            ><bdi dir="ltr">{{ link.url }}</bdi></a
+                          >
+                        } @else {
+                          <bdi dir="ltr">{{ link.url }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                  }
+                </app-definition-list>
+              } @else {
                 <div class="storefront-settings__content">
                   @if (hasSocialData()) {
                     <app-json-viewer
@@ -367,7 +396,7 @@
                       [initiallyExpanded]="true"
                     />
                   } @else {
-                    <p class="gray-color mb-0">
+                    <p class="storefront-settings__description">
                       {{ 'storefrontSettings.social.empty' | translate }}
                     </p>
                   }
@@ -378,11 +407,14 @@
               <h2 class="storefront-settings__section-title">
                 {{ 'detailPresentation.record' | translate }}
               </h2>
-              <app-definition-list class="storefront-settings__rows"
-                ><div>
+              <app-definition-list
+                class="storefront-settings__rows storefront-settings__rows--record"
+              >
+                <div class="storefront-settings__row">
                   <dt>{{ 'storefrontSettings.fields.updatedAt' | translate }}</dt>
-                  <dd><app-relative-date [value]="record.updated_at" /></dd></div
-              ></app-definition-list>
+                  <dd><app-relative-date [value]="record.updated_at" /></dd>
+                </div>
+              </app-definition-list>
             </section>
           </aside>
         </div>

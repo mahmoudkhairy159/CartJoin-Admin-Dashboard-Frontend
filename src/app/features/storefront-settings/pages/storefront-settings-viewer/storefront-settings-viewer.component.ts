@@ -44,6 +44,8 @@ import {
   safeAssetUrl,
 } from '../storefront-settings-view';
 
+const localizedSocialPlatforms = new Set(['facebook', 'instagram', 'tiktok', 'whatsapp']);
+
 /** Lifecycle of this screen. Deliberately not `PageStatus`: see `status`. */
 export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'error';
 
@@ -171,11 +173,17 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
     if (!links || typeof links !== 'object' || Array.isArray(links)) return [];
     return Object.entries(links)
       .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
-      .map(([platform, url]) => ({
-        platform,
-        url,
-        href: /^https?:\/\//i.test(url) ? safeAssetUrl(url) : null,
-      }));
+      .map(([platform, url]) => {
+        const normalizedPlatform = platform.toLowerCase();
+        return {
+          platform,
+          url,
+          href: /^https?:\/\//i.test(url) ? safeAssetUrl(url) : null,
+          labelKey: localizedSocialPlatforms.has(normalizedPlatform)
+            ? `storefrontSettings.social.platforms.${normalizedPlatform}`
+            : null,
+        };
+      });
   });
   readonly hasSocialData = computed(() => {
     const links = this.settings()?.social_links;

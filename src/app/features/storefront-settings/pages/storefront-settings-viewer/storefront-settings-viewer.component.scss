@@ -1,7 +1,15 @@
 @use '../../../../../styles/cartjoin-tokens' as cj;
+
 :host {
   display: block;
+  --storefront-card-padding: 20px;
+  --storefront-value-size: var(--cj-text-md);
 }
+
+:host(:lang(ar)) {
+  --storefront-value-size: var(--cj-text-base);
+}
+
 .storefront-settings__card {
   min-inline-size: 0;
   border: 1px solid var(--appBorderColor);
@@ -13,13 +21,8 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  padding: 20px 24px;
-}
-.storefront-settings__header h1 {
-  font-size: var(--cj-text-2xl);
-  line-height: 1.35;
-  font-weight: 500;
+  gap: 12px 16px;
+  padding: 16px var(--storefront-card-padding);
 }
 .storefront-settings__header > div {
   flex: 1 1 16rem;
@@ -27,6 +30,13 @@
 }
 .storefront-settings__scope bdi {
   overflow-wrap: anywhere;
+}
+.storefront-settings__description,
+.storefront-settings__note {
+  margin: 0;
+  color: var(--appMutedTextColor);
+  font-size: var(--storefront-value-size);
+  line-height: 1.65;
 }
 .storefront-settings__scope {
   margin-block: 4px 0;
@@ -39,43 +49,129 @@
   min-inline-size: 0;
 }
 .storefront-settings__validation {
-  margin-block-start: 8px;
+  margin-block: 8px 0;
   color: var(--dangerColor);
 }
 .storefront-settings__body {
   display: grid;
-  gap: 24px;
+  gap: 16px;
   margin-block-start: 24px;
 }
 .storefront-settings__state {
   margin-block-start: 24px;
   padding: 24px;
 }
-.storefront-settings__section-title {
+.storefront-settings__section-title,
+.storefront-settings__section-heading h2,
+.storefront-settings__disclosure summary {
   margin: 0;
-  padding: 20px 20px 0;
-  font: 500 16px/24px var(--fontFamily);
+  color: var(--appHeadingColor);
+  font-size: var(--cj-text-base);
+  font-weight: var(--cj-weight-medium);
+  line-height: 1.4;
+}
+.storefront-settings__section-title,
+.storefront-settings__section-heading {
+  padding: 16px var(--storefront-card-padding);
+}
+.storefront-settings__section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
 }
 .storefront-settings__rows {
-  display: block;
-  padding: 20px;
+  container: storefront-rows / inline-size;
+  border-block-start: 1px solid var(--appBorderColor);
+  padding-inline: var(--storefront-card-padding);
+
+  .storefront-settings__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: baseline;
+    gap: 4px 16px;
+    padding-block: 12px;
+
+    & + .storefront-settings__row {
+      border-block-start: 1px solid var(--appBorderColor);
+    }
+  }
+
+  dt,
+  dd {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  dt {
+    font-size: var(--cj-text-sm);
+    line-height: 1.55;
+  }
+
+  dd {
+    font-size: var(--storefront-value-size);
+    line-height: 1.65;
+  }
+
+  .storefront-settings__muted {
+    color: var(--appMutedTextColor);
+  }
+}
+@container storefront-rows (min-width: 400px) {
+  .storefront-settings__rows--paired .storefront-settings__row {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  }
+}
+@container storefront-rows (min-width: 280px) {
+  .storefront-settings__rows--assets .storefront-settings__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  }
+}
+.storefront-settings__platform {
+  color: var(--appHeadingColor);
+  font-weight: var(--cj-weight-medium);
+}
+.storefront-settings__rows--record app-relative-date {
+  font-size: inherit;
+  line-height: inherit;
+  font-variant-numeric: tabular-nums;
 }
 .storefront-settings__content {
-  padding: 20px;
+  margin: 0;
+  padding: 0 var(--storefront-card-padding) 16px;
 }
-.storefront-settings__guest-title {
-  margin: 0 0 var(--cj-space-3);
-  font: 500 var(--cj-text-base)/1.5 var(--fontFamily);
+.storefront-settings__layout-count {
+  margin: 0;
+  color: var(--appMutedTextColor);
+
+  & + app-json-viewer {
+    display: block;
+    margin-block-start: 12px;
+  }
 }
 .storefront-settings__thumbnail {
-  inline-size: 64px;
-  block-size: 64px;
-  object-fit: contain;
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 4px;
+  border: 1px solid var(--appBorderColor);
   border-radius: var(--cj-radius-sm);
   background: var(--appMutedSurfaceColor);
+  cursor: pointer;
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
 }
 .storefront-settings__asset-link {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   min-inline-size: 0;
 }
@@ -87,6 +183,13 @@
   text-overflow: ellipsis;
   font-family: var(--appFontMono);
   font-size: var(--cj-text-xs);
+  text-align: match-parent;
+}
+.storefront-settings__link {
+  color: var(--appLinkColor);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
 }
 .storefront-settings__disclosure {
   summary {
@@ -94,16 +197,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-block-size: 44px;
-    font-weight: 500;
+    min-block-size: 56px;
+    padding-inline: var(--storefront-card-padding);
     list-style: none;
     cursor: pointer;
     &::-webkit-details-marker {
       display: none;
-    }
-    &:focus-visible {
-      outline: 2px solid var(--appFocusRingColor);
-      outline-offset: 4px;
     }
     i {
       color: var(--appMutedTextColor);
@@ -114,12 +213,18 @@
     transform: rotate(180deg);
   }
 }
+.storefront-settings__link:focus-visible,
+.storefront-settings__thumbnail:focus-visible,
+.storefront-settings__disclosure summary:focus-visible {
+  outline: 2px solid var(--appFocusRingColor);
+  outline-offset: 2px;
+}
 .storefront-settings__disclosure-content {
-  padding-block-start: 12px;
+  border-block-start: 1px solid var(--appBorderColor);
+  padding: 16px var(--storefront-card-padding);
 }
 .storefront-settings__note {
-  margin-block-end: 12px;
-  font-size: var(--cj-text-sm);
+  margin-block: 0 12px;
 }
 .storefront-settings__css {
   max-block-size: 320px;
@@ -138,13 +243,11 @@
   text-align: start;
 }
 @include cj.cj-down(md) {
-  .storefront-settings__header,
-  .storefront-settings__context {
-    flex-wrap: wrap;
-    padding-inline: 16px;
+  :host {
+    --storefront-card-padding: 16px;
   }
-  .storefront-settings__header h1 {
-    font-size: var(--cj-text-xl);
+  .storefront-settings__header {
+    flex-wrap: wrap;
   }
   .storefront-settings__picker {
     inline-size: 100%;
