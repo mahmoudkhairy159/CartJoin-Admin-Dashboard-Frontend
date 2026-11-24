@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MenuDialogFocusService } from '@core/a11y/menu-dialog-focus.service';
 import { TranslatePipe } from '@ngx-translate/core';
 
 /** Tagus title/body/action anatomy; projected forms retain their own submit boundary. */
@@ -71,6 +72,7 @@ export class DialogShellComponent {
   private readonly originallyDisabled = this.ref?.disableClose ?? false;
 
   constructor() {
+    this.restoreMenuTrigger();
     effect(() => {
       if (this.ref) this.ref.disableClose = this.originallyDisabled || this.busy() || this.dirty();
     });
@@ -111,6 +113,22 @@ export class DialogShellComponent {
 
   requestClose(): void {
     if (!this.busy()) this.closeRequested.emit();
+  }
+
+  private restoreMenuTrigger(): void {
+    const document = this.host.nativeElement.ownerDocument;
+    const menuId = document.activeElement?.closest<HTMLElement>('.mat-mdc-menu-panel')?.id;
+    const captured = inject(MenuDialogFocusService).takeOpener();
+
+    // Material remembers the focused menu item, which is removed when the menu closes.
+    const trigger = captured ?? (menuId ? document.querySelector<HTMLElement>(`[aria-controls="${menuId}"]`) : null);
+    if (!trigger) return;
+
+    this.ref?.afterClosed?.().subscribe(() => {
+      if (trigger.isConnected && document.activeElement === document.body) {
+        trigger.focus({ preventScroll: true });
+      }
+    });
   }
 
   private focusInitial(): void {

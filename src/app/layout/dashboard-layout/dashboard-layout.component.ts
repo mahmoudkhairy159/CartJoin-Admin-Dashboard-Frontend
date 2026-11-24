@@ -1,6 +1,7 @@
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { AppPaginatorIntl } from '@core/i18n/app-paginator-intl';
+import { MenuDialogFocusService } from '@core/a11y/menu-dialog-focus.service';
 import { RouteFocusService } from '@core/a11y/route-focus.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
@@ -27,10 +28,19 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     TranslatePipe,
   ],
   template: `
-    <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
+    <a
+      class="skip-link"
+      href="#app-main-content"
+      [attr.inert]="collapse.drawerOpen() ? '' : null"
+      >{{ 'actions.skipToContent' | translate }}</a
+    >
     <div>
       <app-sidebar />
-      <div class="main-content d-flex flex-column" [class.active]="collapse.collapsed()">
+      <div
+        class="main-content d-flex flex-column"
+        [class.active]="collapse.collapsed()"
+        [attr.inert]="collapse.drawerOpen() ? '' : null"
+      >
         <app-header />
         <main
           id="app-main-content"
@@ -38,6 +48,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
           class="flex-grow-1"
           [class.is-lang-switching]="i18n.switching()"
           [attr.aria-busy]="i18n.switching() ? 'true' : null"
+          [attr.inert]="i18n.switching() ? '' : null"
         >
           <app-page-header />
           <router-outlet />
@@ -51,6 +62,20 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
   `,
   styles: `
     @use '../../../styles/cartjoin-tokens' as cj;
+
+    :host {
+      --dashboard-sidebar-width: 240px;
+      --dashboard-sidebar-rail-width: 60px;
+      --dashboard-inline-inset: var(--appSpace6);
+
+      @include cj.cj-up(2xl) {
+        --dashboard-sidebar-width: 300px;
+      }
+
+      @include cj.cj-down(md) {
+        --dashboard-inline-inset: var(--appSpace4);
+      }
+    }
 
     /* Language switch in flight (I18nService.switching): the content dims and
        stops taking input until the new catalogue and refetched data land.
@@ -105,64 +130,28 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
         opacity var(--app-motion-duration) var(--app-motion-ease);
       padding: {
         block-start: 114px;
-        inline-start: 285px;
-        inline-end: 24px;
+        inline-start: calc(var(--dashboard-sidebar-width) + var(--dashboard-inline-inset));
+        inline-end: var(--dashboard-inline-inset);
       }
 
       &.active {
-        padding-inline-start: 85px;
+        padding-inline-start: calc(
+          var(--dashboard-sidebar-rail-width) + var(--dashboard-inline-inset)
+        );
       }
     }
 
-    /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
+    /* The sidebar is an off-canvas drawer below xl; the content fills the viewport. */
     @include cj.cj-down(xl) {
-      .main-content {
-        padding: {
-          block-start: 114px;
-          inline: 24px;
-        }
-
-        &.active {
-          padding-inline: 24px;
-        }
+      .main-content,
+      .main-content.active {
+        padding-inline: var(--dashboard-inline-inset);
       }
     }
 
     @include cj.cj-down(md) {
       .main-content {
-        padding: {
-          block-start: 145px;
-          inline: 16px;
-        }
-
-        &.active {
-          padding-inline: 16px;
-        }
-      }
-    }
-
-    @include cj.cj-up(xl) {
-      @include cj.cj-down(2xl) {
-        .main-content {
-          padding-inline-start: 265px;
-
-          &.active {
-            padding-inline-start: 85px;
-          }
-        }
-      }
-    }
-
-    @include cj.cj-up(2xl) {
-      .main-content {
-        padding: {
-          inline-start: 325px;
-          inline-end: 24px;
-        }
-
-        &.active {
-          padding-inline-start: 85px;
-        }
+        padding-block-start: 145px;
       }
     }
   `,
@@ -172,6 +161,7 @@ export class DashboardLayoutComponent {
   readonly routeFocus = inject(RouteFocusService);
 
   constructor() {
+    inject(MenuDialogFocusService);
     this.routeFocus.start();
   }
 

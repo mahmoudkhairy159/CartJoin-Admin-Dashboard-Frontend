@@ -17,19 +17,19 @@
       <div class="tagus-form-group without-icon">
         <mat-form-field appearance="fill" subscriptSizing="fixed">
           <mat-label>{{ 'auth.login.identity' | translate }}</mat-label>
-          <!-- A placeholder, not a <mat-label>: the outer label already names
-               the field, and a floating label would stack on the value. -->
           <input
             id="login-identity"
             matInput
+            [appFieldErrorState]="!!fieldError('identity')"
             formControlName="identity"
             autocomplete="username"
+            dir="auto"
             [placeholder]="'auth.login.placeholders.identity' | translate"
           />
+          @if (fieldError('identity'); as error) {
+            <mat-error class="app-field-error">{{ error | translate }}</mat-error>
+          }
         </mat-form-field>
-        @if (fieldError('identity'); as error) {
-          <p class="app-field-error">{{ error | translate }}</p>
-        }
       </div>
 
       <app-password-field

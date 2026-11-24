@@ -151,8 +151,8 @@ import { ImagePreviewComponent } from '@shared/components/image-preview/image-pr
       align-items: flex-start;
     }
     .app-detail-header--plain .app-detail-header__title {
-      font-size: clamp(var(--cj-text-2xl), 2.25vw, var(--cj-text-4xl));
-      line-height: 1.3;
+      font-size: var(--appTextPageTitle);
+      line-height: var(--appLeadingHeading);
     }
 
     @media (max-width: 767px) {

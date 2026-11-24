@@ -78,7 +78,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
                   <span class="d-block mb-5 fw-semibold">
                     {{ 'profile.devices.tokenLabel' | translate }}
                   </span>
-                  <code class="devices__token">{{ truncateId(deviceId) }}</code>
+                  <code class="devices__token" dir="ltr">{{ truncateId(deviceId) }}</code>
                 </div>
               </li>
             }
@@ -126,6 +126,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       overflow: hidden;
       color: var(--paragraphColor);
       font-size: var(--cj-text-sm);
+      unicode-bidi: isolate;
       text-overflow: ellipsis;
       white-space: nowrap;
     }

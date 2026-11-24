@@ -17,7 +17,7 @@ import { RouterLink } from '@angular/router';
       <div class="d-table-cell">
         <div class="not-found text-center">
           <i [class]="icon() + ' display-1 gray-color'" aria-hidden="true"></i>
-          <h4 class="mb-15">{{ title() }}</h4>
+          <h1>{{ title() }}</h1>
           <p class="ms-auto me-auto">{{ message() }}</p>
           <a
             mat-flat-button
@@ -33,11 +33,12 @@ import { RouterLink } from '@angular/router';
   styles: `
     @use '../../../../styles/cartjoin-tokens' as cj;
     .not-found {
-      padding-block: 100px;
+      padding-block: var(--cj-space-20);
+      padding-inline: var(--cj-space-4);
     }
 
     .not-found p {
-      max-width: 540px;
+      max-inline-size: 60ch;
     }
 
     .not-found i {
@@ -46,11 +47,7 @@ import { RouterLink } from '@angular/router';
 
     @include cj.cj-down(md) {
       .not-found {
-        padding-block: 50px;
-      }
-
-      .not-found p {
-        max-width: 100%;
+        padding-block: var(--cj-space-12);
       }
     }
   `,

@@ -2,8 +2,8 @@
 /* Tagus common/header: muted circular actions, pill search, avatar and menu
  * chrome. Shared geometry replaces the original per-breakpoint control sizes. */
 .header-area {
-  --header-sidebar-offset: 285px;
-  --header-edge: 25px;
+  --header-edge: var(--dashboard-inline-inset);
+  --header-sidebar-offset: calc(var(--dashboard-sidebar-width) + var(--header-edge));
   position: fixed;
   inset-block-start: 0;
   inset-inline-start: var(--header-sidebar-offset);
@@ -14,7 +14,7 @@
   color: var(--blackColor);
 
   &.active {
-    --header-sidebar-offset: 85px;
+    --header-sidebar-offset: calc(var(--dashboard-sidebar-rail-width) + var(--header-edge));
   }
   &.component-dark-theme {
     background-color: var(--appSurfaceColor) !important;
@@ -349,7 +349,6 @@
 }
 @include cj.cj-down(md) {
   .header-area {
-    --header-edge: 15px;
     padding: 16px 8px 64px;
 
     .header-right-side > .header-tenant-scope {

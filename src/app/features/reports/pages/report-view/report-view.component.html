@@ -179,6 +179,9 @@
         [title]="'reports.unknownType.title' | translate"
         [description]="'reports.unknownType.description' | translate"
       />
+      <a routerLink="/reports" class="btn btn-outline-primary">
+        {{ 'reports.unknownType.back' | translate }}
+      </a>
     }
     @case ('invalidRange') {
       <app-error-state

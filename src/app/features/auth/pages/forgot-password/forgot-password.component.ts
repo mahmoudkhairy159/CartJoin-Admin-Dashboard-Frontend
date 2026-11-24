@@ -13,6 +13,7 @@ import { AuthAlertComponent } from '@features/auth/components/auth-alert/auth-al
 import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit-button/auth-submit-button.component';
 import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { recoveryEmailValidators } from '@shared/validators/admin-auth.validators';
@@ -27,6 +28,7 @@ import { recoveryEmailValidators } from '@shared/validators/admin-auth.validator
     TranslatePipe,
     MatFormFieldModule,
     MatInputModule,
+    FieldErrorStateDirective,
     AuthCardComponent,
     AuthAlertComponent,
     AuthSubmitButtonComponent,

@@ -37,6 +37,9 @@
 @include cj.cj-down(md) {
   .tagus-table-cards {
     .tagus-table-card {
+      display: grid;
+      gap: var(--appSpace3);
+      min-inline-size: 0;
       background-color: var(--appSurfaceColor);
       border-radius: var(--appRadiusCard);
       box-shadow: var(--appCardShadow);
@@ -48,36 +51,32 @@
         margin-bottom: 0;
       }
 
+      > div {
+        min-inline-size: 0;
+      }
+
       .tagus-table-card-label {
         display: block;
-        font-size: var(--cj-text-sm);
-        color: var(--paragraphColor);
-        margin-bottom: 2px;
+        font-size: var(--appTextLabel);
+        line-height: var(--appLeadingBody);
+        color: var(--appMutedTextColor);
+        overflow-wrap: anywhere;
       }
 
       .tagus-table-card-value {
         display: block;
-        min-width: 0;
-        overflow-wrap: break-word;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
         white-space: normal;
-        color: var(--blackColor);
-        margin-bottom: 12px;
-
-        &:last-child {
-          margin-bottom: 0;
-        }
+        color: var(--appTextColor);
+        font-size: var(--appTextTableCell);
+        line-height: var(--appLeadingBody);
       }
     }
   }
 }
 
-body.dark-theme {
-  .tagus-table-cards {
-    .tagus-table-card .tagus-table-card-value {
-      color: var(--whiteColor);
-    }
-  }
-} /*
+/*
  * products-customers identity cell (`app-user-info` / `app-media-cell`),
  * lifted out of Tagus's nested table selectors so every list, mobile card and
  * detail summary shares one media + text cell.
@@ -619,37 +618,6 @@ app-definition-list {
     display: none;
   }
 }
-// Empty state (DESIGN.md §6): neutral icon on a sunken disc, 16/600 title, muted copy.
-app-empty-state .app-inline-state {
-  padding: var(--cj-space-12) var(--cj-space-6);
-  gap: var(--cj-space-3);
-  > i {
-    display: inline-grid;
-    place-items: center;
-    inline-size: var(--cj-size-control-lg);
-    block-size: var(--cj-size-control-lg);
-    padding: 0;
-    border: 0;
-    border-radius: var(--cj-radius-full);
-    background: var(--cj-sunken);
-    color: var(--cj-muted);
-    font-size: var(--cj-text-2xl);
-  }
-  > .app-inline-state__title {
-    color: var(--cj-ink);
-    font-family: var(--cj-font-sans);
-    font-size: var(--cj-text-base);
-    font-weight: var(--cj-weight-semibold);
-    line-height: 24px;
-  }
-  > p {
-    max-inline-size: 48ch;
-    color: var(--appMutedTextColor);
-    font-size: var(--cj-text-md);
-    line-height: 1.5;
-  }
-}
-
 .app-dialog-shell .tagus-mat-table {
   max-inline-size: 100%;
   overflow-x: auto;

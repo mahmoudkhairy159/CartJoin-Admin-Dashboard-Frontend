@@ -68,7 +68,7 @@ import { PageStatus } from '@shared/utils/page-status';
   styles: `
     :host {
       display: block;
-      min-block-size: 100svh;
+      min-inline-size: 0;
     }
   `,
 })

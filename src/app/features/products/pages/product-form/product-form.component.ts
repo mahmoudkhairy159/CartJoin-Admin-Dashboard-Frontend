@@ -362,7 +362,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         this.submitState.finish();
         this.galleryPreviews.set([]);
         this.clearSelectedImage();
-        this.form.markAsPristine();
+        this.rememberCleanForm();
         this.toast.success(id === null ? 'products.form.created' : 'products.form.updated');
         void this.router.navigate(['/products']);
       },

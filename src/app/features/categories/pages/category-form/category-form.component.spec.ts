@@ -188,6 +188,7 @@ describe('CategoryFormComponent', () => {
       expect.objectContaining({ tenant_id: 3 }),
       expect.anything(),
     );
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/categories']);
   });
 

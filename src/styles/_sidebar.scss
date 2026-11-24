@@ -1,1808 +1,319 @@
 @use 'cartjoin-tokens' as cj;
-@use 'sass:map';
+
 .sidebar-area {
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease);
-  border-radius: 0;
-  border-inline-end: 1px solid var(--cj-hairline);
-  overflow: hidden;
+  --sidebar-gutter: var(--appSpace3);
+  --sidebar-row-size: var(--cj-size-control);
+
   position: fixed;
-  height: 100dvh;
-  width: 260px;
-  z-index: 222;
+  inset-block-start: 0;
   inset-inline-start: 0;
-  top: 0;
+  z-index: 222;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: var(--dashboard-sidebar-width);
+  block-size: 100dvh;
+  border-inline-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+  background: var(--appSurfaceColor);
+  color: var(--appTextColor);
+  font-family: var(--cj-font-sans);
 
   .logo {
-    position: absolute;
-    z-index: 2;
-    inset-inline-end: 0;
-    inset-inline-start: 0;
-    top: 0;
-    padding: {
-      top: 20px;
-      inline-start: 16px;
-      inline-end: 16px;
-      bottom: 20px;
-    }
-
-    a {
-      color: var(--blackColor);
-      font: {
-        family: var(--headingFontFamily);
-        weight: 500;
-        size: var(--cj-text-2xl);
-      }
-    }
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--appSpace2);
+    min-block-size: 72px;
+    padding-inline: var(--sidebar-gutter);
+    border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
   }
 
-  .burger-menu {
-    top: 30px;
-    z-index: 3;
-    opacity: 0;
-    inset-inline-end: 15px;
+  .logo-link,
+  .sidebar-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--appTouchTarget);
+    border-radius: var(--appRadiusControl);
+    color: var(--appHeadingColor);
+  }
+
+  .logo-link {
+    justify-content: flex-start;
+    gap: var(--appSpace2);
+    min-inline-size: 0;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    flex: none;
+    inline-size: var(--appSpace8);
+    block-size: var(--appSpace8);
+  }
+
+  .logo-text {
+    font-size: var(--cj-text-lg);
+    line-height: var(--appLeadingHeading);
+    overflow-wrap: anywhere;
+  }
+
+  .sidebar-close {
+    flex: none;
+    inline-size: var(--appTouchTarget);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--cj-text-xl);
     cursor: pointer;
-    position: absolute;
-    visibility: hidden;
-    transition:
-      color var(--app-motion-duration) var(--app-motion-ease),
-      background-color var(--app-motion-duration) var(--app-motion-ease),
-      border-color var(--app-motion-duration) var(--app-motion-ease);
 
-    span {
-      height: 1px;
-      width: 25px;
-      margin: 6px 0;
-      display: block;
-      background: var(--blackColor);
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease);
-    }
-
-    &.active {
-      opacity: 1;
-      visibility: visible;
-
-      span {
-        &.top-bar {
-          transform: rotate(45deg);
-          transform-origin: 10% 10%;
-        }
-
-        &.middle-bar {
-          opacity: 0;
-        }
-
-        &.bottom-bar {
-          transform: rotate(-45deg);
-          transform-origin: 10% 90%;
-          margin-top: 4px;
-        }
-      }
-    }
-  }
-
-  .sidebar-menu {
-    .sub-title {
-      display: block;
-      font-size: var(--cj-text-md);
-      position: relative;
-      padding-inline-start: 20px;
-      margin-bottom: 12px;
-      text-transform: none;
-
-      &::before {
-        inset-inline-start: 0;
-        top: 50%;
-        content: '';
-        height: 1px;
-        width: 12px;
-        position: absolute;
-        background: var(--appMutedTextColor);
-        transform: translateY(-50%);
-      }
-
-      &:not(:first-child) {
-        margin-top: 20px;
-      }
-    }
-  }
-
-  .sidebar-inner {
-    padding: {
-      top: 100px;
-      inline-start: 16px;
-      inline-end: 16px;
-      bottom: 20px;
-    }
-  }
-
-  .mat-accordion {
-    .mat-expansion-panel {
-      border-radius: 0;
-      color: var(--blackColor);
-      background-color: transparent;
-
-      .mat-expansion-panel-header {
-        transition:
-          color var(--app-motion-duration) var(--app-motion-ease),
-          background-color var(--app-motion-duration) var(--app-motion-ease),
-          border-color var(--app-motion-duration) var(--app-motion-ease);
-        background-color: transparent;
-        color: var(--blackColor);
-        border-radius: var(--cj-radius-sm);
-        position: relative;
-        display: block;
-        height: auto;
-        font: {
-          size: var(--cj-text-md);
-          weight: 500;
-        }
-
-        padding: {
-          bottom: 14px;
-          inline-end: 60px;
-          inline-start: 37px;
-          top: 14px;
-        }
-
-        i {
-          transform: translateY(-50%);
-          position: absolute;
-          margin-top: 1px;
-          font-size: var(--cj-text-md);
-          line-height: 1;
-          inset-inline-start: 15px;
-          top: 50%;
-        }
-
-        .mat-content {
-          display: block;
-          flex-direction: unset;
-
-          .mat-expansion-panel-header-title,
-          .mat-expansion-panel-header-description {
-            display: block;
-            margin-inline-end: 0;
-            flex-grow: unset;
-            flex-basis: unset;
-            align-items: unset;
-            color: var(--blackColor);
-          }
-        }
-
-        &.mat-expanded {
-          background-color: var(--appMutedSurfaceColor);
-
-          .mat-expansion-indicator {
-            svg {
-              transform: rotate(0);
-            }
-          }
-        }
-
-        .mat-expansion-indicator {
-          transform: translateY(-50%) !important;
-          position: absolute;
-          transition:
-            color var(--app-motion-duration) var(--app-motion-ease),
-            background-color var(--app-motion-duration) var(--app-motion-ease),
-            border-color var(--app-motion-duration) var(--app-motion-ease);
-          inset-inline-end: 15px;
-          top: 50%;
-
-          svg {
-            width: 23px;
-            height: 23px;
-            transition:
-              color var(--app-motion-duration) var(--app-motion-ease),
-              background-color var(--app-motion-duration) var(--app-motion-ease),
-              border-color var(--app-motion-duration) var(--app-motion-ease);
-            transform: rotate(-90deg);
-          }
-        }
-
-        .badge {
-          top: 50%;
-          padding: 0;
-          inset-inline-end: 32px;
-          width: 18px;
-          height: 18px;
-          color: var(--appNegativeColor);
-          line-height: 18px;
-          text-align: center;
-          border-radius: 50%;
-          position: absolute;
-          display: inline-block;
-          transform: translateY(-50%);
-          background: var(--appNegativeSoftColor);
-          font: {
-            size: var(--cj-text-xs);
-            weight: 500;
-          }
-
-          &.two {
-            background: var(--appPositiveSoftColor);
-            color: var(--appPositiveColor);
-          }
-
-          &.three {
-            color: var(--heraBlueColor);
-            background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
-          }
-        }
-
-        &:hover {
-          background-color: var(--appMutedSurfaceColor);
-        }
-      }
-
-      &.mat-expansion-panel-spacing {
-        margin: 0;
-      }
-
-      &:not([class*='mat-elevation-z']) {
-        box-shadow: unset;
-      }
-
-      &:first-of-type {
-        border-radius: 0;
-      }
-
-      .mat-expansion-panel-content {
-        display: block;
-      }
-
-      .mat-expansion-panel-body {
-        padding: 8px 0 3px;
-
-        .sidebar-sub-menu {
-          padding-inline-start: 0;
-          list-style-type: none;
-          margin: {
-            top: 0;
-            bottom: 0;
-          }
-
-          .sidemenu-item {
-            .sidemenu-link {
-              display: block;
-              transition:
-                color var(--app-motion-duration) var(--app-motion-ease),
-                background-color var(--app-motion-duration) var(--app-motion-ease),
-                border-color var(--app-motion-duration) var(--app-motion-ease);
-              position: relative;
-              border-radius: var(--cj-radius-sm);
-              color: var(--blackColor);
-              font: {
-                size: var(--cj-text-md);
-                weight: 500;
-              }
-
-              padding: {
-                bottom: 12px;
-                inline-start: 37px;
-                top: 12px;
-              }
-
-              &::after {
-                top: 50%;
-                inset-inline-start: 20px;
-                width: 6px;
-                height: 6px;
-                content: '';
-                transition:
-                  color var(--app-motion-duration) var(--app-motion-ease),
-                  background-color var(--app-motion-duration) var(--app-motion-ease),
-                  border-color var(--app-motion-duration) var(--app-motion-ease);
-                border-radius: 50%;
-                position: absolute;
-                transform: translateY(-50%);
-                background-color: var(--appMutedTextColor);
-              }
-
-              &:hover,
-              &.active {
-                background-color: var(--appAccentFillColor);
-                color: var(--cj-on-accent);
-
-                .badge {
-                  background: var(--whiteColor);
-                }
-
-                &::after {
-                  background-color: var(--whiteColor);
-                }
-              }
-
-              .badge {
-                font-size: var(--cj-text-xs);
-                padding: 4px 8px;
-                margin-inline-start: 2px;
-                border-radius: var(--cj-radius-xs);
-                color: var(--heraBlueColor);
-                transition:
-                  color var(--app-motion-duration) var(--app-motion-ease),
-                  background-color var(--app-motion-duration) var(--app-motion-ease),
-                  border-color var(--app-motion-duration) var(--app-motion-ease);
-                background: color-mix(in srgb, var(--appAccentFillColor) 10%, transparent);
-              }
-            }
-          }
-
-          // Nested submenu (a group inside a group, e.g. Operations >
-          // Notifications) indents via the tree block at the bottom of this
-          // file: padding-inline-start + hairline guide line.
-        }
-
-        .mat-expansion-panel-header {
-          font: {
-            size: var(--cj-text-md);
-            weight: 500;
-          }
-
-          padding: {
-            bottom: 12px;
-            inline-start: 37px;
-            top: 12px;
-            inline-end: 0;
-          }
-
-          &::after {
-            top: 50%;
-            inset-inline-start: 20px;
-            width: 6px;
-            height: 6px;
-            content: '';
-            transition:
-              color var(--app-motion-duration) var(--app-motion-ease),
-              background-color var(--app-motion-duration) var(--app-motion-ease),
-              border-color var(--app-motion-duration) var(--app-motion-ease);
-            border-radius: 50%;
-            position: absolute;
-            transform: translateY(-50%);
-            background-color: var(--appMutedTextColor);
-          }
-
-          .mat-content {
-            .mat-expansion-panel-header-title,
-            .mat-expansion-panel-header-description {
-              color: var(--blackColor);
-              transition:
-                color var(--app-motion-duration) var(--app-motion-ease),
-                background-color var(--app-motion-duration) var(--app-motion-ease),
-                border-color var(--app-motion-duration) var(--app-motion-ease);
-            }
-          }
-
-          &:hover {
-            background-color: var(--appAccentFillColor) !important;
-            color: var(--cj-on-accent);
-
-            .mat-content {
-              .mat-expansion-panel-header-title,
-              .mat-expansion-panel-header-description {
-                color: var(--cj-on-accent);
-              }
-            }
-
-            &::after {
-              background-color: var(--whiteColor);
-            }
-
-            .mat-expansion-indicator {
-              svg {
-                fill: var(--whiteColor);
-              }
-            }
-          }
-        }
-
-        // Nested group header, toned down. Tagus paints a nested header
-        // solid heraBlue on hover (the `!important` rule just above),
-        // which is the *same* fill it gives an active destination link.
-        // At one nested level that reads as emphasis; with a real
-        // three-level tree it means a container two clicks from the
-        // page shouts louder than the page itself. Chosen treatment:
-        // containers get a tint of the brand hue, destinations keep the
-        // solid fill. The `!important` is inherited from the rule it
-        // overrides, not new.
-        .mat-expansion-panel-header {
-          &:hover {
-            background-color: color-mix(
-              in srgb,
-              var(--appAccentFillColor) 8%,
-              transparent
-            ) !important;
-            color: var(--heraBlueColor);
-
-            .mat-content {
-              .mat-expansion-panel-header-title,
-              .mat-expansion-panel-header-description {
-                color: var(--heraBlueColor);
-              }
-            }
-
-            &::after {
-              background-color: var(--appAccentFillColor);
-            }
-
-            .mat-expansion-indicator {
-              svg {
-                fill: var(--heraBlueColor);
-              }
-            }
-          }
-        }
-
-        // Tagus indents each nested level by 20px (template line 324).
-        // The selector is a descendant pair, so it already reaches the
-        // third level too, and because the boxes nest the indents add
-        // up — L2 sits 20px in, L3 40px. Spelled out here so a later
-        // change to a child combinator cannot silently flatten L3.
-        .mat-expansion-panel-body {
-          padding-inline-start: 20px;
-
-          .mat-expansion-panel-body {
-            padding-inline-start: 20px;
-          }
-
-          // At the third level the chevron is a hint about what is
-          // below, not a target to aim for: smaller than L1/L2.
-          .mat-expansion-panel-header {
-            .mat-expansion-indicator {
-              svg {
-                width: 18px;
-                height: 18px;
-              }
-            }
-          }
-        }
-      }
-
-      // Active trail. Tagus's original is a strict direct-child chain, so
-      // it tints a parent only when a *direct* child link is active and
-      // leaves a grandparent untouched. Descendant `:has()` restores the
-      // trail at any depth; `> .mat-expansion-panel-header` keeps each
-      // panel tinting its own header instead of every header beneath it.
-      // (Nested panels match this same `.mat-accordion .mat-expansion-panel`
-      // selector, so every level of the trail is covered by this one rule.)
-      &:has(.sidemenu-link.active) {
-        > .mat-expansion-panel-header {
-          background-color: var(--appMutedSurfaceColor);
-        }
-      }
-    }
-
-    .sidebar-menu-link {
-      transition:
-        color var(--app-motion-duration) var(--app-motion-ease),
-        background-color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease);
-      color: var(--blackColor);
-      border-radius: var(--cj-radius-sm);
-      position: relative;
-      display: block;
-      padding: {
-        bottom: 14px;
-        inline-end: 60px;
-        inline-start: 37px;
-        top: 14px;
-      }
-
-      font: {
-        size: var(--cj-text-md);
-        weight: 500;
-      }
-
-      i {
-        transform: translateY(-50%);
-        position: absolute;
-        margin-top: 1px;
-        font-size: var(--cj-text-md);
-        line-height: 1;
-        inset-inline-start: 15px;
-        top: 50%;
-      }
-
-      &:hover,
-      &.active {
-        background-color: var(--appMutedSurfaceColor);
-      }
-    }
-  }
-
-  &.active {
-    width: 60px;
-
-    .logo {
-      padding: {
-        inline-start: 12px;
-        inline-end: 12px;
-      }
-
-      a {
-        .logo-text {
-          display: none;
-        }
-      }
-    }
-
-    .sidebar-inner {
-      padding: {
-        top: 80px;
-        inline-start: 12px;
-        inline-end: 12px;
-      }
-    }
-
-    .sidebar-menu {
-      .sub-title {
-        display: none;
-      }
-    }
-
-    .mat-accordion {
-      .mat-expansion-panel {
-        margin: {
-          top: 3px;
-          bottom: 3px;
-        }
-
-        .mat-expansion-panel-header {
-          padding: 0;
-          width: 36px;
-          height: 36px;
-
-          i {
-            inset-inline-start: 0;
-            inset-inline-end: 0;
-            text-align: center;
-          }
-
-          .title {
-            display: none;
-          }
-
-          .mat-expansion-indicator {
-            display: none;
-          }
-
-          .badge {
-            display: none;
-          }
-        }
-
-        .mat-expansion-panel-content {
-          display: none;
-        }
-      }
-
-      .sidebar-menu-link {
-        padding: 0;
-        width: 36px;
-        height: 36px;
-
-        i {
-          inset-inline-start: 0;
-          inset-inline-end: 0;
-          text-align: center;
-        }
-
-        .title {
-          display: none;
-        }
-      }
-    }
-
-    .burger-menu {
-      opacity: 0;
-      visibility: hidden;
+    &[hidden] {
+      display: none;
     }
 
     &:hover {
-      width: 260px;
-
-      .logo {
-        padding: {
-          inline-start: 16px;
-          inline-end: 16px;
-        }
-
-        a {
-          .logo-text {
-            display: inline-block;
-          }
-        }
-      }
-
-      .burger-menu {
-        opacity: 1;
-        visibility: visible;
-      }
-
-      .sidebar-inner {
-        padding: {
-          top: 100px;
-          inline-start: 16px;
-          inline-end: 16px;
-        }
-      }
-
-      .sidebar-menu {
-        .sub-title {
-          display: block;
-        }
-      }
-
-      .mat-accordion {
-        .mat-expansion-panel {
-          margin: {
-            top: 0;
-            bottom: 0;
-          }
-
-          .mat-expansion-panel-header {
-            width: auto;
-            height: auto;
-            padding: {
-              bottom: 14px;
-              inline-end: 60px;
-              inline-start: 37px;
-              top: 14px;
-            }
-
-            i {
-              inset-inline-start: 15px;
-              inset-inline-end: auto;
-              text-align: unset;
-            }
-
-            .title {
-              display: block;
-            }
-
-            .mat-expansion-indicator {
-              display: inline-block;
-            }
-
-            .badge {
-              display: inline-block;
-            }
-          }
-
-          .mat-expansion-panel-content {
-            display: block;
-          }
-        }
-
-        .sidebar-menu-link {
-          width: auto;
-          height: auto;
-          padding: {
-            bottom: 14px;
-            inline-end: 60px;
-            inline-start: 37px;
-            top: 14px;
-          }
-
-          i {
-            inset-inline-start: 15px;
-            inset-inline-end: auto;
-            text-align: unset;
-          }
-
-          .title {
-            display: block;
-          }
-        }
-      }
+      background: var(--appMutedSurfaceColor);
     }
   }
 
-
-
-
-  .ng-scroll-viewport > .ng-scroll-content,
-  .ng-scrollbar-external-viewport .ng-scroll-viewport > .ng-scroll-content {
-    padding-inline-end: 0 !important;
-  }
-}
-
-// Dark Mode
-.dark-theme {
-  .sidebar-area {
-    .logo {
-      a {
-        color: var(--whiteColor);
-      }
-    }
-
-    .burger-menu {
-      span {
-        background: var(--whiteColor);
-      }
-    }
-
-    .sidebar-menu {
-      .sub-title {
-        &::before {
-          background: var(--appMutedTextColor);
-        }
-      }
-    }
-
-    .mat-accordion {
-      .mat-expansion-panel {
-        color: var(--whiteColor);
-
-        .mat-expansion-panel-header {
-          color: var(--whiteColor);
-
-          .mat-content {
-            .mat-expansion-panel-header-title,
-            .mat-expansion-panel-header-description {
-              color: var(--whiteColor);
-            }
-          }
-
-          &.mat-expanded {
-            background-color: var(--appElevatedSurfaceColor);
-          }
-
-          .mat-expansion-indicator {
-            svg {
-              fill: var(--appMutedTextColor);
-            }
-          }
-
-          &:hover {
-            background-color: var(--appElevatedSurfaceColor);
-          }
-        }
-
-        .mat-expansion-panel-body {
-          .sidebar-sub-menu {
-            .sidemenu-item {
-              .sidemenu-link {
-                color: var(--whiteColor);
-
-                &::after {
-                  background-color: var(--appMutedTextColor);
-                }
-
-                &:hover,
-                &.active {
-                  background-color: var(--appAccentFillColor);
-                  color: var(--cj-on-accent);
-
-                  &::after {
-                    background-color: var(--whiteColor);
-                  }
-                }
-              }
-            }
-          }
-
-          .mat-expansion-panel-header {
-            &::after {
-              background-color: var(--appMutedTextColor);
-            }
-
-            .mat-content {
-              .mat-expansion-panel-header-title,
-              .mat-expansion-panel-header-description {
-                color: var(--whiteColor);
-              }
-            }
-
-            &:hover {
-              background-color: var(--appAccentFillColor) !important;
-              color: var(--cj-on-accent);
-
-              .mat-content {
-                .mat-expansion-panel-header-title,
-                .mat-expansion-panel-header-description {
-                  color: var(--cj-on-accent);
-                }
-              }
-
-              &::after {
-                background-color: var(--whiteColor);
-              }
-
-              .mat-expansion-indicator {
-                svg {
-                  fill: var(--whiteColor);
-                }
-              }
-            }
-          }
-
-          // Dark copy of the nested-header tone-down (light mode, the
-          // block above `.mat-expansion-panel-body`): a white wash
-          // instead of solid heraBlue, so a container never outshouts
-          // the active destination nested inside it.
-          .mat-expansion-panel-header {
-            &:hover {
-              background-color: color-mix(in srgb, var(--whiteColor) 7%, transparent) !important;
-              color: var(--whiteColor);
-
-              .mat-content {
-                .mat-expansion-panel-header-title,
-                .mat-expansion-panel-header-description {
-                  color: var(--whiteColor);
-                }
-              }
-
-              &::after {
-                background-color: var(--whiteColor);
-              }
-
-              .mat-expansion-indicator {
-                svg {
-                  fill: var(--whiteColor);
-                }
-              }
-            }
-          }
-
-          .mat-expansion-panel-body {
-            .mat-expansion-panel-header {
-              .mat-expansion-indicator {
-                svg {
-                  width: 18px;
-                  height: 18px;
-                }
-              }
-            }
-          }
-        }
-
-        // Active trail at any depth — see the light-mode note. Descendant
-        // `:has()` reaches a grandparent; the child combinator keeps each
-        // panel tinting only its own header.
-        &:has(.sidemenu-link.active) {
-          > .mat-expansion-panel-header {
-            background-color: var(--appElevatedSurfaceColor);
-          }
-        }
-      }
-
-      .sidebar-menu-link {
-        color: var(--whiteColor);
-
-        &:hover,
-        &.active {
-          background-color: var(--appElevatedSurfaceColor);
-        }
-      }
-    }
+  .sidebar-scroll-area {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--appSpace4) var(--sidebar-gutter) var(--appSpace6);
   }
 
-}
-
-
-
- /* Max width 767px */
-
-@include cj.cj-down(md) {
-  .sidebar-area {
-    width: 250px;
-    inset-inline-start: -100%;
-
-    .logo {
-      padding: {
-        top: 16px;
-        bottom: 16px;
-      }
-    }
-
-    .sidebar-menu {
-      .sub-title {
-        font-size: var(--cj-text-sm);
-      }
-    }
-
-    .burger-menu {
-      top: 25px;
-      inset-inline-end: 12px;
-    }
-
-    .sidebar-inner {
-      padding-top: 75px;
-    }
-
-    .mat-accordion {
-      .mat-expansion-panel {
-        .mat-expansion-panel-header {
-          font-size: var(--cj-text-md);
-          padding: {
-            bottom: 12px;
-            inline-end: 50px;
-            inline-start: 34px;
-            top: 12px;
-          }
-
-          i {
-            font-size: var(--cj-text-md);
-            inset-inline-start: 12px;
-          }
-
-          .mat-expansion-indicator {
-            inset-inline-end: 12px;
-
-            &::after {
-              padding: 2px;
-            }
-          }
-
-          .badge {
-            inset-inline-end: 25px;
-            font-size: var(--cj-text-xs);
-            padding: 0 8px 1px;
-          }
-        }
-
-        .mat-expansion-panel-body {
-          .sidebar-sub-menu {
-            .sidemenu-item {
-              .sidemenu-link {
-                font-size: var(--cj-text-md);
-                padding: {
-                  bottom: 8px;
-                  inline-start: 32px;
-                  top: 8px;
-                }
-
-                &::after {
-                  inset-inline-start: 15px;
-                  width: 5px;
-                  height: 5px;
-                }
-              }
-            }
-          }
-
-          .mat-expansion-panel-header {
-            font-size: var(--cj-text-md);
-            padding: {
-              bottom: 8px;
-              inline-start: 32px;
-              top: 8px;
-            }
-
-            &::after {
-              inset-inline-start: 15px;
-              width: 5px;
-              height: 5px;
-            }
-          }
-        }
-      }
-
-      .sidebar-menu-link {
-        font-size: var(--cj-text-md);
-        padding: {
-          bottom: 12px;
-          inline-end: 50px;
-          inline-start: 34px;
-          top: 12px;
-        }
-
-        i {
-          font-size: var(--cj-text-md);
-          inset-inline-start: 12px;
-        }
-      }
-    }
-
-    &.active {
-      width: 250px;
-      inset-inline-start: 0;
-
-      .logo {
-        padding: {
-          inline-start: 12px;
-          inline-end: 12px;
-        }
-
-        a {
-          .logo-text {
-            display: inline-block;
-          }
-        }
-      }
-
-      .burger-menu {
-        opacity: 1;
-        visibility: visible;
-      }
-
-      .sidebar-inner {
-        padding: {
-          top: 75px;
-          inline-start: 12px;
-          inline-end: 12px;
-        }
-      }
-
-      .sidebar-menu {
-        .sub-title {
-          display: block;
-        }
-      }
-
-      .mat-accordion {
-        .mat-expansion-panel {
-          margin: {
-            top: 0;
-            bottom: 0;
-          }
-
-          .mat-expansion-panel-header {
-            width: auto;
-            height: auto;
-            padding: {
-              bottom: 12px;
-              inline-end: 50px;
-              inline-start: 34px;
-              top: 12px;
-            }
-
-            i {
-              inset-inline-start: 12px;
-              inset-inline-end: auto;
-              text-align: unset;
-            }
-
-            .title {
-              display: block;
-            }
-
-            .mat-expansion-indicator {
-              display: inline-block;
-            }
-
-            .badge {
-              display: inline-block;
-            }
-          }
-
-          .mat-expansion-panel-content {
-            display: block;
-          }
-        }
-
-        .sidebar-menu-link {
-          width: auto;
-          height: auto;
-          padding: {
-            bottom: 12px;
-            inline-end: 50px;
-            inline-start: 34px;
-            top: 12px;
-          }
-
-          i {
-            inset-inline-start: 12px;
-            inset-inline-end: auto;
-            text-align: unset;
-          }
-
-          .title {
-            display: block;
-          }
-        }
-      }
-
-      &:hover {
-        width: 250px;
-
-        .logo {
-          padding: {
-            inline-start: 12px;
-            inline-end: 12px;
-          }
-
-          a {
-            .logo-text {
-              display: inline-block;
-            }
-          }
-        }
-
-        .burger-menu {
-          opacity: 1;
-          visibility: visible;
-        }
-
-        .sidebar-inner {
-          padding: {
-            top: 75px;
-            inline-start: 12px;
-            inline-end: 12px;
-          }
-        }
-
-        .sidebar-menu {
-          .sub-title {
-            display: block;
-          }
-        }
-
-        .mat-accordion {
-          .mat-expansion-panel {
-            margin: {
-              top: 0;
-              bottom: 0;
-            }
-
-            .mat-expansion-panel-header {
-              width: auto;
-              height: auto;
-              padding: {
-                bottom: 12px;
-                inline-end: 50px;
-                inline-start: 34px;
-                top: 12px;
-              }
-
-              i {
-                inset-inline-start: 12px;
-                inset-inline-end: auto;
-                text-align: unset;
-              }
-
-              .title {
-                display: block;
-              }
-
-              .mat-expansion-indicator {
-                display: inline-block;
-              }
-
-              .badge {
-                display: inline-block;
-              }
-            }
-
-            .mat-expansion-panel-content {
-              display: block;
-            }
-          }
-
-          .sidebar-menu-link {
-            width: auto;
-            height: auto;
-            padding: {
-              bottom: 12px;
-              inline-end: 50px;
-              inline-start: 34px;
-              top: 12px;
-            }
-
-            i {
-              inset-inline-start: 12px;
-              inset-inline-end: auto;
-              text-align: unset;
-            }
-
-            .title {
-              display: block;
-            }
-          }
-        }
-      }
-    }
-
+  .sidebar-section + .sidebar-section {
+    margin-block-start: var(--appSpace5);
+    padding-block-start: var(--appSpace3);
+    border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
   }
 
-} /* Min width 768px to Max width 991px */
-
-@include cj.cj-up(md) { @include cj.cj-down(lg) {
-  .sidebar-area {
-    inset-inline-start: -100%;
-
-    .sidebar-inner {
-      padding-top: 85px;
-    }
-
-    &.active {
-      width: 260px;
-      inset-inline-start: 0;
-
-      .logo {
-        padding: {
-          inline-start: 16px;
-          inline-end: 16px;
-        }
-
-        a {
-          .logo-text {
-            display: inline-block;
-          }
-        }
-      }
-
-      .burger-menu {
-        opacity: 1;
-        visibility: visible;
-      }
-
-      .sidebar-inner {
-        padding: {
-          top: 80px;
-          inline-start: 16px;
-          inline-end: 16px;
-        }
-      }
-
-      .sidebar-menu {
-        .sub-title {
-          display: block;
-        }
-      }
-
-      .mat-accordion {
-        .mat-expansion-panel {
-          margin: {
-            top: 0;
-            bottom: 0;
-          }
-
-          .mat-expansion-panel-header {
-            width: auto;
-            height: auto;
-            padding: {
-              bottom: 14px;
-              inline-end: 60px;
-              inline-start: 37px;
-              top: 14px;
-            }
-
-            i {
-              inset-inline-start: 15px;
-              inset-inline-end: auto;
-              text-align: unset;
-            }
-
-            .title {
-              display: block;
-            }
-
-            .mat-expansion-indicator {
-              display: inline-block;
-            }
-
-            .badge {
-              display: inline-block;
-            }
-          }
-
-          .mat-expansion-panel-content {
-            display: block;
-          }
-        }
-
-        .sidebar-menu-link {
-          width: auto;
-          height: auto;
-          padding: {
-            bottom: 14px;
-            inline-end: 60px;
-            inline-start: 37px;
-            top: 14px;
-          }
-
-          i {
-            inset-inline-start: 15px;
-            inset-inline-end: auto;
-            text-align: unset;
-          }
-
-          .title {
-            display: block;
-          }
-        }
-      }
-
-      &:hover {
-        width: 260px;
-
-        .sidebar-inner {
-          padding-top: 80px;
-        }
-      }
-    }
-
+  .sub-title {
+    margin: 0;
+    margin-block-end: var(--appSpace1);
+    padding-inline: var(--appSpace2);
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextHelper);
+    font-weight: var(--cj-weight-semibold);
+    line-height: var(--appLeadingBody);
   }
 
-}} /* Min width 992px to Max width 1199px */
-
-@include cj.cj-up(lg) { @include cj.cj-down(xl) {
-  .sidebar-area {
-    inset-inline-start: -100%;
-
-    &.active {
-      width: 260px;
-      inset-inline-start: 0;
-
-      .logo {
-        padding: {
-          inline-start: 16px;
-          inline-end: 16px;
-        }
-
-        a {
-          .logo-text {
-            display: inline-block;
-          }
-        }
-      }
-
-      .burger-menu {
-        opacity: 1;
-        visibility: visible;
-      }
-
-      .sidebar-inner {
-        padding: {
-          top: 80px;
-          inline-start: 16px;
-          inline-end: 16px;
-        }
-      }
-
-      .sidebar-menu {
-        .sub-title {
-          display: block;
-        }
-      }
-
-      .mat-accordion {
-        .mat-expansion-panel {
-          margin: {
-            top: 0;
-            bottom: 0;
-          }
-
-          .mat-expansion-panel-header {
-            width: auto;
-            height: auto;
-            padding: {
-              bottom: 14px;
-              inline-end: 60px;
-              inline-start: 37px;
-              top: 14px;
-            }
-
-            i {
-              inset-inline-start: 15px;
-              inset-inline-end: auto;
-              text-align: unset;
-            }
-
-            .title {
-              display: block;
-            }
-
-            .mat-expansion-indicator {
-              display: inline-block;
-            }
-
-            .badge {
-              display: inline-block;
-            }
-          }
-
-          .mat-expansion-panel-content {
-            display: block;
-          }
-        }
-
-        .sidebar-menu-link {
-          width: auto;
-          height: auto;
-          padding: {
-            bottom: 14px;
-            inline-end: 60px;
-            inline-start: 37px;
-            top: 14px;
-          }
-
-          i {
-            inset-inline-start: 15px;
-            inset-inline-end: auto;
-            text-align: unset;
-          }
-
-          .title {
-            display: block;
-          }
-        }
-      }
-
-      &:hover {
-        width: 260px;
-
-        .sidebar-inner {
-          padding-top: 80px;
-        }
-      }
-    }
-
+  .sidebar-menu .mat-expansion-panel {
+    // Keep Material's overflow clipping for a closed parent with open children.
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
-}} /* Min width 1200px to Max width 1399px */
-
-@include cj.cj-up(xl) { @include cj.cj-down(2xl) {
-  .sidebar-area {
-    width: 240px;
-
-    &.active {
-      width: 60px;
-
-      &:hover {
-        width: 240px;
-      }
-    }
-
-  }
-}} /* Min width 1600px */
-
-@include cj.cj-up(2xl) {
-  .sidebar-area {
-    width: 300px;
-
-    .logo {
-      padding: {
-        inline-start: 24px;
-        inline-end: 24px;
-      }
-    }
-
-    .burger-menu {
-      inset-inline-end: 25px;
-    }
-
-    .sidebar-inner {
-      padding: {
-        inline-start: 24px;
-        inline-end: 24px;
-      }
-    }
-
-    .mat-accordion {
-      .mat-expansion-panel {
-        .mat-expansion-panel-header {
-          font: {
-            size: var(--fontSize);
-          }
-
-          padding: {
-            inline-end: 75px;
-            inline-start: 45px;
-          }
-
-          i {
-            inset-inline-start: 20px;
-            font-size: var(--cj-text-base);
-          }
-
-          .mat-expansion-indicator {
-            inset-inline-end: 20px;
-          }
-
-          .badge {
-            inset-inline-end: 40px;
-          }
-        }
-
-        .mat-expansion-panel-body {
-          .sidebar-sub-menu {
-            .sidemenu-item {
-              .sidemenu-link {
-                font: {
-                  size: var(--cj-text-md);
-                }
-
-                padding: {
-                  inline-start: 45px;
-                }
-
-                &::after {
-                  inset-inline-start: 26px;
-                }
-              }
-            }
-          }
-
-          .mat-expansion-panel-header {
-            font: {
-              size: var(--cj-text-md);
-            }
-
-            padding: {
-              inline-start: 45px;
-              inline-end: 0;
-            }
-
-            &::after {
-              inset-inline-start: 26px;
-            }
-          }
-        }
-      }
-
-      .sidebar-menu-link {
-        padding: {
-          inline-end: 75px;
-          inline-start: 45px;
-        }
-
-        font: {
-          size: var(--fontSize);
-        }
-
-        i {
-          inset-inline-start: 20px;
-          font-size: var(--cj-text-base);
-        }
-      }
-    }
-
-    &.active {
-      width: 60px;
-
-      &:hover {
-        width: 300px;
-
-        .logo {
-          padding: {
-            inline-start: 24px;
-            inline-end: 24px;
-          }
-        }
-
-        .sidebar-inner {
-          padding: {
-            inline-start: 24px;
-            inline-end: 24px;
-          }
-        }
-
-        .mat-accordion {
-          .mat-expansion-panel {
-            .mat-expansion-panel-header {
-              padding: {
-                inline-end: 75px;
-                inline-start: 45px;
-              }
-
-              i {
-                inset-inline-start: 20px;
-                inset-inline-end: auto;
-              }
-            }
-          }
-
-          .sidebar-menu-link {
-            padding: {
-              inline-end: 75px;
-              inline-start: 45px;
-            }
-
-            i {
-              inset-inline-start: 20px;
-              inset-inline-end: auto;
-            }
-          }
-        }
-      }
-    }
-
+  .mat-expansion-panel-body {
+    padding: 0;
   }
 
-}
-
-// Every sidebar rule above is logical, so RTL needs no mirrored copy. The one
-// physical value is the closed-group chevron, which points along the reading
-// direction.
-[dir='rtl'] .sidebar-area .mat-accordion .mat-expansion-panel .mat-expansion-panel-header:not(.mat-expanded) .mat-expansion-indicator svg {
-  transform: rotate(90deg);
-}
-
-/* Compact merchant navigation; logical geometry also covers expanded RTL groups. */
-.sidebar-area {
-  .logo a {
-    font-weight: 500;
-    font-size: var(--cj-text-xl);
-  }
-  .logo-mark {
-    font-size: var(--appIconSize);
-    inline-size: var(--appSpace6);
-    color: var(--heraBlueColor);
-    text-align: center;
-  }
-  .sidebar-inner {
-    padding-block-start: 80px;
-    padding-inline: var(--appSpace4);
-  }
-  .sidebar-menu .sub-title {
-    padding: 0 !important;
-    margin-block: var(--appSpace6) var(--appSpace2) !important;
-    color: var(--appMutedTextColor) !important;
-    font-size: var(--appTextSmall);
-    font-weight: 400;
-    letter-spacing: 0;
-    &::before {
-      content: none;
-    }
-  }
-  .mat-accordion .sidebar-menu-link,
-  .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
-  .mat-accordion .sidemenu-link {
-    display: flex !important;
+  .sidebar-menu :is(.sidebar-menu-link, .sidemenu-link, .mat-expansion-panel-header) {
+    display: flex;
     align-items: center;
-    min-block-size: var(--appNavRowHeight);
-    block-size: var(--appNavRowHeight) !important;
-    margin-block: 2px;
-    padding-block: 0 !important;
-    padding-inline: 36px 32px !important;
+    gap: var(--appSpace2);
+    box-sizing: border-box;
+    min-block-size: var(--sidebar-row-size);
+    block-size: auto;
+    padding: var(--appSpace2);
     border: var(--appHairlineWidth) solid transparent;
     border-radius: var(--appRadiusControl);
-    font-weight: 500;
-    color: var(--cj-text) !important;
-    background: transparent;
-    i {
-      inset-inline-start: var(--appSpace2) !important;
-      inset-inline-end: auto !important;
-      inline-size: var(--appIconSize);
-      font-size: var(--appIconSize);
-      margin: 0;
-      text-align: center;
-      color: inherit;
-    }
-    &:hover {
-      background: var(--cj-sunken) !important;
-      color: var(--cj-ink) !important;
-    }
-    // Active = accent-soft fill + accent text (DESIGN.md §6); an open group stays neutral.
-    &.active {
-      background: var(--cj-accent-soft) !important;
-      color: var(--cj-accent-text) !important;
-    }
-    &.mat-expanded {
-      background: transparent !important;
-      color: var(--cj-ink) !important;
-    }
-    .mat-expansion-panel-header-title {
-      color: inherit !important;
-      font-weight: inherit;
-    }
-    .mat-expansion-indicator {
-      inset-inline-end: var(--appSpace2) !important;
-      inset-inline-start: auto !important;
-    }
-  }
-  .mat-accordion .mat-expansion-panel-body {
-    padding-block: var(--appSpace1);
-  }
-  .mat-accordion .sidemenu-link::after {
-    inset-inline-start: var(--appSpace4) !important;
-    inset-inline-end: auto !important;
-  }
-  @include cj.cj-up(xl) {
-    &.active:not(:hover) {
-      .mat-accordion .sidebar-menu-link,
-      .mat-accordion .mat-expansion-panel-header {
-        padding-inline: 0 !important;
-        i {
-          inset-inline: 0 !important;
-          margin-inline: auto;
-        }
-      }
-    }
-  }
-}
-@media (pointer: coarse), (max-width: #{map.get(cj.$cj-breakpoints, md) - 0.02px}) {
-  .sidebar-area .mat-accordion .sidebar-menu-link,
-  .sidebar-area .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
-  .sidebar-area .mat-accordion .sidemenu-link {
-    min-block-size: var(--appTouchTarget);
-    block-size: var(--appTouchTarget) !important;
-  }
-}
+    color: var(--appTextColor);
+    font-family: inherit;
+    font-size: var(--appTextBody);
+    font-weight: var(--cj-weight-medium);
+    line-height: var(--appLeadingHeading);
+    text-align: start;
+    text-decoration: none;
+    transition:
+      background-color var(--cj-duration-fast) var(--cj-ease-out),
+      color var(--cj-duration-fast) var(--cj-ease-out);
 
-// Nested navigation is a tree of text rows, not nested cards.
-.sidebar-area .sidebar-menu {
-  // Keep Material's panel clipping when an expanded child outlives its closed parent.
-  .mat-accordion .mat-expansion-panel.mat-expansion-panel {
-    margin: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
+    &:hover {
+      background: var(--appMutedSurfaceColor);
+      color: var(--appHeadingColor);
+    }
+
+    &.mat-expanded {
+      background: var(--appHoverSurfaceColor);
+      color: var(--appHeadingColor);
+    }
+
+    &.is-active-trail {
+      border-inline-start-color: var(--appAccentFillColor);
+      color: var(--appLinkColor);
+      font-weight: var(--cj-weight-semibold);
+    }
+
+    &.active {
+      background: var(--appPrimarySoftColor);
+      color: var(--appLinkColor);
+      font-weight: var(--cj-weight-semibold);
+    }
   }
-  :is(.mat-expansion-panel-header, .sidemenu-link):focus-visible {
+
+  :is(
+    .logo-link,
+    .sidebar-close,
+    .sidebar-menu-link,
+    .sidemenu-link,
+    .mat-expansion-panel-header
+  ):focus-visible {
     outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
     outline-offset: calc(-1 * var(--appFocusRingWidth));
   }
-  .mat-accordion .mat-expansion-panel .mat-expansion-panel-header,
-  .mat-accordion .sidebar-menu-link,
-  .mat-accordion .sidemenu-link {
-    box-sizing: border-box;
-    min-block-size: 36px !important;
-    block-size: 36px !important;
-    line-height: 34px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: var(--cj-text-sm) !important;
-    font-weight: 400 !important;
-    color: var(--appTextColor) !important;
-  }
-  .mat-accordion .mat-expansion-panel .mat-expansion-panel-header.mat-expanded {
-    background: transparent !important;
-    border-color: transparent !important;
-  }
-  .mat-expansion-panel-header-title,
-  .mat-content,
+
   .title {
     min-inline-size: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
-  .mat-accordion .mat-expansion-panel-body {
-    padding: 0 !important;
-  }
-  .mat-accordion .sidebar-sub-menu {
-    margin-block: 4px;
-    margin-inline: 0;
-    padding: 0;
-    // Beat the base block's `padding-inline-start: 0` (higher specificity):
-    // without this the nested group renders flat with its siblings.
-    padding-inline-start: 12px !important;
-    border-inline-start: 1px solid var(--appHairlineColor);
-  }
-  .sidebar-sub-menu .sidemenu-item {
-    margin: 0;
-  }
-  .sidebar-sub-menu .sidemenu-link {
-    display: block !important;
-    padding-inline: 16px 8px !important;
-  }
-  .sidebar-sub-menu .mat-expansion-panel .mat-expansion-panel-header {
-    padding-inline: 0 24px !important;
 
-    // Tree rows: nested group headers have no bullet — the hairline above
-    // marks the subtree, and the dot would land on the title at padding 0.
-    &::after {
-      content: none !important;
+  .sidebar-menu :is(.sidebar-menu-link, .mat-expansion-panel-header) i {
+    flex: none;
+    inline-size: var(--appIconSize);
+    font-size: var(--appIconSize);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .mat-expansion-panel-header .mat-content,
+  .mat-expansion-panel-header .mat-expansion-panel-header-title {
+    min-inline-size: 0;
+    margin: 0;
+    color: inherit;
+    font-weight: inherit;
+  }
+
+  .mat-expansion-panel-header-title {
+    gap: var(--appSpace2);
+    // Material's content wrapper must let the title grow to two lines.
+    overflow: visible;
+  }
+
+  .mat-expansion-panel-header {
+    .mat-expansion-indicator svg {
+      inline-size: var(--appSpace4);
+      block-size: var(--appSpace4);
+      margin: 0;
+      fill: currentColor;
+      transform: rotate(-90deg);
+    }
+
+    &.mat-expanded .mat-expansion-indicator {
+      // Neutralize Material's parent rotation to keep the open chevron down.
+      transform: none;
+    }
+
+    &.mat-expanded .mat-expansion-indicator svg {
+      transform: none;
     }
   }
-  .mat-accordion .sidemenu-link::after {
-    inline-size: 4px !important;
-    block-size: 4px !important;
-    inset-inline-start: 4px !important;
-    border: 0 !important;
-    background: var(--appMutedTextColor) !important;
-  }
-  // Active nav row: accent-soft fill + accent text (DESIGN.md §6).
-  .mat-accordion .sidemenu-link.active,
-  .mat-accordion .sidebar-menu-link.active {
-    background: var(--cj-accent-soft) !important;
-    border: 1px solid transparent !important;
-    color: var(--cj-accent-text) !important;
-    font-weight: 500 !important;
-    &::after {
-      background: var(--cj-accent) !important;
+
+  .sidebar-sub-menu {
+    display: grid;
+    gap: var(--appSpace1);
+    margin: var(--appSpace1) 0;
+    margin-inline-start: var(--appSpace4);
+    padding: 0;
+    padding-inline-start: var(--appSpace1);
+    border-inline-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+    list-style: none;
+
+    :is(.sidemenu-link, .mat-expansion-panel-header) {
+      padding-inline: var(--appSpace3) var(--appSpace2);
+      font-size: var(--appTextLabel);
     }
+
+    .sidemenu-link:not(.active) {
+      font-weight: var(--cj-weight-regular);
+    }
+  }
+
+  @include cj.cj-up(2xl) {
+    --sidebar-gutter: var(--appSpace4);
+  }
+
+  @include cj.cj-up(xl) {
+    &.active {
+      box-shadow: var(--appOverlayShadow);
+    }
+
+    // Match the existing hover preview with a keyboard-accessible rail preview.
+    &.active:not(:hover, :focus-within) {
+      --sidebar-gutter: var(--appSpace2);
+
+      inline-size: var(--dashboard-sidebar-rail-width);
+      box-shadow: none;
+
+      .logo {
+        justify-content: center;
+      }
+
+      :is(
+        .logo-text,
+        .sidebar-close,
+        .sub-title,
+        .mat-expansion-indicator,
+        .title,
+        .sidebar-sub-menu
+      ) {
+        display: none;
+      }
+
+      .sidebar-section + .sidebar-section {
+        margin-block-start: var(--appSpace2);
+        padding-block-start: var(--appSpace2);
+      }
+
+      .sidebar-menu :is(.sidebar-menu-link, .mat-expansion-panel-header),
+      .mat-expansion-panel-header .mat-expansion-panel-header-title {
+        justify-content: center;
+        padding-inline: 0;
+      }
+    }
+  }
+
+  @include cj.cj-down(xl) {
+    --sidebar-row-size: var(--appNavRowHeight);
+
+    inline-size: min(var(--appDrawerWidth), calc(100% - var(--appSpace8)));
+
+    &:not(.active) {
+      // Open Material groups can override inherited visibility.
+      display: none;
+    }
+
+    &.active {
+      box-shadow: var(--appOverlayShadow);
+    }
+  }
+
+  @media (pointer: coarse) {
+    --sidebar-row-size: var(--appNavRowHeight);
+  }
+}
+
+[dir='rtl']
+  .sidebar-area
+  .mat-expansion-panel-header:not(.mat-expanded)
+  .mat-expansion-indicator
+  svg {
+  transform: rotate(90deg);
+}
+
+.sidebar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 221;
+  display: none;
+  background: var(--appScrimColor);
+  touch-action: none;
+
+  &.visible {
+    display: block;
   }
 }

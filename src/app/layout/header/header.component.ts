@@ -51,9 +51,14 @@ import { personInitials } from '@shared/utils/person-initials';
         <div class="header-left-side d-flex align-items-center">
           <button
             type="button"
+            id="header-sidebar-toggle"
             class="burger-menu"
             [class.active]="collapse.collapsed()"
-            [attr.aria-pressed]="collapse.collapsed()"
+            aria-controls="app-sidebar-panel"
+            [attr.aria-haspopup]="collapse.drawerViewport() ? 'dialog' : null"
+            [attr.aria-expanded]="
+              collapse.drawerViewport() ? collapse.collapsed() : !collapse.collapsed()
+            "
             [attr.aria-label]="'nav.toggleSidebar' | translate"
             (click)="collapse.toggle()"
           >
@@ -137,7 +142,6 @@ import { personInitials } from '@shared/utils/person-initials';
             </button>
           </li>
 
-
           <li class="header-tenant-scope">
             <app-tenant-scope-picker />
           </li>
@@ -165,32 +169,22 @@ import { personInitials } from '@shared/utils/person-initials';
             </button>
 
             <mat-menu #profileMenu="matMenu" class="profile-menu-dropdown" xPosition="before">
-              <ul class="m-0">
-                <li>
-                  <a routerLink="/profile">
-                    <i class="ri-user-3-line" aria-hidden="true"></i>
-                    {{ 'profile.title' | translate }}
-                  </a>
-                </li>
-                <li>
-                  <a routerLink="/profile/change-password">
-                    <i class="ri-lock-line" aria-hidden="true"></i>
-                    {{ 'profile.changePassword.title' | translate }}
-                  </a>
-                </li>
-                <li>
-                  <a routerLink="/profile/devices">
-                    <i class="ri-settings-3-line" aria-hidden="true"></i>
-                    {{ 'profile.devices.title' | translate }}
-                  </a>
-                </li>
-                <li>
-                  <a routerLink="/auth/logout">
-                    <i class="ri-shut-down-line" aria-hidden="true"></i>
-                    {{ 'auth.logout' | translate }}
-                  </a>
-                </li>
-              </ul>
+              <a mat-menu-item routerLink="/profile">
+                <i class="ri-user-3-line" aria-hidden="true"></i>
+                <span>{{ 'profile.title' | translate }}</span>
+              </a>
+              <a mat-menu-item routerLink="/profile/change-password">
+                <i class="ri-lock-line" aria-hidden="true"></i>
+                <span>{{ 'profile.changePassword.title' | translate }}</span>
+              </a>
+              <a mat-menu-item routerLink="/profile/devices">
+                <i class="ri-settings-3-line" aria-hidden="true"></i>
+                <span>{{ 'profile.devices.title' | translate }}</span>
+              </a>
+              <a mat-menu-item routerLink="/auth/logout">
+                <i class="ri-shut-down-line" aria-hidden="true"></i>
+                <span>{{ 'auth.logout' | translate }}</span>
+              </a>
             </mat-menu>
           </li>
         </ul>

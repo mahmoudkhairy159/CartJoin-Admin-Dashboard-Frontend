@@ -15,6 +15,7 @@
             formControlName="code"
             inputmode="numeric"
             autocomplete="one-time-code"
+            dir="ltr"
             [placeholder]="'auth.recovery.placeholders.code' | translate"
             [attr.aria-invalid]="form.controls.code.touched && form.controls.code.invalid"
             [attr.aria-describedby]="fieldError() ? 'recovery-code-error' : null"

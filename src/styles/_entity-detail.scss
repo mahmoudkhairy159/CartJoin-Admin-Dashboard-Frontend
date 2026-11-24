@@ -22,15 +22,15 @@
   /* Dashboards set every title in Plex Sans (DESIGN.md §1); Fraunces is the brand mark only. */
   font-family: var(--cj-font-sans) !important;
   font-weight: var(--cj-weight-semibold) !important;
-  font-size: var(--cj-text-2xl);
-  line-height: 1.4;
+  font-size: var(--appTextPageTitle);
+  line-height: var(--appLeadingHeading);
   overflow-wrap: anywhere;
 }
 
 .app-detail-section-heading {
-  font-size: var(--cj-text-base);
-  line-height: 1.5;
-  font-weight: 500;
+  font-size: var(--appTextSectionTitle);
+  line-height: var(--appLeadingHeading);
+  font-weight: var(--cj-weight-semibold);
 }
 
 .app-summary-strip__fact {

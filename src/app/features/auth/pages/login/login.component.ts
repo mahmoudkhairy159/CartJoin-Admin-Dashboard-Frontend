@@ -20,6 +20,7 @@ import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit
 import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import {
@@ -37,6 +38,7 @@ import {
     TranslatePipe,
     MatFormFieldModule,
     MatInputModule,
+    FieldErrorStateDirective,
     AuthCardComponent,
     AuthAlertComponent,
     AuthSubmitButtonComponent,

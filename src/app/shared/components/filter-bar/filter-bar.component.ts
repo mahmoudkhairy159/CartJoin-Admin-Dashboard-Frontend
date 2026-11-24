@@ -251,13 +251,12 @@ const TENANT_FILTER_KEY = 'tenantId';
       </div>
 
       @if (activeChips().length > 0 || scopedTenantName() !== null) {
-        <div class="filter-bar__chips" role="list" [attr.aria-label]="'filters.active' | translate">
+        <div class="filter-bar__chips" role="group" [attr.aria-label]="'filters.active' | translate">
           @if (scopedTenantName(); as tenant) {
             <!-- The header's global tenant scope stands in for this list's own
                  tenant filter; it is cleared from the header, not from here. -->
             <span
               class="filter-bar__chip filter-bar__chip--static"
-              role="listitem"
               data-testid="filter-bar-tenant-scope"
             >
               <i class="ri-store-2-line" aria-hidden="true"></i>
@@ -270,12 +269,11 @@ const TENANT_FILTER_KEY = 'tenantId';
             <button
               type="button"
               class="filter-bar__chip"
-              role="listitem"
               [attr.aria-label]="'filters.clearChip' | translate: { label: chip.label }"
               [attr.title]="chip.label"
               (click)="clearChip(chip.key)"
             >
-              <span class="filter-bar__chip-label">{{ chip.label }}</span>
+              <bdi class="filter-bar__chip-label" dir="auto">{{ chip.label }}</bdi>
               <i class="ri-close-line" aria-hidden="true"></i>
             </button>
           }
@@ -292,13 +290,18 @@ const TENANT_FILTER_KEY = 'tenantId';
       }
     </div>
 
-    <mat-menu #filtersMenu="matMenu" class="filter-bar-menu" [overlapTrigger]="false">
+    <mat-menu
+      #filtersMenu="matMenu"
+      class="filter-bar-menu"
+      [aria-label]="'filters.title' | translate"
+      [overlapTrigger]="false"
+    >
       <div
         class="filter-bar__panel"
         role="group"
         [attr.aria-label]="'filters.title' | translate"
         (click)="$event.stopPropagation()"
-        (keydown)="$event.stopPropagation()"
+        (keydown)="preserveFieldKeys($event)"
       >
         <div class="filter-bar__header">
           <div class="filter-bar__header-title">
@@ -321,15 +324,7 @@ const TENANT_FILTER_KEY = 'tenantId';
                      Compact entity-select: external label + no floating mat-label,
                      matching the static selects in this same 41px panel. -->
                 <span class="filter-bar__label">{{ filter.label }}</span>
-                <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus --
-                 the wrapper is not interactive itself; the entity-select input
-                 inside it owns focus and keyboard handling. The guards only stop
-                 events from reaching MatMenu. -->
-                <div
-                  class="filter-bar__control"
-                  (click)="$event.stopPropagation()"
-                  (keydown)="$event.stopPropagation()"
-                >
+                <div class="filter-bar__control">
                   <app-entity-select
                     [compact]="true"
                     [label]="filter.label"
@@ -355,8 +350,6 @@ const TENANT_FILTER_KEY = 'tenantId';
                       [attr.aria-label]="filter.label"
                       [placeholder]="filter.placeholder ?? ('filters.typeValue' | translate)"
                       (input)="onTextFilterInput(filter.key, inputValue($event))"
-                      (click)="$event.stopPropagation()"
-                      (keydown)="$event.stopPropagation()"
                     />
                   </mat-form-field>
                 </div>
@@ -473,7 +466,13 @@ const TENANT_FILTER_KEY = 'tenantId';
 
     .filter-bar__group {
       flex: 0 0 auto;
-      column-gap: 8px;
+      flex-wrap: wrap;
+      gap: var(--appSpace2);
+      max-inline-size: 100%;
+    }
+
+    .filter-bar__group:empty {
+      display: none !important;
     }
 
     /* Bordered surface controls: pills and the search box share one recipe
@@ -483,7 +482,9 @@ const TENANT_FILTER_KEY = 'tenantId';
       display: inline-flex;
       align-items: center;
       column-gap: 8px;
-      height: var(--appTouchTarget);
+      min-block-size: var(--appTouchTarget);
+      max-inline-size: 100%;
+      padding-block: var(--appSpace2);
       padding-inline: 12px;
       background-color: var(--appControlSurfaceColor);
       border: 1px solid var(--appControlBorderColor);
@@ -491,14 +492,19 @@ const TENANT_FILTER_KEY = 'tenantId';
       color: var(--appTextColor);
       font-size: var(--cj-text-md);
       font-weight: 400;
-      line-height: 1;
+      line-height: var(--appLeadingBody);
       cursor: pointer;
       transition: var(--app-transition-control);
     }
 
     .filter-bar__pill i {
+      flex: none;
       font-size: var(--cj-text-base);
       line-height: 1;
+    }
+
+    .filter-bar__pill-label {
+      overflow-wrap: anywhere;
     }
 
     .filter-bar__pill:hover,
@@ -558,17 +564,15 @@ const TENANT_FILTER_KEY = 'tenantId';
     .filter-bar__search-hint {
       margin: var(--appSpace1) 0 0;
       color: var(--appMutedTextColor);
-      font-size: var(--appTextMeta);
-      line-height: 1.5;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: var(--appTextHelper);
+      line-height: var(--appLeadingBody);
+      overflow-wrap: anywhere;
     }
 
     .filter-bar__search-input {
       width: 100%;
-      height: var(--cj-size-control);
-      padding-inline: 40px 12px;
+      block-size: var(--appTouchTarget);
+      padding-inline: var(--appTouchTarget) var(--appSpace3);
       background-color: var(--appControlSurfaceColor);
       border: 1px solid var(--appControlBorderColor);
       border-radius: var(--appRadiusControl);
@@ -590,50 +594,43 @@ const TENANT_FILTER_KEY = 'tenantId';
       outline-offset: 2px;
     }
 
-    .filter-bar__search-icon {
-      position: absolute;
-      inset-block-start: calc(var(--appTouchTarget) / 2);
-      inset-inline-start: 13px;
-      transform: translateY(-50%);
-      display: inline-flex;
-      padding: 0;
-      border: 0;
-      background-color: transparent;
-      color: var(--appMutedTextColor);
-      font-size: var(--cj-text-base);
-      line-height: 1;
-      cursor: pointer;
-      transition: var(--app-transition-control);
-    }
-
-    .filter-bar__search-icon:hover {
-      color: var(--appHeadingColor);
-    }
-
+    .filter-bar__search-icon,
     .filter-bar__search-hint-icon {
       position: absolute;
       inset-block-start: calc(var(--appTouchTarget) / 2);
-      inset-inline-end: 4px;
       transform: translateY(-50%);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      inline-size: 36px;
-      block-size: 36px;
+      display: inline-grid;
+      place-items: center;
       padding: 0;
       border: 0;
       border-radius: var(--cj-radius-xs);
       background: transparent;
       color: var(--appMutedTextColor);
-      font-size: var(--cj-text-md);
       line-height: 1;
-      cursor: help;
       transition: var(--app-transition-control);
     }
 
+    .filter-bar__search-icon {
+      inset-inline-start: var(--appSpace1);
+      inline-size: calc(var(--appTouchTarget) - 2 * var(--appSpace1));
+      block-size: calc(var(--appTouchTarget) - 2 * var(--appSpace1));
+      font-size: var(--cj-text-base);
+      cursor: pointer;
+    }
+
+    .filter-bar__search-hint-icon {
+      inset-inline-end: 4px;
+      inline-size: 36px;
+      block-size: 36px;
+      font-size: var(--cj-text-md);
+      cursor: help;
+    }
+
+    .filter-bar__search-icon:hover,
     .filter-bar__search-hint-icon:hover {
       color: var(--appHeadingColor);
     }
+    .filter-bar__search-icon:focus-visible,
     .filter-bar__search-hint-icon:focus-visible {
       outline: 2px solid var(--appFocusRingColor);
       outline-offset: -2px;
@@ -706,8 +703,8 @@ const TENANT_FILTER_KEY = 'tenantId';
     .filter-bar__panel {
       display: flex;
       flex-direction: column;
-      width: 300px;
-      max-width: calc(100vw - 48px);
+      inline-size: min(300px, calc(100vw - 48px));
+      max-block-size: calc(100dvh - 32px);
     }
 
     /* Tagus create-dialog title bar: muted strip, title + icon. */
@@ -752,7 +749,8 @@ const TENANT_FILTER_KEY = 'tenantId';
     .filter-bar__body {
       display: grid;
       row-gap: 16px;
-      max-height: 340px;
+      min-block-size: 0;
+      max-block-size: 340px;
       overflow-y: auto;
       padding: 18px;
     }
@@ -771,9 +769,9 @@ const TENANT_FILTER_KEY = 'tenantId';
     .filter-bar__label {
       margin: 0;
       color: var(--appHeadingColor);
-      font-size: var(--cj-text-sm);
+      font-size: var(--appTextLabel);
       font-weight: 500;
-      line-height: 1.2;
+      line-height: var(--appLeadingBody);
     }
 
     .filter-bar__field.is-active .filter-bar__label {
@@ -825,7 +823,7 @@ const TENANT_FILTER_KEY = 'tenantId';
       justify-content: center;
       column-gap: 8px;
       width: 100%;
-      min-height: 40px;
+      min-block-size: var(--appTouchTarget);
       padding: 8px 12px;
       background-color: transparent;
       border: 1px solid var(--appControlBorderColor);
@@ -861,6 +859,12 @@ const TENANT_FILTER_KEY = 'tenantId';
       cursor: not-allowed;
     }
 
+    @media (pointer: coarse) {
+      button.filter-bar__chip {
+        min-block-size: var(--appTouchTarget);
+      }
+    }
+
     @include cj.cj-down(md) {
       .filter-bar {
         flex: 1 1 100%;
@@ -889,6 +893,11 @@ const TENANT_FILTER_KEY = 'tenantId';
   `,
 })
 export class FilterBarComponent {
+  protected preserveFieldKeys(event: KeyboardEvent): void {
+    // Keep field shortcuts local. Material's overlay stack dismisses the topmost panel on Escape.
+    if (event.key !== 'Escape') event.stopPropagation();
+  }
+
   private readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly tenantScope = inject(TenantScopeService);
   /**

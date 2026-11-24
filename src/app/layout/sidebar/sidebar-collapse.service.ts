@@ -1,22 +1,32 @@
-import { Injectable, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
-/**
- * Ported behavior of Tagus's `ToggleService` (`common/header/toggle.service.ts`):
- * the burger in the sidebar and in the header both flip one shared state that
- * collapses the sidebar to a rail and pulls the content column wide
- * (`.sidebar-area.active` / `.main-content.active` in the ported `_sidebar.scss`).
- * Reimplemented as a signal; unlike Tagus we deliberately do not persist it —
- * the sidebar always renders; there is no persisted "hidden sidebar" variant.
- *
- * Below the 767px breakpoint the same flag means "drawer open" rather than
- * "rail collapsed" (`_sidebar.scss:1186+`), which is why `close()` exists: the
- * sidebar closes the drawer on navigation and on a scrim tap.
- */
+/** The same toggle opens the off-canvas drawer or collapses the desktop rail. */
 @Injectable({ providedIn: 'root' })
 export class SidebarCollapseService {
+  private readonly view = inject(DOCUMENT).defaultView;
+  private readonly destroyRef = inject(DestroyRef);
   private readonly collapsedSignal = signal(false);
+  // Keep in sync with cj-down(xl) in _sidebar.scss.
+  private readonly drawerQuery = this.view?.matchMedia?.('(max-width: 1279.98px)');
+  private readonly drawerViewportSignal = signal(
+    this.drawerQuery?.matches ?? (this.view?.innerWidth ?? 1280) < 1280,
+  );
 
   readonly collapsed = this.collapsedSignal.asReadonly();
+  readonly drawerViewport = this.drawerViewportSignal.asReadonly();
+  readonly drawerOpen = computed(() => this.drawerViewport() && this.collapsed());
+
+  constructor() {
+    const query = this.drawerQuery;
+    if (query) {
+      const onChange = (event: MediaQueryListEvent): void => {
+        this.drawerViewportSignal.set(event.matches);
+      };
+      query.addEventListener('change', onChange);
+      this.destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
+    }
+  }
 
   toggle(): void {
     this.collapsedSignal.update((value) => !value);

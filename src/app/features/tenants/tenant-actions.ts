@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Signal, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
@@ -42,6 +43,7 @@ export function createTenantActions(
   const dialog = inject(MatDialog);
   const destroyRef = inject(DestroyRef);
   const toast = inject(ToastService);
+  const document = inject(DOCUMENT);
   const typeToConfirm = createTypeToConfirmAction();
   const activeLabels = translatedComputed<TenantStatusLabels>(() => tenantActiveLabels(i18n));
   const togglingId = signal<number | null>(null);
@@ -60,6 +62,8 @@ export function createTenantActions(
     outcome: TenantActionOutcome,
   ) => {
     if (togglingId() !== null) return;
+    const opener = document.activeElement;
+    let opened = false;
     togglingId.set(tenant.id);
     tenantsApi.lifecycle(tenant.id).pipe(
       switchMap((state) => {
@@ -70,6 +74,7 @@ export function createTenantActions(
           outcome.onSuccess();
           return EMPTY;
         }
+        opened = true;
         return dialog.open<ActionReasonDialogComponent, unknown, string>(ActionReasonDialogComponent, {
           data: {
             title: `tenants.lifecycle.${action}`,
@@ -86,7 +91,16 @@ export function createTenantActions(
         );
       }),
       takeUntilDestroyed(destroyRef),
-      finalize(() => togglingId.set(null)),
+      finalize(() => {
+        togglingId.set(null);
+        if (opened && opener instanceof HTMLElement) {
+          document.defaultView?.requestAnimationFrame(() => {
+            if (opener.isConnected && document.activeElement === document.body) {
+              opener.focus({ preventScroll: true });
+            }
+          });
+        }
+      }),
     ).subscribe({
       next: () => {
         toast.success('tenants.lifecycle.changed');

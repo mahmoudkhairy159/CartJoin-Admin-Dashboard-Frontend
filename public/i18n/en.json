@@ -299,6 +299,7 @@
     "noNotifications": "No notifications yet",
     "viewAll": "View all",
     "primary": "Primary navigation",
+    "breadcrumb": "Breadcrumb",
     "toggleSidebar": "Toggle sidebar",
     "sections": {
       "main": "Main",
@@ -8164,6 +8165,7 @@
       "invalidRange": "Set both dates, and make sure the start date is not after the end date"
     },
     "unknownType": {
+      "back": "Back to reports",
       "title": "No such report",
       "description": "The platform publishes ten reports. Pick one from the reports list."
     },

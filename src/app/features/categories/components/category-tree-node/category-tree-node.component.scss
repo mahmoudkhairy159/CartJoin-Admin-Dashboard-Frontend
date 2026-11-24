@@ -6,21 +6,23 @@
 
 :host {
   display: block;
+  min-inline-size: 0;
 }
 
 .category-tree-node--inactive {
   .category-tree-node__label,
   .category-tree-node__slug,
   .category-tree-node__order {
-    opacity: 0.55;
+    color: var(--appMutedTextColor);
   }
 }
 
 .category-tree-node__row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: var(--appSpace2);
+  min-inline-size: 0;
+  padding: var(--appSpace2) var(--appSpace3);
   border: 1px solid var(--appBorderColor);
   border-radius: var(--cj-radius-sm);
   background: var(--appRaisedSurfaceColor);
@@ -36,8 +38,8 @@
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-  width: 44px;
-  height: 44px;
+  inline-size: var(--appTouchTarget);
+  block-size: var(--appTouchTarget);
   padding: 0;
   border: 0;
   border-radius: var(--cj-radius-sm);
@@ -48,7 +50,7 @@
   line-height: 1;
 
   &:focus-visible {
-    outline: 2px solid var(--heraBlueColor);
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
     outline-offset: -2px;
   }
 }
@@ -66,14 +68,13 @@
   transform: rotate(90deg);
 }
 
-/* RTL: the chevron's resting direction flips with the document. */
-:host-context([dir='rtl']) .category-tree-node__chevron--open {
-  transform: rotate(-90deg);
+:host-context([dir='rtl']) .category-tree-node__chevron:not(.category-tree-node__chevron--open) {
+  transform: scaleX(-1);
 }
 
 .category-tree-node__label {
   flex: 1 1 auto;
-  min-width: 0;
+  min-inline-size: 0;
   color: var(--appHeadingColor);
   font-weight: 500;
   text-decoration: none;
@@ -87,12 +88,12 @@
 .category-tree-node__meta {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--appSpace2);
   flex: 0 0 auto;
 }
 
 .category-tree-node__slug {
-  max-width: 220px;
+  max-inline-size: 220px;
   overflow: hidden;
   color: var(--paragraphColor);
   font-size: var(--cj-text-sm);
@@ -117,8 +118,25 @@
 }
 
 @include cj.cj-down(md) {
+  .category-tree-node__row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--appSpace2);
+    row-gap: 0;
+  }
+
+  .category-tree-node__meta {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+
   .category-tree-node__slug {
     display: none;
+  }
+
+  .category-tree-node__children {
+    margin-inline-start: var(--appSpace2);
+    padding-inline-start: var(--appSpace2);
   }
 }
 

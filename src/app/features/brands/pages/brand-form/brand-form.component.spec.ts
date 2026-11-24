@@ -167,6 +167,7 @@ describe('BrandFormComponent', () => {
     );
     const payload = brandsApi.createRecord.mock.calls[0]![0] as Record<string, unknown>;
     expect(payload['en']).not.toHaveProperty('slug');
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/brands']);
   });
 

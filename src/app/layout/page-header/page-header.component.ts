@@ -29,38 +29,80 @@ interface Crumb {
   imports: [RouterLink, TranslatePipe],
   template: `
     @if (title() !== 'page.dashboard.title') {
-      <div class="breadcrumb-card app-page-heading">
+      <header class="app-page-heading">
         <h1 class="mb-0 app-page-heading__title">{{ title() | translate }}</h1>
         @if (hasCrumbs()) {
-          <ol class="breadcrumb mb-0 ps-0">
-            <li class="breadcrumb-item">
-              <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
-            </li>
-            @for (crumb of crumbs(); track crumb.path) {
-              <li class="breadcrumb-item" [class.active]="crumb.active">
-                @if (crumb.active) {
-                  {{ crumb.label | translate }}
-                } @else {
-                  <a [routerLink]="crumb.path">{{ crumb.label | translate }}</a>
-                }
+          <nav [attr.aria-label]="'nav.breadcrumb' | translate">
+            <ol class="app-page-heading__crumbs">
+              <li>
+                <a routerLink="/dashboard">{{ 'nav.dashboard' | translate }}</a>
               </li>
-            }
-          </ol>
+              @for (crumb of crumbs(); track crumb.path) {
+                <li [attr.aria-current]="crumb.active ? 'page' : null">
+                  @if (crumb.active) {
+                    <span>{{ crumb.label | translate }}</span>
+                  } @else {
+                    <a [routerLink]="crumb.path">{{ crumb.label | translate }}</a>
+                  }
+                </li>
+              }
+            </ol>
+          </nav>
         }
-      </div>
+      </header>
     }
   `,
   styles: `
-    .app-page-heading .breadcrumb {
-      padding-inline: 0 !important;
-      margin-inline: 0 !important;
+    .app-page-heading {
+      padding-block-end: var(--appSpace3);
+      border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
     }
-    .app-page-heading .breadcrumb-item:first-child {
-      padding-inline-start: 0;
-      margin-inline-start: 0;
+
+    .app-page-heading__title,
+    nav {
+      max-inline-size: 100%;
+      overflow-wrap: anywhere;
     }
-    .app-page-heading .breadcrumb-item:first-child a {
-      padding-inline-start: 0 !important;
+
+    .app-page-heading__crumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--appSpace1) var(--appSpace2);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextLabel);
+      line-height: var(--appLeadingBody);
+
+      li {
+        display: flex;
+        align-items: baseline;
+        gap: var(--appSpace2);
+        min-inline-size: 0;
+      }
+
+      li + li::before {
+        flex: none;
+        inline-size: var(--appSpace1);
+        block-size: var(--appSpace1);
+        align-self: center;
+        border-radius: 50%;
+        background: currentColor;
+        content: '';
+      }
+
+      a {
+        color: var(--appLinkColor);
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      [aria-current='page'] {
+        color: var(--appHeadingColor);
+      }
     }
   `,
 })
@@ -78,8 +120,11 @@ export class PageHeaderComponent {
     const result: Crumb[] = [];
     for (const crumb of this.crumbsSignal()) {
       const previous = result.at(-1);
-      if (previous && (previous.path === crumb.path
-        || this.i18n.instant(previous.label) === this.i18n.instant(crumb.label))) {
+      if (
+        previous &&
+        (previous.path === crumb.path ||
+          this.i18n.instant(previous.label) === this.i18n.instant(crumb.label))
+      ) {
         result.pop();
       }
       result.push(crumb);

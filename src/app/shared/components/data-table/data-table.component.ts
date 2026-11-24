@@ -297,7 +297,8 @@ export class DataTableActionsDirective {}
 
       .tagus-table-cards {
         display: grid;
-        padding: 15px;
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--appSpace4);
       }
 
       .app-datatable__mobile-actions:has(.tagus-table-card-value :is(a, button, [role='button'])) {
@@ -306,7 +307,6 @@ export class DataTableActionsDirective {}
         align-items: center;
         justify-content: space-between;
         gap: var(--appSpace2);
-        margin-block-start: var(--appSpace3);
         padding-block-start: var(--appSpace2);
         border-block-start: 1px solid var(--appHairlineColor);
 

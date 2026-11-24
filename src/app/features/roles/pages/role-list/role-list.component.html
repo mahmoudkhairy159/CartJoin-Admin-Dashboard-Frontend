@@ -24,110 +24,99 @@
     </div>
   </div>
 
-  @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'roles.list.loading' | translate" />
-  } @else if (status() === 'error' && !page()) {
-    <app-error-state
-      [title]="'roles.list.error.title' | translate"
-      [message]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="retry()"
-    />
-  } @else if (page(); as rolesPage) {
-    <div
-      class="roles-list__body"
-      [class.is-refreshing]="status() === 'loading'"
-      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
-    >
-      @if (rolesPage.items.length > 0) {
-        <app-data-table
-          [rowLink]="rowLinkFor"
-          [columns]="columns()"
-          [data]="rolesPage"
-          [tableLabel]="'roles.list.title' | translate"
-          [sortableColumns]="sortableColumns"
-          [sort]="sortState()"
-          (pageChange)="applyPage($event)"
-          (sortChange)="applySort($event)"
-        >
-          <ng-template appDataTableCell="permissionType" let-role>
-            <app-status-chip
-              [value]="role.permission_type"
-              [labelMap]="permissionTypeLabels()"
-              [variant]="permissionTypeVariant(role.permission_type)"
-            />
-          </ng-template>
+  <app-list-page
+    [columnCount]="columns().length"
+    [status]="status()"
+    [hasData]="!!page()"
+    [hasItems]="!!page()?.items?.length"
+    [isFiltered]="isFiltered()"
+    [loadingLabel]="'roles.list.loading' | translate"
+    [errorTitle]="'roles.list.error.title' | translate"
+    [errorMessage]="errorMessage() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="retry()"
+    [filteredEmptyTitle]="'roles.list.filteredEmpty.title' | translate"
+    [filteredEmptyDescription]="'roles.list.filteredEmpty.description' | translate"
+    [filteredEmptyActionLabel]="'roles.list.filteredEmpty.action' | translate"
+    (clearFilters)="clearFilters()"
+    emptyIcon="ri-shield-user-line"
+    [emptyTitle]="'roles.list.empty.title' | translate"
+    [emptyDescription]="'roles.list.empty.description' | translate"
+    [emptyActionLabel]="emptyActionLabel()"
+    (emptyAction)="goToCreate()"
+  >
+    @if (page(); as rolesPage) {
+      <app-data-table
+        [rowLink]="rowLinkFor"
+        [columns]="columns()"
+        [data]="rolesPage"
+        [tableLabel]="'roles.list.title' | translate"
+        [sortableColumns]="sortableColumns"
+        [sort]="sortState()"
+        (pageChange)="applyPage($event)"
+        (sortChange)="applySort($event)"
+      >
+        <ng-template appDataTableCell="permissionType" let-role>
+          <app-status-chip
+            [value]="role.permission_type"
+            [labelMap]="permissionTypeLabels()"
+            [variant]="permissionTypeVariant(role.permission_type)"
+          />
+        </ng-template>
 
-          <ng-template appDataTableCell="actions" let-role>
-            <!-- products-customers row convention: the row actions sit
-                   behind one Tagus .dot-btn overflow trigger. -->
-            <button
-              type="button"
-              mat-button
-              class="dot-btn"
-              #roleMenuTrigger="matMenuTrigger"
-              [class.is-open]="roleMenuTrigger.menuOpen"
-              [attr.data-testid]="'role-row-menu-' + role.id"
-              [attr.aria-label]="'roles.list.actionsFor' | translate: { name: role.name }"
-              [matMenuTriggerFor]="roleActionsMenu"
+        <ng-template appDataTableCell="actions" let-role>
+          <!-- products-customers row convention: the row actions sit
+                 behind one Tagus .dot-btn overflow trigger. -->
+          <button
+            type="button"
+            mat-button
+            class="dot-btn"
+            #roleMenuTrigger="matMenuTrigger"
+            [class.is-open]="roleMenuTrigger.menuOpen"
+            [attr.data-testid]="'role-row-menu-' + role.id"
+            [attr.aria-label]="'roles.list.actionsFor' | translate: { name: role.name }"
+            [matMenuTriggerFor]="roleActionsMenu"
+          >
+            <i class="ri-more-2-fill" aria-hidden="true"></i>
+          </button>
+          <mat-menu #roleActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+            <a
+              *appHasPermission="rolesShowPermission"
+              [attr.data-testid]="'role-detail-' + role.id"
+              mat-menu-item
+              class="position-relative"
+              [routerLink]="['/roles', role.id]"
             >
-              <i class="ri-more-2-fill" aria-hidden="true"></i>
-            </button>
-            <mat-menu #roleActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
-              <a
-                *appHasPermission="rolesShowPermission"
-                [attr.data-testid]="'role-detail-' + role.id"
+              <i class="ri-eye-line" aria-hidden="true"></i>
+              <span>{{ 'roles.actions.view' | translate }}</span>
+            </a>
+            <a
+              *appHasPermission="rolesUpdatePermission"
+              [attr.data-testid]="'edit-role-' + role.id"
+              mat-menu-item
+              class="position-relative"
+              [routerLink]="['/roles', role.id, 'edit']"
+            >
+              <i class="ri-pencil-line" aria-hidden="true"></i>
+              <span>{{ 'roles.actions.edit' | translate }}</span>
+            </a>
+            @if (role.id !== superAdminRoleId) {
+              <mat-divider />
+              <button
+                *appHasPermission="rolesDestroyPermission"
+                [attr.data-testid]="'delete-role-' + role.id"
                 mat-menu-item
-                class="position-relative"
-                [routerLink]="['/roles', role.id]"
+                class="position-relative menu-item--danger"
+                type="button"
+                (click)="confirmDelete(role)"
               >
-                <i class="ri-eye-line" aria-hidden="true"></i>
-                <span>{{ 'roles.actions.view' | translate }}</span>
-              </a>
-              <a
-                *appHasPermission="rolesUpdatePermission"
-                [attr.data-testid]="'edit-role-' + role.id"
-                mat-menu-item
-                class="position-relative"
-                [routerLink]="['/roles', role.id, 'edit']"
-              >
-                <i class="ri-pencil-line" aria-hidden="true"></i>
-                <span>{{ 'roles.actions.edit' | translate }}</span>
-              </a>
-              @if (role.id !== superAdminRoleId) {
-                <mat-divider />
-                <button
-                  *appHasPermission="rolesDestroyPermission"
-                  [attr.data-testid]="'delete-role-' + role.id"
-                  mat-menu-item
-                  class="position-relative menu-item--danger"
-                  type="button"
-                  (click)="confirmDelete(role)"
-                >
-                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                  <span>{{ 'roles.actions.delete' | translate }}</span>
-                </button>
-              }
-            </mat-menu>
-          </ng-template>
-        </app-data-table>
-      } @else if (isFiltered()) {
-        <app-empty-state
-          icon="ri-filter-off-line"
-          [title]="'roles.list.filteredEmpty.title' | translate"
-          [description]="'roles.list.filteredEmpty.description' | translate"
-          [actionLabel]="'roles.list.filteredEmpty.action' | translate"
-          (action)="clearFilters()"
-        />
-      } @else {
-        <app-empty-state
-          icon="ri-shield-user-line"
-          [title]="'roles.list.empty.title' | translate"
-          [description]="'roles.list.empty.description' | translate"
-          [actionLabel]="emptyActionLabel()"
-          (action)="goToCreate()"
-        />
-      }
-    </div>
-  }
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                <span>{{ 'roles.actions.delete' | translate }}</span>
+              </button>
+            }
+          </mat-menu>
+        </ng-template>
+      </app-data-table>
+    }
+  </app-list-page>
 </app-entity-card>

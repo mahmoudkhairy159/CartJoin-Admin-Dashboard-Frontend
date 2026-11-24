@@ -282,9 +282,9 @@ describe('SidebarComponent', () => {
 
   // ── mobile drawer ───────────────────────────────────────────────────────
 
-  it('closes the mobile drawer after a navigation', async () => {
+  it.each([375, 960])('closes the drawer after a navigation at %ipx', async (width) => {
     const original = window.innerWidth;
-    Object.defineProperty(window, 'innerWidth', { value: 375, configurable: true });
+    Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
 
     try {
       const fixture = render([ADMINS_SHOW_PERMISSION]);
@@ -319,19 +319,29 @@ describe('SidebarComponent', () => {
     }
   });
 
-  it('renders a scrim that closes the drawer', () => {
-    const fixture = render([ADMINS_SHOW_PERMISSION]);
-    const collapse = TestBed.inject(SidebarCollapseService);
-    collapse.toggle();
-    fixture.detectChanges();
+  it('renders an inert off-canvas sidebar and a scrim that closes the drawer', () => {
+    const original = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { value: 960, configurable: true });
 
-    const scrim = fixture.nativeElement.querySelector('.sidebar-scrim') as HTMLElement;
-    expect(scrim.classList).toContain('visible');
+    try {
+      const fixture = render([ADMINS_SHOW_PERMISSION]);
+      const collapse = TestBed.inject(SidebarCollapseService);
+      expect(fixture.nativeElement.hasAttribute('inert')).toBe(true);
+      collapse.toggle();
+      fixture.detectChanges();
 
-    scrim.click();
-    fixture.detectChanges();
+      const scrim = fixture.nativeElement.querySelector('.sidebar-scrim') as HTMLElement;
+      expect(scrim.classList).toContain('visible');
+      expect(fixture.nativeElement.hasAttribute('inert')).toBe(false);
 
-    expect(collapse.collapsed()).toBe(false);
+      scrim.click();
+      fixture.detectChanges();
+
+      expect(collapse.collapsed()).toBe(false);
+      expect(fixture.nativeElement.hasAttribute('inert')).toBe(true);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { value: original, configurable: true });
+    }
   });
 });
 

@@ -19,10 +19,9 @@
 .dashboard-header h1 {
   color: var(--cj-ink);
   font-family: var(--cj-font-sans);
-  font-size: var(--cj-text-2xl);
+  font-size: var(--appTextPageTitle);
   font-weight: var(--cj-weight-semibold);
-  line-height: 1.25;
-  letter-spacing: -0.01em;
+  line-height: var(--appLeadingHeading);
 }
 
 .dashboard-header__copy p {

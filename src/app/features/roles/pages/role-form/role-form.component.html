@@ -79,21 +79,21 @@
         <div class="app-form-actions role-form__actions role-form__actions--sticky">
           <button
             mat-flat-button
-            class="tagus action-button action-button--primary"
-            type="submit"
-            [disabled]="busy()"
-            [attr.aria-busy]="busy()"
-          >
-            {{ (busy() ? 'roles.form.submitting' : submitLabelKey()) | translate }}
-          </button>
-          <button
-            mat-flat-button
             class="gray action-button action-button--secondary"
             type="button"
             [disabled]="busy()"
             (click)="backToList()"
           >
             {{ 'roles.actions.cancel' | translate }}
+          </button>
+          <button
+            mat-flat-button
+            class="tagus action-button action-button--primary"
+            type="submit"
+            [disabled]="busy()"
+            [attr.aria-busy]="busy()"
+          >
+            {{ (busy() ? 'roles.form.submitting' : submitLabelKey()) | translate }}
           </button>
         </div>
       </form>

@@ -327,7 +327,9 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
-        this.form.markAsPristine();
+        this.imageFile.set(null);
+        this.iconFile.set(null);
+        this.rememberCleanForm();
         this.toast.success(id === null ? 'categories.form.created' : 'categories.form.updated');
         void this.router.navigate(['/categories']);
       },

@@ -17,8 +17,8 @@ html {
         tertiary: cjp.$cj-tertiary-palette,
       ),
       typography: (
-        plain-family: 'IBM Plex Sans',
-        brand-family: 'IBM Plex Sans',
+        plain-family: ('IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif),
+        brand-family: ('IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif),
         regular-weight: 400,
         medium-weight: 500,
         bold-weight: 600,
@@ -37,7 +37,7 @@ html {
   --fontFamily: var(--appFontSans);
   --headingFontFamily: var(--appFontSans);
   --fontFamilyMono: var(--cj-font-mono);
-  --fontSize: var(--cj-text-md);
+  --fontSize: var(--appTextBody);
   --transition:
     color var(--app-motion-duration) var(--app-motion-ease),
     background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -55,8 +55,9 @@ html {
 body {
   margin: 0;
   padding: 0;
-  color: var(--blackColor);
+  color: var(--appTextColor);
   background-color: var(--appCanvasColor);
+  line-height: var(--appLeadingBody);
   font: {
     size: var(--fontSize);
     family: var(--fontFamily) !important;
@@ -77,8 +78,9 @@ h5,
 h6 {
   color: var(--blackColor);
   text-wrap: balance;
+  line-height: var(--appLeadingHeading);
   font: {
-    weight: 500;
+    weight: var(--cj-weight-semibold);
     family: var(--headingFontFamily) !important;
   }
 
@@ -94,9 +96,7 @@ h6 {
 
 .h1,
 h1 {
-  font-size: var(--cj-text-2xl);
-  font-weight: var(--cj-weight-semibold);
-  letter-spacing: -0.01em;
+  font-size: var(--appTextPageTitle);
 }
 
 .h2,
@@ -106,12 +106,12 @@ h2 {
 
 .h3,
 h3 {
-  font-size: var(--cj-text-lg);
+  font-size: var(--appTextSectionTitle);
 }
 
 .h4,
 h4 {
-  font-size: var(--cj-text-lg);
+  font-size: var(--cj-text-base);
 }
 
 .h5,
@@ -157,7 +157,7 @@ p {
   color: var(--paragraphColor);
   text-wrap: pretty;
   font-size: var(--fontSize);
-  line-height: var(--cj-leading-normal);
+  line-height: var(--appLeadingBody);
   margin: {
     top: 0;
     bottom: var(--cj-space-4);
@@ -166,53 +166,18 @@ p {
   &:last-child {
     margin-bottom: 0;
   }
-} /* Arabic typography. `I18nService` sets `<html lang>`, which selects the
-   Arabic stack.
+}
 
-   The active stacks are re-pointed on <html>, not <body>: `_ui-kit.scss`
-   declares every Material `--mat-*-font` token on `html` as
-   `var(--fontFamily)`, and a `var()` resolves where it is *declared*, so a
-   body-level override would restyle Tagus markup but leave form fields,
-   selects, chips, dialogs and tooltips on the Latin stack. `html:has()` is
-   supported by every browser in Angular's default target set. */
-
+// Material resolves its font tokens on the same root that owns the locale.
 html[lang='ar'] {
   --fontFamily: var(--appFontArabic);
   --headingFontFamily: var(--appFontArabic);
-} /* Metrics that belong on the text itself rather than the stack:
-   - Arabic headings are the same face as
-     body at 600/700, which is how Plex Sans Arabic is meant to be paired.
-   - Line-height rises to 1.65: Arabic ascenders/descenders and diacritics
-     need the extra leading that Latin 1.5 does not.
-   - Letter-spacing is forced to 0 everywhere. Arabic is a connected script;
-     tracking (even the +0.02em on small uppercase labels) breaks the joins,
-     and negative tracking is never acceptable. `!important` is deliberate:
-     component styles carry the `_ngcontent` attribute and would otherwise win.
-   - Tabular figures for tables/KPIs are unaffected: `font-variant-numeric`
-     is set on the cells themselves and Plex Sans Arabic honours `tnum`. */
+}
 
-html[lang='ar'] body {
-  line-height: var(--cj-leading-relaxed);
-
-  &,
-  * {
-    letter-spacing: 0;
-  }
-
-  .h1,
-  .h2,
-  .h3,
-  .h4,
-  .h5,
-  .h6,
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    line-height: 1.45;
-  }
+// Arabic joining needs zero tracking, including on translated Material labels.
+html[lang='ar'] body,
+html[lang='ar'] body * {
+  letter-spacing: var(--cj-tracking-normal);
 }
 
 input {
@@ -463,54 +428,6 @@ button {
 
 // Tenant-dashboard polish: the profile panel is wide enough that no label
 // ("Change password") ever wraps to a second line.
-.profile-menu-dropdown {
-  &.mat-mdc-menu-panel {
-    &.mat-mdc-menu-panel {
-      width: 200px;
-      min-width: unset;
-      max-width: unset;
-      min-height: auto;
-      border-radius: var(--cj-radius-md);
-      box-shadow: color-mix(in srgb, var(--appShadowBaseColor) 20%, transparent) 0px 8px 24px;
-      overflow: {
-        y: auto;
-        x: hidden;
-      }
-
-      ul {
-        padding-inline-start: 0;
-        list-style-type: none;
-
-        li {
-          a {
-            display: block;
-            font-size: var(--cj-text-md);
-            position: relative;
-            padding-block: 8px;
-            padding-inline: 37px 12px;
-            color: var(--paragraphColor);
-
-            i {
-              top: 50%;
-              inset-inline-start: 15px;
-              position: absolute;
-              transform: translateY(-50%);
-            }
-
-            &:hover {
-              background-color: var(--appMutedSurfaceColor);
-            }
-          }
-        }
-      }
-
-      .mat-mdc-menu-content {
-        padding: 12px 0;
-      }
-    }
-  }
-}
-
 .language-menu-dropdown {
   &.mat-mdc-menu-panel {
     &.mat-mdc-menu-panel {
@@ -1854,24 +1771,6 @@ quill-editor {
     }
   }
 
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          li {
-            a {
-              color: var(--whiteColor);
-
-              &:hover {
-                background-color: var(--appMutedSurfaceColor);
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
   .monthMenu {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2194,32 +2093,6 @@ quill-editor {
     }
   }
 
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        width: 120px;
-
-        ul {
-          li {
-            a {
-              font-size: var(--cj-text-md);
-              padding-block: 6px;
-              padding-inline: 31px 12px;
-
-              i {
-                inset-inline-start: 10px;
-              }
-            }
-          }
-        }
-
-        .mat-mdc-menu-content {
-          padding: 4px 0;
-        }
-      }
-    }
-  }
-
   .language-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2507,20 +2380,6 @@ quill-editor {
     }
   }
 
-  .profile-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          li {
-            a {
-              font-size: var(--cj-text-md);
-            }
-          }
-        }
-      }
-    }
-  }
-
   .language-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2712,24 +2571,6 @@ body.dark-theme {
 // App semantic tokens: derived from Tagus palette, shared by feature SCSS
 @include meta.load-css('./styles/tokens');
 
-// Keyboard focus ring (DoD a11y; Tagus does not define one globally).
-// Text-entry surfaces are EXCLUDED: a 2px blue box around the typing area
-// inside a field that already carries the quiet-fill focus treatment reads
-// as a double border (the recurring "remove the blue border" ask). Those
-// get the container-level focus treatment from _form.scss instead. The
-// exclusions MUST be top-level: nesting them under `:focus-visible` compiles
-// to `:focus-visible input:focus-visible`, which demands a focused ANCESTOR
-// and never matches the focused input itself.
-// The single focus ring lives in styles/_motion.scss.
-input:not([type='checkbox']):not([type='radio']):not([type='file']):focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-.mat-mdc-input-element:focus-visible,
-.mat-mdc-select:focus-visible,
-.mat-mdc-select-trigger:focus-visible {
-  outline: none;
-}
-
 // Native selects match the 14px Material select trigger.
 select {
   font-family: inherit;
@@ -2768,10 +2609,9 @@ strong {
   h1 {
     color: var(--cj-ink);
     font-family: var(--cj-font-sans);
-    font-size: var(--cj-text-2xl);
+    font-size: var(--appTextPageTitle);
     font-weight: var(--cj-weight-semibold);
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    line-height: var(--appLeadingHeading);
   }
 
   .breadcrumb {

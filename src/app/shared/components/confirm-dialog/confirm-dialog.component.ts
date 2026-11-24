@@ -56,6 +56,7 @@ export interface ConfirmDialogData {
           mat-flat-button
           class="gray app-pressable action-button action-button--secondary"
           type="button"
+          cdkFocusInitial
           (click)="close(false)"
         >
           {{ data.cancelLabel ?? 'dialog.cancel' | translate }}

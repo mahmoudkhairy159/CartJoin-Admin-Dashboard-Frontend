@@ -802,6 +802,11 @@ body.dark-theme {
       margin: 0 !important;
     }
 
+    .mat-mdc-button-base:is(:focus-visible, .cdk-keyboard-focused) {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: 2px;
+    }
+
     > .mdc-button:not(.action-button) {
       min-block-size: var(--appTouchTarget);
       padding-block: var(--appSpace2) !important;
@@ -1101,6 +1106,50 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   }
   &:hover:not(.mdc-list-item--disabled) {
     background: var(--appHoverSurfaceColor);
+  }
+}
+
+.profile-menu-dropdown.mat-mdc-menu-panel {
+  --mat-menu-item-label-text-color: var(--appHeadingColor);
+  --mat-menu-item-label-text-font: var(--cj-font-sans);
+  --mat-menu-item-label-text-size: var(--appTextBody);
+  --mat-menu-item-label-text-line-height: var(--appLeadingHeading);
+  --mat-menu-item-label-text-tracking: normal;
+  --mat-menu-item-hover-state-layer-color: var(--appHoverSurfaceColor);
+  --mat-menu-item-focus-state-layer-color: var(--appMutedSurfaceColor);
+
+  inline-size: min(14rem, calc(100vw - var(--appSpace8)));
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appElevatedSurfaceColor);
+  box-shadow: var(--appOverlayShadow);
+
+  .mat-mdc-menu-content {
+    padding: var(--appSpace1);
+  }
+
+  .mat-mdc-menu-item {
+    min-block-size: var(--appTouchTarget);
+    padding-inline: var(--appSpace3);
+    border-radius: var(--appRadiusControl);
+    text-align: start;
+
+    &:is(:focus-visible, .cdk-keyboard-focused) {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: calc(-1 * var(--appFocusRingWidth));
+    }
+  }
+
+  .mat-mdc-menu-item-text {
+    display: flex;
+    align-items: center;
+    gap: var(--appSpace2);
+    overflow-wrap: anywhere;
+
+    i {
+      color: var(--appMutedTextColor);
+      font-size: var(--appIconSize);
+    }
   }
 }
 

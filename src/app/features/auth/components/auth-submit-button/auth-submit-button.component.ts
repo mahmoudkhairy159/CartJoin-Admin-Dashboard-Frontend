@@ -24,6 +24,7 @@ import { MatButtonModule } from '@angular/material/button';
       [class.gray]="variant() === 'secondary'"
       [disabled]="disabled()"
       [attr.aria-busy]="busy()"
+      [attr.aria-disabled]="busy() || cooldownLabel() ? 'true' : null"
       (click)="onPress()"
       [class.action-button--primary]="variant() === 'primary'"
       [class.action-button--secondary]="variant() === 'secondary'"

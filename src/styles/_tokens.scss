@@ -120,9 +120,16 @@
   --appTouchTarget: var(--cj-size-touch);
   --appNavRowHeight: var(--cj-size-touch);
   --appTableRowHeight: 56px;
+  --appTextPageTitle: var(--cj-text-2xl);
+  --appTextSectionTitle: var(--cj-text-lg);
+  --appTextBody: var(--cj-text-md);
+  --appTextLabel: var(--cj-text-sm);
+  --appTextTableCell: var(--cj-text-md);
+  --appTextHelper: var(--cj-text-xs);
+  --appLeadingBody: var(--cj-leading-normal);
+  --appLeadingHeading: var(--cj-leading-snug);
   --appTextSmall: var(--cj-text-sm);
   --appTextMeta: var(--cj-text-xs);
-  --appTextBody: var(--cj-text-md);
   --appStatSize: var(--cj-text-3xl);
   --appSalesSize: var(--cj-text-3xl);
   --appDrawerWidth: 300px;
@@ -154,4 +161,9 @@ body.dark-theme {
 html[lang='ar'],
 [dir='rtl'] {
   @include cj.cj-arabic;
+}
+
+html[lang='ar'] {
+  --appLeadingBody: var(--cj-leading-relaxed);
+  --appLeadingHeading: 1.45;
 }

@@ -24,7 +24,7 @@ export type StatusChipVariant =
     @if (icon(); as iconClass) {
       <i [class]="iconClass" aria-hidden="true"></i>
     }
-    <span class="app-status-chip__label">{{ label() }}</span>
+    <bdi class="app-status-chip__label" dir="auto">{{ label() }}</bdi>
   </span>`,
   styles: `
     :host {
@@ -41,6 +41,7 @@ export type StatusChipVariant =
       display: inline-flex;
       max-width: 100%;
       vertical-align: middle;
+      min-inline-size: 0;
     }
 
     /* Soft fill + strong text + dot (DESIGN.md §6). background/color keep
@@ -81,8 +82,16 @@ export type StatusChipVariant =
     }
 
     .app-status-chip__label {
+      min-inline-size: 0;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    @media (max-width: 767px) {
+      .app-status-chip__label {
+        overflow-wrap: anywhere;
+        white-space: normal;
+      }
     }
 
     :host(.app-status-chip--outline) .badge {

@@ -211,6 +211,7 @@ describe('ProductFormComponent', () => {
     );
     const payload = productsApi.createRecord.mock.calls[0]![0] as Record<string, unknown>;
     expect(payload['en']).toEqual(expect.objectContaining({ name: 'Acme Widget' }));
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/products']);
   });
 
