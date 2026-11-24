@@ -61,5 +61,7 @@
         <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(campaign)">{{ 'notifications.campaign.cancel' | translate }}</button>
       }
     </app-entity-card>
+  } @else if (!busy() && !error()) {
+    <p role="status">{{ 'notifications.campaign.unavailable' | translate }}</p>
   }
 </section>

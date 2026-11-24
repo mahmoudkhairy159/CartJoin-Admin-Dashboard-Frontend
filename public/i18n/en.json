@@ -7883,6 +7883,7 @@
       "history": "Notification campaigns",
       "refresh": "Refresh",
       "create": "New campaign",
+      "unavailable": "This campaign is unavailable.",
       "empty": "No campaigns yet.",
       "preview": "Audience and message preview",
       "recipients": "Recipients: {{count}}",
