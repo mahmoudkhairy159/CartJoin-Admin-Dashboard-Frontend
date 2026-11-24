@@ -77,11 +77,11 @@ export class PageHeaderComponent {
     this.i18n.catalogueVersion();
     const result: Crumb[] = [];
     for (const crumb of this.crumbsSignal()) {
-      if (
-        result.length &&
-        this.i18n.instant(result[result.length - 1]!.label) === this.i18n.instant(crumb.label)
-      )
+      const previous = result.at(-1);
+      if (previous && (previous.path === crumb.path
+        || this.i18n.instant(previous.label) === this.i18n.instant(crumb.label))) {
         result.pop();
+      }
       result.push(crumb);
     }
     return result;
