@@ -39,8 +39,8 @@ export interface SeoRedirect {
  * `Modules/Seo/App/Http/Resources/Admin/Seo/SeoMetaResource.php:13-25`.
  *
  * `entity_type` is the **string slug**, not the int the filter expects — see
- * `features/seo/models/seo-entity-type.map.ts`. `noindex` is a real boolean
- * (`SeoMetaResource.php:22`), same carve-out as `SeoRedirect.is_active`.
+ * `features/seo/models/seo-entity-type.map.ts`. A null `noindex` inherits
+ * indexing, and the shared locale preserves overrides created before localization.
  *
  * Deliberately absent, because the admin resource does not emit them:
  * `keywords`, `og_image` and the model's appended `og_image_url`
@@ -54,11 +54,12 @@ export interface SeoMeta {
   entity_type_label: string | null;
   /** Id inside the owning module. Not resolvable to a name from this endpoint. */
   entity_id: number;
+  locale?: 'all' | 'en' | 'ar';
   title: string | null;
   description: string | null;
   /** Tenant-authored URL — always render LTR-isolated. */
   canonical_url: string | null;
-  noindex: boolean;
+  noindex: boolean | null;
   created_at: string;
   updated_at: string;
 }

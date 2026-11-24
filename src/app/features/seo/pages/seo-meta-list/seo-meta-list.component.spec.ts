@@ -20,7 +20,7 @@ describe('SeoMetaListComponent', () => {
 
   /** Builds the page shape the service really produces from a bare array. */
   function adapted(rows: readonly SeoMeta[], page = 1, perPage = 15): Paginated<SeoMeta> {
-    return adaptSeoMetaPage([...rows], { page, per_page: perPage }).page;
+    return adaptSeoMetaPage([...rows], { page, per_page: perPage });
   }
 
   function configure(
@@ -209,6 +209,7 @@ describe('SeoMetaListComponent', () => {
 
       expect(fixture.componentInstance.hasTotal()).toBe(true);
       expect(fixture.componentInstance.rowCount()).toBe(42);
+      expect(fixture.nativeElement.querySelector('[data-testid="seo-meta-pager"]')).toBeNull();
     });
   });
 });

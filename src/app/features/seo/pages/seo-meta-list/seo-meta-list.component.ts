@@ -51,31 +51,8 @@ import { seoEntityTypeLabels, seoMetaColumns, seoMetaFilterDefinitions } from '.
  * extra absence: **there is no `GET /seo/meta/{id}`**, so no row links
  * anywhere. Everything the API exposes is already in the row.
  *
- * ## Why the footer is "load more" and not a pager
- *
- * `metaIndex()` nests `SeoMetaResource::collection($paginator)` inside
- * `successResponse()` (`SeoController.php:69-72`) instead of passing a
- * `…Collection` class the way `redirectIndex()` does (`:42-45`), so the
- * response is a **bare array with no pagination metadata**. The backend still
- * paginates internally (`SeoMetaOverrideRepository.php:201-206`), so `?page=2`
- * really does return page two — the client simply cannot know `total` or
- * `last_page`.
- *
- * `ListPageController` is reused **unchanged** rather than forked: it owns the
- * URL round-trip, the filter spec, request cancellation and the retry path,
- * none of which the envelope affects. Only the page *shape* is adapted, once,
- * in `seo-meta-page.adapter.ts`, which reports `last_page = current_page + 1`
- * when a full page came back ("there may be more") and `total` as an explicit
- * sentinel that this screen never renders. Two consequences are handled here:
- *
- * - the card shows no count and the table shows no numbered pager
- *   (`showPaginator` is off) — a fabricated total would be worse than none;
- * - an **empty page beyond the end** (`?page=99`) is indistinguishable from
- *   "no data" in the payload, so it gets its own state with a "back to first
- *   page" action instead of an empty state that implies the list is empty.
- *
- * All of this disappears the day a `SeoMetaCollection` lands; the adapter
- * detects that and the service warns in development.
+ * Older backends return a bare page of items. On those deployments the list
+ * shows a simple previous/next footer and omits the unknown total.
  */
 @Component({
   selector: 'app-seo-meta-list',
@@ -160,6 +137,7 @@ export class SeoMetaListComponent implements OnInit {
   readonly noindexLabels = translatedComputed<Readonly<Record<string | number, string>>>(() => ({
     1: this.i18n.instant('seo.meta.noindex.on'),
     0: this.i18n.instant('seo.meta.noindex.off'),
+    inherit: this.i18n.instant('seo.meta.noindex.inherit'),
   }));
 
   readonly filterDefinitions = translatedComputed(() => {
@@ -173,7 +151,7 @@ export class SeoMetaListComponent implements OnInit {
 
   readonly currentPage = computed(() => this.page()?.pagination.current_page ?? 1);
 
-  /** Only ever true once the backend starts sending a real pagination block. */
+  /** Whether the API supplied a pagination block with the actual row count. */
   readonly hasTotal = computed(() => seoMetaTotalIsKnown(this.page()));
 
   /** `null` suppresses the card's "(n)" count while the total is unknowable. */
@@ -208,8 +186,8 @@ export class SeoMetaListComponent implements OnInit {
     return row.entity_type_label || this.entityTypeLabels()[row.entity_type] || row.entity_type;
   }
 
-  /** Real boolean in this resource; no `0|1` conversion is applied. */
-  noindexValue(row: SeoMeta): 1 | 0 {
+  noindexValue(row: SeoMeta): 1 | 0 | 'inherit' {
+    if (row.noindex === null) return 'inherit';
     return row.noindex ? 1 : 0;
   }
 
@@ -227,6 +205,10 @@ export class SeoMetaListComponent implements OnInit {
 
   applyFilters(query: FilterBarQuery): void {
     this.list.applyFilters(query);
+  }
+
+  applyPage(event: { page: number; per_page: number }): void {
+    this.list.applyPage(event);
   }
 
   clearFilters(): void {

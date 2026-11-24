@@ -1,4 +1,4 @@
-import { Injectable, isDevMode, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -65,12 +65,8 @@ export class SeoApiService extends CrudApiService<SeoRedirect> {
   }
 
   /**
-   * `GET /seo/meta` — **non-standard envelope**, read through its own adapter.
-   *
-   * The response is a bare item array with no pagination metadata; see
-   * `seo-meta-page.adapter.ts` for why, and why the bypass is here rather than
-   * in `ApiClient`. The request is typed `unknown` precisely so the adapter,
-   * not the shared normalizer, decides what the body means.
+   * `GET /seo/meta` uses standard pagination. The adapter also recognizes
+   * legacy deployments that still return a bare array for the requested page.
    */
   listMeta(query: SeoMetaListQuery = {}): Observable<Paginated<SeoMeta> | undefined> {
     const params = seoMetaListParams(query);
@@ -80,22 +76,7 @@ export class SeoApiService extends CrudApiService<SeoRedirect> {
     };
 
     return this.api.get<unknown>('seo/meta', { params: toQueryParams(params) }).pipe(
-      map((raw) => {
-        const adaptation = adaptSeoMetaPage(raw, requested);
-
-        // The signal that the backend added the missing `SeoMetaCollection`.
-        // Loud in development, silent in production: the adapter keeps working
-        // either way, so this is a cleanup prompt, not a failure.
-        if (adaptation.envelopeFixed && isDevMode()) {
-          console.warn(
-            '[seo] GET /seo/meta now returns a pagination object — the ' +
-              'SeoMetaCollection fix has landed. Delete seo-meta-page.adapter.ts ' +
-              'and restore the numbered pager on the meta list.',
-          );
-        }
-
-        return adaptation.page;
-      }),
+      map((raw) => adaptSeoMetaPage(raw, requested)),
     );
   }
 }

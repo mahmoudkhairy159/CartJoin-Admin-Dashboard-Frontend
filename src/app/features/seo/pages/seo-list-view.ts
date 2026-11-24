@@ -187,6 +187,11 @@ export function seoMetaColumns(
       // cannot open. Nothing in the payload proves the destination exists.
       cell: (row) => row.entity_id,
     },
+    {
+      key: 'locale',
+      header: i18n.instant('seo.meta.columns.locale'),
+      cell: (row) => i18n.instant(`seo.meta.locales.${row.locale ?? 'all'}`),
+    },
     { key: 'title', header: i18n.instant('seo.meta.columns.title') },
     { key: 'canonical_url', header: i18n.instant('seo.meta.columns.canonicalUrl') },
     { key: 'noindex', header: i18n.instant('seo.meta.columns.noindex') },

@@ -8995,6 +8995,7 @@
       "columns": {
         "entityType": "Applies to",
         "entityId": "Record",
+        "locale": "Language",
         "title": "Meta title",
         "canonicalUrl": "Canonical URL",
         "noindex": "Indexing"
@@ -9008,7 +9009,13 @@
       },
       "noindex": {
         "on": "No index",
-        "off": "Indexed"
+        "off": "Indexing allowed",
+        "inherit": "Inherited"
+      },
+      "locales": {
+        "all": "Shared legacy override",
+        "en": "English",
+        "ar": "Arabic"
       },
       "list": {
         "title": "Custom SEO metadata",

@@ -38,16 +38,13 @@
       [attr.aria-busy]="status() === 'loading' ? 'true' : null"
     >
       @if (metaPage.items.length > 0) {
-        <!--
-          `showPaginator` is off and `sortableColumns` is never bound: there is
-          no pagination metadata to drive a numbered pager, and the repository
-          paginates a fixed `latest()` builder so no header is sortable.
-        -->
         <app-data-table
           [columns]="columns()"
           [data]="metaPage"
           [compact]="true"
-          [showPaginator]="false"
+          [showPaginator]="hasTotal()"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
           [tableLabel]="'seo.meta.list.title' | translate"
         >
           <ng-template appDataTableCell="tenant_name" let-row>
@@ -87,11 +84,7 @@
           </ng-template>
         </app-data-table>
 
-        <!--
-          Load-more / step footer, not a pager. It never claims a total and
-          never claims a last page — only "there may be more", inferred from a
-          full page having come back.
-        -->
+        @if (!hasTotal()) {
         <nav
           class="seo-meta__pager"
           data-testid="seo-meta-pager"
@@ -125,6 +118,7 @@
         </nav>
 
         <p class="seo-meta__pager-note">{{ 'seo.meta.pager.note' | translate }}</p>
+        }
       } @else if (isBeyondEnd()) {
         <!--
           An empty page > 1. Without `last_page` this is the only signal that
