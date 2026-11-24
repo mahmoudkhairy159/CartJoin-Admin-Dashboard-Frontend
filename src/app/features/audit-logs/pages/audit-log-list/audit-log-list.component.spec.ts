@@ -130,7 +130,7 @@ describe('AuditLogListComponent', () => {
     });
 
     it('uses a quiet ID fallback when the resource supplies no subject name', () => {
-      expect(fixture.componentInstance.subjectLabel(auditRow())).toBe('#12');
+      expect(fixture.componentInstance.subjectLabel(auditRow())).toBe('Product #12');
     });
 
     it('links only the causer kinds with an implemented detail route', () => {

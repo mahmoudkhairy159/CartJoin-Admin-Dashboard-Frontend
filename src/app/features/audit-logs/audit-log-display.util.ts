@@ -83,7 +83,7 @@ export function auditTypeWithId(
     return i18n.instant('auditLogs.entityTypes.none');
   }
   const label = auditTypeLabel(i18n, type);
-  return id === null || id === undefined ? label : `#${id}`;
+  return id === null || id === undefined ? label : `${label} #${id}`;
 }
 
 /**

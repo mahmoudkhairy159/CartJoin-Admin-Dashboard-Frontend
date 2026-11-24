@@ -19,6 +19,10 @@
   position: relative;
 }
 
+.audit-log-list__body .app-detail-reference {
+  white-space: nowrap;
+}
+
 /* Audit descriptions are one-liners in practice but unbounded in the schema
    (`text`), so the cell clamps instead of stretching the table. */
 .audit-log-list__description {
