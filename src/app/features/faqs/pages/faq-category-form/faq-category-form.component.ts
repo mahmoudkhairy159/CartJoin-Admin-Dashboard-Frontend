@@ -68,6 +68,7 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
   styleUrl: './faq-category-form.component.scss',
 })
 export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
+  readonly isGeneral = signal(false);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(FaqCategoriesApiService);
   private readonly tenantsApi = inject(TenantsApiService);
@@ -108,7 +109,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
       name: this.fb.control('', [Validators.required, Validators.maxLength(255)]),
     }),
     sort_order: this.fb.control<number | null>(null),
-    is_active: this.fb.control(true),
+    is_active: this.fb.control(false),
   });
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
@@ -138,13 +139,14 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
+      this.isGeneral.set(false);
       const tenantId = Number(this.route.snapshot.queryParamMap.get('tenantId'));
       this.form.reset({
         tenant_id: Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null,
         en: { name: '' },
         ar: { name: '' },
         sort_order: null,
-        is_active: true,
+        is_active: false,
       });
       this.existingTenantName.set(null);
       this.existingTenantId.set(null);
@@ -229,6 +231,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: FaqCategoryDetail): void {
+    this.isGeneral.set(record.is_general === true);
     this.form.reset({
       tenant_id: record.tenant_id,
       en: { name: translationField(record.translations, 'en', 'name') },

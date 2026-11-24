@@ -104,48 +104,10 @@
                       <app-relative-date [value]="message.at" />
                     </header>
                     <p class="app-detail-prose" dir="auto">{{ message.text }}</p>
-                    @if (message.kind === 'customer') {
-                      <section
-                        data-testid="support-ticket-attachment"
-                        class="support-ticket-detail__attachment"
-                      >
-                        @if (current.image_url && !previewFailed()) {
-                          <a
-                            class="support-ticket-detail__file-chip"
-                            [href]="current.image_url"
-                            target="_blank"
-                            rel="noopener"
-                            ><i class="ri-attachment-line" aria-hidden="true"></i
-                            >{{ 'supportTickets.detail.attachment' | translate }}</a
-                          >
-                          <button
-                            class="support-ticket-detail__attachment-link"
-                            [appImagePreview]="current.image_url"
-                            [imagePreviewLabel]="'supportTickets.detail.attachmentAlt' | translate"
-                            ><img
-                              appImage
-                              class="support-ticket-detail__attachment-image"
-                              [src]="current.image_url"
-                              [alt]="'supportTickets.detail.attachmentAlt' | translate"
-                              (error)="onPreviewError()"
-                          /></button>
-                        } @else if (previewFailed()) {
-                          <span class="muted-color">{{
-                            'supportTickets.detail.linkExpired' | translate
-                          }}</span
-                          ><button
-                            type="button"
-                            class="support-ticket-detail__reload"
-                            (click)="reload()"
-                          >
-                            {{ 'actions.retry' | translate }}
-                          </button>
-                        } @else {
-                          <span class="muted-color">{{
-                            'supportTickets.detail.noAttachmentAvailable' | translate
-                          }}</span>
-                        }
-                      </section>
+                    @if (message.kind === 'customer' && current.version === undefined && !current.image_url) {
+                      <p class="muted-color" data-testid="support-ticket-attachment">{{
+                        'supportTickets.detail.noAttachmentAvailable' | translate
+                      }}</p>
                     }
                   </article>
                 }
@@ -161,6 +123,9 @@
                 </div>
               }
             </app-info-card>
+            @if (current.version !== undefined) {
+              <app-support-ticket-workflow [ticket]="current" [refreshing]="refreshing()" (changed)="reload()" />
+            }
           </main>
           <aside>
             @if (creatorContact()?.email || creatorContact()?.phone) {
@@ -189,9 +154,11 @@
                 }
               </app-info-card>
             }
-            <app-detail-section [title]="'supportTickets.detail.moderation' | translate"
-              ><app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()"
-            /></app-detail-section>
+            @if (current.version === undefined) {
+              <app-detail-section [title]="'supportTickets.detail.moderation' | translate"
+                ><app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()"
+              /></app-detail-section>
+            }
           </aside></div></ng-template
     ></app-detail-tabs>
   }

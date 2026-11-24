@@ -75,7 +75,7 @@ export class FaqDetailComponent {
 
   private readonly detail = createDetailPage<FaqDetail>({
     route: this.route,
-    fetch: (id) => this.api.show(id),
+    fetch: (id) => this.api.preview(id),
     // Pre-controller behavior: a failed refresh replaces the visible record
     // with the error state instead of keeping stale content.
     errorReplacesContent: true,
@@ -93,7 +93,7 @@ export class FaqDetailComponent {
     i18nPrefix: 'faqs',
     mutations: {
       destroy: (id) => this.api.destroy(id),
-      toggleActive: (id) => this.api.toggleActive(id),
+      setActive: (id, active) => this.api.setActive(id, active),
     },
     deleteBodyParams: (target) => ({ question: target.label ?? '' }),
   });
@@ -110,16 +110,16 @@ export class FaqDetailComponent {
     return [
       {
         id: 'en',
-        question: translationField(current.translations, 'en', 'question') || current.question,
-        answer: translationField(current.translations, 'en', 'answer') || current.answer,
+        question: translationField(current.translations, 'en', 'question') || this.i18n.instant('faqs.missingTranslation'),
+        answer: translationField(current.translations, 'en', 'answer'),
         eyebrow: this.i18n.instant('faqs.form.locales.en'),
         dir: 'ltr',
         lang: 'en',
       },
       {
         id: 'ar',
-        question: translationField(current.translations, 'ar', 'question') || current.question,
-        answer: translationField(current.translations, 'ar', 'answer') || current.answer,
+        question: translationField(current.translations, 'ar', 'question') || this.i18n.instant('faqs.missingTranslation'),
+        answer: translationField(current.translations, 'ar', 'answer'),
         eyebrow: this.i18n.instant('faqs.form.locales.ar'),
         dir: 'rtl',
         lang: 'ar',

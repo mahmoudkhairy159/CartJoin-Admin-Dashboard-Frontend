@@ -40,6 +40,7 @@ interface ResourceMutations {
   destroy(id: number): Observable<unknown>;
   /** Omit for delete-only resources. */
   toggleActive?: (id: number) => Observable<unknown>;
+  setActive?: (id: number, active: 0 | 1) => Observable<unknown>;
 }
 
 export interface ResourceActions<T extends ResourceActionTarget = ResourceActionTarget> {
@@ -105,7 +106,10 @@ export function createResourceActions<T extends ResourceActionTarget = ResourceA
     },
 
     toggleActive(target, outcome) {
-      const request = mutations.toggleActive?.bind(mutations);
+      const setActive = mutations.setActive?.bind(mutations);
+      const request = setActive
+        ? (id: number) => setActive(id, target.is_active === 1 ? 0 : 1)
+        : mutations.toggleActive?.bind(mutations);
       if (togglingId() !== null || !request) {
         return;
       }

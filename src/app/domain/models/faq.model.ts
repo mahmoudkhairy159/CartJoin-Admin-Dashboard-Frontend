@@ -34,6 +34,7 @@ export interface FaqListItem {
  */
 export interface FaqDetail extends FaqListItem {
   translations: FaqTranslations;
+  translation_status?: { en: boolean; ar: boolean };
 }
 
 interface FaqLocalePayload {
@@ -67,6 +68,7 @@ export interface FaqCategoryListItem {
   sort_order: number | null;
   is_active: 0 | 1;
   faqs_count?: number | null;
+  is_general?: boolean;
   created_at: string;
   updated_at: string | null;
 }
@@ -74,6 +76,7 @@ export interface FaqCategoryListItem {
 /** See {@link FaqDetail} — `ShortFaqCategoryResource` omits `translations`. */
 export interface FaqCategoryDetail extends FaqCategoryListItem {
   translations: FaqCategoryTranslations;
+  translation_status?: { en: boolean; ar: boolean };
 }
 
 export interface FaqCategoryPayload {

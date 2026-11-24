@@ -9,8 +9,9 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 import { FormsModule } from '@angular/forms';
+import { MAX_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable } from 'rxjs';
+import { EMPTY, Observable, Subscription, expand, map, reduce } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
@@ -31,6 +32,7 @@ export interface FaqReorderDialogApi {
   listRecords(query: {
     tenantId: number;
     faqCategoryId?: number;
+    page?: number;
     per_page: number;
     sort: { field: string; direction: 'asc' | 'desc' };
   }): Observable<Paginated<FaqListItem> | undefined>;
@@ -60,9 +62,6 @@ export interface FaqReorderDialogData {
   /** Feeds the in-dialog category picker, scoped to the selected tenant. */
   categorySource: FaqReorderCategoryLookup;
 }
-
-/** Loaded once, then re-fetched only on retry — the drag state lives in the list. */
-const REORDER_PAGE_SIZE = 1000;
 
 /**
  * Tenant-wide FAQ reordering in Tagus's `.create-dialog-box` chrome, matching
@@ -110,6 +109,7 @@ const REORDER_PAGE_SIZE = 1000;
             [placeholder]="'faqs.reorder.tenantPlaceholder' | translate"
             [source]="data.tenantSource"
             [ngModel]="tenantId()"
+            [disabled]="saving()"
             (ngModelChange)="onTenantChange($event)"
           />
 
@@ -119,6 +119,7 @@ const REORDER_PAGE_SIZE = 1000;
             [source]="categorySource"
             [reloadToken]="tenantId()"
             [ngModel]="categoryId()"
+            [disabled]="saving()"
             (ngModelChange)="onCategoryChange($event)"
           />
         </div>
@@ -226,6 +227,7 @@ export class FaqReorderDialogComponent {
   private readonly dialogRef =
     inject<MatDialogRef<FaqReorderDialogComponent, boolean>>(MatDialogRef);
   private readonly destroyRef = inject(DestroyRef);
+  private activeLoad?: Subscription;
   readonly data = inject<FaqReorderDialogData>(MAT_DIALOG_DATA);
 
   readonly loading = signal(false);
@@ -251,7 +253,7 @@ export class FaqReorderDialogComponent {
   }
 
   onTenantChange(tenantId: number | null): void {
-    if (tenantId === this.tenantId()) {
+    if (this.saving() || tenantId === this.tenantId()) {
       return;
     }
 
@@ -265,7 +267,7 @@ export class FaqReorderDialogComponent {
   }
 
   onCategoryChange(categoryId: number | null): void {
-    if (categoryId === this.categoryId()) {
+    if (this.saving() || categoryId === this.categoryId()) {
       return;
     }
 
@@ -275,6 +277,7 @@ export class FaqReorderDialogComponent {
   }
 
   load(): void {
+    this.activeLoad?.unsubscribe();
     const tenantId = this.tenantId();
     this.pendingOrder.set(null);
     this.errorMessage.set(null);
@@ -290,19 +293,38 @@ export class FaqReorderDialogComponent {
 
     const categoryId = this.categoryId();
 
-    this.data.api
-      .listRecords({
-        tenantId,
-        ...(categoryId !== null ? { faqCategoryId: categoryId } : {}),
-        per_page: REORDER_PAGE_SIZE,
-        // The panel's row order is the order being saved, so it has to start
-        // from the stored `sort_order` rather than the list's default sort.
-        sort: { field: 'sort_order', direction: 'asc' },
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    const list = (page?: number) =>
+      this.data.api
+        .listRecords({
+          tenantId,
+          ...(categoryId !== null ? { faqCategoryId: categoryId } : {}),
+          ...(page === undefined ? {} : { page }),
+          per_page: MAX_PAGE_SIZE,
+          sort: { field: 'sort_order', direction: 'asc' },
+        })
+        .pipe(
+          map((result) => {
+            if (!result) throw new Error('FAQ list did not return a page');
+            return result;
+          }),
+        );
+
+    this.activeLoad = list()
+      .pipe(
+        expand(({ pagination }) =>
+          pagination.current_page < pagination.last_page
+            ? list(pagination.current_page + 1)
+            : EMPTY,
+        ),
+        reduce((items, page) => {
+          items.push(...page.items);
+          return items;
+        }, [] as FaqListItem[]),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: (page) => {
-          this.items.set(page?.items ?? []);
+        next: (items) => {
+          this.items.set(items);
           this.loading.set(false);
         },
         error: (error: ApiError) => {
@@ -318,7 +340,7 @@ export class FaqReorderDialogComponent {
 
   save(): void {
     const ids = this.pendingOrder();
-    if (!ids || this.saving()) {
+    if (!ids || this.loading() || this.saving()) {
       return;
     }
 

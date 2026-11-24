@@ -70,7 +70,7 @@ export class FaqCategoryDetailComponent {
 
   private readonly detail = createDetailPage<FaqCategoryDetail>({
     route: this.route,
-    fetch: (id) => this.api.show(id),
+    fetch: (id) => this.api.preview(id),
     // Pre-controller behavior: a failed refresh replaces the visible record
     // with the error state instead of keeping stale content.
     errorReplacesContent: true,
@@ -88,7 +88,7 @@ export class FaqCategoryDetailComponent {
     i18nPrefix: 'faqCategories',
     mutations: {
       destroy: (id) => this.api.destroy(id),
-      toggleActive: (id) => this.api.toggleActive(id),
+      setActive: (id, active) => this.api.setActive(id, active),
     },
     deleteBodyParams: (target) => ({ name: target.label ?? '', count: target.count }),
   });
@@ -100,15 +100,12 @@ export class FaqCategoryDetailComponent {
 
   nameForLocale(locale: 'en' | 'ar'): string {
     const current = this.record();
-    return current ? translationField(current.translations, locale, 'name') || current.name : '';
+    return current ? translationField(current.translations, locale, 'name') : '';
   }
 
   slugForLocale(locale: 'en' | 'ar'): string {
     const current = this.record();
-    return current
-      ? translationField(current.translations, locale, 'slug') ||
-          (locale === this.i18n.language() ? current.slug : '')
-      : '';
+    return current ? translationField(current.translations, locale, 'slug') : '';
   }
 
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [

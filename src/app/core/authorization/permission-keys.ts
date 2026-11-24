@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 241 permission keys from 45 module acl.php files.
+// 245 permission keys from 45 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -211,6 +211,10 @@ export type PermissionKey =
   | 'subscriptions.show'
   // SupportTicket
   | 'support-tickets.export'
+  | 'support-tickets.assign'
+  | 'support-tickets.escalate'
+  | 'support-tickets.reply'
+  | 'support-tickets.transition'
   | 'support-tickets.show'
   | 'support-tickets.update'
   // Tax
@@ -456,6 +460,10 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'subscriptions.manage',
   'subscriptions.show',
   'support-tickets.export',
+  'support-tickets.assign',
+  'support-tickets.escalate',
+  'support-tickets.reply',
+  'support-tickets.transition',
   'support-tickets.show',
   'support-tickets.update',
   'tags.create',

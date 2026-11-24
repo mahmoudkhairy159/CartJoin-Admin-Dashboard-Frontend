@@ -19,7 +19,7 @@ export function toFaqCategoryPayload(
   const payload: FaqCategoryPayload = {
     en: { name: value.en.name.trim() },
     ar: { name: value.ar.name.trim() },
-    sort_order: value.sort_order,
+    ...(value.sort_order === null ? {} : { sort_order: value.sort_order }),
     is_active: value.is_active ? 1 : 0,
   };
 

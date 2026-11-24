@@ -53,27 +53,14 @@
           </div>
 
           <div class="col-lg-6">
-            @if (categoryEditable()) {
-              <app-entity-select
-                formControlName="faq_category_id"
-                [label]="'faqs.form.fields.category' | translate"
-                [placeholder]="'faqs.form.placeholders.category' | translate"
-                [source]="categorySource"
-                [reloadToken]="form.controls.tenant_id.value"
-              />
-            } @else {
-              <div class="tagus-form-group without-icon">
-                <span class="d-block mb-12 fw-semibold gray-color">
-                  {{ 'faqs.form.fields.category' | translate }}
-                </span>
-                <div class="faq-form__static-field">
-                  <bdi dir="auto">{{
-                    existingCategoryLabel() ?? ('faqs.emptyValue' | translate)
-                  }}</bdi>
-                </div>
-              </div>
-              <p class="faq-form__hint">{{ 'faqs.form.hints.categoryLocked' | translate }}</p>
-            }
+            <app-entity-select
+              formControlName="faq_category_id"
+              [label]="'faqs.form.fields.category' | translate"
+              [placeholder]="'faqs.form.placeholders.category' | translate"
+              [source]="categorySource"
+              [reloadToken]="form.controls.tenant_id.value"
+            />
+            <p class="faq-form__hint">{{ 'faqs.categoryPublication' | translate }}</p>
           </div>
 
           <div class="col-lg-6">

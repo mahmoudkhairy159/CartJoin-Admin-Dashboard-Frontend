@@ -22,6 +22,14 @@ export class FaqsApiService extends CrudApiService<FaqDetail, number, FaqListIte
     super(api, 'faqs');
   }
 
+  preview(id: number): Observable<FaqDetail | undefined> {
+    return this.api.get<FaqDetail>(`${this.resourcePath}/${id}/preview`);
+  }
+
+  setActive(id: number, is_active: 0 | 1): Observable<void | undefined> {
+    return this.api.patch<void>(`${this.resourcePath}/${id}/publication`, { is_active });
+  }
+
   listRecords(query: FaqListQuery = {}): Observable<Paginated<FaqListItem> | undefined> {
     return this.api.get<Paginated<FaqListItem>>(this.resourcePath, {
       params: toQueryParams(faqListParams(query)),

@@ -2,6 +2,7 @@ import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors'
 import { I18nService } from '@core/i18n/i18n.service';
 import { SupportTicketPriority } from '@domain/enums/support-ticket-priority';
 import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
+import { SupportTicketTopic } from '@domain/enums/support-ticket-topic';
 import {
   SupportTicket,
   SupportTicketCreator,
@@ -27,6 +28,8 @@ export function supportTicketStatusLabels(
     [SupportTicketStatus.REVIEWING]: i18n.instant('supportTickets.status.reviewing'),
     [SupportTicketStatus.RESOLVED]: i18n.instant('supportTickets.status.resolved'),
     [SupportTicketStatus.REJECTED]: i18n.instant('supportTickets.status.rejected'),
+    [SupportTicketStatus.WAITING_ON_CUSTOMER]: i18n.instant('supportTickets.workflow.waiting'),
+    [SupportTicketStatus.CLOSED]: i18n.instant('supportTickets.workflow.closed'),
   });
 }
 
@@ -51,6 +54,7 @@ export function supportTicketStatusVariant(
     case SupportTicketStatus.REVIEWING:
       return 'warning';
     case SupportTicketStatus.RESOLVED:
+    case SupportTicketStatus.CLOSED:
       return 'success';
     case SupportTicketStatus.REJECTED:
       return 'danger';
@@ -156,4 +160,10 @@ export function supportTicketTenantLabel(
   }
 
   return ticket.tenant_name?.trim() || tenantName(ticket.tenant_id) || `#${ticket.tenant_id}`;
+}
+export function supportTicketTopicLabel(topic: SupportTicketTopic, i18n: I18nService): string {
+  const label = Object.keys(SupportTicketTopic).find(
+    (key) => SupportTicketTopic[key as keyof typeof SupportTicketTopic] === topic,
+  )?.toLowerCase();
+  return i18n.instant(`supportTickets.workflow.topics.${label ?? 'general'}`);
 }

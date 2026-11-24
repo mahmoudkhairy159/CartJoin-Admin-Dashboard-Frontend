@@ -78,15 +78,6 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="image" let-row>
-            <app-media-cell
-              layout="thumbnail"
-              [name]="row.subject"
-              [imageUrl]="row.image_url"
-              [previewEnabled]="true"
-            />
-          </ng-template>
-
           <!-- Nullable FK: a platform-level ticket gets a label, never a blank cell. -->
           <ng-template appDataTableCell="tenant_name" let-row>
             <bdi dir="auto" data-testid="support-ticket-tenant-cell">{{ tenantLabel(row) }}</bdi>

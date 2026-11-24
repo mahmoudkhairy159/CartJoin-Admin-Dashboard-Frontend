@@ -1,4 +1,3 @@
-import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { personInitials } from '@shared/utils/person-initials';
 import { normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
@@ -13,12 +12,10 @@ import {
   Component,
   computed,
   inject,
-  signal,
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -36,6 +33,7 @@ import { morphActorKind } from '@shared/utils/morph-actor';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { SupportTicketModerationFormComponent } from '../../components/support-ticket-moderation-form/support-ticket-moderation-form.component';
 import { SupportTicketsApiService } from '../../services/support-tickets-api.service';
+import { SupportTicketWorkflowComponent } from '../../components/support-ticket-workflow/support-ticket-workflow.component';
 import { SUPPORT_TICKET_PERMISSIONS } from '../../support-tickets.permissions';
 import {
   supportTicketCreatorLabel,
@@ -73,8 +71,6 @@ interface SupportTicketActorLike {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    AppImageComponent,
-    ImagePreviewComponent,
     RelativeDateComponent,
     DetailSectionComponent,
     SummaryStripComponent,
@@ -88,6 +84,7 @@ interface SupportTicketActorLike {
     InfoCardComponent,
     StatusChipComponent,
     SupportTicketModerationFormComponent,
+    SupportTicketWorkflowComponent,
   ],
   templateUrl: './support-ticket-detail.component.html',
   styleUrl: './support-ticket-detail.component.scss',
@@ -100,20 +97,13 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   readonly tenantLookup = inject(TenantLookup);
 
   private readonly moderationForm = viewChild(SupportTicketModerationFormComponent);
+  private readonly workflow = viewChild(SupportTicketWorkflowComponent);
 
   readonly permissions = SUPPORT_TICKET_PERMISSIONS;
 
-  /** Set when the signed S3 link fails to load in the browser (Constraint 8). */
-  readonly previewFailed = signal(false);
-
   private readonly detail = createDetailPage<SupportTicket>({
     route: this.route,
-    fetch: (id) => {
-      // The signed `image_url` expires, so it is never cached beyond the current
-      // screen session — a refetch is what refreshes it.
-      this.previewFailed.set(false);
-      return this.api.show(id);
-    },
+    fetch: (id) => this.api.show(id),
   });
   readonly status = this.detail.status;
   readonly refreshing = this.detail.refreshing;
@@ -136,7 +126,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     if (!ticket) return [];
     return [
       { kind: 'customer', text: ticket.description ?? '', at: ticket.created_at },
-      ...(ticket.response
+      ...(ticket.response && !ticket.messages?.some((message) => message.visibility === 1)
         ? [{ kind: 'response', text: ticket.response, at: ticket.reviewed_at }]
         : []),
     ].sort(
@@ -214,11 +204,6 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     };
   });
 
-  /**
-   * `reviewed_by` is always a platform admin (`belongsTo(Admin::class)`, no
-   * morph) with `{id, name}` on the wire; the kind label covers a reviewer
-   * whose name the payload omitted.
-   */
   readonly reviewerActor = computed<SupportTicketActorLike | null>(() => {
     const reviewer = this.record()?.reviewed_by;
     if (!reviewer || reviewer.id === null) {
@@ -226,8 +211,8 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     }
     return {
       id: reviewer.id,
-      type: 'admin',
-      name: reviewer.name || this.i18n.instant('supportTickets.actors.admin'),
+      type: reviewer.type ?? 'admin',
+      name: reviewer.name || this.i18n.instant(`supportTickets.actors.${morphActorKind(reviewer.type ?? 'admin') ?? 'unknown'}`),
     };
   });
 
@@ -243,7 +228,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
 
   /** Delegated to the inline form — the guard is on this route, not an edit route. */
   hasUnsavedChanges(): boolean {
-    return this.moderationForm()?.hasUnsavedChanges() ?? false;
+    return !!this.workflow()?.hasUnsavedChanges() || (this.moderationForm()?.hasUnsavedChanges() ?? false);
   }
 
   /**
@@ -256,10 +241,6 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
 
   backToList(): void {
     void this.router.navigate(['/support-tickets']);
-  }
-
-  onPreviewError(): void {
-    this.previewFailed.set(true);
   }
 
   emptyValue(): string {

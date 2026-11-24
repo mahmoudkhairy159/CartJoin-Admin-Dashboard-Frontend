@@ -128,7 +128,7 @@ export class FaqListComponent implements OnInit {
     i18nPrefix: 'faqs',
     mutations: {
       destroy: (id) => this.api.destroy(id),
-      toggleActive: (id) => this.api.toggleActive(id),
+      setActive: (id, active) => this.api.setActive(id, active),
     },
     deleteBodyParams: (target) => ({ question: target.label ?? '' }),
   });

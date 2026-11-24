@@ -42,7 +42,7 @@
           *appHasPermission="permissions.update"
           variant="secondary"
           icon="ri-toggle-line"
-          [disabled]="togglingId() !== null"
+          [disabled]="togglingId() !== null || current.is_general === true"
           (clicked)="toggleActive(current)"
         >
           {{
@@ -56,6 +56,7 @@
           *appHasPermission="permissions.destroy"
           variant="danger"
           icon="ri-delete-bin-line"
+          [disabled]="current.is_general === true"
           (clicked)="confirmDelete(current)"
         >
           {{ 'faqCategories.actions.delete' | translate }}
@@ -83,6 +84,9 @@
         <div class="app-detail-columns">
           <main>
             <app-info-card [title]="'faqCategories.detail.translations' | translate">
+              @if (current.translation_status?.en === false || current.translation_status?.ar === false) {
+                <p role="status">{{ 'faqs.missingTranslation' | translate }}</p>
+              }
               @for (locale of locales; track locale) {
                 <div infoCardRow>
                   <dt>{{ 'faqCategories.form.locales.' + locale | translate }}</dt>

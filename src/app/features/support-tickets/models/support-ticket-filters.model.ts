@@ -14,6 +14,7 @@ import {
   twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
 import { MorphActorClass, morphActorClassQueryValue } from '@shared/utils/morph-actor';
+import { SupportTicketTopic, SupportTicketTopicValues } from '@domain/enums/support-ticket-topic';
 
 /**
  * The ten keys `SupportTicketController::indexFilters()` whitelists
@@ -40,6 +41,12 @@ import { MorphActorClass, morphActorClassQueryValue } from '@shared/utils/morph-
  * option, because the backend cannot serve one.
  */
 export interface SupportTicketFilters {
+  topic: SupportTicketTopic;
+  orderId: number;
+  unassigned: 1;
+  mine: 1;
+  slaOverdue: 1;
+  unrouted: 1;
   status: SupportTicketStatus;
   priority: SupportTicketPriority;
   tenantId: number;
@@ -52,6 +59,12 @@ export interface SupportTicketFilters {
 }
 
 export const SUPPORT_TICKET_FILTER_SPEC: FilterSpec<SupportTicketFilters> = {
+  topic: intEnumQueryValue(SupportTicketTopicValues),
+  orderId: positiveIntegerQueryValue,
+  unassigned: intEnumQueryValue([1] as const),
+  mine: intEnumQueryValue([1] as const),
+  slaOverdue: intEnumQueryValue([1] as const),
+  unrouted: intEnumQueryValue([1] as const),
   status: intEnumQueryValue(SupportTicketStatusValues),
   priority: intEnumQueryValue(SupportTicketPriorityValues),
   tenantId: positiveIntegerQueryValue,

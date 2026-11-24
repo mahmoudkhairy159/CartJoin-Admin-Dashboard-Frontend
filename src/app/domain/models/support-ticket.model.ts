@@ -1,5 +1,6 @@
 import { SupportTicketPriority } from '@domain/enums/support-ticket-priority';
 import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
+import { SupportTicketTopic } from '@domain/enums/support-ticket-topic';
 import { User } from '@domain/models/user.model';
 
 /**
@@ -20,6 +21,7 @@ import { User } from '@domain/models/user.model';
 interface SupportTicketActorStub {
   id: number | null;
   type: string | null;
+  name?: string | null;
 }
 
 /**
@@ -59,7 +61,32 @@ export function isSupportTicketUserCreator(
  */
 interface SupportTicketReviewer {
   id: number | null;
-  name: string | null;
+  name?: string | null;
+  type?: string | null;
+}
+
+export interface SupportTicketAttachment {
+  id: number;
+  file_name: string;
+  visibility: number;
+}
+
+export interface SupportTicketMessage {
+  id: number;
+  body: string;
+  visibility: number;
+  author?: { type: string; id: number; name?: string | null } | null;
+  created_at: string | null;
+  attachments?: SupportTicketAttachment[];
+}
+
+export interface SupportTicketHistoryEntry {
+  id: number;
+  type: string;
+  type_code: number;
+  details?: { from?: number; to?: number; reason?: string | null } | null;
+  actor?: { type: string; id: number; name?: string | null } | null;
+  created_at: string | null;
 }
 
 export interface SupportTicket {
@@ -88,4 +115,19 @@ export interface SupportTicket {
   reviewed_at: string | null;
   created_at: string | null;
   updated_at: string | null;
+  version?: number;
+  order_id?: number | null;
+  topic?: SupportTicketTopic;
+  parent_ticket_id?: number | null;
+  first_response_due_at?: string | null;
+  first_responded_at?: string | null;
+  resolution_due_at?: string | null;
+  resolved_at?: string | null;
+  closed_at?: string | null;
+  escalated_at?: string | null;
+  sla_overdue?: boolean;
+  allowed_statuses?: SupportTicketStatus[];
+  messages?: SupportTicketMessage[];
+  attachments?: SupportTicketAttachment[];
+  history?: SupportTicketHistoryEntry[];
 }

@@ -1,5 +1,6 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { SupportTicketPriority } from '@domain/enums/support-ticket-priority';
+import { SupportTicketTopicValues } from '@domain/enums/support-ticket-topic';
 import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
 import { SupportTicket } from '@domain/models/support-ticket.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
@@ -16,6 +17,7 @@ import {
   supportTicketCreatorLabel,
   supportTicketPriorityLabels,
   supportTicketStatusLabels,
+  supportTicketTopicLabel,
   supportTicketTenantLabel,
 } from '../support-ticket-display.util';
 
@@ -55,7 +57,6 @@ export function supportTicketColumns(
 
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
-    { key: 'image', header: i18n.instant('imagePreview.column') },
     {
       key: 'tenant_name',
       header: i18n.instant('supportTickets.columns.tenant'),
@@ -73,6 +74,16 @@ export function supportTicketColumns(
     },
     { key: 'status', header: i18n.instant('supportTickets.columns.status') },
     { key: 'priority', header: i18n.instant('supportTickets.columns.priority') },
+    {
+      key: 'topic',
+      header: i18n.instant('supportTickets.workflow.topic'),
+      cell: (row) => row.topic ? supportTicketTopicLabel(row.topic, i18n) : dash,
+    },
+    {
+      key: 'sla_overdue',
+      header: i18n.instant('supportTickets.workflow.sla'),
+      cell: (row) => row.sla_overdue ? i18n.instant('supportTickets.workflow.overdue') : dash,
+    },
     {
       key: 'assigned',
       header: i18n.instant('supportTickets.columns.assignee'),
@@ -144,6 +155,33 @@ export function supportTicketFilters(
         label: priorityLabels[value] ?? String(value),
         value,
       })),
+    },
+    {
+      key: 'topic',
+      label: i18n.instant('supportTickets.workflow.topic'),
+      options: SupportTicketTopicValues.map((value) => ({
+        value, label: supportTicketTopicLabel(value, i18n),
+      })),
+    },
+    {
+      key: 'unassigned',
+      label: i18n.instant('supportTickets.workflow.owner'),
+      options: [{ value: 1, label: i18n.instant('supportTickets.workflow.unassigned') }],
+    },
+    {
+      key: 'mine',
+      label: i18n.instant('supportTickets.workflow.myQueue'),
+      options: [{ value: 1, label: i18n.instant('supportTickets.workflow.assignedToMe') }],
+    },
+    {
+      key: 'slaOverdue',
+      label: i18n.instant('supportTickets.workflow.sla'),
+      options: [{ value: 1, label: i18n.instant('supportTickets.workflow.overdue') }],
+    },
+    {
+      key: 'unrouted',
+      label: i18n.instant('supportTickets.workflow.routing'),
+      options: [{ value: 1, label: i18n.instant('supportTickets.workflow.unrouted') }],
     },
     {
       key: 'creatorType',

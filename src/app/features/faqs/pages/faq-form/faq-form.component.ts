@@ -92,7 +92,6 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   readonly titleKey = computed(() =>
     this.isCreateMode() ? 'faqs.form.createTitle' : 'faqs.form.editTitle',
   );
-  readonly categoryEditable = computed(() => this.isCreateMode());
   private readonly tenantLookup = inject(TenantLookup);
   readonly existingTenantId = signal<number | null>(null);
   readonly existingTenantName = signal<string | null>(null);
@@ -100,7 +99,6 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     const id = this.existingTenantId();
     return this.existingTenantName() ?? (id ? (this.tenantLookup.nameFor(id) ?? `#${id}`) : null);
   });
-  readonly existingCategoryLabel = signal<string | null>(null);
 
   readonly tenantSource = tenantPicker(this.tenantsApi);
   readonly categorySource = (query: { search?: string; per_page: number }) =>
@@ -128,7 +126,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
       answer: this.fb.control('', Validators.required),
     }),
     sort_order: this.fb.control<number | null>(null),
-    is_active: this.fb.control(true),
+    is_active: this.fb.control(false),
   });
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
@@ -180,11 +178,10 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
         en: { question: '', answer: '' },
         ar: { question: '', answer: '' },
         sort_order: null,
-        is_active: true,
+        is_active: false,
       });
       this.existingTenantName.set(null);
       this.existingTenantId.set(null);
-      this.existingCategoryLabel.set(null);
       this.form.markAsPristine();
       this.status.set('ready');
       return;
@@ -225,7 +222,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     const id = this.recordId();
     const payload = toFaqPayload(this.form.getRawValue() as FaqFormValue, {
       includeTenant: id === null,
-      includeCategory: id === null,
+      includeCategory: true,
     });
     const request =
       id === null
@@ -280,7 +277,6 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
 
     this.existingTenantId.set(record.tenant_id);
     this.existingTenantName.set(record.tenant_name ?? null);
-    this.existingCategoryLabel.set(record.faq_category?.name ?? null);
     this.form.markAsPristine();
   }
 }

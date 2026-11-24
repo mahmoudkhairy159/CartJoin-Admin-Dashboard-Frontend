@@ -53,7 +53,7 @@ describe('FaqDetailComponent', () => {
           },
         },
         { provide: TenantLookup, useValue: { nameFor: () => undefined } },
-        { provide: FaqsApiService, useValue: { show: () => of(record) } },
+        { provide: FaqsApiService, useValue: { preview: () => of(record) } },
         {
           provide: ActivatedRoute,
           useValue: {

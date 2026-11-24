@@ -92,9 +92,13 @@
           </div>
         </div>
 
-        <mat-slide-toggle formControlName="is_active">
-          {{ 'faqCategories.form.fields.isActive' | translate }}
-        </mat-slide-toggle>
+        @if (isGeneral()) {
+          <p>{{ 'faqs.generalCategory' | translate }}</p>
+        } @else {
+          <mat-slide-toggle formControlName="is_active">
+            {{ 'faqCategories.form.fields.isActive' | translate }}
+          </mat-slide-toggle>
+        }
 
         @if (formError(); as summary) {
           <app-alert tone="danger" data-testid="faq-category-form__summary">{{

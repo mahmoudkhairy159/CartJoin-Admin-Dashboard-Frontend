@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { FormWriteOptions } from '@shared/forms/form-write-options';
@@ -36,6 +37,7 @@ import { supportTicketExportParams, supportTicketListParams } from './support-ti
  */
 @Injectable({ providedIn: 'root' })
 export class SupportTicketsApiService extends CrudApiService<SupportTicket> {
+  private readonly session = inject(SessionStore);
   /** No `POST /support-tickets` and no `DELETE /support-tickets/{id}` exist. */
   override readonly create = undefined as never;
   override readonly destroy = undefined as never;
@@ -67,7 +69,7 @@ export class SupportTicketsApiService extends CrudApiService<SupportTicket> {
   listRecords(
     query: SupportTicketListQuery = {},
   ): Observable<Paginated<SupportTicket> | undefined> {
-    return this.list(supportTicketListParams(query));
+    return this.list(supportTicketListParams(this.ownershipScope(query)));
   }
 
   /**
@@ -100,6 +102,54 @@ export class SupportTicketsApiService extends CrudApiService<SupportTicket> {
    * file.
    */
   exportFile(query: SupportTicketListQuery = {}): Observable<Blob> {
-    return this.downloadSyncExport(supportTicketExportParams(query));
+    return this.downloadSyncExport(supportTicketExportParams(this.ownershipScope(query)));
+  }
+
+  private ownershipScope(query: SupportTicketListQuery): SupportTicketListQuery {
+    return query.mine === 1 ? {
+      ...query, assignedId: this.session.admin()?.id ?? 0, assignedType: MORPH_ACTOR_CLASSES.admin,
+    } : query;
+  }
+
+  reply(id: number, content: string, visibility: number, files: readonly File[], version?: number) {
+    const body = new FormData();
+    body.append('body', content);
+    body.append('visibility', String(visibility));
+    if (version !== undefined) body.append('version', String(version));
+    for (const file of files) body.append('attachments[]', file);
+    return this.api.post<unknown>(`support-tickets/${id}/messages`, body);
+  }
+
+  transition(id: number, status: number, reason: string, version?: number) {
+    return this.api.patch<unknown>(`support-tickets/${id}/status`, {
+      status, reason: reason || undefined, version,
+    });
+  }
+
+  assign(id: number, assignedId: number | null, assignedType: string, version?: number) {
+    return this.api.patch<unknown>(`support-tickets/${id}/assignment`, {
+      assigned_id: assignedId, assigned_type: assignedId === null ? null : assignedType, version,
+    });
+  }
+
+  changePriority(id: number, priority: number, version?: number) {
+    return this.api.patch<unknown>(`support-tickets/${id}`, { priority, version });
+  }
+
+  escalate(id: number, reason: string, version?: number) {
+    return this.api.post<unknown>(`support-tickets/${id}/escalate`, { reason, version });
+  }
+
+  downloadAttachment(id: number, attachmentId: number) {
+    return this.api.getBlob(`support-tickets/${id}/attachments/${attachmentId}`);
+  }
+
+  downloadLegacyImage(id: number) {
+    return this.api.getBlob(`support-tickets/${id}/image`);
+  }
+
+  routeToTenant(id: number, tenantId: number, reason: string, version?: number) {
+    return this.api.post<unknown>(`support-tickets/${id}/route-to/${tenantId}`, { reason, version });
   }
 }
+import { MORPH_ACTOR_CLASSES } from '@shared/utils/morph-actor';

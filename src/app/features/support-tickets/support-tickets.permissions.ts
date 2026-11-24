@@ -15,5 +15,9 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 export const SUPPORT_TICKET_PERMISSIONS = {
   show: 'support-tickets.show',
   update: 'support-tickets.update',
+  reply: 'support-tickets.reply',
+  assign: 'support-tickets.assign',
+  transition: 'support-tickets.transition',
+  escalate: 'support-tickets.escalate',
   export: 'support-tickets.export',
 } as const satisfies Record<string, PermissionKey>;

@@ -35,6 +35,14 @@ export class FaqCategoriesApiService extends CrudApiService<
     super(api, 'faq-categories');
   }
 
+  preview(id: number): Observable<FaqCategoryDetail | undefined> {
+    return this.api.get<FaqCategoryDetail>(`${this.resourcePath}/${id}/preview`);
+  }
+
+  setActive(id: number, is_active: 0 | 1): Observable<void | undefined> {
+    return this.api.patch<void>(`${this.resourcePath}/${id}/publication`, { is_active });
+  }
+
   listRecords(
     query: FaqCategoryListQuery = {},
   ): Observable<Paginated<FaqCategoryListItem> | undefined> {

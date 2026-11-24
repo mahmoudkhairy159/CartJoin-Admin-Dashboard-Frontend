@@ -31,7 +31,7 @@ export function toFaqPayload(
       question: value.ar.question.trim(),
       answer: value.ar.answer.trim(),
     },
-    sort_order: value.sort_order,
+    ...(value.sort_order === null ? {} : { sort_order: value.sort_order }),
     is_active: value.is_active ? 1 : 0,
   };
 
@@ -39,7 +39,7 @@ export function toFaqPayload(
     payload.tenant_id = value.tenant_id;
   }
 
-  if (options.includeCategory && value.faq_category_id !== null) {
+  if (options.includeCategory) {
     payload.faq_category_id = value.faq_category_id;
   }
 

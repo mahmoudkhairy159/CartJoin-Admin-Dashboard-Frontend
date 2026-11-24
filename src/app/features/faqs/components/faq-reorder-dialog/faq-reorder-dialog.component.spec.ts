@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MAX_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { Observable, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
@@ -46,9 +47,17 @@ describe('FaqReorderDialogComponent', () => {
 
   it('loads the tenant FAQs in stored sort_order, not the list default', () => {
     expect(api.queries).toEqual([
-      { tenantId: 3, per_page: 1000, sort: { field: 'sort_order', direction: 'asc' } },
+      { tenantId: 3, per_page: MAX_PAGE_SIZE, sort: { field: 'sort_order', direction: 'asc' } },
     ]);
     expect(fixture.componentInstance.items().length).toBe(3);
+  });
+
+  it('loads all API pages before enabling changes to the order', () => {
+    api.pageCount = 2;
+    fixture.componentInstance.load();
+
+    expect(api.queries.at(-1)).toMatchObject({ tenantId: 3, page: 2 });
+    expect(fixture.componentInstance.items().map((item) => item.id)).toEqual([1, 2, 3, 4]);
   });
 
   it('narrows the loaded set when a category is picked', () => {
@@ -57,7 +66,7 @@ describe('FaqReorderDialogComponent', () => {
     expect(api.queries.at(-1)).toEqual({
       tenantId: 3,
       faqCategoryId: 8,
-      per_page: 1000,
+      per_page: MAX_PAGE_SIZE,
       sort: { field: 'sort_order', direction: 'asc' },
     });
   });
@@ -70,7 +79,7 @@ describe('FaqReorderDialogComponent', () => {
     // No stale faqCategoryId from the previous tenant.
     expect(api.queries.at(-1)).toEqual({
       tenantId: 7,
-      per_page: 1000,
+      per_page: MAX_PAGE_SIZE,
       sort: { field: 'sort_order', direction: 'asc' },
     });
   });
@@ -109,7 +118,7 @@ describe('FaqReorderDialogComponent', () => {
 
     expect(api.queries.at(-1)).toEqual({
       tenantId: 7,
-      per_page: 1000,
+      per_page: MAX_PAGE_SIZE,
       sort: { field: 'sort_order', direction: 'asc' },
     });
     // Ids from tenant 3 must not survive into a save against tenant 7.
@@ -156,17 +165,39 @@ class StubApi implements FaqReorderDialogApi {
   readonly queries: unknown[] = [];
   readonly reordered: (readonly number[])[] = [];
   reorderFails = false;
+  pageCount = 1;
 
   listRecords(query: {
     tenantId: number;
     faqCategoryId?: number;
+    page?: number;
     per_page: number;
     sort: { field: string; direction: 'asc' | 'desc' };
   }): Observable<Paginated<FaqListItem> | undefined> {
     this.queries.push(query);
+    if (query.page === 2) {
+      return of({
+        items: [faqRow(4, 'Fourth')],
+        pagination: {
+          total: 4,
+          per_page: MAX_PAGE_SIZE,
+          current_page: 2,
+          last_page: 2,
+          from: 4,
+          to: 4,
+        },
+      });
+    }
     return of({
       items: [faqRow(1, 'First'), faqRow(2, 'Second'), faqRow(3, 'Third')],
-      pagination: { total: 3, per_page: 1000, current_page: 1, last_page: 1, from: 1, to: 3 },
+      pagination: {
+        total: this.pageCount === 2 ? 4 : 3,
+        per_page: MAX_PAGE_SIZE,
+        current_page: 1,
+        last_page: this.pageCount,
+        from: 1,
+        to: 3,
+      },
     });
   }
 
