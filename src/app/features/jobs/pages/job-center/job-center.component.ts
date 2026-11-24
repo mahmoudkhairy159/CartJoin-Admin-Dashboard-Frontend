@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { RouterLink } from '@angular/router';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 
 import {
   JobRegistryAction,
@@ -18,6 +20,7 @@ import {
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { QueueOperationsComponent } from './queue-operations.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -30,34 +33,14 @@ import {
   DataTableComponent,
 } from '@shared/components/data-table/data-table.component';
 
-/**
- * The Job Center — every async export/import this **browser session** observed.
- *
- * ## Why it is session-scoped
- *
- * The platform exposes no jobs-list endpoint. Standard export jobs are only
- * addressable by the id returned to the caller (`…/export/{job}/status`), and
- * report exports live in a cache key (`reports:export:{uuid}`) that nothing can
- * enumerate. There is no "my jobs" route on any of the 377 admin endpoints. So
- * this screen shows what this tab dispatched or rechecked, and says so in the
- * UI rather than implying a durable history. A reload starts empty.
- *
- * ## Two job shapes, never merged
- *
- * Rows are a discriminated union on `kind`. `export`/`import` carry the §6.5-A
- * uppercase lifecycle; `report-export` carries the Reports module's lowercase
- * `queued|processing|ready|failed` and downloads its private JSON artifact by
- * job id on the fixed authenticated path. Only report jobs can be re-driven
- * from here, because only they expose a status route that does not need a
- * resource-specific API service — the standard six are re-driven from their
- * own list screen's export button, which owns the filters the file was built
- * from.
- */
 @Component({
   selector: 'app-job-center',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    QueueOperationsComponent,
+    RouterLink,
+    HasPermissionDirective,
     AlertComponent,
     TranslatePipe,
     ActionButtonComponent,
@@ -78,6 +61,9 @@ export class JobCenterComponent {
   private readonly document = inject(DOCUMENT);
 
   readonly entries = this.registry.entries;
+  readonly queueOperationsPermission = 'queue-operations.show' as const;
+  readonly reportsExportPermission = 'reports.export' as const;
+  readonly downloadError = signal(false);
 
   readonly columns = translatedComputed<readonly DataTableColumn<JobRegistryEntry>[]>(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
@@ -159,6 +145,7 @@ export class JobCenterComponent {
       return;
     }
 
+    this.downloadError.set(false);
     this.downloadingId.set(entry.id);
     // Fixed authenticated path composed from the job id — the registry never
     // stores a URL, so there is no server-named link to follow.
@@ -172,8 +159,8 @@ export class JobCenterComponent {
         },
         error: (error: ApiError) => {
           this.downloadingId.set(null);
-          // The file is gone; demote the row to expired so it stops offering a
-          // dead download and starts offering a re-run.
+          this.downloadError.set(true);
+          if (error.statusCode !== 404) return;
           this.registry.recordReportExport({
             jobId: entry.jobId,
             resourceKey: entry.resourceKey,

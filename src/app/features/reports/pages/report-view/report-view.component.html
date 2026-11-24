@@ -1,4 +1,7 @@
 <app-entity-card [title]="title()">
+    <a *appHasPermission="exportPermission" routerLink="/reports/export-history" class="btn btn-outline-primary mb-3">
+      {{ 'reportExportOperations.title' | translate }}
+    </a>
   <!--
     The filter bar is body content, not header chrome: a labelled period
     group plus two labelled date fields cannot sit inside mat-card-header's

@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -86,6 +87,7 @@ type ViewStatus = 'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' 
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     ReactiveFormsModule,
     TranslatePipe,
     ActionButtonComponent,

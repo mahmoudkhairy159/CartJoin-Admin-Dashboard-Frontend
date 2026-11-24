@@ -9,10 +9,14 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  signal,
 } from '@angular/core';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { TranslatePipe } from '@ngx-translate/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -41,7 +45,7 @@ import {
   SearchQueryLogFilters,
   SearchQueryLogListQuery,
 } from '../../models/search-query-log-filters.model';
-import { SearchQueryLogApiService } from '../../services/search-query-log-api.service';
+import { SearchAnalytics, SearchQueryLogApiService } from '../../services/search-query-log-api.service';
 import {
   SearchFilterChip,
   TopQueryRow,
@@ -51,33 +55,13 @@ import {
   topQueriesOnPage,
 } from '../search-query-log-list-view';
 
-/**
- * What shoppers searched for, per tenant, with result counts — one route, one
- * read-only screen, and nothing invented around it.
- *
- * What this screen deliberately does **not** have, because the endpoint does
- * not:
- *
- * - **No export.** The Search module has exactly one admin route.
- * - **No aggregate or top-terms view.** The one client-side summary below is
- *   labelled as page-scoped everywhere it appears, precisely so it is never
- *   mistaken for a platform ranking.
- * - **No "searches by customer".** The table carries no user id at all —
- *   privacy by omission — so that view cannot exist.
- * - **No sort control.** `getQueryLog()` paginates a fixed `latest()` builder.
- * - **No search box.** The controller does read a `search` key, but the
- *   feature's declared filter set is `tenantId` / `zeroResultsOnly` /
- *   `dateRange`, so the box is switched off rather than left as a control the
- *   list params never send (SEARCH-OPEN-1).
- *
- * `query` and the decoded `filters` are untrusted shopper input: both render
- * through Angular interpolation inside `<bdi dir="auto">`, never `innerHTML`.
- */
 @Component({
   selector: 'app-search-query-log-list',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    HasPermissionDirective,
+    RouterLink,
     BidiTranslateComponent,
     TranslatePipe,
     MatTooltipModule,
@@ -95,6 +79,59 @@ import {
 export class SearchQueryLogListComponent implements OnInit {
   readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(SearchQueryLogApiService);
+  readonly analytics = signal<SearchAnalytics | undefined>(undefined);
+  readonly analyticsLoading = signal(false);
+  readonly analyticsError = signal(false);
+  readonly analyticsExportQueued = signal(false);
+  readonly analyticsExportPermission = 'reports.export' as const;
+
+  queueAnalyticsExport(from: string, to: string): void {
+    this.analyticsExportQueued.set(false);
+    this.analyticsError.set(false);
+    this.analyticsLoading.set(true);
+    const params: Record<string, string | number> = {};
+    if (from || to) {
+      params['from'] = from;
+      params['to'] = to;
+    }
+    const tenant = Number(this.filterQuery()['tenantId']);
+    if (Number.isSafeInteger(tenant) && tenant > 0) {
+      params['tenantId'] = tenant;
+    }
+    this.api.exportAnalytics(params).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.analyticsLoading.set(false)),
+    ).subscribe({
+      next: (result) => this.analyticsExportQueued.set(Boolean(result?.job_id)),
+      error: () => this.analyticsError.set(true),
+    });
+  }
+
+  loadAnalytics(from: string, to: string, source: string): void {
+    this.analytics.set(undefined);
+    this.analyticsError.set(false);
+    this.analyticsLoading.set(true);
+    const params: Record<string, string | number> = {};
+    if (from || to) {
+      params['from'] = from;
+      params['to'] = to;
+    }
+    if (source) {
+      params['source'] = source;
+    }
+    const tenant = Number(this.filterQuery()['tenantId']);
+    if (Number.isSafeInteger(tenant) && tenant > 0) {
+      params['tenantId'] = tenant;
+    }
+    this.api.analytics(params).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.analyticsLoading.set(false)),
+    ).subscribe({
+      next: (report) => this.analytics.set(report),
+      error: () => this.analyticsError.set(true),
+    });
+  }
+
   private readonly tenantsApi = inject(TenantsApiService);
   readonly tenantLookup = inject(TenantLookup);
 

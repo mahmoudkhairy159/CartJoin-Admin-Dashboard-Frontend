@@ -23,10 +23,16 @@ import { auditLogExportParams, auditLogListParams } from './audit-log-query.util
  */
 @Injectable({ providedIn: 'root' })
 export class AuditLogsApiService extends CrudApiService<AuditLog, number, AuditLog> {
+  private readonly queueClient = inject(ApiClient);
+
   constructor() {
     const api = inject(ApiClient);
 
     super(api, 'audit-logs');
+  }
+
+  queueExport(params: Record<string, string | number>): Observable<{ job_id: string } | undefined> {
+    return this.queueClient.post<{ job_id: string }>('audit-logs/export', params);
   }
 
   listRecords(query: AuditLogListQuery = {}): Observable<Paginated<AuditLog> | undefined> {

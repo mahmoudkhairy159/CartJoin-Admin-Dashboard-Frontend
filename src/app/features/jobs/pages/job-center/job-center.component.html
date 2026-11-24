@@ -1,5 +1,8 @@
 <app-entity-card [title]="'jobs.title' | translate" [count]="entries().length">
   <div entityCardActions class="job-center__toolbar">
+    <a *appHasPermission="reportsExportPermission" routerLink="/reports/export-history" class="btn btn-outline-primary">
+      {{ 'reportExportOperations.title' | translate }}
+    </a>
     <app-action-button
       variant="secondary"
       icon="ri-eraser-line"
@@ -11,11 +14,11 @@
     </app-action-button>
   </div>
 
-  <!--
-    Stated, not implied. There is no jobs-list endpoint anywhere in the admin
-    API: a job id exists only in the tab that received it, so this list cannot
-    survive a reload and is not a history.
-  -->
+  <app-queue-operations *appHasPermission="queueOperationsPermission" />
+
+  @if (downloadError()) {
+    <app-alert tone="danger" role="alert">{{ 'reportExportOperations.error' | translate }}</app-alert>
+  }
   <app-alert tone="info" class="job-center__note" data-testid="job-center-scope-note">
     {{ 'jobs.sessionScope' | translate }}
   </app-alert>

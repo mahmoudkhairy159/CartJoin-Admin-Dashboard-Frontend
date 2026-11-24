@@ -793,8 +793,7 @@ export const routes: Routes = [
         loadChildren: () =>
           import('@features/reports/reports.routes').then((module) => module.reportsRoutes),
         data: {
-          // `reports.export` gates the export control inside the screen, not entry.
-          permission: REPORT_PERMISSIONS.show,
+          permission: [REPORT_PERMISSIONS.show, REPORT_PERMISSIONS.export],
           title: 'reports.title',
           breadcrumb: 'reports.title',
         },

@@ -47,6 +47,7 @@ export type PermissionKey =
   // AuditLog
   | 'audit-logs.export'
   | 'audit-logs.show'
+  | 'queue-operations.show'
   // Banner
   | 'banners.create'
   | 'banners.destroy'
@@ -323,6 +324,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'admins.update',
   'audit-logs.export',
   'audit-logs.show',
+  'queue-operations.show',
   'banners.create',
   'banners.destroy',
   'banners.show',
