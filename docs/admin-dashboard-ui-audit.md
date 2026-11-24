@@ -8,6 +8,8 @@ Remaining counts `pending`, `audited` and `fixed` entries. Use `pending` for an 
 
 Rechecked the 36 blocked rows on November 24. The 22 new-record loading rows still initialize synchronously before the edit-only record read. TenantVendorDetailComponent still excludes both related tab IDs, accounting for 12 tab and child-state rows. The supported report still renders an absent snapshot through its availability branch. Both Admin environments still provide an empty Maps key, and GoogleMapsLoader returns before requesting the SDK.
 
+On November 25, all 56 blocked rows still pointed to existing owning files with identical contents to the previous blocker review at `e0bdba5`. The changes since that checkpoint affect audit-log presentation and shared list refresh feedback. The additional 20 blockers cover 15 geography child states, four disabled entity pickers, and one embedded coupon 404. Both Maps environment keys are still empty. Each row retains its specific trigger and source evidence.
+
 ## Baseline and reference
 
 - Admin already provides permission-aware recursive navigation, localized IBM Plex text, Material overlays, shared list/detail scaffolds, responsive data cards, status chips and shared feedback components. The styles follow Tagus layout, control density and semantic colors.
