@@ -9,7 +9,37 @@
 </div>
 @if (loading() && !overview()) {
   <div class="billing-grid" aria-busy="true">
-    <mat-card class="billing-card">
+    <mat-card class="billing-card" *appHasPermission="'subscriptions.finance'">
+  <h2>{{ 'billing.financeRecovery' | translate }}</h2>
+  <button type="button" mat-stroked-button (click)="loadFinance()">{{ 'billing.loadFinance' | translate }}</button>
+  @if (financeError()) {
+    <p role="alert">{{ 'billing.error' | translate }}</p>
+  }
+  @if (financeQueue(); as queue) {
+    @for (session of queue.sessions; track session.invoice_id) {
+      <p>{{ session.number }} <button type="button" mat-button (click)="selectTenant(session.tenant_id)">{{ 'billingOps.openStore' | translate }}</button></p>
+    }
+    @for (observation of queue.unmatched_observations; track observation.id) {
+      <p><bdi>{{ observation.provider_transaction_id }}</bdi> · {{ observation.event_type }} · {{ observation.amount }} {{ observation.currency_code }}</p>
+    }
+    @for (refund of queue.refund_reviews; track refund.id) {
+      <p><bdi>{{ refund.refund_reference }}</bdi> · {{ refund.amount }}
+        <button type="button" mat-button [disabled]="busy()" (click)="approveRefund(refund.tenant_id, refund.id)">{{ 'billing.verifyRefund' | translate }}</button>
+      </p>
+    }
+  }
+  @if (tenantId) {
+    <form (ngSubmit)="submitRefund()">
+      <label>{{ 'billing.invoiceId' | translate }} <input type="number" name="refundInvoice" [(ngModel)]="refundInvoice" required min="1"></label>
+      <label>{{ 'billing.captureReference' | translate }} <input name="refundCapture" [(ngModel)]="refundCapture" required></label>
+      <label>{{ 'billing.refundReference' | translate }} <input name="refundReference" [(ngModel)]="refundReference" required></label>
+      <label>{{ 'billing.refundAmount' | translate }} <input name="refundAmount" [(ngModel)]="refundAmount" required inputmode="decimal"></label>
+      <label>{{ 'billing.refundReason' | translate }} <input name="refundReason" [(ngModel)]="refundReason" required minlength="10"></label>
+      <button mat-stroked-button type="submit" [disabled]="busy()">{{ 'billing.submitRefund' | translate }}</button>
+    </form>
+  }
+</mat-card>
+<mat-card class="billing-card">
       <cj-skeleton kind="text" [repeat]="5" [label]="'billing.loading' | translate" />
       <cj-skeleton kind="table-row" [repeat]="3" [columns]="3" />
     </mat-card>
@@ -147,7 +177,7 @@
         <div class="billing-actions">
           @if (data.legacy_access) {
             <button mat-flat-button [disabled]="!selectedPlan || busy()" (click)="enroll()">
-              {{ 'billing.startTrial' | translate }}
+              {{ 'billing.enrollPlan' | translate }}
             </button>
           } @else {
             <button mat-flat-button [disabled]="!selectedPlan || busy()" (click)="getQuote()">
@@ -329,8 +359,8 @@
               <td>{{ invoice.period_ends_at | localDateTime }}</td>
               <td>
                 <ng-container *appHasPermission="'subscriptions.manage'">
-                  @if (invoice.live_payment_available) {
-                    <button mat-stroked-button [disabled]="busy()" (click)="reconcilePayment(invoice)">
+                  @if ((invoice.can_reconcile_provider_payment ?? invoice.live_payment_available)) {
+                    <button mat-stroked-button *appHasPermission="'subscriptions.finance'" [disabled]="busy()" (click)="reconcilePayment(invoice)">
                       {{ 'billing.reconcilePayment' | translate }}
                     </button>
                   }

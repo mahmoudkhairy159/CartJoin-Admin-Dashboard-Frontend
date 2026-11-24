@@ -217,8 +217,10 @@ export type PermissionKey =
   | 'storefront.settings.show'
   // Subscription
   | 'merchant-applications.manage'
+  | 'merchant-applications.documents'
   | 'merchant-applications.show'
   | 'subscriptions.manage'
+  | 'subscriptions.finance'
   | 'subscriptions.show'
   // SupportTicket
   | 'support-tickets.assign'
@@ -416,6 +418,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'marketplace-cases.review',
   'marketplace-operations.show',
   'merchant-applications.manage',
+  'merchant-applications.documents',
   'merchant-applications.show',
   'navigation-menus.moderate',
   'navigation-menus.show',
@@ -481,6 +484,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'states.update',
   'storefront.settings.show',
   'subscriptions.manage',
+  'subscriptions.finance',
   'subscriptions.show',
   'support-tickets.assign',
   'support-tickets.escalate',

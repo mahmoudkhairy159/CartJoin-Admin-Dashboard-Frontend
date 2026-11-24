@@ -69,7 +69,32 @@
       <p class="billing-caption">{{ 'billingOps.ownerSetup' | translate }}</p>
     }
     @if (canReview(application)) {
+      <button mat-button type="button" (click)="loadHistory()">{{ 'billingOps.reviewHistory' | translate }}</button>
+      @for (event of history(); track event.revision) {
+        <p>v{{ event.revision }} · {{ event.created_at }} · {{ event.notes }}</p>
+      }
+      <div *appHasPermission="'merchant-applications.documents'">
+        <button mat-button [disabled]="busy()" type="button" (click)="documentAction('list')">{{ 'billingOps.reviewDocuments' | translate }}</button>
+        <mat-form-field class="billing-plan-select">
+          <mat-label>{{ 'billingOps.documentType' | translate }}</mat-label>
+          <input matInput [(ngModel)]="documentType" maxlength="64">
+        </mat-form-field>
+        <button mat-button [disabled]="busy()" type="button" (click)="documentAction('request')">{{ 'billingOps.requestDocument' | translate }}</button>
+        @for (document of documents(); track document.reference) {
+          <p>{{ document.type }}
+            @if (document.uploaded_at) {
+              <button mat-button type="button" (click)="downloadDocument(document.reference)">{{ 'billingOps.downloadDocument' | translate }}</button>
+              @if (!document.verified_at) {
+                <button mat-button [disabled]="busy()" type="button" (click)="documentAction('verify', document.reference)">{{ 'billingOps.verifyDocument' | translate }}</button>
+              }
+            }
+          </p>
+        }
+      </div>
       <div *appHasPermission="'merchant-applications.manage'">
+        @if (application.status === statuses.SUBMITTED && application.revision) {
+          <button mat-button [disabled]="busy()" type="button" (click)="claim()">{{ 'billingOps.claimApplication' | translate }}</button>
+        }
         @if (catalogLoading()) {
           <cj-skeleton kind="text" [label]="'billingOps.loadingOffers' | translate" />
         } @else if (catalogError()) {
@@ -113,6 +138,10 @@
             [disabled]="busy()"
           ></textarea>
         </mat-form-field>
+        <mat-form-field class="billing-plan-select">
+          <mat-label>{{ 'billingOps.duplicateOverride' | translate }}</mat-label>
+          <textarea matInput [(ngModel)]="duplicateOverride" maxlength="500" [disabled]="busy()"></textarea>
+        </mat-form-field>
         <p class="billing-warning">{{ 'billingOps.approvalHelp' | translate }}</p>
         <div class="billing-actions">
           <button
@@ -128,6 +157,14 @@
           >
             {{ 'billingOps.reject' | translate }}
           </button>
+          @if (application.revision) {
+            <button mat-stroked-button [disabled]="busy() || notes.trim().length < 10" (click)="requestChanges()">
+              {{ 'billingOps.requestChanges' | translate }}
+            </button>
+            <button mat-stroked-button [disabled]="busy() || notes.trim().length < 10" (click)="requestChanges(true)">
+              {{ 'billingOps.linkDuplicate' | translate }}
+            </button>
+          }
         </div>
       </div>
     }

@@ -14,7 +14,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
-import { BillingApiService } from './billing-api.service';
+import { BillingApiService, type FinanceQueue } from './billing-api.service';
 import { BillingNoticesComponent } from './billing-notices.component';
 import {
   BillingOverview,
@@ -79,6 +79,13 @@ export class BillingComponent {
   readonly quote = signal<BillingQuote | null>(null);
   readonly resources = ['products', 'vendors', 'staff', 'branches', 'orders'] as const;
   readonly featureAudiences = FEATURE_AUDIENCES;
+  readonly financeQueue = signal<FinanceQueue | null>(null);
+  readonly financeError = signal(false);
+  refundInvoice: number | null = null;
+  refundCapture = '';
+  refundReference = '';
+  refundAmount = '';
+  refundReason = '';
   readonly voidTarget = signal<number | null>(null);
   voidReason = '';
   selectedPlan: number | null = null;
@@ -86,6 +93,31 @@ export class BillingComponent {
   private overviewRequest?: Subscription;
   private invoicesRequest?: Subscription;
   constructor() {}
+  loadFinance(): void {
+    this.financeError.set(false);
+    this.api.financeQueue().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (queue) => this.financeQueue.set(queue ?? null), error: () => this.financeError.set(true),
+    });
+  }
+  submitRefund(): void {
+    if (!this.tenantId || !this.refundInvoice || this.busy()) return;
+    this.busy.set(true);
+    this.api.submitRefund(this.tenantId, this.refundInvoice, {
+      capture_reference: this.refundCapture.trim(), refund_reference: this.refundReference.trim(),
+      amount: this.refundAmount.trim(), reason: this.refundReason.trim(),
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.busy.set(false); this.refundInvoice = null; this.loadFinance(); },
+      error: () => { this.busy.set(false); this.financeError.set(true); },
+    });
+  }
+  approveRefund(tenantId: number, reviewId: number): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.api.approveRefund(tenantId, reviewId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.busy.set(false); this.loadFinance(); this.load(); },
+      error: () => { this.busy.set(false); this.financeError.set(true); },
+    });
+  }
   selectTenant(id: number | null): void {
     this.overviewRequest?.unsubscribe();
     this.invoicesRequest?.unsubscribe();

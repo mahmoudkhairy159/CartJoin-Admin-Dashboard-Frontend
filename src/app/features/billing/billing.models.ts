@@ -44,6 +44,8 @@ export interface BillingPlan {
   marketplace_enabled: boolean;
   is_test: boolean;
   is_active: boolean;
+  draft_revision?: number;
+  retired_at?: string | null;
   is_published: boolean;
   is_acquirable?: boolean;
   package_key?: 'store' | 'marketplace' | null;
@@ -109,6 +111,7 @@ export interface BillingQuote {
 }
 export interface BillingInvoice {
   live_payment_available?: boolean;
+  can_reconcile_provider_payment?: boolean;
   id: number;
   number: string;
   status: number;

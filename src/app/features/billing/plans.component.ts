@@ -55,6 +55,7 @@ export class PlansComponent {
   readonly error = signal(false);
   readonly busy = signal(false);
   readonly editing = signal(false);
+  readonly draftTarget = signal<BillingPlan | null>(null);
   readonly featureAudiences = FEATURE_AUDIENCES;
   readonly catalog = signal<PackageFeature[] | null>(null);
   readonly catalogError = signal(false);
@@ -62,6 +63,8 @@ export class PlansComponent {
   readonly publishErrors = signal<string[]>([]);
   readonly cycles = BillingCycle;
   draft: PlanDraft = this.empty();
+  readonly packSaved = signal(false);
+  pack = { slug: '', version: 1, resource: 'staff', units: 1, billing_cycle: 1, currency_code: 'EGP', price: '', is_published: false };
   constructor() {
     this.load();
     this.loadFeatures();
@@ -95,6 +98,17 @@ export class PlansComponent {
       featureKeys: [],
     };
   }
+  createCapacityPack(): void {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.packSaved.set(false);
+    this.error.set(false);
+    this.api.createCapacityPack(this.pack).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.busy.set(false); this.packSaved.set(true); },
+      error: () => { this.busy.set(false); this.error.set(true); },
+    });
+  }
+
   load(page = this.planPage()?.pagination.current_page ?? 1, perPage = this.planPage()?.pagination.per_page ?? 20): void {
     this.plansLoading.set(true);
     this.plansError.set(false);
@@ -152,10 +166,17 @@ export class PlansComponent {
     });
   }
 
+  openExistingDraft(plan: BillingPlan): void {
+    this.editDraft(plan, plan.version - 1);
+    this.draftTarget.set(plan);
+  }
+
   private editDraft(plan?: BillingPlan, lastVersion = 0): void {
+    this.draftTarget.set(null);
     this.draft = plan
       ? {
           slug: plan.slug,
+          family: plan.package_key ?? undefined,
           version: lastVersion + 1,
           nameEn: plan.translations['en']?.name ?? plan.name,
           nameAr: plan.translations['ar']?.name ?? plan.name,
@@ -212,6 +233,34 @@ export class PlansComponent {
       error: () => { this.busy.set(false); this.error.set(true); },
     });
   }
+  saveDraft(): void {
+    const review = this.preview();
+    if (!review || this.busy()) return;
+    this.busy.set(true);
+    const target = this.draftTarget();
+    const save = target?.draft_revision
+      ? this.api.editDraft(target.id, target.draft_revision, review.draft)
+      : this.api.createPlan(review.draft, false);
+    save.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.preview.set(null);
+        this.editing.set(false);
+        this.load();
+      },
+      error: () => { this.busy.set(false); this.error.set(true); },
+    });
+  }
+
+  publishDraft(plan: BillingPlan): void {
+    if (!plan.draft_revision || this.busy()) return;
+    this.busy.set(true);
+    this.api.publishDraft(plan.id, plan.draft_revision).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => { this.busy.set(false); this.load(); },
+      error: () => { this.busy.set(false); this.error.set(true); },
+    });
+  }
+
   save(): void {
     const reviewed = this.preview();
     if (this.busy() || !reviewed) return;

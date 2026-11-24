@@ -10,6 +10,30 @@
     {{ 'billingOps.newPlan' | translate }}
   </button></mat-card
 >
+<mat-card class="billing-card" *appHasPermission="'subscriptions.manage'">
+  <h2>{{ 'billingOps.capacityPack' | translate }}</h2>
+  <form #packForm="ngForm" (ngSubmit)="createCapacityPack()">
+    <label>{{ 'billingOps.packageFamily' | translate }} <input name="packSlug" [(ngModel)]="pack.slug" required pattern="[a-z0-9-]+" maxlength="64"></label>
+    <label>{{ 'billingOps.packVersion' | translate }} <input name="packVersion" type="number" [(ngModel)]="pack.version" required min="1"></label>
+    <label>{{ 'billingOps.packResource' | translate }}
+      <select name="packResource" [(ngModel)]="pack.resource">
+        <option value="staff">{{ 'billing.staff' | translate }}</option>
+        <option value="branches">{{ 'billing.branches' | translate }}</option>
+      </select>
+    </label>
+    <label>{{ 'billingOps.packUnits' | translate }} <input name="packUnits" type="number" [(ngModel)]="pack.units" required min="1" max="1000000"></label>
+    <label>{{ 'billingOps.packCycle' | translate }}
+      <select name="packCycle" [(ngModel)]="pack.billing_cycle">
+        <option [ngValue]="1">{{ 'billingOps.monthly' | translate }}</option>
+        <option [ngValue]="2">{{ 'billingOps.annual' | translate }}</option>
+      </select>
+    </label>
+    <label>{{ 'billingOps.packPrice' | translate }} <input name="packPrice" [(ngModel)]="pack.price" required inputmode="decimal"></label>
+    <label><input name="packPublished" type="checkbox" [(ngModel)]="pack.is_published"> {{ 'billingOps.publishVersion' | translate }}</label>
+    <button type="submit" mat-stroked-button [disabled]="busy() || packForm.invalid">{{ 'billingOps.savePack' | translate }}</button>
+    @if (packSaved()) { <p role="status">{{ 'billingOps.packSaved' | translate }}</p> }
+  </form>
+</mat-card>
 @if (error()) {
   <p class="billing-error" role="alert">{{ 'billingOps.error' | translate }}</p>
 }
@@ -151,7 +175,10 @@
           </ul>
         }
         <div class="billing-actions">
-          <button mat-flat-button type="button" [disabled]="busy()" (click)="save()">
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="saveDraft()">
+            {{ 'billingOps.saveDraft' | translate }}
+          </button>
+          <button mat-flat-button type="button" [disabled]="busy() || !!draftTarget()" (click)="save()">
             {{
               (review.draft.isTest ? 'billingOps.publishTest' : 'billingOps.publishCommercial')
                 | translate
@@ -289,6 +316,10 @@
             ></mat-form-field
           >
         </div>
+        <mat-form-field>
+          <mat-label>{{ 'billingOps.packageFamily' | translate }}</mat-label>
+          <input matInput [(ngModel)]="draft.family" name="family" maxlength="100" pattern="[a-z0-9-]+">
+        </mat-form-field>
         <mat-checkbox [(ngModel)]="draft.marketplace" name="marketplace">{{
           'billingOps.marketplace' | translate
         }}</mat-checkbox>
@@ -440,8 +471,16 @@
             <td>
               <ng-container *appHasPermission="'subscriptions.manage'"
                 ><button mat-button [disabled]="busy() || !!preview()" (click)="newVersion(plan)">
-                  {{ 'billingOps.createVersion' | translate }}</button
-                ><button
+                  {{ 'billingOps.createVersion' | translate }}</button>
+                @if (!plan.is_published && !plan.retired_at) {
+                  <button mat-button type="button" [disabled]="busy()" (click)="openExistingDraft(plan)">
+                    {{ 'billingOps.editDraft' | translate }}
+                  </button>
+                  <button mat-button type="button" [disabled]="busy()" (click)="publishDraft(plan)">
+                    {{ 'billingOps.publishVersion' | translate }}
+                  </button>
+                }
+                <button
                   mat-button
                   [disabled]="!plan.is_active || busy() || !!preview()"
                   (click)="retire(plan)"

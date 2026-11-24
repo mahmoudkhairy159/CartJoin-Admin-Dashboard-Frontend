@@ -24,7 +24,7 @@ import { CommerceMode } from '@domain/enums/commerce-mode';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
-import { CommercialApiService, MerchantApplication } from './commercial-api.service';
+import { ApplicationDocument, CommercialApiService, MerchantApplication } from './commercial-api.service';
 import { BillingPage, BillingPlan, billingPlanOptions } from './billing.models';
 @Component({
   selector: 'app-merchant-applications',
@@ -59,13 +59,17 @@ export class ApplicationsComponent {
   readonly error = signal(false);
   readonly catalogLoading = signal(false);
   readonly catalogError = signal(false);
+  duplicateOverride = '';
+  documentType = '';
+  readonly history = signal<{ revision: number; status: number; actor_id: number | null; notes: string | null; created_at: string }[]>([]);
+  readonly documents = signal<ApplicationDocument[]>([]);
   readonly reviewErrors = signal<string[]>([]);
   readonly busy = signal(false);
   readonly selected = signal<MerchantApplication | null>(null);
   readonly statuses = ApplicationStatus;
   readonly modes = CommerceMode;
   readonly planSource: EntitySelectSource = (query) =>
-    this.api.plans({
+    this.api.applicationOffers({
       ...query,
       acquirable: true,
       marketplace_enabled: this.selected()?.requested_mode === CommerceMode.STORE ? undefined : true,
@@ -85,7 +89,7 @@ export class ApplicationsComponent {
     this.catalogError.set(false);
     this.plans.set([]);
     if (!ids.length) return;
-    this.catalogRequest = forkJoin(ids.map((id) => this.api.plans({ id, per_page: 1 })))
+    this.catalogRequest = forkJoin(ids.map((id) => this.api.applicationOffers({ id, per_page: 1 })))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (pages) => {
@@ -119,9 +123,12 @@ export class ApplicationsComponent {
   select(application: MerchantApplication): void {
     if (this.busy()) return;
     this.selected.set(application);
+    this.documents.set([]);
+    this.history.set([]);
     this.planId = null;
     this.notes = '';
     this.error.set(false);
+    this.duplicateOverride = "";
     this.reviewErrors.set([]);
     this.loadPlans(true);
   }
@@ -162,6 +169,77 @@ export class ApplicationsComponent {
   canApprove(): boolean {
     return !this.catalogLoading() && !this.catalogError() && this.requestIsEligible(this.planId);
   }
+  loadHistory(): void {
+    const application = this.selected();
+    if (!application) return;
+    this.api.reviewHistory(application.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (events) => { if (this.selected()?.id === application.id) this.history.set(events ?? []); },
+      error: () => this.error.set(true),
+    });
+  }
+
+  claim(): void {
+    const application = this.selected();
+    if (!application?.revision || this.busy()) return;
+    this.busy.set(true);
+    this.api.claim(application.id, application.revision)
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (updated) => { this.selected.set(updated ?? null); this.busy.set(false); this.load(); },
+        error: (error: ApiError) => { this.busy.set(false); this.reviewErrors.set([error.message]); },
+      });
+  }
+
+  documentAction(action: 'list' | 'request' | 'verify', reference?: string): void {
+    const application = this.selected();
+    if (!application || this.busy()) return;
+    if (action === 'request' && !this.documentType.trim()) return;
+    if (action === 'verify' && !reference) return;
+    const operation = action === 'list' ? this.api.documents(application.id)
+      : action === 'request' ? this.api.requestDocument(application.id, this.documentType.trim())
+      : this.api.verifyDocument(application.id, reference!);
+    this.busy.set(true);
+    operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (documents) => {
+        if (this.selected()?.id === application.id) this.documents.set(documents ?? []);
+        this.busy.set(false);
+      },
+      error: (error: ApiError) => { this.busy.set(false); this.reviewErrors.set([error.message]); },
+    });
+  }
+
+  downloadDocument(reference: string): void {
+    const application = this.selected();
+    if (!application) return;
+    this.api.downloadDocument(application.id, reference).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (blob) => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'merchant-document';
+        link.click();
+        URL.revokeObjectURL(link.href);
+      },
+      error: () => this.error.set(true),
+    });
+  }
+
+  requestChanges(linkDuplicate = false): void {
+    const application = this.selected();
+    if (!application?.revision || this.busy() || this.notes.trim().length < 10) return;
+    this.busy.set(true);
+    this.reviewErrors.set([]);
+    const operation = linkDuplicate
+      ? this.api.linkDuplicate(application.id, application.revision, this.notes.trim())
+      : this.api.requestChanges(application.id, application.revision, this.notes.trim());
+    operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (updated) => {
+          this.selected.set(updated ?? null);
+          this.busy.set(false);
+          this.load();
+        },
+        error: (error: ApiError) => { this.busy.set(false); this.reviewErrors.set([error.message]); },
+      });
+  }
+
   review(approve: boolean): void {
     const application = this.selected();
     const planId = this.planId;
@@ -180,7 +258,7 @@ export class ApplicationsComponent {
     this.reviewErrors.set([]);
     const operation =
       approve && planId !== null
-        ? this.api.approve(application.id, planId, notes)
+        ? this.api.approve(application.id, planId, notes, application.revision, this.duplicateOverride.trim())
         : this.api.reject(application.id, notes);
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (r) => {
