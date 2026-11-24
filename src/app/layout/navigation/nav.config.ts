@@ -17,6 +17,7 @@ import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permission
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.permissions';
+import { FEATURE_RELEASE_PERMISSIONS } from '@features/feature-releases/feature-release.permissions';
 import {
   CITY_PERMISSIONS,
   COUNTRY_PERMISSIONS,
@@ -792,7 +793,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
         label: 'nav.featureReleases',
         icon: 'ri-flag-line',
         route: '/feature-releases',
-        permission: FEATURE_FLAG_PERMISSIONS.show,
+        permission: FEATURE_RELEASE_PERMISSIONS.show,
       },
       {
         id: 'feature-flags',

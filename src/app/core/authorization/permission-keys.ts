@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 250 permission keys from 45 module acl.php files.
+// 257 permission keys from 45 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -188,6 +188,11 @@ export type PermissionKey =
   // Settings
   | 'settings.feature-flags.manage'
   | 'settings.feature-flags.show'
+  | 'settings.feature-releases.approve'
+  | 'settings.feature-releases.communicate'
+  | 'settings.feature-releases.emergency'
+  | 'settings.feature-releases.manage'
+  | 'settings.feature-releases.show'
   | 'settings.platform.manage'
   | 'settings.platform.show'
   | 'settings.tenant.export'
@@ -451,6 +456,11 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'seo.redirects.show',
   'settings.feature-flags.manage',
   'settings.feature-flags.show',
+  'settings.feature-releases.approve',
+  'settings.feature-releases.communicate',
+  'settings.feature-releases.emergency',
+  'settings.feature-releases.manage',
+  'settings.feature-releases.show',
   'settings.platform.manage',
   'settings.platform.show',
   'settings.tenant.export',

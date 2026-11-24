@@ -190,16 +190,24 @@ describe('FeatureFlagsPageComponent', () => {
     expect(api.all).toHaveBeenCalledTimes(2);
   });
 
-  it('labels legacy flags and preserves their stored value without a write', () => {
-    const legacyFlag = flag({ id: 2, scope: 'tenant', tenant_id: 7, deprecated: true });
+  it('shows retired values without rendering an interactive switch', () => {
+    const legacyFlag = flag({
+      id: 2,
+      scope: 'tenant',
+      tenant_id: 7,
+      deprecated: true,
+      status: 'retired',
+      writable: false,
+    });
     api.all.mockReturnValue(of(flagPage([legacyFlag])));
     api.update.mockReturnValue(of({ ...legacyFlag, is_enabled: true }));
 
     const component = create();
     component.toggle(firstFlag(component), true);
 
-    expect(toggleSwitch().disabled).toBe(true);
+    expect(fixture.nativeElement.querySelector('mat-slide-toggle')).toBeNull();
     expect(fixture.nativeElement.textContent).toContain('featureFlags.deprecated');
+    expect(fixture.nativeElement.textContent).toContain('featureFlags.archivedOff');
     expect(api.update).not.toHaveBeenCalled();
     expect(firstFlag(component).is_enabled).toBe(legacyFlag.is_enabled);
   });

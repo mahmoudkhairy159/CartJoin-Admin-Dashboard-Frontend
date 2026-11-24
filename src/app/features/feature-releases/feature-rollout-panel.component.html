@@ -1,0 +1,338 @@
+<mat-card class="tagus-card">
+  <mat-card-header>
+    <h2 class="mb-0">{{ 'featureReleases.rollout.title' | translate }}</h2>
+  </mat-card-header>
+  <mat-card-content class="rollout-content">
+    @if (release().gate_keys?.length) {
+      <p class="gate-list">
+        <strong>{{ 'featureReleases.rollout.gates' | translate }}</strong>
+        @for (key of release().gate_keys; track key) {
+          <code
+            ><bdi>{{ key }}</bdi></code
+          >
+        }
+      </p>
+    }
+    @if (rollout(); as current) {
+      <dl class="rollout-details">
+        <div>
+          <dt>{{ 'featureReleases.status' | translate }}</dt>
+          <dd>{{ 'featureReleases.rollout.status.' + current.status | translate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'featureReleases.reason' | translate }}</dt>
+          <dd>{{ current.reason }}</dd>
+        </div>
+        @if (current.requested_by !== null) {
+          <div>
+            <dt>{{ 'featureReleases.rollout.requestedBy' | translate }}</dt>
+            <dd><app-entity-link type="admin" [id]="current.requested_by" /></dd>
+          </div>
+        }
+        @if (current.approved_by !== null) {
+          <div>
+            <dt>{{ 'featureReleases.rollout.approvedBy' | translate }}</dt>
+            <dd><app-entity-link type="admin" [id]="current.approved_by" /></dd>
+          </div>
+        }
+        @if (current.next_stage_at) {
+          <div>
+            <dt>{{ 'featureReleases.rollout.nextStage' | translate }}</dt>
+            <dd>{{ current.next_stage_at | date: 'medium' }}</dd>
+          </div>
+        }
+        @if (current.completed_at) {
+          <div>
+            <dt>{{ 'featureReleases.rollout.completedAt' | translate }}</dt>
+            <dd>{{ current.completed_at | date: 'medium' }}</dd>
+          </div>
+        }
+        @if (current.attempts) {
+          <div>
+            <dt>{{ 'featureReleases.rollout.attempts' | translate }}</dt>
+            <dd>{{ current.attempts }}</dd>
+          </div>
+        }
+      </dl>
+      @if (current.last_error) {
+        <app-alert tone="warning">
+          {{
+            (current.last_error === 'stage_application_failed'
+              ? 'featureReleases.rollout.stageApplicationFailed'
+              : current.last_error
+            ) | translate
+          }}
+        </app-alert>
+      }
+      @if (current.status === 'paused') {
+        <p class="muted-color">{{ 'featureReleases.rollout.pausedPolicy' | translate }}</p>
+      }
+      @if (current.approval_required && current.status === 'draft') {
+        <p class="muted-color">{{ 'featureReleases.rollout.requiresApproval' | translate }}</p>
+      }
+      @if (current.status === 'pending_approval' && current.requested_by === actorId()) {
+        <p class="muted-color">{{ 'featureReleases.rollout.independentApproval' | translate }}</p>
+      }
+      @if (!editing() && current.stages.length) {
+        <div class="table-responsive">
+          <table class="rollout-stages">
+            <caption>
+              {{
+                'featureReleases.rollout.stages' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'featureReleases.rollout.stage' | translate }}</th>
+                <th scope="col">{{ 'featureReleases.rollout.scheduledAt' | translate }}</th>
+                <th scope="col">{{ 'featureReleases.rollout.appliedAt' | translate }}</th>
+                <th scope="col">{{ 'featureReleases.percentage' | translate }}</th>
+                <th scope="col">{{ 'featureReleases.rollout.cohort' | translate }}</th>
+                <th scope="col">{{ 'featureReleases.preview' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (stage of current.stages; track stage.id) {
+                <tr>
+                  <th scope="row">{{ $index + 1 }}</th>
+                  <td>{{ stage.scheduled_at | date: 'medium' }}</td>
+                  <td>
+                    {{
+                      stage.applied_at
+                        ? (stage.applied_at | date: 'medium')
+                        : ('featureReleases.rollout.stagePending' | translate)
+                    }}
+                  </td>
+                  <td>
+                    @if (stage.policy.enabled) {
+                      <bdi>{{ stage.policy.percentage }}%</bdi>
+                    } @else {
+                      {{ 'featureReleases.disabled' | translate }}
+                    }
+                  </td>
+                  <td>
+                    @if (stage.policy.tenant_ids.length) {
+                      <div>
+                        {{ 'featureReleases.tenants' | translate }}
+                        <bdi>{{ stage.policy.tenant_ids.join(', ') }}</bdi>
+                      </div>
+                    }
+                    @if (stage.policy.excluded_tenant_ids?.length) {
+                      <div>
+                        {{ 'featureReleases.excludedTenants' | translate }}
+                        <bdi>{{ stage.policy.excluded_tenant_ids.join(', ') }}</bdi>
+                      </div>
+                    }
+                    @if (
+                      !stage.policy.tenant_ids.length && !stage.policy.excluded_tenant_ids?.length
+                    ) {
+                      <span>—</span>
+                    }
+                  </td>
+                  <td>
+                    <app-action-button
+                      [disabled]="!canPreview() || busy() || blocked()"
+                      (clicked)="previewPolicy.emit(stage.policy)"
+                      >{{ 'featureReleases.rollout.previewStage' | translate }}</app-action-button
+                    >
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+    @if (validation()) {
+      <app-alert tone="warning">{{ validation() | translate }}</app-alert>
+    }
+    @if (editing()) {
+      <form [formGroup]="form" (ngSubmit)="saveDraft()">
+        <p class="muted-color">{{ 'featureReleases.rollout.localTime' | translate }}</p>
+        <fieldset [disabled]="busy() || blocked()" formArrayName="stages">
+          @for (stage of stages.controls; track stage; let index = $index) {
+            <fieldset class="stage-editor" [formGroupName]="index">
+              <legend>
+                {{ 'featureReleases.rollout.stageNumber' | translate: { number: index + 1 } }}
+              </legend>
+              <div class="stage-fields">
+                <div class="tagus-form-group without-icon">
+                  <label class="app-field-label" [for]="'stage-scheduled-' + index">
+                    {{ 'featureReleases.rollout.scheduledAt' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <input
+                      matInput
+                      [id]="'stage-scheduled-' + index"
+                      type="datetime-local"
+                      step="1"
+                      formControlName="scheduledAt"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="tagus-form-group without-icon">
+                  <label class="app-field-label" [for]="'stage-percentage-' + index">
+                    {{ 'featureReleases.percentage' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <input
+                      matInput
+                      [id]="'stage-percentage-' + index"
+                      type="number"
+                      min="0"
+                      max="100"
+                      step="1"
+                      formControlName="percentage"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="tagus-form-group without-icon">
+                  <label class="app-field-label" [for]="'stage-owner-' + index">
+                    {{ 'featureReleases.owner' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <input
+                      matInput
+                      [id]="'stage-owner-' + index"
+                      maxlength="120"
+                      formControlName="owner"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="tagus-form-group without-icon">
+                  <label class="app-field-label" [for]="'stage-expiry-' + index">
+                    {{ 'featureReleases.expiry' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <input
+                      matInput
+                      [id]="'stage-expiry-' + index"
+                      type="datetime-local"
+                      step="1"
+                      formControlName="expiry"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="tagus-form-group without-icon">
+                  <label class="app-field-label" [for]="'stage-tenants-' + index">
+                    {{ 'featureReleases.rollout.includedIds' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <input matInput [id]="'stage-tenants-' + index" formControlName="tenants" />
+                  </mat-form-field>
+                </div>
+                <div class="tagus-form-group without-icon">
+                  <label class="app-field-label" [for]="'stage-exclusions-' + index">
+                    {{ 'featureReleases.rollout.excludedIds' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <input
+                      matInput
+                      [id]="'stage-exclusions-' + index"
+                      formControlName="exclusions"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+              <div class="stage-actions">
+                <label>
+                  <input type="checkbox" formControlName="enabled" />
+                  {{ 'featureReleases.enabled' | translate }}
+                </label>
+                <app-action-button
+                  [disabled]="!canPreview() || busy() || blocked()"
+                  (clicked)="previewDraftStage(stage)"
+                  >{{ 'featureReleases.rollout.previewStage' | translate }}</app-action-button
+                >
+                @if (stages.length > 1) {
+                  <app-action-button variant="danger" (clicked)="removeStage(index)">
+                    {{ 'featureReleases.rollout.removeStage' | translate }}
+                  </app-action-button>
+                }
+              </div>
+            </fieldset>
+          }
+          <app-action-button [disabled]="stages.length >= maxStages" (clicked)="addStage()">
+            {{ 'featureReleases.rollout.addStage' | translate }}
+          </app-action-button>
+        </fieldset>
+        <label class="app-field-label" for="rollout-draft-reason">{{
+          'featureReleases.reason' | translate
+        }}</label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic" class="rollout-reason">
+          <textarea
+            matInput
+            id="rollout-draft-reason"
+            formControlName="reason"
+            rows="2"
+            maxlength="500"
+            [readOnly]="busy()"
+          ></textarea>
+        </mat-form-field>
+        <div class="app-form-actions stage-actions">
+          <app-action-button [disabled]="busy()" (clicked)="closeDraft()">{{
+            'actions.cancel' | translate
+          }}</app-action-button>
+          <app-action-button type="submit" variant="primary" [disabled]="busy() || blocked()">
+            {{ 'featureReleases.rollout.saveDraft' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    } @else {
+      @if (canDraft()) {
+        <app-action-button [disabled]="busy() || blocked()" (clicked)="editDraft()">
+          {{
+            (rollout()?.status === 'draft'
+              ? 'featureReleases.rollout.editDraft'
+              : 'featureReleases.rollout.newDraft'
+            ) | translate
+          }}
+        </app-action-button>
+      }
+      @if (mayOperate()) {
+        <div>
+          <label class="app-field-label" for="rollout-action-reason">{{
+            'featureReleases.reason' | translate
+          }}</label>
+          <mat-form-field appearance="fill" subscriptSizing="dynamic" class="rollout-reason">
+            <textarea
+              matInput
+              id="rollout-action-reason"
+              rows="2"
+              maxlength="500"
+              [formControl]="actionReason"
+              [readOnly]="busy() || blocked()"
+            ></textarea>
+          </mat-form-field>
+          <div class="app-form-actions stage-actions">
+            @for (action of actions(); track action) {
+              <app-action-button
+                [variant]="action === 'rollback' ? 'danger' : 'secondary'"
+                [disabled]="busy() || blocked()"
+                (clicked)="transition(action)"
+                >{{ 'featureReleases.rollout.actions.' + action | translate }}</app-action-button
+              >
+            }
+            @if (canComplete()) {
+              <app-action-button
+                [disabled]="busy() || blocked()"
+                (clicked)="releaseAction('complete')"
+              >
+                {{ 'featureReleases.rollout.requestCompletion' | translate }}
+              </app-action-button>
+            }
+            @if (canEmergency()) {
+              <app-action-button
+                variant="danger"
+                [disabled]="busy() || blocked()"
+                (clicked)="releaseAction('emergency-disable')"
+              >
+                {{ 'featureReleases.rollout.actions.emergency-disable' | translate }}
+              </app-action-button>
+            }
+          </div>
+        </div>
+      }
+    }
+  </mat-card-content>
+</mat-card>

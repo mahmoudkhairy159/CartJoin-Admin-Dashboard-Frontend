@@ -13,6 +13,10 @@
   }
 }
 
+.release-catalogue {
+  inline-size: min(100%, 24rem);
+}
+
 .release-content,
 .release-editor,
 .release-error {

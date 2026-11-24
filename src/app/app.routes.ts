@@ -21,6 +21,7 @@ import {
 } from '@features/core/core.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.permissions';
+import { FEATURE_RELEASE_PERMISSIONS } from '@features/feature-releases/feature-release.permissions';
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
@@ -306,7 +307,7 @@ export const routes: Routes = [
             (module) => module.FeatureReleasesPageComponent,
           ),
         data: {
-          permission: FEATURE_FLAG_PERMISSIONS.show,
+          permission: FEATURE_RELEASE_PERMISSIONS.show,
           title: 'featureReleases.title',
           breadcrumb: 'featureReleases.title',
         },

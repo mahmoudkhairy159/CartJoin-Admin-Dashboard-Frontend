@@ -7,9 +7,9 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.component';
 
-interface ConfirmActionOptions {
+interface ConfirmActionOptions<T> {
   /** i18n key toasted once the action succeeds. */
-  success: string;
+  success: string | ((result: T) => string);
   /** Runs after a successful action — usually the list controller's `reload()`. */
   onSuccess?: () => void;
   /**
@@ -20,7 +20,11 @@ interface ConfirmActionOptions {
 }
 
 export interface ConfirmAction {
-  run<T>(data: ConfirmDialogData, action: () => Observable<T>, options: ConfirmActionOptions): void;
+  run<T>(
+    data: ConfirmDialogData,
+    action: () => Observable<T>,
+    options: ConfirmActionOptions<T>,
+  ): void;
 }
 
 /**
@@ -59,11 +63,13 @@ export function createConfirmAction(): ConfirmAction {
           takeUntilDestroyed(destroyRef),
         )
         .subscribe({
-          next: () => {
+          next: (result) => {
             // Status endpoints return message-only envelopes. ApiClient.unwrap()
             // discards the message, so "changed" and "already in that state" are
             // indistinguishable here — both read as success.
-            toast.success(options.success);
+            toast.success(
+              typeof options.success === 'string' ? options.success : options.success(result),
+            );
             options.onSuccess?.();
           },
           error: (error: ApiError) => {

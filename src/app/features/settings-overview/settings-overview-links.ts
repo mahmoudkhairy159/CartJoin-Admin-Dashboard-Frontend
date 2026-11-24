@@ -3,6 +3,7 @@ import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platf
 import { STOREFRONT_SETTINGS_PERMISSIONS } from '@features/storefront-settings/storefront-settings.permissions';
 import { CONFIG_PERMISSIONS } from '@features/core/core.permissions';
 import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.permissions';
+import { FEATURE_RELEASE_PERMISSIONS } from '@features/feature-releases/feature-release.permissions';
 
 export const SETTINGS_OVERVIEW_LINKS = [
   {
@@ -12,6 +13,11 @@ export const SETTINGS_OVERVIEW_LINKS = [
   },
   { path: '/configs', label: 'nav.configs', permission: CONFIG_PERMISSIONS.show },
   { path: '/feature-flags', label: 'nav.featureFlags', permission: FEATURE_FLAG_PERMISSIONS.show },
+  {
+    path: '/feature-releases',
+    label: 'nav.featureReleases',
+    permission: FEATURE_RELEASE_PERMISSIONS.show,
+  },
   {
     path: '/storefront-settings',
     label: 'nav.storefrontSettings',

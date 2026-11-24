@@ -50,7 +50,11 @@
         [attr.aria-label]="'featureFlags.title' | translate"
       >
         @for (flag of flags(); track flag.id) {
-          <div class="feature-flags-page__row" role="row" [class.is-enabled]="flag.is_enabled">
+          <div
+            class="feature-flags-page__row"
+            role="row"
+            [class.is-enabled]="flag.status !== 'retired' && flag.is_enabled"
+          >
             <div class="feature-flags-page__status-dot" aria-hidden="true"></div>
             <div class="feature-flags-page__info">
               <span class="feature-flags-page__name">{{ flagLabel(flag) }}</span>
@@ -71,14 +75,23 @@
             }
 
             <div class="feature-flags-page__toggle">
-              <mat-slide-toggle
-                [checked]="flag.is_enabled"
-                [disabled]="
-                  readOnly() || isSaving(flag.id) || flag.deprecated || flag.writable === false
-                "
-                (change)="toggle(flag, $event.checked)"
-                [aria-label]="flagLabel(flag)"
-              />
+              @if (flag.status === 'retired') {
+                <span class="muted-color">
+                  {{
+                    (flag.is_enabled ? 'featureFlags.archivedOn' : 'featureFlags.archivedOff')
+                      | translate
+                  }}
+                </span>
+              } @else {
+                <mat-slide-toggle
+                  [checked]="flag.is_enabled"
+                  [disabled]="
+                    readOnly() || isSaving(flag.id) || flag.deprecated || flag.writable === false
+                  "
+                  (change)="toggle(flag, $event.checked)"
+                  [aria-label]="flagLabel(flag)"
+                />
+              }
             </div>
           </div>
         }

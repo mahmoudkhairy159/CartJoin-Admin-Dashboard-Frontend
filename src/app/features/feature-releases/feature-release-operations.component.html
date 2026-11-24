@@ -1,0 +1,163 @@
+<mat-card class="tagus-card">
+  <mat-card-header>
+    <h2 class="mb-0">{{ 'featureReleases.operations.title' | translate }}</h2>
+  </mat-card-header>
+  <mat-card-content class="rollout-content">
+    @if (healthError()) {
+      <app-alert tone="warning">{{
+        'featureReleases.operations.healthUnavailable' | translate
+      }}</app-alert>
+      <app-action-button [disabled]="loading() || sending()" (clicked)="refresh()">
+        {{ 'actions.retry' | translate }}
+      </app-action-button>
+    }
+    @if (health(); as metrics) {
+      <p class="muted-color">
+        {{ 'featureReleases.operations.lastChecked' | translate }}
+        {{ healthCheckedAt() | date: 'medium' }}
+      </p>
+      @if (metrics.expiry_warning) {
+        <app-alert tone="warning">
+          {{ 'featureReleases.operations.expiryWarning' | translate }}
+          {{ metrics.expires_at | date: 'medium' }}
+        </app-alert>
+      }
+      @if (metrics.revision !== release().revision) {
+        <app-alert tone="info">{{ 'settingsRevision.conflict' | translate }}</app-alert>
+        <app-action-button [disabled]="sending() || blocked()" (clicked)="refreshRelease.emit()">
+          {{ 'settingsRevision.reload' | translate }}
+        </app-action-button>
+      }
+      <dl class="rollout-details">
+        <div>
+          <dt>{{ 'featureReleases.operations.scheduleLag' | translate }}</dt>
+          <dd>{{ metrics.schedule_lag_seconds ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'featureReleases.operations.quoteConflicts' | translate }}</dt>
+          <dd>{{ metrics.quote_conflicts_24h ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'featureReleases.operations.reservationRejections' | translate }}</dt>
+          <dd>{{ metrics.reservation_rejections_24h ?? '—' }}</dd>
+        </div>
+        @if (metrics.notice; as notice) {
+          <div>
+            <dt>{{ 'featureReleases.operations.latestNotice' | translate }}</dt>
+            <dd>
+              {{ 'featureReleases.operations.noticeStatus.' + notice.status | translate }}
+              ·
+              {{
+                'featureReleases.operations.recipients'
+                  | translate: { count: notice.recipient_count }
+              }}
+            </dd>
+          </div>
+        }
+      </dl>
+    } @else if (loading()) {
+      <p role="status">{{ 'featureReleases.operations.loading' | translate }}</p>
+    }
+    @if (editing()) {
+      <form [formGroup]="form" (ngSubmit)="publishNotice()">
+        @if (noticeError()) {
+          <app-alert tone="warning">{{ noticeError() | translate }}</app-alert>
+          @if (noticeConflict()) {
+            <app-action-button
+              [disabled]="sending() || blocked()"
+              (clicked)="refreshRelease.emit()"
+            >
+              {{ 'settingsRevision.reload' | translate }}
+            </app-action-button>
+          }
+        }
+        <fieldset [disabled]="sending() || blocked()">
+          <div class="stage-fields">
+            <div class="tagus-form-group without-icon">
+              <label class="app-field-label" for="release-notice-title-en">{{
+                'featureReleases.operations.titleEn' | translate
+              }}</label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <input
+                  matInput
+                  id="release-notice-title-en"
+                  dir="ltr"
+                  formControlName="enTitle"
+                  [maxlength]="titleLimit"
+                />
+              </mat-form-field>
+            </div>
+            <div class="tagus-form-group without-icon">
+              <label class="app-field-label" for="release-notice-title-ar">{{
+                'featureReleases.operations.titleAr' | translate
+              }}</label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <input
+                  matInput
+                  id="release-notice-title-ar"
+                  dir="rtl"
+                  formControlName="arTitle"
+                  [maxlength]="titleLimit"
+                />
+              </mat-form-field>
+            </div>
+            <div class="tagus-form-group without-icon">
+              <label class="app-field-label" for="release-notice-message-en">{{
+                'featureReleases.operations.bodyEn' | translate
+              }}</label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <textarea
+                  matInput
+                  id="release-notice-message-en"
+                  dir="ltr"
+                  formControlName="enBody"
+                  rows="4"
+                  [maxlength]="bodyLimit"
+                ></textarea>
+              </mat-form-field>
+            </div>
+            <div class="tagus-form-group without-icon">
+              <label class="app-field-label" for="release-notice-message-ar">{{
+                'featureReleases.operations.bodyAr' | translate
+              }}</label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <textarea
+                  matInput
+                  id="release-notice-message-ar"
+                  dir="rtl"
+                  formControlName="arBody"
+                  rows="4"
+                  [maxlength]="bodyLimit"
+                ></textarea>
+              </mat-form-field>
+            </div>
+            <div class="tagus-form-group without-icon">
+              <label class="app-field-label" for="release-notice-stores">{{
+                'featureReleases.operations.storeIds' | translate
+              }}</label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <input matInput id="release-notice-stores" dir="ltr" formControlName="recipients" />
+              </mat-form-field>
+            </div>
+          </div>
+        </fieldset>
+        <div class="app-form-actions stage-actions">
+          <app-action-button [disabled]="sending()" (clicked)="cancelNotice()">{{
+            'actions.cancel' | translate
+          }}</app-action-button>
+          <app-action-button
+            type="submit"
+            variant="primary"
+            [disabled]="sending() || blocked() || !canPublish()"
+          >
+            {{ 'featureReleases.operations.publish' | translate }}
+          </app-action-button>
+        </div>
+      </form>
+    } @else if (canPublish()) {
+      <app-action-button [disabled]="blocked()" (clicked)="editNotice()">
+        {{ 'featureReleases.operations.compose' | translate }}
+      </app-action-button>
+    }
+  </mat-card-content>
+</mat-card>

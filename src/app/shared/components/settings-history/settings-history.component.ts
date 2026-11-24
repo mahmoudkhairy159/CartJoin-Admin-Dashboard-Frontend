@@ -3,15 +3,17 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  computed,
   effect,
   inject,
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY } from 'rxjs';
+import { EMPTY, finalize, tap } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { settingsWriteOptions } from '@core/api/settings-revision';
@@ -30,6 +32,22 @@ interface SettingsHistoryEntry {
   redacted_keys?: string[];
   reason?: string;
   restorable: boolean;
+  before_policy?: Record<string, unknown> | null;
+  after_policy?: Record<string, unknown> | null;
+}
+
+interface SettingsRestoreResult {
+  rollout?: { status: string } | null;
+}
+
+interface SettingsRestorePreview {
+  entry_id: number;
+  revision: number;
+  changes: SettingsHistoryEntry['changes'];
+  expired: boolean;
+  approval_required: boolean;
+  audience_valid: boolean;
+  audience_errors: Record<string, string[]> | [];
 }
 
 @Component({
@@ -90,11 +108,74 @@ interface SettingsHistoryEntry {
                   }
                 }
               </dl>
+              @if (item.before_policy || item.after_policy) {
+                <details>
+                  <summary>{{ 'settingsRevision.history.policySnapshots' | translate }}</summary>
+                  <dl>
+                    <dt>{{ 'settingsRevision.history.beforePolicy' | translate }}</dt>
+                    <dd>
+                      <pre><bdi>{{ item.before_policy | json }}</bdi></pre>
+                    </dd>
+                    <dt>{{ 'settingsRevision.history.afterPolicy' | translate }}</dt>
+                    <dd>
+                      <pre><bdi>{{ item.after_policy | json }}</bdi></pre>
+                    </dd>
+                  </dl>
+                </details>
+              }
+              @if (previewRestore() && item.restorable) {
+                <app-action-button
+                  [disabled]="restoring() || previewing()"
+                  (clicked)="previewEntry(item.id)"
+                  >{{ 'settingsRevision.history.previewRestore' | translate }}</app-action-button
+                >
+                @if (previewError()?.id === item.id) {
+                  <app-alert tone="warning">{{ previewError()?.message | translate }}</app-alert>
+                }
+                @if (preview(); as candidate) {
+                  @if (candidate.entry_id === item.id) {
+                    <div class="mt-2">
+                      @if (candidate.approval_required) {
+                        <app-alert tone="info">{{
+                          'settingsRevision.history.approvalRequired' | translate
+                        }}</app-alert>
+                      }
+                      @if (candidate.expired) {
+                        <app-alert tone="warning">{{
+                          'settingsRevision.history.expiredPolicy' | translate
+                        }}</app-alert>
+                      }
+                      @if (!candidate.audience_valid) {
+                        @for (message of audienceErrors(); track $index) {
+                          <app-alert tone="warning">{{ message }}</app-alert>
+                        }
+                      }
+                      <dl>
+                        @for (change of candidate.changes | keyvalue; track change.key) {
+                          <dt>
+                            <bdi>{{ change.key }}</bdi>
+                          </dt>
+                          <dd>
+                            <bdi>{{ change.value.old | json }}</bdi> →
+                            <bdi>{{ change.value.new | json }}</bdi>
+                          </dd>
+                        } @empty {
+                          <dd>{{ 'settingsRevision.history.noRestoreChanges' | translate }}</dd>
+                        }
+                      </dl>
+                    </div>
+                  }
+                }
+              }
               @if (canWrite() && item.restorable) {
                 <app-action-button
                   variant="secondary"
                   [disabled]="
-                    dirty() || !revision() || (requiresReason() && !restoreReason().trim())
+                    restoring() ||
+                    dirty() ||
+                    !revision() ||
+                    !canRestoreEntry(item.id) ||
+                    (requiresReason() && !restoreReason().trim())
                   "
                   (clicked)="restore(item.id)"
                 >
@@ -115,19 +196,30 @@ export class SettingsHistoryComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly confirm = createConfirmAction();
   private request = 0;
+  private previewRequest = 0;
 
   readonly path = input.required<string>();
   readonly revision = input<string | null>(null);
   readonly dirty = input(false);
   readonly canWrite = input(false);
   readonly requiresReason = input(false);
+  readonly pendingApprovalMessage = input<string | null>(null);
+  readonly previewRestore = input(false);
   readonly restored = output<void>();
+  readonly restorePending = output<boolean>();
 
   readonly opened = signal(false);
   readonly entries = signal<readonly SettingsHistoryEntry[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly restoreReason = signal('');
+  readonly restoring = signal(false);
+  readonly previewing = signal(false);
+  readonly preview = signal<SettingsRestorePreview | null>(null);
+  readonly previewError = signal<{ id: number; message: string } | null>(null);
+  readonly audienceErrors = computed(() =>
+    Object.values(this.preview()?.audience_errors ?? {}).flat(),
+  );
 
   constructor() {
     effect(() => {
@@ -138,6 +230,14 @@ export class SettingsHistoryComponent {
       this.loading.set(false);
       this.error.set(null);
       this.restoreReason.set('');
+      this.clearPreview();
+    });
+    effect(() => {
+      this.revision();
+      untracked(() => {
+        this.clearPreview();
+        if (this.opened() && !this.restoring()) this.load();
+      });
     });
   }
 
@@ -167,11 +267,57 @@ export class SettingsHistoryComponent {
       });
   }
 
+  previewEntry(id: number): void {
+    const revision = this.revision();
+    if (!revision || this.restoring() || this.previewing() || !this.previewRestore()) return;
+    this.clearPreview();
+    const request = this.previewRequest;
+    this.previewing.set(true);
+    this.api
+      .get<SettingsRestorePreview>(`${this.path()}/history/${id}/preview`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (data) => {
+          if (request !== this.previewRequest) return;
+          this.previewing.set(false);
+          if (!data || data.entry_id !== id || String(data.revision) !== revision) {
+            this.previewError.set({ id, message: 'settingsRevision.history.stalePreview' });
+            return;
+          }
+          this.preview.set(data);
+        },
+        error: (error: ApiError) => {
+          if (request !== this.previewRequest) return;
+          this.previewing.set(false);
+          this.previewError.set({ id, message: error.message || 'errors.generic' });
+        },
+      });
+  }
+
+  canRestoreEntry(id: number): boolean {
+    if (!this.previewRestore()) return true;
+    const candidate = this.preview();
+    return (
+      candidate?.entry_id === id &&
+      String(candidate.revision) === this.revision() &&
+      candidate.audience_valid &&
+      Object.keys(candidate.changes).length > 0
+    );
+  }
+
   restore(id: number): void {
     const path = this.path();
     const revision = this.revision();
     const reason = this.restoreReason().trim();
-    if (!revision || !this.canWrite() || this.dirty() || (this.requiresReason() && !reason)) return;
+    if (
+      !revision ||
+      this.restoring() ||
+      !this.canWrite() ||
+      this.dirty() ||
+      !this.canRestoreEntry(id) ||
+      (this.requiresReason() && !reason)
+    )
+      return;
 
     this.confirm.run(
       {
@@ -180,27 +326,64 @@ export class SettingsHistoryComponent {
         confirmLabel: 'settingsRevision.history.restore',
         destructive: true,
       },
-      () =>
-        this.path() === path && this.revision() === revision && this.canWrite() && !this.dirty()
-          ? this.api.post(
-              `${path}/history/${id}/restore`,
-              this.requiresReason() ? { reason } : undefined,
-              settingsWriteOptions(revision),
-            )
-          : EMPTY,
+      () => {
+        if (
+          this.path() !== path ||
+          this.revision() !== revision ||
+          !this.canWrite() ||
+          this.dirty() ||
+          !this.canRestoreEntry(id) ||
+          this.restoring()
+        ) {
+          return EMPTY;
+        }
+        this.restoring.set(true);
+        this.restorePending.emit(true);
+        return this.api
+          .post<SettingsRestoreResult>(
+            `${path}/history/${id}/restore`,
+            this.requiresReason() ? { reason } : undefined,
+            settingsWriteOptions(revision),
+          )
+          .pipe(
+            tap(() => this.finishRestore()),
+            finalize(() => this.finishRestore()),
+          );
+      },
       {
-        success: 'settingsRevision.history.restored',
+        success: (result) =>
+          this.pendingApprovalMessage() && result?.rollout?.status === 'pending_approval'
+            ? this.pendingApprovalMessage()!
+            : 'settingsRevision.history.restored',
         onSuccess: () => {
+          this.clearPreview();
           this.restoreReason.set('');
           this.restored.emit();
           this.load();
         },
         onError: (error: ApiError) => {
           if (error.statusCode !== 409) return false;
-          this.error.set('settingsRevision.conflict');
+          this.error.set(
+            error.errors?.['code']?.includes('settings_revision_conflict')
+              ? 'settingsRevision.conflict'
+              : error.message || 'settingsRevision.conflict',
+          );
           return true;
         },
       },
     );
+  }
+
+  private clearPreview(): void {
+    this.previewRequest++;
+    this.preview.set(null);
+    this.previewError.set(null);
+    this.previewing.set(false);
+  }
+
+  private finishRestore(): void {
+    if (!this.restoring()) return;
+    this.restoring.set(false);
+    if (!this.destroyRef.destroyed) this.restorePending.emit(false);
   }
 }

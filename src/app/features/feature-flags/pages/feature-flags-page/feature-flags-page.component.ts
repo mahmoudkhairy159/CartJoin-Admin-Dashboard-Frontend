@@ -28,12 +28,7 @@ import { FEATURE_FLAG_PERMISSIONS } from '../../feature-flags.permissions';
 import { FeatureFlag, FeatureFlagPage } from '../../services/feature-flags-api.service';
 import { FeatureFlagsApiService } from '../../services/feature-flags-api.service';
 
-/**
- * Feature-flag board (`/settings/feature-flags`). Only persisted rows are
- * listed by the backend; registry flags with no row yet use their registry
- * default (false in v1) and appear once an admin flips them, which matches the
- * backend `FeatureFlagService::all()` contract.
- */
+/** Archive of persisted legacy flag settings. Older backends may still return writable rows. */
 @Component({
   selector: 'app-feature-flags-page',
   standalone: true,
@@ -144,7 +139,13 @@ export class FeatureFlagsPageComponent {
   }
 
   toggle(flag: FeatureFlag, isEnabled: boolean): void {
-    if (this.readOnly() || this.isSaving(flag.id) || flag.deprecated || flag.writable === false) {
+    if (
+      this.readOnly() ||
+      this.isSaving(flag.id) ||
+      flag.status === 'retired' ||
+      flag.deprecated ||
+      flag.writable === false
+    ) {
       return;
     }
 

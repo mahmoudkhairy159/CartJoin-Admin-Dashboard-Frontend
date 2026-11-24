@@ -1,15 +1,34 @@
 <div class="release-page">
-  @if (error()) {
+  @if (catalogue().length > 1) {
+    <div class="tagus-form-group without-icon release-catalogue">
+      <label class="app-field-label" for="release-catalogue">{{
+        'featureReleases.selectRelease' | translate
+      }}</label>
+      <select
+        #releaseSelect
+        id="release-catalogue"
+        class="input-control"
+        [value]="releaseKey()"
+        [disabled]="busy() || dirty() || editingDraft() || editingNotice()"
+        (change)="selectRelease(releaseSelect.value)"
+      >
+        @for (item of catalogue(); track item.key) {
+          <option [value]="item.key">{{ item.label }}</option>
+        }
+      </select>
+    </div>
+  }
+  @if (error() || readError(); as message) {
     <div class="release-error">
-      <app-alert tone="warning">{{ error() | translate }}</app-alert>
-      @if (conflict() || !release()) {
-        <app-action-button variant="secondary" (clicked)="reload()">
+      <app-alert tone="warning">{{ message | translate }}</app-alert>
+      @if (conflict() || readError() || !release()) {
+        <app-action-button variant="secondary" [disabled]="busy()" (clicked)="reload(true)">
           {{ 'settingsRevision.reload' | translate }}
         </app-action-button>
       }
     </div>
   }
-  @if (loading()) {
+  @if (loading() && !release()) {
     <app-loading-block layout="cards" [label]="'featureReleases.loading' | translate" />
   } @else if (release(); as policy) {
     <mat-card class="tagus-card release-card">
@@ -28,8 +47,13 @@
             <dd>
               {{
                 'featureReleases.' +
-                  (!policy.enabled ? 'disabled' : policy.expired ? 'expired' : 'enabled')
-                  | translate
+                  (!policy.enabled
+                    ? 'disabled'
+                    : policy.expired
+                      ? 'expired'
+                      : policy.completed
+                        ? 'completed'
+                        : 'enabled') | translate
               }}
             </dd>
           </div>
@@ -49,8 +73,34 @@
             'featureReleases.overrides.' + policy.deployment_override | translate
           }}</app-alert>
         }
+        @if (policy.quarantined_tenant_ids?.length) {
+          <app-alert tone="warning">
+            {{ 'featureReleases.quarantinedTenants' | translate }}
+            <bdi>{{ policy.quarantined_tenant_ids.join(', ') }}</bdi>
+          </app-alert>
+        }
+        @if (!policyAvailable()) {
+          <app-alert tone="warning">
+            {{ 'featureReleases.policyUnavailable' | translate }}
+          </app-alert>
+        }
+        @if (openRollout() && !readOnly()) {
+          <app-alert tone="info">{{
+            'featureReleases.rollout.activePolicyNotice' | translate
+          }}</app-alert>
+        }
         <form [formGroup]="form" (ngSubmit)="save()">
-          <fieldset class="release-editor" [disabled]="readOnly() || saving() || previewing()">
+          <fieldset
+            class="release-editor"
+            [disabled]="
+              !policyAvailable() ||
+              readOnly() ||
+              busy() ||
+              editingDraft() ||
+              editingNotice() ||
+              !!policy.completed
+            "
+          >
             <label class="release-switch">
               <input type="checkbox" formControlName="enabled" />
               {{ 'featureReleases.enabled' | translate }}
@@ -96,6 +146,16 @@
                 </mat-form-field>
               </div>
             </div>
+            @if (supportsRollout()) {
+              <div class="tagus-form-group without-icon">
+                <label class="app-field-label" for="release-exclusions">
+                  {{ 'featureReleases.rollout.excludedIds' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input matInput id="release-exclusions" formControlName="exclusions" />
+                </mat-form-field>
+              </div>
+            }
 
             @if (!readOnly() || tenantIds().length > 0) {
               <div
@@ -181,10 +241,20 @@
                 </mat-form-field>
               </div>
               <div class="app-form-actions release-actions">
+                @if (dirty()) {
+                  <app-action-button [disabled]="busy()" (clicked)="discardPolicy()">
+                    {{ 'actions.cancel' | translate }}
+                  </app-action-button>
+                }
                 <app-action-button
                   type="submit"
                   variant="primary"
-                  [disabled]="!dirty() || conflict() || saving() || previewing()"
+                  [disabled]="
+                    !dirty() ||
+                    conflict() ||
+                    busy() ||
+                    (openRollout() && form.controls.enabled.value)
+                  "
                 >
                   {{ 'actions.save' | translate }}
                 </app-action-button>
@@ -197,43 +267,61 @@
 
     <mat-card class="tagus-card release-card">
       <mat-card-header>
-        <h2 class="mb-0">{{ 'featureReleases.preview' | translate }}</h2>
+        <h2 id="release-preview-heading" tabindex="-1" class="mb-0">
+          {{ 'featureReleases.preview' | translate }}
+        </h2>
       </mat-card-header>
       <mat-card-content class="release-content">
-        <div class="release-control-row">
-          @if (canLookupTenants()) {
-            <app-entity-select
-              [label]="'featureReleases.previewTenant' | translate"
-              [source]="tenantSource"
-              [formControl]="tenantToPreview"
-            />
-          } @else {
-            <div class="tagus-form-group without-icon">
-              <label class="app-field-label" for="release-preview-tenant">
-                {{ 'featureReleases.tenantId' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input
-                  matInput
-                  id="release-preview-tenant"
-                  type="number"
-                  min="1"
-                  step="1"
-                  [formControl]="tenantToPreview"
-                />
-              </mat-form-field>
-            </div>
-          }
-          <app-action-button
-            variant="secondary"
-            [disabled]="tenantToPreview.value === null || previewing() || saving()"
-            (clicked)="dryRun()"
-          >
-            {{ 'featureReleases.check' | translate }}
-          </app-action-button>
-        </div>
+        @if (canPreview()) {
+          <div class="release-control-row">
+            @if (canLookupTenants()) {
+              <app-entity-select
+                [label]="'featureReleases.previewTenant' | translate"
+                [source]="tenantSource"
+                [formControl]="tenantToPreview"
+              />
+            } @else {
+              <div class="tagus-form-group without-icon">
+                <label class="app-field-label" for="release-preview-tenant">
+                  {{ 'featureReleases.tenantId' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input
+                    matInput
+                    id="release-preview-tenant"
+                    type="number"
+                    min="1"
+                    step="1"
+                    [formControl]="tenantToPreview"
+                  />
+                </mat-form-field>
+              </div>
+            }
+            <app-action-button
+              variant="secondary"
+              [disabled]="tenantToPreview.value === null || busy()"
+              (clicked)="dryRun()"
+            >
+              {{ 'featureReleases.check' | translate }}
+            </app-action-button>
+          </div>
+        } @else if (policyAvailable()) {
+          <p class="muted-color">{{ 'featureReleases.previewPermission' | translate }}</p>
+        }
         @if (preview(); as check) {
           <dl class="release-summary" aria-live="polite">
+            <div>
+              <dt>{{ 'featureReleases.previewScope' | translate }}</dt>
+              <dd>
+                {{
+                  (previewSource() === 'stage'
+                    ? 'featureReleases.rollout.previewStage'
+                    : 'featureReleases.preview'
+                  ) | translate
+                }}
+                · <bdi>#{{ check.tenant_id }}</bdi> · {{ previewedAt() | date: 'medium' }}
+              </dd>
+            </div>
             <div>
               <dt>{{ 'featureReleases.configured' | translate }}</dt>
               <dd>{{ 'featureReleases.reasons.' + check.configured.reason | translate }}</dd>
@@ -251,16 +339,47 @@
               </div>
             }
           </dl>
+          @if (check.approval_required) {
+            <app-alert tone="info">{{
+              'featureReleases.rollout.requiresApproval' | translate
+            }}</app-alert>
+          }
         }
         <app-settings-history
-          [path]="historyPath"
+          [path]="historyPath()"
           [revision]="revision()"
-          [dirty]="dirty() || saving() || conflict()"
+          [dirty]="dirty() || busy() || editingDraft() || editingNotice() || conflict()"
           [requiresReason]="true"
-          [canWrite]="!readOnly()"
+          [previewRestore]="supportsRollout()"
+          [pendingApprovalMessage]="'featureReleases.rollout.pending'"
+          [canWrite]="policyAvailable() && !readOnly()"
+          (restorePending)="restoring.set($event)"
           (restored)="reload()"
         />
       </mat-card-content>
     </mat-card>
+    @if (supportsRollout() && policyAvailable()) {
+      <app-feature-rollout-panel
+        [release]="policy"
+        [canManage]="!readOnly()"
+        [canApprove]="canApprove()"
+        [canEmergency]="canEmergency()"
+        [actorId]="actorId()"
+        [busy]="busy()"
+        [blocked]="dirty() || editingNotice() || conflict()"
+        [canPreview]="canPreview() && tenantToPreview.value !== null"
+        (draftEditing)="editingDraft.set($event)"
+        (mutate)="changeRollout($event)"
+        (previewPolicy)="dryRun($event)"
+      />
+      <app-feature-release-operations
+        [release]="policy"
+        [canCommunicate]="canCommunicate()"
+        [blocked]="dirty() || editingDraft() || saving() || restoring() || previewing()"
+        (pending)="sendingNotice.set($event)"
+        (noticeEditing)="editingNotice.set($event)"
+        (refreshRelease)="reload(true)"
+      />
+    }
   }
 </div>

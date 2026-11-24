@@ -1,0 +1,74 @@
+:host {
+  display: block;
+}
+
+.rollout-content,
+.stage-editor {
+  display: grid;
+  gap: 1rem;
+}
+
+.rollout-content {
+  padding-block-start: 1rem;
+}
+
+.rollout-details,
+.stage-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.rollout-details {
+  margin: 0;
+}
+
+.rollout-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.gate-list,
+.stage-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.stage-editor {
+  border: 1px solid var(--appHairlineColor);
+  border-radius: 0.5rem;
+  margin-block-end: 1rem;
+  min-inline-size: 0;
+  padding: 0.75rem;
+}
+
+.stage-editor legend {
+  float: none;
+  margin: 0;
+  padding-inline: 0.25rem;
+  width: auto;
+  font-size: inherit;
+}
+
+.stage-fields mat-form-field,
+.rollout-reason {
+  inline-size: 100%;
+}
+
+.rollout-stages {
+  inline-size: 100%;
+}
+
+.rollout-stages caption {
+  caption-side: top;
+  color: inherit;
+  text-align: start;
+}
+
+.rollout-stages th,
+.rollout-stages td {
+  border-block-end: 1px solid var(--appHairlineColor);
+  padding: 0.5rem;
+}

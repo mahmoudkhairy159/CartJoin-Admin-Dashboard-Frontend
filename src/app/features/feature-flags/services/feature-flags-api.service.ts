@@ -14,6 +14,7 @@ export interface FeatureFlag {
   tenant_id: number | null;
   scope: 'platform' | 'tenant';
   deprecated?: boolean;
+  status?: 'retired';
   writable?: boolean;
   is_enabled: boolean;
   updated_at: string;
