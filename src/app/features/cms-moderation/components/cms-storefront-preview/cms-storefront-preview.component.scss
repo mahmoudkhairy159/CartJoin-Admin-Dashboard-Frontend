@@ -1,37 +1,96 @@
 .cms-storefront-preview {
-  margin-block-end: 1.25rem;
+  margin-block-end: var(--appSpace5);
+  padding-block-start: var(--appSpace4);
+  padding-inline: var(--appSpace4);
 }
 
 .cms-storefront-preview__toolbar,
 .cms-storefront-preview__controls {
   display: flex;
-  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  margin-block-end: 0.75rem;
 }
 
 .cms-storefront-preview__toolbar {
   align-items: center;
   justify-content: space-between;
+  gap: var(--appSpace3);
+  margin-block-end: var(--appSpace3);
 
   h3 {
     margin: 0;
     font-size: 1.05rem;
-    font-weight: 600;
+    font-weight: var(--cj-weight-semibold);
   }
 }
 
 .cms-storefront-preview__controls {
+  gap: var(--appSpace3) var(--appSpace4);
+  margin-block-end: var(--appSpace4);
+
   fieldset {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.375rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   legend {
-    margin-block-end: 0.25rem;
-    font-size: 0.85rem;
+    margin-block-end: var(--appSpace1);
+    padding: 0;
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextSmall);
+    font-weight: var(--cj-weight-semibold);
+  }
+}
+
+.cms-storefront-preview__segments {
+  display: flex;
+  gap: var(--appSpace1);
+  padding: var(--appSpace1);
+  border: var(--appHairlineWidth) solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appMutedSurfaceColor);
+
+  button {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: var(--appSpace2);
+    min-block-size: var(--appTouchTarget);
+    min-inline-size: 4.375rem;
+    padding: var(--appSpace1) var(--appSpace3);
+    border: var(--appHairlineWidth) solid transparent;
+    border-radius: var(--appRadiusBadge);
+    background: transparent;
+    color: var(--appTextColor);
+    font: inherit;
+    font-weight: var(--cj-weight-medium);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--appControlSurfaceColor);
+    }
+
+    &[aria-pressed='true'] {
+      border-color: color-mix(in oklab, var(--appAccentFillColor) 28%, var(--appBorderColor));
+      background: var(--appPrimarySoftColor);
+      color: var(--appLinkColor);
+      font-weight: var(--cj-weight-semibold);
+    }
+
+    &:focus-visible {
+      outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+      outline-offset: var(--appFocusRingWidth);
+    }
+
+    i {
+      flex: none;
+      font-size: var(--cj-text-base);
+      font-weight: var(--cj-weight-regular);
+      line-height: 1;
+    }
   }
 }
 

@@ -9,53 +9,54 @@
   } @else {
     <div class="cms-storefront-preview__toolbar">
       <h3>{{ 'cms.storefrontPreview.title' | translate }}</h3>
-      <app-action-button variant="secondary" (clicked)="close()">
+      <app-action-button variant="secondary" icon="ri-close-line" (clicked)="close()">
         {{ 'cms.storefrontPreview.close' | translate }}
       </app-action-button>
     </div>
     <div class="cms-storefront-preview__controls">
       <fieldset>
         <legend>{{ 'cms.storefrontPreview.language' | translate }}</legend>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          [class.active]="locale() === 'en'"
-          [attr.aria-pressed]="locale() === 'en'"
-          (click)="selectLanguage('en')"
-        >
-          English
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          [class.active]="locale() === 'ar'"
-          [attr.aria-pressed]="locale() === 'ar'"
-          (click)="selectLanguage('ar')"
-          lang="ar"
-        >
-          العربية
-        </button>
+        <div class="cms-storefront-preview__segments">
+          <button
+            type="button"
+            lang="en"
+            dir="ltr"
+            [attr.aria-pressed]="locale() === 'en'"
+            (click)="selectLanguage('en')"
+          >
+            English
+          </button>
+          <button
+            type="button"
+            lang="ar"
+            dir="rtl"
+            [attr.aria-pressed]="locale() === 'ar'"
+            (click)="selectLanguage('ar')"
+          >
+            العربية
+          </button>
+        </div>
       </fieldset>
       <fieldset>
         <legend>{{ 'cms.storefrontPreview.device' | translate }}</legend>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          [class.active]="device() === 'desktop'"
-          [attr.aria-pressed]="device() === 'desktop'"
-          (click)="device.set('desktop')"
-        >
-          {{ 'cms.storefrontPreview.desktop' | translate }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-outline-secondary"
-          [class.active]="device() === 'mobile'"
-          [attr.aria-pressed]="device() === 'mobile'"
-          (click)="device.set('mobile')"
-        >
-          {{ 'cms.storefrontPreview.mobile' | translate }}
-        </button>
+        <div class="cms-storefront-preview__segments">
+          <button
+            type="button"
+            [attr.aria-pressed]="device() === 'desktop'"
+            (click)="device.set('desktop')"
+          >
+            <i class="ri-computer-line" aria-hidden="true"></i>
+            {{ 'cms.storefrontPreview.desktop' | translate }}
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="device() === 'mobile'"
+            (click)="device.set('mobile')"
+          >
+            <i class="ri-smartphone-line" aria-hidden="true"></i>
+            {{ 'cms.storefrontPreview.mobile' | translate }}
+          </button>
+        </div>
       </fieldset>
     </div>
     @if (busy()) {

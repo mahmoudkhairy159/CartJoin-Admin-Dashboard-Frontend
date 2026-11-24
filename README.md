@@ -41,7 +41,9 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 
 **Storefront settings** displays an individual store’s saved configuration. Store operators edit and preview the home introduction and color palettes in their **Storefront Design** workspace. [Storefront settings guide](docs/storefront-settings.md)
 
-CMS page, content-block and menu details offer a read-only storefront preview in English and Arabic at desktop and mobile widths. The storefront frame receives the record after a handshake with the configured tenant preview origin.
+CMS page, content-block and menu details offer a read-only storefront preview in English and Arabic at desktop and mobile widths. The **Language** and **Screen size** controls keep their active option highlighted and wrap as groups on narrow panels. The storefront frame receives the record after a handshake with the configured tenant preview origin.
+
+The shared CMS preview adopts the report view's Tagus segmented-control pattern in place of browser-default fieldsets. Group options with `<fieldset>` and `<legend>`, bind each button's selection through `aria-pressed`, and use `app-action-button` for the Close preview action. The preview uses `--appSpace4` for the top inset and `--appTouchTarget` for the options. The focused component tests cover the preview handshake and unavailable states. A local browser fixture checks the layout, touch target size, and keyboard focus in both locales and themes.
 
 Changing the dashboard language refreshes the open catalog list or detail and sends the selected language on new API requests. Lists with images show a dedicated **Image** column immediately after **ID** in English and Arabic reading order. The same field appears in mobile cards. A missing or broken image uses a same-size placeholder. Hover over a thumbnail for a quick look, or click, tap, or press Enter to open the full image. Close the full preview with Escape or the Close button. The full preview is also available on content images in record details, galleries, and upload fields.
 
