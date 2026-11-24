@@ -142,9 +142,9 @@ describe('NotificationListComponent', () => {
    * The controller refuses anything but `failed`/`pending`, so the action is
    * hidden rather than offered-and-rejected.
    */
-  it('only treats failed and pending rows as resendable', () => {
+  it('only treats failed rows as resendable', () => {
     expect(fixture.componentInstance.canResend('failed')).toBe(true);
-    expect(fixture.componentInstance.canResend('pending')).toBe(true);
+    expect(fixture.componentInstance.canResend('pending')).toBe(false);
     expect(fixture.componentInstance.canResend('sent')).toBe(false);
   });
 

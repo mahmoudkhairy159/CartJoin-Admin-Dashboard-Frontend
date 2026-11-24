@@ -3,6 +3,10 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { NotificationType } from '@domain/enums/notification-type';
+import { NotificationCampaignsApiService } from '../../services/notification-campaigns-api.service';
 import { NotificationUserType } from '@domain/enums/notification-user-type';
 import { AdminsApiService } from '@features/admins/services/admins-api.service';
 import { TenantAdminsApiService } from '@features/tenant-admins/services/tenant-admins-api.service';
@@ -41,6 +45,9 @@ describe('NotificationBroadcastComponent', () => {
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: NotificationsApiService, useValue: api },
+        { provide: PermissionService, useValue: { hasAny: () => true } },
+        { provide: SessionStore, useValue: { admin: () => null } },
+        { provide: NotificationCampaignsApiService, useValue: { preview: () => of({ estimated_recipients: 1 }) } },
         { provide: UsersApiService, useValue: { listDropdown: dropdown } },
         { provide: AdminsApiService, useValue: { listDropdown: dropdown } },
         { provide: TenantAdminsApiService, useValue: { listDropdown: dropdown } },
@@ -58,13 +65,15 @@ describe('NotificationBroadcastComponent', () => {
   function fillDeliverableCopy() {
     component.form.patchValue({
       user_type: NotificationUserType.CUSTOMER,
+      audience: 'all',
+      type: NotificationType.SYSTEM_ANNOUNCEMENT,
       title: 'Maintenance',
       message: 'Tonight at 22:00 UTC',
     });
   }
 
   it('defaults channels to the controller default, made visible', () => {
-    expect(component.form.controls.channels.value).toEqual(['database', 'fcm']);
+    expect(component.form.controls.channels.value).toEqual(['database']);
   });
 
   /**
@@ -78,6 +87,7 @@ describe('NotificationBroadcastComponent', () => {
     expect(api.send).toHaveBeenCalledTimes(1);
     const broadcastBody = api.send.mock.calls[0]![0];
     expect(broadcastBody.user_type).toBe(NotificationUserType.CUSTOMER);
+    expect(broadcastBody.audience_mode).toBe('all');
     expect('user_ids' in broadcastBody).toBe(false);
 
     api.send.mockClear();
@@ -116,6 +126,7 @@ describe('NotificationBroadcastComponent', () => {
    */
   it('refuses to send a notification with no deliverable copy', () => {
     component.form.patchValue({ user_type: NotificationUserType.CUSTOMER });
+    component.addPickedRecipient({ id: 5, name: 'Ada' });
 
     component.submit();
 
@@ -126,6 +137,8 @@ describe('NotificationBroadcastComponent', () => {
   it('accepts a complete translation entry as the only copy source', () => {
     component.form.patchValue({
       user_type: NotificationUserType.CUSTOMER,
+      audience: 'all',
+      type: NotificationType.SYSTEM_ANNOUNCEMENT,
       translated: true,
       translations: {
         en: { title: 'Maintenance', message: 'Tonight at 22:00 UTC' },
@@ -147,6 +160,8 @@ describe('NotificationBroadcastComponent', () => {
       user_type: NotificationUserType.CUSTOMER,
       title: 'Maintenance',
       message: 'Tonight',
+      audience: 'all',
+      type: NotificationType.SYSTEM_ANNOUNCEMENT,
       translated: true,
       translations: {
         en: { title: 'Maintenance', message: '' },
@@ -160,41 +175,17 @@ describe('NotificationBroadcastComponent', () => {
     expect(component.formError()).toBe('notifications.broadcast.validation.translationPair');
   });
 
-  it('sends typed extra data from the editor without changing the values', () => {
+  it('sends an action URL with a stable idempotency key across preview and retry', () => {
     fillDeliverableCopy();
-    const data = {
-      reference: '0012',
-      priority: 2,
-      featured: false,
-      related: [null, { url: '/orders/12' }],
-    };
-    component.form.controls.data.setValue(data);
-
+    component.form.controls.actionUrl.setValue('/account/orders');
+    api.send.mockReturnValue(throwError(() => ({ statusCode: 503, message: 'Unavailable' })));
     component.submit();
-
-    expect(api.send.mock.calls[0]![0].data).toEqual(data);
-  });
-
-  it('omits an empty extra data editor', () => {
-    fillDeliverableCopy();
-    component.form.controls.data.setValue({});
-
+    component.submit('preview');
     component.submit();
-
-    expect(api.send.mock.calls[0]![0]).not.toHaveProperty('data');
-  });
-
-  it('blocks sending when an added row is missing a key', () => {
-    fillDeliverableCopy();
-    const editor = (fixture.nativeElement as HTMLElement).querySelector('cj-json-value-editor')!;
-    editor.querySelector<HTMLButtonElement>('button')!.click();
-    fixture.detectChanges();
-
-    component.submit();
-
-    expect(component.form.controls.data.invalid).toBe(true);
-    expect(editor.querySelector('input[aria-invalid="true"]')).not.toBeNull();
-    expect(api.send).not.toHaveBeenCalled();
+    expect(api.send.mock.calls[0]![0].data).toEqual({ url: '/account/orders' });
+    const key = api.send.mock.calls[0]![1].headers['Idempotency-Key'];
+    expect(key).toBeTruthy();
+    expect(api.send.mock.calls[1]![1].headers['Idempotency-Key']).toBe(key);
   });
 
   // --- Failure mapping ---
@@ -215,23 +206,6 @@ describe('NotificationBroadcastComponent', () => {
     expect(component.form.controls.title.getError('api')).toBe(
       'The title must not be greater than 255 characters.',
     );
-  });
-
-  it('surfaces a 422 beside the extra data editor', () => {
-    fillDeliverableCopy();
-    component.form.controls.data.setValue({ url: '/orders/12' });
-    api.send.mockReturnValue(
-      throwError(() => ({
-        statusCode: 422,
-        errors: { data: ['The data field is invalid.'] },
-      })),
-    );
-
-    component.submit();
-    fixture.detectChanges();
-
-    const editor = (fixture.nativeElement as HTMLElement).querySelector('cj-json-value-editor');
-    expect(editor?.nextElementSibling?.textContent?.trim()).toBe('The data field is invalid.');
   });
 
   /**
@@ -273,7 +247,7 @@ describe('NotificationBroadcastComponent', () => {
 
     component.submit();
 
-    expect(component.audienceError()).toBe('notifications.broadcast.error.unknownRecipient');
+    expect(component.audienceError()).toBe('notifications.broadcast.error.noRecipients');
   });
 
   // --- Audience bookkeeping ---

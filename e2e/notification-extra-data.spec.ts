@@ -1,14 +1,20 @@
 import type { JsonObject } from '@cartjoin/dashboard-core/json-value-editor';
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { envelope, installApiMocks, paginated, seedCredential } from './support/mock-backend';
 
-test('broadcast and edit preserve typed extra data across a reload', async ({ page }) => {
+test('broadcast sends a scoped link and legacy edit preserves typed extra data across reload', async ({ page }) => {
   test.slow();
   seedCredential(page);
   installApiMocks(page);
 
-  let storedData: JsonObject | undefined;
+  let storedData: JsonObject = {
+    reference: '0012',
+    priority: 2,
+    delivery: { visible: false, note: null },
+  };
+  let campaignPayload: Record<string, unknown> | undefined;
+  let requestKey: string | undefined;
   const record = {
     id: 9001,
     title: 'Maintenance',
@@ -30,7 +36,8 @@ test('broadcast and edit preserve typed extra data across a reload', async ({ pa
     if (route.request().method() !== 'POST') {
       return route.fallback();
     }
-    storedData = route.request().postDataJSON().data;
+    campaignPayload = route.request().postDataJSON();
+    requestKey = route.request().headers()['idempotency-key'];
     return route.fulfill(envelope({ recipients_count: 1 }));
   });
   await page.route('**/api/admin/v1/notifications/9001**', (route) => {
@@ -52,24 +59,22 @@ test('broadcast and edit preserve typed extra data across a reload', async ({ pa
   await page.locator('[formcontrolname="title"]').fill(record.title);
   await page.locator('[formcontrolname="message"]').fill(record.message);
 
-  const editor = page.locator('cj-json-value-editor');
-  await addSetting(editor, 'reference');
-  await editor.getByRole('textbox', { name: 'Value', exact: true }).last().fill('0012');
-  await addSetting(editor, 'priority', 'number');
-  await editor.getByRole('textbox', { name: 'Value', exact: true }).last().fill('2');
-  await addSetting(editor, 'delivery', 'object');
-  const delivery = editor.locator('.children');
-  await addSetting(delivery, 'visible', 'boolean');
-  await addSetting(delivery, 'note', 'null');
-
+  await page.getByTestId('broadcast-audience-all').click();
+  await page.locator('mat-select[formcontrolname="type"]').click();
+  await page.getByRole('option', { name: 'System Announcement', exact: false }).click();
+  await page.locator('[formcontrolname="actionUrl"]').fill('/account/orders');
   await page.getByTestId('broadcast-submit').click();
   await expect(page).toHaveURL(/\/notifications$/);
-  expect(storedData).toEqual({
-    reference: '0012',
-    priority: 2,
-    delivery: { visible: false, note: null },
+  expect(campaignPayload).toMatchObject({
+    audience_mode: 'all',
+    purpose: 'operational',
+    channels: ['database'],
+    data: { url: '/account/orders' },
   });
+  expect(requestKey).toBeTruthy();
 
+  const editor = page.locator('cj-json-value-editor');
+  const delivery = editor.locator('.children');
   await page.goto('/notifications/9001/edit');
   const reference = editor.getByRole('textbox', { name: 'Value', exact: true }).first();
   await expect(reference).toHaveValue('0012');
@@ -95,16 +100,42 @@ test('broadcast and edit preserve typed extra data across a reload', async ({ pa
   await expect(delivery.locator('.null-value')).toHaveText('Null');
 });
 
-async function addSetting(editor: Locator, key: string, type = 'text'): Promise<void> {
-  await editor.getByRole('button', { name: 'Add setting', exact: true }).last().click();
-  await editor
-    .getByRole('textbox', { name: /^Key\b/ })
-    .last()
-    .fill(key);
-  if (type !== 'text') {
-    await editor
-      .getByRole('combobox', { name: 'Value type', exact: true })
-      .last()
-      .selectOption(type);
-  }
-}
+test('personal inbox reads and dismisses a delivered notice using the current API contract', async ({ page }) => {
+  seedCredential(page);
+  installApiMocks(page);
+  let unread = 1;
+  let dismissed = false;
+  const inboxPath = '/api/admin/v1/me/notifications';
+  await page.route('**' + inboxPath + '**', (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === 'POST') {
+      unread = 0;
+      dismissed ||= path.endsWith('/dismiss');
+      return route.fulfill(envelope({ unread_count: unread }));
+    }
+
+    const items = dismissed ? [] : [{
+      id: 20, title: 'Local maintenance', message: 'Planned downtime',
+      type: 'custom', channel: 'database', status: 'sent', is_read: unread === 0,
+      created_at: '2026-11-24T12:00:00Z', action_url: '/orders/12',
+    }];
+    return route.fulfill(envelope({
+      items, unread_count: unread,
+      pagination: { current_page: 1, last_page: 1, per_page: 15, total: items.length, from: items.length, to: items.length },
+    }));
+  });
+
+  await page.goto('/notifications/inbox');
+  const row = page.getByTestId('inbox-row-20');
+  await expect(row.getByRole('link')).toHaveAttribute('href', '/orders/12');
+  await expect(row).toHaveClass(/is-unread/);
+  await row.getByRole('button', { name: /mark as read/i }).click();
+  await expect(row).not.toHaveClass(/is-unread/);
+  await page.reload();
+  await expect(row).not.toHaveClass(/is-unread/);
+  await row.getByRole('button', { name: /dismiss/i }).click();
+  await expect(row).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('inbox-mark-all')).toBeDisabled();
+  await expect(row).toHaveCount(0);
+});

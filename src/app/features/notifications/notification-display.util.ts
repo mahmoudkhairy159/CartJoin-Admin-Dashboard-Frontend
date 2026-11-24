@@ -112,7 +112,7 @@ export function notificationStatusVariant(
  * offered-and-rejected.
  */
 export function isResendable(status: NotificationStatus | string | null | undefined): boolean {
-  return status === 'failed' || status === 'pending';
+  return status === 'failed';
 }
 
 /**

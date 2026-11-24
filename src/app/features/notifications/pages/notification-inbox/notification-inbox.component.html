@@ -7,7 +7,7 @@
       variant="secondary"
       icon="ri-check-double-line"
       testId="inbox-mark-all"
-      [disabled]="markingAll() || !hasUnread()"
+      [disabled]="markingAll() || busyId() !== null || !hasUnread()"
       (clicked)="markAllAsRead()"
     >
       {{ 'notifications.inbox.markAllAsRead' | translate }}
@@ -80,17 +80,25 @@
                 }
               </div>
 
-              @if (!row.is_read) {
-                <button
-                  type="button"
-                  mat-stroked-button
-                  class="notification-inbox__item-action"
-                  [disabled]="busyId() !== null"
-                  (click)="markAsRead(row)"
-                >
-                  {{ 'notifications.actions.markAsRead' | translate }}
+              <div class="notification-inbox__item-actions">
+                @if (actionUrl(row); as link) {
+                  <a mat-button [routerLink]="link">{{ 'notifications.actions.openRecord' | translate }}</a>
+                }
+                <button type="button" mat-button [disabled]="busyId() !== null || markingAll()" (click)="dismiss(row)">
+                  {{ 'actions.dismiss' | translate }}
                 </button>
-              }
+                @if (!row.is_read) {
+                  <button
+                    type="button"
+                    mat-stroked-button
+                    class="notification-inbox__item-action"
+                    [disabled]="busyId() !== null || markingAll()"
+                    (click)="markAsRead(row)"
+                  >
+                    {{ 'notifications.actions.markAsRead' | translate }}
+                  </button>
+                }
+              </div>
             </li>
           }
         </ul>

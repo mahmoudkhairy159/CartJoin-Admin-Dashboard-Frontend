@@ -1,12 +1,8 @@
 <form class="notification-broadcast" [formGroup]="form" (ngSubmit)="submit()" novalidate>
   <app-entity-card [title]="'notifications.broadcast.audienceTitle' | translate">
-    <!--
-      Stated up front: there is no scheduling and no attachments on this
-      endpoint, and a queued send cannot be recalled.
-    -->
     <p class="notification-broadcast__note" data-testid="notification-broadcast-note">
       <i class="ri-information-line" aria-hidden="true"></i>
-      {{ 'notifications.broadcast.immediateNote' | translate }}
+      {{ 'notifications.campaign.operationalNote' | translate }}
     </p>
 
     <div class="notification-broadcast__grid">
@@ -31,9 +27,11 @@
           aria-labelledby="broadcast-audience-label"
           class="notification-broadcast__radios"
         >
-          <mat-radio-button value="all" data-testid="broadcast-audience-all">
-            {{ 'notifications.broadcast.audienceAll' | translate }}
-          </mat-radio-button>
+          @if (canBroadcastAll()) {
+            <mat-radio-button value="all" data-testid="broadcast-audience-all">
+              {{ 'notifications.broadcast.audienceAll' | translate }}
+            </mat-radio-button>
+          }
           <mat-radio-button value="specific" data-testid="broadcast-audience-specific">
             {{ 'notifications.broadcast.audienceSpecific' | translate }}
           </mat-radio-button>
@@ -114,7 +112,7 @@
         <mat-label>{{ 'notifications.broadcast.type' | translate }}</mat-label>
         <mat-select formControlName="type">
           <mat-option [value]="null">{{ 'filters.all' | translate }}</mat-option>
-          @for (value of types; track value) {
+          @for (value of types(); track value) {
             <mat-option [value]="value">{{ typeLabel(value) }}</mat-option>
           }
         </mat-select>
@@ -184,22 +182,10 @@
       }
     </div>
 
-    <fieldset class="notification-broadcast__data">
-      <legend class="notification-broadcast__label">
-        {{ 'notifications.broadcast.data' | translate }}
-      </legend>
-      <p class="notification-broadcast__hint">
-        {{ 'notifications.broadcast.dataHint' | translate }}
-      </p>
-      <cj-json-value-editor
-        formControlName="data"
-        [label]="'notifications.broadcast.data' | translate"
-        [locale]="language()"
-      />
-      @if (controlError('data'); as error) {
-        <p class="app-field-error" role="alert">{{ error | translate }}</p>
-      }
-    </fieldset>
+    <mat-form-field appearance="fill" class="notification-broadcast__field">
+      <mat-label>{{ 'notifications.campaign.actionUrl' | translate }}</mat-label>
+      <input matInput formControlName="actionUrl" [placeholder]="actionExample()" />
+    </mat-form-field>
   </app-entity-card>
 
   @if (audienceError(); as message) {
@@ -220,21 +206,42 @@
     </p>
   }
 
+  @if (preview(); as campaign) {
+    <app-entity-card [title]="'notifications.campaign.preview' | translate">
+      <p>{{ 'notifications.campaign.recipients' | translate: { count: campaign.estimated_recipients } }}</p>
+      @for (locale of locales; track locale) {
+        @if (campaign.translations[locale]; as copy) {
+          <div [attr.lang]="locale" [dir]="locale === 'ar' ? 'rtl' : 'ltr'">
+            <strong>{{ copy.title }}</strong>
+            <p>{{ copy.message }}</p>
+          </div>
+        }
+      }
+    </app-entity-card>
+  }
+
   <div class="app-form-actions">
     <app-action-button variant="secondary" [disabled]="busy()" (clicked)="cancel()">
       {{ 'actions.cancel' | translate }}
     </app-action-button>
-
-    <button
-      type="submit"
-      mat-flat-button
-      color="primary"
-      class="notification-broadcast__submit action-button action-button--primary"
-      [disabled]="busy()"
-      data-testid="broadcast-submit"
-    >
-      <i class="ri-send-plane-line" aria-hidden="true"></i>
-      {{ 'notifications.broadcast.submit' | translate }}
-    </button>
+    @if (canSave()) {
+      <button type="button" mat-stroked-button [disabled]="busy()" (click)="submit('preview')">
+        {{ 'notifications.campaign.preview' | translate }}
+      </button>
+      <button type="button" mat-stroked-button [disabled]="busy()" (click)="submit('save')">
+        {{ 'notifications.campaign.save' | translate }}
+      </button>
+    }
+    @if (canTest()) {
+      <button type="button" mat-stroked-button [disabled]="busy()" (click)="submit('test')">
+        {{ 'notifications.campaign.test' | translate }}
+      </button>
+    }
+    @if (canSendNow()) {
+      <button type="submit" mat-flat-button color="primary" [disabled]="busy()" data-testid="broadcast-submit">
+        <i class="ri-send-plane-line" aria-hidden="true"></i>
+        {{ 'notifications.campaign.queue' | translate }}
+      </button>
+    }
   </div>
 </form>

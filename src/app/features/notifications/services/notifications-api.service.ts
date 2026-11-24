@@ -12,6 +12,7 @@ import {
   MarkAllAsReadPayload,
   MarkAllAsReadResult,
   MyNotification,
+  NotificationUnreadCount,
   NotificationStatistics,
   ResendNotificationResult,
   SendNotificationPayload,
@@ -137,20 +138,12 @@ export class NotificationsApiService extends CrudApiService<AdminNotification> {
     return this.api.post<MarkAllAsReadResult>(`${this.resourcePath}/mark-all-as-read`, payload);
   }
 
-  /**
-   * `POST /notifications/send-notification` — the broadcast composer.
-   *
-   * Failure modes worth naming: an audience that resolves to nobody is a
-   * **404** carrying `errors.user_type`; an unknown id inside `user_ids` is also
-   * a 404 (with `errors.user_id`); a `user_type` outside 1-4 is a 400 from the
-   * `InvalidArgumentException` arm (or a 422 if it fails validation first).
-   */
   send(
     payload: SendNotificationPayload,
-    options: { context?: HttpContext } = {},
+    options: { context?: HttpContext; headers?: Record<string, string> } = {},
   ): Observable<SendNotificationResult | undefined> {
     return this.api.post<SendNotificationResult>(
-      `${this.resourcePath}/send-notification`,
+      this.resourcePath + '/send-notification',
       payload,
       options,
     );
@@ -169,21 +162,25 @@ export class NotificationsApiService extends CrudApiService<AdminNotification> {
   listMine(
     query: { page?: number; per_page?: number } = {},
     options: { background?: boolean } = {},
-  ): Observable<Paginated<MyNotification> | undefined> {
-    return this.api.get<Paginated<MyNotification>>('me/notifications', {
+  ): Observable<Paginated<MyNotification> & Partial<NotificationUnreadCount> | undefined> {
+    return this.api.get<Paginated<MyNotification> & Partial<NotificationUnreadCount>>('me/notifications', {
       params: toQueryParams(myNotificationParams(query)),
       context: options.background ? backgroundContext() : undefined,
     });
   }
 
   /** `POST /me/notifications/{id}/mark-as-read` — 404 when the row is not the caller's. */
-  markMineAsRead(id: number): Observable<void | undefined> {
-    return this.api.post<void>(`me/notifications/${id}/mark-as-read`);
+  markMineAsRead(id: number): Observable<NotificationUnreadCount | undefined> {
+    return this.api.post<NotificationUnreadCount>(`me/notifications/${id}/mark-as-read`);
   }
 
   /** `POST /me/notifications/mark-all-as-read` → `{ count }`. */
   markAllMineAsRead(): Observable<MarkAllAsReadResult | undefined> {
     return this.api.post<MarkAllAsReadResult>('me/notifications/mark-all-as-read');
+  }
+
+  dismissMine(id: number): Observable<NotificationUnreadCount | undefined> {
+    return this.api.post<NotificationUnreadCount>(`me/notifications/${id}/dismiss`);
   }
 }
 

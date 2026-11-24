@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Subject, of, throwError } from 'rxjs';
 
+import { ToastService } from '@core/notifications/toast.service';
 import { Paginated } from '@core/models/paginated.model';
 import { NotificationType } from '@domain/enums/notification-type';
 import { MyNotification } from '../models/notification.model';
@@ -57,6 +58,7 @@ describe('PollingNotificationTransport', () => {
       providers: [
         { provide: NotificationsApiService, useValue: api },
         { provide: DOCUMENT, useValue: documentStub },
+        { provide: ToastService, useValue: { error: vi.fn() } },
       ],
     });
 
@@ -97,14 +99,14 @@ describe('PollingNotificationTransport', () => {
     transport.stop();
   });
 
-  it('derives the unread count from the loaded rows', () => {
+  it('uses the mailbox count across pages', () => {
     const transport = configure();
-    api.listMine.mockReturnValue(of(page([row({ id: 1 }), row({ id: 2, is_read: true })])));
+    api.listMine.mockReturnValue(of({ ...page([row({ id: 1 }), row({ id: 2, is_read: true })]), unread_count: 31 }));
 
     transport.start();
 
     expect(transport.notifications()).toHaveLength(2);
-    expect(transport.unreadCount()).toBe(1);
+    expect(transport.unreadCount()).toBe(31);
     expect(transport.status()).toBe('ready');
 
     transport.stop();
@@ -229,14 +231,21 @@ describe('PollingNotificationTransport', () => {
     transport.stop();
   });
 
-  it('marks a row read optimistically', () => {
+  it('uses the server response after marking a row as read', () => {
     const transport = configure();
+    const response = new Subject<{ unread_count: number }>();
+    api.markMineAsRead.mockReturnValue(response);
     transport.start();
     expect(transport.unreadCount()).toBe(1);
 
     transport.markAsRead(1);
 
     expect(api.markMineAsRead).toHaveBeenCalledWith(1);
+    expect(transport.unreadCount()).toBe(1);
+
+    api.listMine.mockReturnValue(of({ ...page([row({ is_read: true })]), unread_count: 0 }));
+    response.next({ unread_count: 0 });
+    response.complete();
     expect(transport.unreadCount()).toBe(0);
 
     transport.stop();

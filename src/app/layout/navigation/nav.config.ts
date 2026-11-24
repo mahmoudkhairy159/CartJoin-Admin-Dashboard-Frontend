@@ -688,11 +688,18 @@ export const NAV_ITEMS: readonly NavItem[] = [
             permission: NOTIFICATION_PERMISSIONS.show,
           },
           {
+            id: 'notifications-campaigns',
+            label: 'notifications.campaign.history',
+            icon: 'ri-calendar-schedule-line',
+            route: '/notifications/campaigns',
+            permission: 'notification-campaigns.show',
+          },
+          {
             id: 'notifications-broadcast',
             label: 'nav.notificationBroadcast',
             icon: 'ri-broadcast-line',
             route: '/notifications/broadcast',
-            permission: NOTIFICATION_PERMISSIONS.send,
+            permission: [NOTIFICATION_PERMISSIONS.send, 'notification-campaigns.manage'],
           },
           {
             // Deliberately ungated: `GET /me/notifications` is absent from

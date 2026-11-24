@@ -72,8 +72,12 @@
   opacity: 0.9;
 }
 
-.notification-inbox__item-action {
-  flex: 0 0 auto;
+.notification-inbox__item-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 @include cj.cj-down(md) {
@@ -82,8 +86,8 @@
     align-items: stretch;
   }
 
-  .notification-inbox__item-action {
-    align-self: flex-start;
+  .notification-inbox__item-actions {
+    justify-content: flex-start;
   }
 }
 

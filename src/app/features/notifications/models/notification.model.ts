@@ -136,6 +136,10 @@ export interface AdminNotification {
   created_at: string | null;
   updated_at: string | null;
   is_broadcast: boolean | 0 | 1;
+  delivery_summary?: {
+    channels: Record<string, Record<string, number>>;
+    overdue: number;
+  };
   target: NotificationTarget | null;
   target_label: string | null;
   user_type: NotificationUserType;
@@ -160,7 +164,13 @@ export interface AdminNotification {
  * resource: `type` is a **plain string**, `data` is always present, `is_read` is
  * precomputed, and there is no `target`/`user_type`/`is_broadcast`.
  */
+export interface NotificationUnreadCount {
+  unread_count: number;
+}
+
 export interface MyNotification {
+  action_url?: string | null;
+  category?: string;
   id: number;
   title: string;
   message: string;
@@ -205,6 +215,8 @@ export type NotificationTranslationsPayload = Record<string, { title: string; me
  * produce copy or the recipients get an empty notification.
  */
 export interface SendNotificationPayload {
+  audience_mode?: 'all' | 'selected';
+  purpose?: 'operational';
   user_type: NotificationUserType;
   user_ids?: readonly number[];
   title?: string;
@@ -217,6 +229,8 @@ export interface SendNotificationPayload {
 
 /** The `sendNotificationByUserType` service result echoed back by the controller. */
 export interface SendNotificationResult {
+  id?: number;
+  status?: string;
   user_type?: number;
   user_ids?: readonly number[];
   recipients_count: number;
@@ -243,6 +257,7 @@ export interface MarkAllAsReadPayload {
 }
 
 export interface MarkAllAsReadResult {
+  unread_count?: number;
   count: number;
 }
 

@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 245 permission keys from 45 module acl.php files.
+// 250 permission keys from 45 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -137,6 +137,11 @@ export type PermissionKey =
   | 'marketplace-cases.review'
   | 'marketplace-operations.show'
   // Notification
+  | 'notification-campaigns.cancel'
+  | 'notification-campaigns.manage'
+  | 'notification-campaigns.send'
+  | 'notification-campaigns.show'
+  | 'notifications.broadcast-all'
   | 'notifications.destroy'
   | 'notifications.resend'
   | 'notifications.send'
@@ -210,12 +215,12 @@ export type PermissionKey =
   | 'subscriptions.manage'
   | 'subscriptions.show'
   // SupportTicket
-  | 'support-tickets.export'
   | 'support-tickets.assign'
   | 'support-tickets.escalate'
+  | 'support-tickets.export'
   | 'support-tickets.reply'
-  | 'support-tickets.transition'
   | 'support-tickets.show'
+  | 'support-tickets.transition'
   | 'support-tickets.update'
   // Tax
   | 'taxes.create'
@@ -406,6 +411,11 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'merchant-applications.show',
   'navigation-menus.moderate',
   'navigation-menus.show',
+  'notification-campaigns.cancel',
+  'notification-campaigns.manage',
+  'notification-campaigns.send',
+  'notification-campaigns.show',
+  'notifications.broadcast-all',
   'notifications.destroy',
   'notifications.resend',
   'notifications.send',
@@ -459,12 +469,12 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'storefront.settings.show',
   'subscriptions.manage',
   'subscriptions.show',
-  'support-tickets.export',
   'support-tickets.assign',
   'support-tickets.escalate',
+  'support-tickets.export',
   'support-tickets.reply',
-  'support-tickets.transition',
   'support-tickets.show',
+  'support-tickets.transition',
   'support-tickets.update',
   'tags.create',
   'tags.destroy',

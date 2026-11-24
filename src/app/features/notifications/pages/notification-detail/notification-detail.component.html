@@ -119,6 +119,26 @@
           <div class="app-detail-layout__main">
             <div class="app-detail-tabs__panel">
               <div class="notification-detail__content app-detail-main-stack">
+                @if (current.delivery_summary; as summary) {
+                  <app-detail-section [title]="'notifications.campaign.deliveryTitle' | translate">
+                    @for (channel of summary.channels | keyvalue; track channel.key) {
+                      <h3>{{ 'notifications.channels.' + channel.key | translate }}</h3>
+                      <dl class="entity-detail__facts">
+                        @for (outcome of channel.value | keyvalue; track outcome.key) {
+                          <div class="entity-detail__fact">
+                            <dt>{{ 'notifications.campaign.delivery.' + outcome.key | translate }}</dt>
+                            <dd>{{ outcome.value }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    } @empty {
+                      <p>{{ 'notifications.campaign.noDeliverySummary' | translate }}</p>
+                    }
+                    @if (summary.overdue) {
+                      <p>{{ 'notifications.campaign.overdue' | translate: { count: summary.overdue } }}</p>
+                    }
+                  </app-detail-section>
+                }
                 <app-detail-section [title]="'notifications.detail.summary' | translate">
                   <dl class="entity-detail__facts notification-detail__facts">
                     <div class="entity-detail__fact notification-detail__fact--wide">

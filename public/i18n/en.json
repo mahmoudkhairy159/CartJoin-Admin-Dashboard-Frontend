@@ -505,10 +505,11 @@
     },
     "copy": "Update your personal details and avatar for this administrator account",
     "devices": {
+      "browserPushUnavailable": "Push notifications are unavailable in this dashboard.",
       "count": "{{count}} registered browsers",
       "currentMissing": "This browser is not registered",
       "currentRegistered": "This browser is registered",
-      "emptyDescription": "Register this browser to receive notifications",
+      "emptyDescription": "Devices registered by supported apps appear here.",
       "emptyTitle": "No devices registered",
       "loadFailed": "Unable to load registered devices",
       "register": "Register browser",
@@ -7693,6 +7694,71 @@
     }
   },
   "notifications": {
+    "campaign": {
+      "operationalType": "Select an operational notification type for this audience.",
+      "deliveryTitle": "Delivery outcomes",
+      "noDeliverySummary": "No tracked delivery work for this entry.",
+      "overdue": "Overdue deliveries: {{count}}",
+      "confirm": {
+        "schedule": {
+          "title": "Schedule campaign",
+          "body": "Queue this campaign for the selected date and time?",
+          "success": "Campaign scheduled."
+        },
+        "send": {
+          "title": "Queue campaign",
+          "body": "Begin sending this campaign to eligible recipients?",
+          "success": "Campaign queued."
+        },
+        "cancel": {
+          "title": "Cancel campaign",
+          "body": "Stop remaining delivery work? Messages already handed to a provider may still arrive.",
+          "success": "Campaign cancelled."
+        }
+      },
+      "history": "Notification campaigns",
+      "refresh": "Refresh",
+      "create": "New campaign",
+      "empty": "No campaigns yet.",
+      "preview": "Audience and message preview",
+      "recipients": "Recipients: {{count}}",
+      "save": "Save draft",
+      "saved": "Draft saved.",
+      "test": "Send preview to my inbox",
+      "testQueued": "Preview queued for your inbox.",
+      "queue": "Queue send",
+      "queued": "Campaign queued.",
+      "edit": "Edit draft",
+      "schedule": "Schedule send",
+      "cancel": "Cancel campaign",
+      "cancelNote": "Cancellation stops remaining work. A message already handed to a provider may still arrive.",
+      "invalidTime": "Choose a future date and time.",
+      "operationalNote": "Use this form for platform operational notices. Review the audience before queuing a send.",
+      "actionUrl": "Link to a record or page",
+      "previous": "Previous",
+      "next": "Next",
+      "status": {
+        "draft": "Draft",
+        "scheduled": "Scheduled",
+        "processing": "Sending",
+        "completed": "Completed",
+        "partial": "Partially completed",
+        "failed": "Failed",
+        "cancelled": "Cancelled"
+      },
+      "delivery": {
+        "pending": "Queued",
+        "processing": "In progress",
+        "accepted": "Accepted",
+        "retry": "Retry scheduled",
+        "failed": "Failed",
+        "suppressed": "Suppressed",
+        "unknown": "Provider outcome unknown",
+        "cancelled": "Cancelled",
+        "partial": "Partially accepted",
+        "accepted_test": "Test accepted"
+      }
+    },
     "title": "Notifications",
     "emptyValue": "—",
     "list": {
@@ -7796,6 +7862,7 @@
       "unread": "Unread"
     },
     "actions": {
+      "openRecord": "Open related record",
       "broadcast": "Send notification",
       "edit": "Edit",
       "markAsRead": "Mark as read",
@@ -7803,7 +7870,7 @@
       "delete": "Delete",
       "backToList": "Back to notifications",
       "markedAsRead": "Marked as read",
-      "resent": "Queued for resending",
+      "resent": "Notification retry queued.",
       "deleted": "Notification deleted",
       "alreadyGone": "That notification no longer exists"
     },

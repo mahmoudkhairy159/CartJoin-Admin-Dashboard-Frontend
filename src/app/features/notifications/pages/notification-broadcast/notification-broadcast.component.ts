@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -16,13 +17,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
-import { Router } from '@angular/router';
-import {
-  JsonValueEditorComponent,
-  type JsonObject,
-} from '@cartjoin/dashboard-core/json-value-editor';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -52,8 +52,12 @@ import {
   notificationTypeLabels,
   notificationUserTypeLabels,
 } from '../../notification-display.util';
-import { NOTIFICATION_CHANNELS, NotificationChannel } from '../../models/notification.model';
+import { NotificationChannel } from '../../models/notification.model';
 import { NotificationsApiService } from '../../services/notifications-api.service';
+import {
+  NotificationCampaignPreview,
+  NotificationCampaignsApiService,
+} from '../../services/notification-campaigns-api.service';
 import {
   NOTIFICATION_LOCALES,
   NotificationBroadcastFormValue,
@@ -65,32 +69,6 @@ import {
 
 const TITLE_MAX_LENGTH = 255;
 
-/**
- * `POST /notifications/send-notification` — the broadcast composer.
- *
- * What the endpoint does **not** offer, and therefore what this screen must not
- * pretend to have: **no scheduling** (delivery is dispatched to the `default`
- * queue immediately by `SendNotificationJob`), **no attachments**, no dry run,
- * no preview and no recall. A send is final the moment it is accepted.
- *
- * Contract details that shape the form:
- *
- * - `user_type` is `required|integer|in:1,2,3,4`. It is sent on **every** call;
- *   `user_ids[]` narrows that audience to named members rather than replacing
- *   it. (The feature doc's "user_type XOR user_ids" wording is looser than the
- *   rules — omitting `user_type` is a 422, never a valid call.)
- * - `channels[]` is `nullable|array|min:1` with each entry
- *   `in:database,email,sms,fcm`. The controller defaults to `[database, fcm]`
- *   when the key is absent; the form ships that default **visibly checked** and
- *   always sends the array, so what the operator sees is what is requested.
- * - `title`/`message` are `nullable` because the controller can resolve them
- *   from `translations`. Neither source filled is a successful request that
- *   delivers blank copy, so `hasDeliverableCopy()` blocks it client-side.
- * - An audience that resolves to nobody answers **404** with
- *   `errors.user_type`; an unknown id inside `user_ids` answers 404 with
- *   `errors.user_id`. Both are rendered in-band next to the submit button —
- *   never as a not-found page, because the *composer* was found perfectly well.
- */
 @Component({
   selector: 'app-notification-broadcast',
   standalone: true,
@@ -108,7 +86,6 @@ const TITLE_MAX_LENGTH = 255;
     ActionButtonComponent,
     EntityCardComponent,
     EntitySelectComponent,
-    JsonValueEditorComponent,
   ],
   templateUrl: './notification-broadcast.component.html',
   styleUrl: './notification-broadcast.component.scss',
@@ -116,6 +93,12 @@ const TITLE_MAX_LENGTH = 255;
 export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(NotificationsApiService);
+  private readonly campaigns = inject(NotificationCampaignsApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  private readonly requestKeys = new Map<string, string>();
+  private readonly editingId = this.route.snapshot.paramMap.has('id') ? Number(this.route.snapshot.paramMap.get('id')) : null;
   private readonly usersApi = inject(UsersApiService);
   private readonly adminsApi = inject(AdminsApiService);
   private readonly tenantAdminsApi = inject(TenantAdminsApiService);
@@ -131,9 +114,21 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
 
   readonly locales = NOTIFICATION_LOCALES;
   readonly language = this.i18n.language;
-  readonly channels = NOTIFICATION_CHANNELS;
+  readonly channels = ['database'] as const;
+  readonly preview = signal<NotificationCampaignPreview | null>(null);
+  readonly canBroadcastAll = computed(() => this.allowed('notifications.broadcast-all'));
+  readonly canSave = computed(() => this.allowed('notification-campaigns.manage'));
+  readonly canTest = computed(() => this.allowed('notification-campaigns.send'));
+  readonly canSendNow = computed(() => this.editingId === null && this.allowed('notifications.send'));
   readonly userTypes = NotificationUserTypeValues;
-  readonly types = NotificationTypeValues;
+  readonly types = computed(() => this.isSpecific() ? NotificationTypeValues : [
+    NotificationType.SYSTEM_ANNOUNCEMENT,
+    NotificationType.SYSTEM_UPDATE,
+    NotificationType.NEW_POLICY_UPDATE,
+  ]);
+  readonly actionExample = computed(() => this.selectedUserType() === NotificationUserType.CUSTOMER
+    ? '/account/orders'
+    : '/notifications');
 
   /** Chosen recipient ids in "specific" mode, in pick order. */
   readonly recipients = signal<readonly DropdownOption[]>([]);
@@ -142,13 +137,12 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
 
   readonly form = this.fb.group({
     user_type: this.fb.control<NotificationUserType | null>(null, Validators.required),
-    audience: this.fb.control<'all' | 'specific'>('all'),
+    audience: this.fb.control<'all' | 'specific'>('specific'),
     title: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
     message: this.fb.control(''),
-    // The controller's own default, made visible rather than implicit.
-    channels: this.fb.control<NotificationChannel[]>(['database', 'fcm']),
+    channels: this.fb.control<NotificationChannel[]>(['database']),
     type: this.fb.control<NotificationType | null>(null),
-    data: this.fb.control<JsonObject | null>(null),
+    actionUrl: this.fb.control(''),
     translated: this.fb.control(false),
     translations: this.fb.group({
       en: this.fb.group({
@@ -168,7 +162,7 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
 
   /** Mirrors `user_type` into a signal so the picker source is reactive. */
   readonly selectedUserType = signal<NotificationUserType | null>(null);
-  readonly isSpecific = signal(false);
+  readonly isSpecific = signal(true);
 
   /**
    * `VendorAdmin` is the one recipient kind with **no** `/list-dropdown` route
@@ -198,6 +192,12 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
   readonly recipientPick = this.fb.control<number | null>(null);
 
   constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.preview.set(null));
+    effect(() => {
+      if (!this.canBroadcastAll() && this.form.controls.audience.value === 'all') {
+        this.form.controls.audience.setValue('specific');
+      }
+    });
     this.form.controls.user_type.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
@@ -211,11 +211,39 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
 
     this.form.controls.audience.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((value) => this.isSpecific.set(value === 'specific'));
+      .subscribe((value) => {
+        this.isSpecific.set(value === 'specific');
+        const type = this.form.controls.type.value;
+        if (value === 'all' && type && !this.types().includes(type)) {
+          this.form.controls.type.setValue(null);
+        }
+      });
+
+    if (this.editingId !== null) {
+      this.campaigns.show(this.editingId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (campaign) => {
+          if (!campaign || campaign.status !== 'draft') {
+            void this.router.navigate(['/notifications/campaigns']);
+            return;
+          }
+          this.form.patchValue({
+            user_type: campaign.user_type as NotificationUserType,
+            audience: campaign.audience_mode === 'all' ? 'all' : 'specific',
+            type: campaign.type as NotificationType,
+            actionUrl: campaign.action_url ?? '',
+            translated: true,
+            translations: campaign.translations,
+          });
+          this.recipients.set(campaign.user_ids.map((id) => ({ id, name: '#' + id })));
+          this.form.markAsPristine();
+        },
+        error: () => this.submitState.setFormError('errors.generic'),
+      });
+    }
   }
 
   hasUnsavedChanges(): boolean {
-    return (this.form.dirty || this.recipients().length > 0) && !this.busy();
+    return this.form.dirty && !this.busy();
   }
 
   channelLabel(channel: NotificationChannel): string {
@@ -267,6 +295,8 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
 
   removeRecipient(id: number): void {
     this.recipients.update((rows) => rows.filter((row) => row.id !== id));
+    this.form.markAsDirty();
+    this.preview.set(null);
   }
 
   recipientIds(): readonly number[] {
@@ -299,16 +329,21 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     void this.router.navigate(['/notifications']);
   }
 
-  submit(): void {
+  submit(operation: 'send' | 'preview' | 'test' | 'save' = 'send'): void {
     this.submitState.setFormError(null);
     this.audienceError.set(null);
 
-    if (this.busy()) {
+    const allowed = operation === 'send' ? this.canSendNow()
+      : operation === 'test' ? this.canTest() : this.canSave();
+    if (this.busy() || !allowed) {
       return;
     }
 
     clearApiErrors(this.form);
-    const value = this.form.getRawValue();
+    const source = this.form.getRawValue();
+    const value: NotificationBroadcastFormValue = {
+      ...source, data: source.actionUrl ? { url: source.actionUrl } : null,
+    };
 
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -320,6 +355,11 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     // from losing a composed message to a round trip.
     if (value.channels.length === 0) {
       this.submitState.setFormError('notifications.broadcast.validation.channels');
+      return;
+    }
+
+    if (value.audience === 'all' && !value.type) {
+      this.submitState.setFormError('notifications.campaign.operationalType');
       return;
     }
 
@@ -340,7 +380,7 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
       return;
     }
 
-    this.send(value);
+    this.perform(operation, value);
   }
 
   private appendRecipient(option: DropdownOption): void {
@@ -349,55 +389,69 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     }
 
     this.recipients.update((rows) => [...rows, option]);
+    this.form.markAsDirty();
+    this.preview.set(null);
     this.audienceError.set(null);
   }
 
-  private send(value: NotificationBroadcastFormValue): void {
+  private allowed(permission: PermissionKey): boolean {
+    return this.permissions.hasAny(this.session.admin()?.role ?? null, permission);
+  }
+
+  private perform(operation: 'send' | 'preview' | 'test' | 'save', value: NotificationBroadcastFormValue): void {
     if (!this.submitState.beginRequest()) {
       return;
     }
 
-    this.api
-      .send(toSendNotificationPayload(value, this.recipientIds()), formWriteOptions())
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.submitState.finish();
-          this.form.markAsPristine();
-          this.recipients.set([]);
-          this.toast.success('notifications.broadcast.sent');
-          // Leaving the composer is part of the contract: the send is queued
-          // and irreversible, so nothing resubmittable stays on screen.
-          // `recipients_count` in the reply is the same LIM-OPEN-1 figure as on
-          // the resource, so it is deliberately not quoted back at the operator.
-          void this.router.navigate(['/notifications']);
-        },
-        error: (error: ApiError) => {
-          // A 404 here is **not** a missing page: it means the audience
-          // resolved to nobody, or one of the supplied ids does not exist. It
-          // is rendered in-band so the composed message is not lost.
-          if (error.statusCode === 404) {
-            this.submitState.finish();
-            const unknownId = error.errors?.['user_id']?.[0];
-            this.audienceError.set(
-              unknownId
-                ? this.i18n.instant('notifications.broadcast.error.unknownRecipient', {
-                    id: unknownId,
-                  })
-                : this.i18n.instant('notifications.broadcast.error.noRecipients'),
-            );
-            return;
+    const payload = toSendNotificationPayload(value, [...this.recipientIds()].sort((a, b) => a - b));
+    const request = JSON.stringify([operation, payload]);
+    let requestKey = this.requestKeys.get(request);
+    if (!requestKey && (operation === 'send' || operation === 'save')) {
+      requestKey = crypto.randomUUID();
+      this.requestKeys.set(request, requestKey);
+    }
+    const stream = operation === 'preview' ? this.campaigns.preview(payload)
+      : operation === 'test' ? this.campaigns.test(payload)
+      : operation === 'save' ? this.campaigns.save(payload, requestKey!, this.editingId)
+      : this.api.send(payload, {
+          ...formWriteOptions(),
+          headers: { 'Idempotency-Key': requestKey! },
+        });
+    stream.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (result) => {
+        this.submitState.finish();
+        if (operation === 'preview') {
+          const source = this.form.getRawValue();
+          const current = toSendNotificationPayload(
+            { ...source, data: source.actionUrl ? { url: source.actionUrl } : null },
+            [...this.recipientIds()].sort((a, b) => a - b),
+          );
+          if (request === JSON.stringify([operation, current])) {
+            this.preview.set((result as NotificationCampaignPreview | undefined) ?? null);
           }
+          return;
+        }
+        if (operation === 'test') {
+          this.toast.success('notifications.campaign.testQueued');
+          return;
+        }
 
-          this.submitState.fail(error, {
-            form: this.form,
-            defaultMessage: 'errors.generic',
-            statusMessages: {
-              // The `InvalidArgumentException` arm: a `user_type` outside 1-4.
-              400: 'notifications.broadcast.error.invalidAudience',
-            },
-          });
-        },
-      });
+        this.form.markAsPristine();
+        this.recipients.set([]);
+        this.toast.success(operation === 'save' ? 'notifications.campaign.saved' : 'notifications.campaign.queued');
+        const id = (result as { id?: number } | undefined)?.id;
+        const canView = this.allowed('notification-campaigns.show');
+        void this.router.navigate(id && canView ? ['/notifications/campaigns', id] : ['/notifications']);
+      },
+      error: (error: ApiError) => {
+        if (error.statusCode === 404) {
+          this.submitState.finish();
+          this.audienceError.set(this.i18n.instant('notifications.broadcast.error.noRecipients'));
+          return;
+        }
+
+        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+      },
+    });
   }
 }

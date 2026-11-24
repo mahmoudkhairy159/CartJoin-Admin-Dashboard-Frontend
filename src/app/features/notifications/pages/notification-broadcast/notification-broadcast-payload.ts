@@ -58,15 +58,6 @@ export function completeTranslations(
 
   return payload;
 }
-/**
- * Whether the composer has copy the backend can actually deliver.
- *
- * `title`/`message` are `nullable` in `SendNotificationRequest`, so an empty
- * pair passes validation — the controller then falls back to
- * `resolveTitleAndMessage()`, which reads the current locale's `translations`
- * entry. With neither source filled, the request succeeds and every recipient
- * gets a blank notification. This is the client-side rule that closes that gap.
- */
 export function hasDeliverableCopy(value: NotificationBroadcastFormValue): boolean {
   if (value.title.trim() && value.message.trim()) {
     return true;
@@ -75,17 +66,6 @@ export function hasDeliverableCopy(value: NotificationBroadcastFormValue): boole
   return Object.keys(completeTranslations(value)).length > 0;
 }
 
-/**
- * Builds the `POST /notifications/send-notification` body.
- *
- * `user_type` is always sent — it is `required|integer|in:1,2,3,4`, and
- * `user_ids[]` *narrows* that audience rather than replacing it. Omitting
- * `user_ids` (the "all" mode) is what makes the send a broadcast.
- *
- * `channels` is sent explicitly even though the controller defaults to
- * `[database, fcm]`: an implicit default that differs from what the operator
- * sees checked would be a silent surprise.
- */
 export function toSendNotificationPayload(
   value: NotificationBroadcastFormValue,
   userIds: readonly number[],
@@ -94,6 +74,8 @@ export function toSendNotificationPayload(
 
   const payload: SendNotificationPayload = {
     user_type: value.user_type as NotificationUserType,
+    audience_mode: value.audience === 'all' ? 'all' : 'selected',
+    purpose: 'operational',
     channels: [...value.channels],
   };
 
@@ -110,8 +92,8 @@ export function toSendNotificationPayload(
   if (value.type) {
     payload.type = value.type;
   }
-  if (value.data && Object.keys(value.data).length > 0) {
-    payload.data = value.data;
+  if (typeof value.data?.['url'] === 'string' && value.data['url'].trim()) {
+    payload.data = { url: value.data['url'].trim() };
   }
   if (Object.keys(translations).length > 0) {
     payload.translations = translations;

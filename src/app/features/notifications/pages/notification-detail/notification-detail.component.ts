@@ -1,3 +1,4 @@
+import { KeyValuePipe } from '@angular/common';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
@@ -78,6 +79,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    KeyValuePipe,
     RelativeDateComponent,
     DetailSectionComponent,
     TechnicalDetailsComponent,

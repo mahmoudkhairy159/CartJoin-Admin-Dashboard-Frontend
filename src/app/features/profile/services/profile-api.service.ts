@@ -4,7 +4,6 @@ import { Observable, tap } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import {
   ChangePasswordRequest,
-  DeviceRegistrationRequest,
   ProfileUpdateRequest,
 } from '@core/auth/auth.models';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
@@ -29,10 +28,6 @@ export class ProfileApiService {
 
   devices(): Observable<string[] | undefined> {
     return this.authApi.getFcmToken();
-  }
-
-  registerDevice(payload: DeviceRegistrationRequest): Observable<void | undefined> {
-    return this.authApi.updateFcmToken(payload);
   }
 
   closeAccount(): Observable<void | undefined> {

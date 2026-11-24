@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
@@ -62,6 +62,7 @@ import { PollingNotificationTransport } from '../../services/notification-transp
   imports: [
     TranslatePipe,
     MatButtonModule,
+    RouterLink,
     ActionButtonComponent,
     EmptyStateComponent,
     EntityCardComponent,
@@ -124,7 +125,13 @@ export class NotificationInboxComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => notificationStatusLabels(this.i18n));
 
   readonly rows = computed<readonly MyNotification[]>(() => this.page()?.items ?? []);
-  readonly hasUnread = computed(() => this.rows().some((row) => !row.is_read));
+  readonly hasUnread = computed(() => {
+    const page = this.page();
+    if (page && 'unread_count' in page && typeof page.unread_count === 'number') {
+      return page.unread_count > 0;
+    }
+    return page?.items.some((row) => !row.is_read) ?? false;
+  });
 
   typeLabel(row: MyNotification): string {
     return row.type === null || row.type === undefined
@@ -156,8 +163,32 @@ export class NotificationInboxComponent implements OnInit {
     this.list.retry();
   }
 
+  actionUrl(row: MyNotification): string | null {
+    const url = row.action_url;
+    return url && /^\/(?!\/)[^\s\\]*$/.test(url) ? url : null;
+  }
+
+  dismiss(row: MyNotification): void {
+    if (this.busyId() !== null || this.markingAll()) return;
+
+    this.busyId.set(row.id);
+    this.api.dismissMine(row.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busyId.set(null);
+          this.list.reload();
+          this.transport.refresh();
+        },
+        error: (error: ApiError) => {
+          this.busyId.set(null);
+          this.toast.error(error.message || 'errors.generic');
+        },
+      });
+  }
+
   markAsRead(row: MyNotification): void {
-    if (row.is_read || this.busyId() !== null) {
+    if (row.is_read || this.busyId() !== null || this.markingAll()) {
       return;
     }
 
@@ -180,7 +211,7 @@ export class NotificationInboxComponent implements OnInit {
   }
 
   markAllAsRead(): void {
-    if (this.markingAll() || !this.hasUnread()) {
+    if (this.markingAll() || this.busyId() !== null || !this.hasUnread()) {
       return;
     }
 

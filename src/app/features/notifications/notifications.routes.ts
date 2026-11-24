@@ -1,5 +1,8 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 import { NOTIFICATION_PERMISSIONS } from './notifications.permissions';
@@ -43,7 +46,30 @@ const loadEdit = () =>
  * and a half-edited repair are both worth a confirmation before they are
  * thrown away.
  */
+const loadCampaigns = () => import('./pages/notification-campaigns/notification-campaigns.component')
+  .then((module) => module.NotificationCampaignsComponent);
+
 export const notificationRoutes: Routes = [
+  {
+    path: 'campaigns/:id/edit',
+    loadComponent: loadBroadcast,
+    canMatch: [permissionGuard, () => inject(PermissionService)
+      .has(inject(SessionStore).admin()?.role, 'notification-campaigns.show')],
+    canDeactivate: [unsavedChangesGuard],
+    data: { permission: 'notification-campaigns.manage', title: 'notifications.campaign.edit' },
+  },
+  {
+    path: 'campaigns/:id',
+    loadComponent: loadCampaigns,
+    canMatch: [permissionGuard],
+    data: { permission: 'notification-campaigns.show', title: 'notifications.campaign.history' },
+  },
+  {
+    path: 'campaigns',
+    loadComponent: loadCampaigns,
+    canMatch: [permissionGuard],
+    data: { permission: 'notification-campaigns.show', title: 'notifications.campaign.history' },
+  },
   {
     path: '',
     loadComponent: loadList,
@@ -61,7 +87,7 @@ export const notificationRoutes: Routes = [
     canMatch: [permissionGuard],
     canDeactivate: [unsavedChangesGuard],
     data: {
-      permission: NOTIFICATION_PERMISSIONS.send,
+      permission: ['notifications.send', 'notification-campaigns.manage'],
       title: 'notifications.broadcast.title',
       breadcrumb: 'notifications.broadcast.title',
     },

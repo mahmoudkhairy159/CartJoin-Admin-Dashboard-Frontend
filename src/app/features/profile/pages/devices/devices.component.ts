@@ -8,18 +8,15 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
-import { DeviceIdentityService } from '@core/preferences/device-identity.service';
 import { SettingsTabsComponent } from '@features/profile/components/settings-tabs.component';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
-import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 
 type DevicesStatus = 'loading' | 'ready' | 'error';
 
@@ -29,7 +26,6 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
   standalone: true,
   imports: [
     BidiTranslateComponent,
-    MatButtonModule,
     MatCardModule,
     TranslatePipe,
     SettingsTabsComponent,
@@ -50,19 +46,8 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
           class="devices__header d-flex align-items-center justify-content-space-between flex-wrap"
         >
           <h5 class="fw-semibold mb-0">{{ 'profile.devices.title' | translate }}</h5>
-          @if (status() === 'ready' && devices().length > 0) {
-            <button
-              mat-flat-button
-              class="tagus action-button action-button--primary"
-              type="button"
-              [disabled]="busy() || isCurrentBrowserRegistered()"
-              [attr.aria-busy]="busy()"
-              (click)="register()"
-            >
-              {{ 'profile.devices.register' | translate }}
-            </button>
-          }
         </div>
+        <p class="muted-color devices__summary">{{ 'profile.devices.browserPushUnavailable' | translate }}</p>
 
         @if (status() === 'loading') {
           <app-loading-block layout="cards" [label]="'profile.devices.loading' | translate" />
@@ -77,8 +62,6 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
           <app-empty-state
             [title]="'profile.devices.emptyTitle' | translate"
             [description]="'profile.devices.emptyDescription' | translate"
-            [actionLabel]="'profile.devices.register' | translate"
-            (action)="register()"
           />
         } @else {
           <p class="muted-color devices__summary">
@@ -87,14 +70,6 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
               [params]="{ count: devices().length }"
             />
           </p>
-          <p class="muted-color devices__summary">
-            {{
-              (isCurrentBrowserRegistered()
-                ? 'profile.devices.currentRegistered'
-                : 'profile.devices.currentMissing'
-              ) | translate
-            }}
-          </p>
 
           <ul class="devices__list">
             @for (deviceId of devices(); track deviceId) {
@@ -102,37 +77,14 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
                 <div class="devices__meta">
                   <span class="d-block mb-5 fw-semibold">
                     {{ 'profile.devices.tokenLabel' | translate }}
-                    @if (deviceId === currentDeviceId) {
-                      <span class="devices__badge">{{
-                        'profile.devices.currentBadge' | translate
-                      }}</span>
-                    }
                   </span>
-                  <code class="devices__token" [title]="deviceId">{{ truncateId(deviceId) }}</code>
+                  <code class="devices__token">{{ truncateId(deviceId) }}</code>
                 </div>
               </li>
             }
           </ul>
 
-          @if (!isCurrentBrowserRegistered()) {
-            <button
-              mat-flat-button
-              class="tagus action-button action-button--primary"
-              type="button"
-              [disabled]="busy()"
-              [attr.aria-busy]="busy()"
-              (click)="register()"
-            >
-              {{ 'profile.devices.register' | translate }}
-            </button>
-          }
         }
-
-        <p aria-live="polite" class="muted-color">
-          @if (statusMessage(); as message) {
-            {{ message | translate }}
-          }
-        </p>
       </mat-card-content>
     </mat-card>
   `,
@@ -178,18 +130,6 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       white-space: nowrap;
     }
 
-    .devices__badge {
-      display: inline-block;
-      margin-inline-start: 8px;
-      padding: 2px 8px;
-      border-radius: var(--cj-radius-sm);
-      background: var(--appNeutralSoftColor);
-      color: var(--heraBlueColor);
-      font-size: var(--cj-text-xs);
-      font-weight: 500;
-      vertical-align: middle;
-    }
-
     :host-context(body.dark-theme) .devices__item {
       border-color: var(--appControlBorderColor);
       background: var(--appElevatedSurfaceColor);
@@ -201,23 +141,14 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
 })
 export class DevicesComponent implements OnInit {
   private readonly profileApi = inject(ProfileApiService);
-  private readonly identity = inject(DeviceIdentityService);
-  private readonly submitState = createAsyncFormSubmit();
   private readonly destroyRef = inject(DestroyRef);
 
   readonly devices = signal<readonly string[]>([]);
-  readonly busy = this.submitState.busy;
   readonly loadError = signal<string | null>(null);
-  readonly statusMessage = this.submitState.formError;
   readonly status = signal<DevicesStatus>('loading');
-  readonly currentDeviceId = this.identity.deviceId;
 
   ngOnInit(): void {
     this.load();
-  }
-
-  isCurrentBrowserRegistered(): boolean {
-    return this.devices().includes(this.identity.deviceId);
   }
 
   truncateId(deviceId: string): string {
@@ -226,26 +157,6 @@ export class DevicesComponent implements OnInit {
     }
 
     return `${deviceId.slice(0, 10)}…${deviceId.slice(-6)}`;
-  }
-
-  register(): void {
-    if (!this.submitState.beginRequest()) {
-      return;
-    }
-
-    this.profileApi
-      .registerDevice({ token: this.identity.deviceId, device_id: this.identity.deviceId })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.submitState.finish();
-          this.submitState.setFormError('profile.devices.registered');
-          this.load();
-        },
-        error: (error: ApiError) => {
-          this.submitState.fail(error, { defaultMessage: 'profile.devices.registerFailed' });
-        },
-      });
   }
 
   load(): void {
