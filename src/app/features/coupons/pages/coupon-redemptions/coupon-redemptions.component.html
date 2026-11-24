@@ -12,7 +12,7 @@
     [title]="'coupons.redemptions.error.title' | translate"
     [message]="couponError() | translate"
     [retryLabel]="'actions.retry' | translate"
-    (retry)="retry()"
+    (retry)="retryCoupon()"
   />
 } @else {
   <app-entity-card

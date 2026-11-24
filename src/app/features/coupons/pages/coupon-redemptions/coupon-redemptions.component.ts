@@ -116,27 +116,7 @@ export class CouponRedemptionsComponent implements OnInit {
     if (this.embedded) {
       this.couponStatus.set('ready');
     } else {
-      this.api
-        .show(id)
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (coupon) => {
-            if (!coupon) {
-              this.couponStatus.set('not-found');
-              return;
-            }
-            this.couponCode.set(coupon.code);
-            this.couponStatus.set('ready');
-          },
-          error: (error: ApiError) => {
-            if (error.statusCode === 404) {
-              this.couponStatus.set('not-found');
-              return;
-            }
-            this.couponError.set(error.message || 'errors.generic');
-            this.couponStatus.set('error');
-          },
-        });
+      this.loadCoupon(id);
     }
 
     this.list = new ListPageController<CouponRedemption, CouponRedemptionFilters>(
@@ -279,6 +259,36 @@ export class CouponRedemptionsComponent implements OnInit {
 
   clearFilters(): void {
     this.list.clearFilters();
+  }
+
+  private loadCoupon(id: number): void {
+    this.couponStatus.set('loading');
+    this.api
+      .show(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (coupon) => {
+          if (!coupon) {
+            this.couponStatus.set('not-found');
+            return;
+          }
+          this.couponCode.set(coupon.code);
+          this.couponStatus.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.couponStatus.set('not-found');
+            return;
+          }
+          this.couponError.set(error.message || 'errors.generic');
+          this.couponStatus.set('error');
+        },
+      });
+  }
+
+  retryCoupon(): void {
+    const id = this.couponId();
+    if (id !== null) this.loadCoupon(id);
   }
 
   retry(): void {
