@@ -1,21 +1,27 @@
 <div class="release-page">
   @if (error()) {
-    <app-alert tone="warning">{{ error() | translate }}</app-alert>
-    @if (conflict() || !release()) {
-      <app-action-button variant="secondary" (clicked)="reload()">{{
-        'settingsRevision.reload' | translate
-      }}</app-action-button>
-    }
+    <div class="release-error">
+      <app-alert tone="warning">{{ error() | translate }}</app-alert>
+      @if (conflict() || !release()) {
+        <app-action-button variant="secondary" (clicked)="reload()">
+          {{ 'settingsRevision.reload' | translate }}
+        </app-action-button>
+      }
+    </div>
   }
   @if (loading()) {
-    <app-loading-block [label]="'featureReleases.loading' | translate" />
+    <app-loading-block layout="cards" [label]="'featureReleases.loading' | translate" />
   } @else if (release(); as policy) {
-    <mat-card>
+    <mat-card class="tagus-card release-card">
       <mat-card-header>
-        <mat-card-title>{{ policy.label }}</mat-card-title>
-        <mat-card-subtitle>{{ policy.description }}</mat-card-subtitle>
+        <div class="app-card-heading">
+          <h2 class="mb-0">{{ policy.label }}</h2>
+          @if (policy.description) {
+            <p class="app-card-subtitle">{{ policy.description }}</p>
+          }
+        </div>
       </mat-card-header>
-      <mat-card-content>
+      <mat-card-content class="release-content">
         <dl class="release-summary">
           <div>
             <dt>{{ 'featureReleases.status' | translate }}</dt>
@@ -44,108 +50,157 @@
           }}</app-alert>
         }
         <form [formGroup]="form" (ngSubmit)="save()">
-          <fieldset [disabled]="readOnly() || saving() || previewing()">
-            <label class="release-switch"
-              ><input type="checkbox" formControlName="enabled" />
-              {{ 'featureReleases.enabled' | translate }}</label
-            >
+          <fieldset class="release-editor" [disabled]="readOnly() || saving() || previewing()">
+            <label class="release-switch">
+              <input type="checkbox" formControlName="enabled" />
+              {{ 'featureReleases.enabled' | translate }}
+            </label>
+
             <div class="release-fields">
-              <mat-form-field
-                ><mat-label>{{ 'featureReleases.percentage' | translate }}</mat-label
-                ><input
-                  matInput
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="1"
-                  formControlName="percentage"
-              /></mat-form-field>
-              <mat-form-field
-                ><mat-label>{{ 'featureReleases.owner' | translate }}</mat-label
-                ><input matInput formControlName="owner" maxlength="120"
-              /></mat-form-field>
-              <mat-form-field
-                ><mat-label>{{ 'featureReleases.expiry' | translate }}</mat-label
-                ><input matInput type="datetime-local" step="1" formControlName="expiry"
-              /></mat-form-field>
-            </div>
-            <div
-              class="release-tenants"
-              role="group"
-              [attr.aria-label]="'featureReleases.tenants' | translate"
-            >
-              @if (!readOnly()) {
-                @if (canLookupTenants()) {
-                  <app-entity-select
-                    [label]="'featureReleases.tenants' | translate"
-                    [source]="tenantSource"
-                    [formControl]="tenantToAdd"
-                    (selectedOptionChange)="addTenant($event?.id ?? null)"
+              <div class="tagus-form-group without-icon">
+                <label class="app-field-label" for="release-percentage">
+                  {{ 'featureReleases.percentage' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input
+                    matInput
+                    id="release-percentage"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    formControlName="percentage"
                   />
-                } @else {
-                  <div class="release-preview">
-                    <mat-form-field
-                      ><mat-label>{{ 'featureReleases.tenantId' | translate }}</mat-label
-                      ><input matInput type="number" min="1" step="1" [formControl]="tenantToAdd"
-                    /></mat-form-field>
-                    <app-action-button
-                      variant="secondary"
-                      [disabled]="tenantToAdd.value === null"
-                      (clicked)="addTenant(tenantToAdd.value)"
-                      >{{ 'featureReleases.addTenant' | translate }}</app-action-button
-                    >
-                  </div>
-                }
-              }
-              @if (tenantIds().length > 0) {
-                <ul>
-                  @for (tenantId of tenantIds(); track tenantId) {
-                    <li>
-                      <bdi>{{
-                        (canLookupTenants() ? tenantLookup.nameFor(tenantId) : null) ??
-                          '#' + tenantId
-                      }}</bdi>
-                      @if (!readOnly()) {
-                        <button
-                          type="button"
-                          class="release-remove"
-                          (click)="removeTenant(tenantId)"
-                          [attr.aria-label]="
-                            ('featureReleases.removeTenant' | translate) + ' #' + tenantId
-                          "
-                        >
-                          ×
-                        </button>
-                      }
-                    </li>
-                  }
-                </ul>
-              }
+                </mat-form-field>
+              </div>
+              <div class="tagus-form-group without-icon">
+                <label class="app-field-label" for="release-owner">
+                  {{ 'featureReleases.owner' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input matInput id="release-owner" formControlName="owner" maxlength="120" />
+                </mat-form-field>
+              </div>
+              <div class="tagus-form-group without-icon">
+                <label class="app-field-label" for="release-expiry">
+                  {{ 'featureReleases.expiry' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input
+                    matInput
+                    id="release-expiry"
+                    type="datetime-local"
+                    step="1"
+                    formControlName="expiry"
+                  />
+                </mat-form-field>
+              </div>
             </div>
-            @if (!readOnly()) {
-              <mat-form-field class="release-reason"
-                ><mat-label>{{ 'featureReleases.reason' | translate }}</mat-label
-                ><textarea matInput rows="2" formControlName="reason" maxlength="500"></textarea>
-              </mat-form-field>
-              <app-action-button
-                type="submit"
-                [disabled]="!dirty() || conflict() || saving() || previewing()"
-                >{{ 'actions.save' | translate }}</app-action-button
+
+            @if (!readOnly() || tenantIds().length > 0) {
+              <div
+                class="release-tenants"
+                role="group"
+                [attr.aria-label]="'featureReleases.tenants' | translate"
               >
+                @if (!readOnly()) {
+                  @if (canLookupTenants()) {
+                    <app-entity-select
+                      [label]="'featureReleases.tenants' | translate"
+                      [source]="tenantSource"
+                      [formControl]="tenantToAdd"
+                      (selectedOptionChange)="addTenant($event?.id ?? null)"
+                    />
+                  } @else {
+                    <div class="release-control-row">
+                      <div class="tagus-form-group without-icon">
+                        <label class="app-field-label" for="release-add-tenant">
+                          {{ 'featureReleases.tenantId' | translate }}
+                        </label>
+                        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                          <input
+                            matInput
+                            id="release-add-tenant"
+                            type="number"
+                            min="1"
+                            step="1"
+                            [formControl]="tenantToAdd"
+                          />
+                        </mat-form-field>
+                      </div>
+                      <app-action-button
+                        variant="secondary"
+                        [disabled]="tenantToAdd.value === null"
+                        (clicked)="addTenant(tenantToAdd.value)"
+                      >
+                        {{ 'featureReleases.addTenant' | translate }}
+                      </app-action-button>
+                    </div>
+                  }
+                }
+                @if (tenantIds().length > 0) {
+                  <ul class="release-tenant-list" role="list">
+                    @for (tenantId of tenantIds(); track tenantId) {
+                      <li>
+                        <bdi>{{
+                          (canLookupTenants() ? tenantLookup.nameFor(tenantId) : null) ??
+                            '#' + tenantId
+                        }}</bdi>
+                        @if (!readOnly()) {
+                          <button
+                            type="button"
+                            class="release-remove"
+                            (click)="removeTenant(tenantId)"
+                            [attr.aria-label]="
+                              ('featureReleases.removeTenant' | translate) + ' #' + tenantId
+                            "
+                          >
+                            <i class="ri-close-line" aria-hidden="true"></i>
+                          </button>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+
+            @if (!readOnly()) {
+              <div class="tagus-form-group without-icon">
+                <label class="app-field-label" for="release-reason">
+                  {{ 'featureReleases.reason' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <textarea
+                    matInput
+                    id="release-reason"
+                    rows="2"
+                    formControlName="reason"
+                    maxlength="500"
+                  ></textarea>
+                </mat-form-field>
+              </div>
+              <div class="app-form-actions release-actions">
+                <app-action-button
+                  type="submit"
+                  variant="primary"
+                  [disabled]="!dirty() || conflict() || saving() || previewing()"
+                >
+                  {{ 'actions.save' | translate }}
+                </app-action-button>
+              </div>
             }
           </fieldset>
         </form>
       </mat-card-content>
     </mat-card>
 
-    <mat-card>
-      <mat-card-header
-        ><mat-card-title>{{
-          'featureReleases.preview' | translate
-        }}</mat-card-title></mat-card-header
-      >
-      <mat-card-content>
-        <div class="release-preview">
+    <mat-card class="tagus-card release-card">
+      <mat-card-header>
+        <h2 class="mb-0">{{ 'featureReleases.preview' | translate }}</h2>
+      </mat-card-header>
+      <mat-card-content class="release-content">
+        <div class="release-control-row">
           @if (canLookupTenants()) {
             <app-entity-select
               [label]="'featureReleases.previewTenant' | translate"
@@ -153,17 +208,29 @@
               [formControl]="tenantToPreview"
             />
           } @else {
-            <mat-form-field
-              ><mat-label>{{ 'featureReleases.tenantId' | translate }}</mat-label
-              ><input matInput type="number" min="1" step="1" [formControl]="tenantToPreview"
-            /></mat-form-field>
+            <div class="tagus-form-group without-icon">
+              <label class="app-field-label" for="release-preview-tenant">
+                {{ 'featureReleases.tenantId' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <input
+                  matInput
+                  id="release-preview-tenant"
+                  type="number"
+                  min="1"
+                  step="1"
+                  [formControl]="tenantToPreview"
+                />
+              </mat-form-field>
+            </div>
           }
           <app-action-button
             variant="secondary"
             [disabled]="tenantToPreview.value === null || previewing() || saving()"
             (clicked)="dryRun()"
-            >{{ 'featureReleases.check' | translate }}</app-action-button
           >
+            {{ 'featureReleases.check' | translate }}
+          </app-action-button>
         </div>
         @if (preview(); as check) {
           <dl class="release-summary" aria-live="polite">
