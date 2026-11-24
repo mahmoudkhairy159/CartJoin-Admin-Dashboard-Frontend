@@ -105,6 +105,7 @@ export class ApplicationsComponent {
   }
   load(page = this.applicationsPage()?.pagination.current_page ?? 1, perPage = this.applicationsPage()?.pagination.per_page): void {
     this.listRequest?.unsubscribe();
+    this.error.set(false);
     this.loading.set(true);
     this.listRequest = this.api
       .applications(page, perPage)
