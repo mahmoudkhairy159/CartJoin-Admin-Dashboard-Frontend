@@ -90,6 +90,8 @@ export interface SupportTicketHistoryEntry {
 }
 
 export interface SupportTicket {
+  unread?: boolean;
+  latest_message_id?: number | null;
   id: number;
   /** **Nullable** FK (migration `:17`). `null` means a platform-level ticket — Constraint 2. */
   tenant_id: number | null;

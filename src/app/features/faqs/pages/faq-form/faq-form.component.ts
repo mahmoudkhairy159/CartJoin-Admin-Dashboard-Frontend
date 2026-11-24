@@ -112,18 +112,12 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     tenant_id: this.fb.control<number | null>(null, Validators.required),
     faq_category_id: this.fb.control<number | null>(null),
     en: this.fb.group({
-      question: this.fb.control('', [
-        Validators.required,
-        Validators.maxLength(QUESTION_MAX_LENGTH),
-      ]),
-      answer: this.fb.control('', Validators.required),
+      question: this.fb.control('', Validators.maxLength(QUESTION_MAX_LENGTH)),
+      answer: this.fb.control(''),
     }),
     ar: this.fb.group({
-      question: this.fb.control('', [
-        Validators.required,
-        Validators.maxLength(QUESTION_MAX_LENGTH),
-      ]),
-      answer: this.fb.control('', Validators.required),
+      question: this.fb.control('', Validators.maxLength(QUESTION_MAX_LENGTH)),
+      answer: this.fb.control(''),
     }),
     sort_order: this.fb.control<number | null>(null),
     is_active: this.fb.control(false),
@@ -138,12 +132,10 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     {
       controlName: 'question',
       label: this.i18n.instant('faqs.form.fields.question'),
-      required: true,
     },
     {
       controlName: 'answer',
       label: this.i18n.instant('faqs.form.fields.answer'),
-      required: true,
       multiline: true,
       rows: 6,
     },

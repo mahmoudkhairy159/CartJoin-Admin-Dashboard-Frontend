@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, of, switchMap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { ApiClient } from '@core/api/api-client.service';
@@ -66,6 +66,22 @@ export class SupportTicketsApiService extends CrudApiService<SupportTicket> {
     super(api, 'support-tickets');
   }
 
+  override show(id: number): Observable<SupportTicket | undefined> {
+    return super.show(id).pipe(
+      switchMap((ticket) => {
+        if (!ticket?.unread || !ticket.latest_message_id) return of(ticket);
+        return this.api
+          .put<boolean>(`${this.resourcePath}/${id}/read`, {
+            last_message_id: ticket.latest_message_id,
+          })
+          .pipe(
+            map(() => ({ ...ticket, unread: false })),
+            catchError(() => of(ticket)),
+          );
+      }),
+    );
+  }
+
   listRecords(
     query: SupportTicketListQuery = {},
   ): Observable<Paginated<SupportTicket> | undefined> {
@@ -106,9 +122,13 @@ export class SupportTicketsApiService extends CrudApiService<SupportTicket> {
   }
 
   private ownershipScope(query: SupportTicketListQuery): SupportTicketListQuery {
-    return query.mine === 1 ? {
-      ...query, assignedId: this.session.admin()?.id ?? 0, assignedType: MORPH_ACTOR_CLASSES.admin,
-    } : query;
+    return query.mine === 1
+      ? {
+          ...query,
+          assignedId: this.session.admin()?.id ?? 0,
+          assignedType: MORPH_ACTOR_CLASSES.admin,
+        }
+      : query;
   }
 
   reply(id: number, content: string, visibility: number, files: readonly File[], version?: number) {
@@ -122,13 +142,17 @@ export class SupportTicketsApiService extends CrudApiService<SupportTicket> {
 
   transition(id: number, status: number, reason: string, version?: number) {
     return this.api.patch<unknown>(`support-tickets/${id}/status`, {
-      status, reason: reason || undefined, version,
+      status,
+      reason: reason || undefined,
+      version,
     });
   }
 
   assign(id: number, assignedId: number | null, assignedType: string, version?: number) {
     return this.api.patch<unknown>(`support-tickets/${id}/assignment`, {
-      assigned_id: assignedId, assigned_type: assignedId === null ? null : assignedType, version,
+      assigned_id: assignedId,
+      assigned_type: assignedId === null ? null : assignedType,
+      version,
     });
   }
 
@@ -149,7 +173,10 @@ export class SupportTicketsApiService extends CrudApiService<SupportTicket> {
   }
 
   routeToTenant(id: number, tenantId: number, reason: string, version?: number) {
-    return this.api.post<unknown>(`support-tickets/${id}/route-to/${tenantId}`, { reason, version });
+    return this.api.post<unknown>(`support-tickets/${id}/route-to/${tenantId}`, {
+      reason,
+      version,
+    });
   }
 }
 import { MORPH_ACTOR_CLASSES } from '@shared/utils/morph-actor';

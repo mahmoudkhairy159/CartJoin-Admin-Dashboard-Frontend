@@ -2262,6 +2262,7 @@
     "title": "Geography"
   },
   "faqs": {
+    "publicationTranslations": "Publishing requires complete Arabic and English translations.",
     "missingTranslation": "English or Arabic content is missing. Complete both translations before publishing.",
     "categoryPublication": "Published questions need a published category. Questions without a category use General.",
     "generalCategory": "General stays published so it can hold questions without a category.",
@@ -8243,6 +8244,7 @@
     }
   },
   "supportTickets": {
+    "unreadMessages": "Unread messages",
     "workflow": {
       "myQueue": "Ownership",
       "assignedToMe": "Assigned to me",

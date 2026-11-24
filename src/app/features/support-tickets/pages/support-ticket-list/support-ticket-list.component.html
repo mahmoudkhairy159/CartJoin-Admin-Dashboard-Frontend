@@ -46,7 +46,11 @@
   </p>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'supportTickets.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'supportTickets.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'supportTickets.list.error.title' | translate"
@@ -86,6 +90,11 @@
           <!-- Customer-authored text in an unknown language. -->
           <ng-template appDataTableCell="subject" let-row>
             <bdi dir="auto" class="support-ticket-list__subject">{{ row.subject }}</bdi>
+            @if (row.unread) {
+              <span class="badge text-bg-primary ms-1">{{
+                'supportTickets.unreadMessages' | translate
+              }}</span>
+            }
           </ng-template>
 
           <!--

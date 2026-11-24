@@ -103,10 +103,10 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, Validators.required),
     en: this.fb.group({
-      name: this.fb.control('', [Validators.required, Validators.maxLength(255)]),
+      name: this.fb.control('', Validators.maxLength(255)),
     }),
     ar: this.fb.group({
-      name: this.fb.control('', [Validators.required, Validators.maxLength(255)]),
+      name: this.fb.control('', Validators.maxLength(255)),
     }),
     sort_order: this.fb.control<number | null>(null),
     is_active: this.fb.control(false),
@@ -121,7 +121,6 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
     {
       controlName: 'name',
       label: this.i18n.instant('faqCategories.form.fields.name'),
-      required: true,
     },
   ]);
 
