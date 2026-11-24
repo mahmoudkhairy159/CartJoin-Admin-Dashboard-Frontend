@@ -59,12 +59,16 @@ export class DetailTabContentDirective {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, MatCardModule, MatTabsModule, TranslatePipe, RelatedListComponent],
   template: `
-    <mat-card class="mb-25 tagus-card app-detail-tabs">
+    <mat-card
+      class="mb-25 app-detail-tabs"
+      [class.tagus-card]="appearance() === 'card'"
+      [class.app-detail-tabs--plain]="appearance() === 'plain'"
+    >
       <mat-card-content>
         @if (groups().length) {
           <mat-tab-group
             class="app-detail-tabs__groups"
-            [class.app-detail-tabs--single]="visibleTabs().length < 2"
+            [class.app-detail-tabs--single]="hideTabHeader()"
             mat-stretch-tabs="false"
             mat-align-tabs="start"
             [attr.data-testid]="testId()"
@@ -126,7 +130,7 @@ export class DetailTabContentDirective {
           </mat-tab-group>
         } @else {
           <mat-tab-group
-            [class.app-detail-tabs--single]="visibleTabs().length < 2"
+            [class.app-detail-tabs--single]="hideTabHeader()"
             mat-stretch-tabs="false"
             mat-align-tabs="start"
             [attr.data-testid]="testId()"
@@ -157,6 +161,17 @@ export class DetailTabContentDirective {
       </mat-card-content>
     </mat-card>
   `,
+  styles: `
+    .mat-mdc-card.app-detail-tabs--plain {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .app-detail-tabs--plain > .mat-mdc-card-content {
+      padding: 0;
+    }
+  `,
 })
 export class DetailTabsComponent {
   private readonly route = inject(ActivatedRoute);
@@ -167,6 +182,10 @@ export class DetailTabsComponent {
   private readonly contentTemplates = contentChildren(DetailTabContentDirective);
 
   readonly tabs = input.required<readonly DetailTabDescriptor[]>();
+  readonly appearance = input<'card' | 'plain'>('card');
+  readonly hideTabHeader = computed(
+    () => this.appearance() === 'card' && this.visibleTabs().length < 2,
+  );
   /** Opt in for dense relationship catalogues; stable URL ids never change. */
   readonly groups = input<readonly DetailTabGroup[]>([]);
   readonly relatedTabs = input<readonly RelatedListTab[]>([]);

@@ -1,3 +1,11 @@
+<ng-template #creatorReference>
+  @if (creatorActor(); as actor) {
+    <app-actor-reference [actor]="actor" />
+  } @else {
+    {{ creatorLabel() }}
+  }
+</ng-template>
+
 <app-detail-page
   [status]="status()"
   [refreshing]="refreshing()"
@@ -12,154 +20,218 @@
   (notFoundAction)="backToList()"
 >
   @if (record(); as current) {
-    <app-detail-header detailPageHeader [title]="title()">
+    <app-detail-header detailPageHeader [title]="title()" appearance="plain">
       <div detailHeaderSubtitle class="app-detail-header__subline">
-        <span data-testid="support-ticket-tenant"
-          ><app-entity-link type="tenant" [id]="tenantId()" [name]="tenantLabel()"
-        /></span>
-        <span data-testid="support-ticket-creator">
-          @if (creatorActor(); as actor) {
-            <app-actor-reference [actor]="actor" />
-          } @else {
-            {{ creatorLabel() }}
-          }
+        <span class="support-ticket-detail__context" data-testid="support-ticket-tenant">
+          <i class="ri-store-2-line" aria-hidden="true"></i>
+          <app-entity-link type="tenant" [id]="tenantId()" [name]="tenantLabel()" />
+        </span>
+        <span class="support-ticket-detail__context" data-testid="support-ticket-creator">
+          <i class="ri-user-3-line" aria-hidden="true"></i>
+          <ng-container [ngTemplateOutlet]="creatorReference" />
         </span>
         <app-relative-date [value]="current.created_at" />
       </div>
-      <ng-container detailHeaderChips>
-        @if (current.status !== null && current.status !== undefined) {
-          <app-status-chip
-            [value]="current.status"
-            [labelMap]="statusLabels()"
-            [variant]="statusVariant(current.status)"
-          />
-        }
-        @if (current.priority !== null && current.priority !== undefined) {
-          <app-status-chip
-            [value]="current.priority"
-            [labelMap]="priorityLabels()"
-            [variant]="priorityVariant(current.priority)"
-          />
-        }
-      </ng-container>
+      @if (current.status !== null || current.priority !== null) {
+        <div detailHeaderActions class="support-ticket-detail__states">
+          @if (current.status !== null && current.status !== undefined) {
+            <app-status-chip
+              [value]="current.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(current.status)"
+              [icon]="statusVariant(current.status) === 'success' ? 'ri-check-line' : null"
+            />
+          }
+          @if (current.priority !== null && current.priority !== undefined) {
+            <app-status-chip
+              [value]="current.priority"
+              [labelMap]="priorityLabels()"
+              [displayLabel]="
+                'supportTickets.detail.priorityBadge'
+                  | translate: { priority: priorityLabels()[current.priority] ?? current.priority }
+              "
+              [variant]="priorityVariant(current.priority)"
+              [outline]="priorityVariant(current.priority) === 'neutral'"
+            />
+          }
+        </div>
+      }
     </app-detail-header>
   }
 
-  <!-- A second @if rather than one block: `detailPageHeader` is a projection
-       slot, and a slot node only lands in it when it is the sole root of its
-       control-flow block (NG8011). -->
+  <!-- Project the entity header and body through their separate detail-page slots. -->
   @if (record(); as current) {
     <app-detail-tabs
       [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]"
-      ><ng-template appDetailTabContent="overview">
-        <app-summary-strip
-          [recordId]="current.id"
-          [label]="'detailPresentation.summary' | translate"
-        >
-          <div class="app-summary-strip__fact">
-            <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
-            <dd data-testid="support-ticket-assignee">
-              <app-actor-reference
-                [actor]="assigneeActor()"
-                [emptyLabel]="'supportTickets.assignee.unassigned' | translate"
-              />
-            </dd>
-          </div>
-          <div class="app-summary-strip__fact">
-            <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
-            <dd data-testid="support-ticket-reviewed-at">
-              <app-relative-date [value]="current.reviewed_at" [empty]="emptyValue()" />
-              @if (!current.response && reviewerActor(); as actor) {
-                <span data-testid="support-ticket-reviewed-by"
-                  ><app-actor-reference [actor]="actor"
-                /></span>
-              }
-            </dd>
-          </div>
-        </app-summary-strip>
-        <div class="app-detail-columns">
-          <main>
-            <app-info-card [title]="'supportTickets.detail.conversation' | translate">
-              <div class="support-ticket-detail__thread">
-                @for (message of conversation(); track message.kind) {
-                  <article
-                    class="support-ticket-detail__message"
-                    [class.is-response]="message.kind === 'response'"
-                  >
-                    <header>
-                      <span class="support-ticket-detail__avatar" aria-hidden="true">{{
-                        message.kind === 'customer' ? creatorInitials() : reviewerInitials()
-                      }}</span>
-                      @if (message.kind === 'customer') {
-                        @if (creatorActor(); as actor) {
-                          <app-actor-reference [actor]="actor" />
-                        } @else {
-                          {{ creatorLabel() }}
-                        }
-                      } @else {
-                        <span data-testid="support-ticket-reviewed-by"
-                          ><app-actor-reference [actor]="reviewerActor()"
-                        /></span>
-                      }
-                      <app-relative-date [value]="message.at" />
-                    </header>
-                    <p class="app-detail-prose" dir="auto">{{ message.text }}</p>
-                    @if (message.kind === 'customer' && current.version === undefined && !current.image_url) {
-                      <p class="muted-color" data-testid="support-ticket-attachment">{{
-                        'supportTickets.detail.noAttachmentAvailable' | translate
-                      }}</p>
-                    }
-                  </article>
-                }
-              </div>
-              @if (
-                current.updated_at &&
-                current.updated_at !== current.reviewed_at &&
-                current.updated_at !== current.created_at
-              ) {
-                <div infoCardRow>
-                  <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
-                  <dd><app-relative-date [value]="current.updated_at" /></dd>
-                </div>
-              }
-            </app-info-card>
-            @if (current.version !== undefined) {
-              <app-support-ticket-workflow [ticket]="current" [refreshing]="refreshing()" (changed)="reload()" />
+      [appearance]="current.version === undefined ? 'card' : 'plain'"
+    >
+      <ng-template appDetailTabContent="overview">
+        <ng-template #assignee>
+          <span data-testid="support-ticket-assignee">
+            <app-actor-reference
+              [actor]="assigneeActor()"
+              [emptyLabel]="'supportTickets.assignee.unassigned' | translate"
+            />
+          </span>
+        </ng-template>
+        <ng-template #reviewStamp>
+          <div class="support-ticket-detail__review" data-testid="support-ticket-reviewed-at">
+            <app-relative-date [value]="current.reviewed_at" [empty]="emptyValue()" />
+            @if (!current.response && reviewerActor(); as actor) {
+              <span data-testid="support-ticket-reviewed-by">
+                <app-actor-reference [actor]="actor" />
+              </span>
             }
-          </main>
-          <aside>
-            @if (creatorContact()?.email || creatorContact()?.phone) {
+          </div>
+        </ng-template>
+        <ng-template #customerDetails>
+          @if (creatorContact(); as contact) {
+            @if (contact.email || contact.phone) {
               <app-info-card [title]="'supportTickets.detail.customer' | translate">
-                @if (creatorContact(); as contact) {
-                  @if (contact.email; as email) {
-                    <div infoCardRow>
-                      <dt>{{ 'supportTickets.fields.creatorEmail' | translate }}</dt>
-                      <dd>
-                        <a [href]="'mailto:' + email"
-                          ><bdi dir="ltr">{{ email }}</bdi></a
-                        >
-                      </dd>
-                    </div>
-                  }
-                  @if (contact.phone; as phone) {
-                    <div infoCardRow>
-                      <dt>{{ 'supportTickets.fields.creatorPhone' | translate }}</dt>
-                      <dd>
-                        <a [href]="'tel:' + phone"
-                          ><bdi dir="ltr">{{ formatPhone(phone) }}</bdi></a
-                        >
-                      </dd>
-                    </div>
-                  }
+                @if (contact.email; as email) {
+                  <div infoCardRow>
+                    <dt>{{ 'supportTickets.fields.creatorEmail' | translate }}</dt>
+                    <dd>
+                      <a [href]="'mailto:' + email"
+                        ><bdi dir="ltr">{{ email }}</bdi></a
+                      >
+                    </dd>
+                  </div>
+                }
+                @if (contact.phone; as phone) {
+                  <div infoCardRow>
+                    <dt>{{ 'supportTickets.fields.creatorPhone' | translate }}</dt>
+                    <dd>
+                      <a [href]="'tel:' + phone"
+                        ><bdi dir="ltr">{{ formatPhone(phone) }}</bdi></a
+                      >
+                    </dd>
+                  </div>
                 }
               </app-info-card>
             }
-            @if (current.version === undefined) {
-              <app-detail-section [title]="'supportTickets.detail.moderation' | translate"
-                ><app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()"
-              /></app-detail-section>
-            }
-          </aside></div></ng-template
-    ></app-detail-tabs>
+          }
+        </ng-template>
+
+        @if (current.version !== undefined) {
+          <ng-template #openingEntries>
+            <li class="ticket-thread-entry">
+              <span class="ticket-thread-marker ticket-thread-marker--opening" aria-hidden="true">
+                <i class="ri-user-3-line"></i>
+              </span>
+              <article class="ticket-thread-message">
+                <header class="ticket-thread-header">
+                  <div class="ticket-thread-identity">
+                    <strong>{{ 'supportTickets.detail.openingMessage' | translate }}</strong>
+                    <ng-container [ngTemplateOutlet]="creatorReference" />
+                  </div>
+                  @if (current.created_at) {
+                    <app-relative-date [value]="current.created_at" />
+                  }
+                </header>
+                <p class="ticket-thread-body" dir="auto">{{ current.description ?? '' }}</p>
+              </article>
+            </li>
+          </ng-template>
+          <ng-template #legacyReply>
+            <li class="ticket-thread-entry">
+              <span class="ticket-thread-marker" aria-hidden="true">
+                <i class="ri-chat-1-line"></i>
+              </span>
+              <article class="ticket-thread-message">
+                <header class="ticket-thread-header">
+                  <div class="ticket-thread-identity">
+                    <strong>{{ 'supportTickets.workflow.public' | translate }}</strong>
+                    @if (reviewerActor(); as actor) {
+                      <span data-testid="support-ticket-reviewed-by">
+                        <app-actor-reference [actor]="actor" />
+                      </span>
+                    }
+                  </div>
+                  @if (current.reviewed_at) {
+                    <app-relative-date [value]="current.reviewed_at" />
+                  }
+                </header>
+                <p class="ticket-thread-body" dir="auto">{{ current.response }}</p>
+              </article>
+            </li>
+          </ng-template>
+          <app-support-ticket-workflow
+            [ticket]="current"
+            [refreshing]="refreshing()"
+            [openingEntries]="openingEntries"
+            [legacyReply]="legacyReply"
+            [caseAssignee]="assignee"
+            [caseReviewed]="reviewStamp"
+            [customerDetails]="customerDetails"
+            (changed)="reload()"
+          />
+        } @else {
+          <app-summary-strip
+            [recordId]="current.id"
+            [label]="'detailPresentation.summary' | translate"
+          >
+            <div class="app-summary-strip__fact">
+              <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
+              <dd><ng-container [ngTemplateOutlet]="assignee" /></dd>
+            </div>
+            <div class="app-summary-strip__fact">
+              <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
+              <dd><ng-container [ngTemplateOutlet]="reviewStamp" /></dd>
+            </div>
+          </app-summary-strip>
+          <div class="app-detail-columns">
+            <section>
+              <app-info-card [title]="'supportTickets.detail.conversation' | translate">
+                <div class="support-ticket-detail__thread">
+                  @for (message of legacyConversation(); track message.kind) {
+                    <article
+                      class="support-ticket-detail__message"
+                      [class.is-response]="message.kind === 'response'"
+                    >
+                      <header>
+                        <span class="support-ticket-detail__avatar" aria-hidden="true">
+                          {{ message.kind === 'customer' ? creatorInitials() : reviewerInitials() }}
+                        </span>
+                        @if (message.kind === 'customer') {
+                          <ng-container [ngTemplateOutlet]="creatorReference" />
+                        } @else {
+                          <span data-testid="support-ticket-reviewed-by">
+                            <app-actor-reference [actor]="reviewerActor()" />
+                          </span>
+                        }
+                        <app-relative-date [value]="message.at" />
+                      </header>
+                      <p class="app-detail-prose" dir="auto">{{ message.text }}</p>
+                      @if (message.kind === 'customer' && !current.image_url) {
+                        <p class="muted-color" data-testid="support-ticket-attachment">
+                          {{ 'supportTickets.detail.noAttachmentAvailable' | translate }}
+                        </p>
+                      }
+                    </article>
+                  }
+                </div>
+                @if (
+                  current.updated_at &&
+                  current.updated_at !== current.reviewed_at &&
+                  current.updated_at !== current.created_at
+                ) {
+                  <div infoCardRow>
+                    <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
+                    <dd><app-relative-date [value]="current.updated_at" /></dd>
+                  </div>
+                }
+              </app-info-card>
+            </section>
+            <aside>
+              <ng-container [ngTemplateOutlet]="customerDetails" />
+              <app-detail-section [title]="'supportTickets.detail.moderation' | translate">
+                <app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()" />
+              </app-detail-section>
+            </aside>
+          </div>
+        }
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

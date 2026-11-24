@@ -25,18 +25,29 @@ import { ImagePreviewComponent } from '@shared/components/image-preview/image-pr
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AppImageComponent, ImagePreviewComponent, MatCardModule, MatMenuModule, MatButtonModule, EntityLinkComponent, TranslatePipe],
+  imports: [
+    AppImageComponent,
+    ImagePreviewComponent,
+    MatCardModule,
+    MatMenuModule,
+    MatButtonModule,
+    EntityLinkComponent,
+    TranslatePipe,
+  ],
   template: `
-    <mat-card class="mb-25 tagus-card app-detail-header">
+    <mat-card
+      class="app-detail-header"
+      [class.tagus-card]="appearance() === 'card'"
+      [class.mb-25]="appearance() === 'card'"
+      [class.app-detail-header--plain]="appearance() === 'plain'"
+    >
       <mat-card-content>
         <div class="app-detail-header__identity">
           <div class="app-detail-header__person">
             @if (imageUrl() || initials() || icon()) {
               <span
                 class="app-detail-header__avatar"
-                [class.app-detail-header__avatar--icon]="
-                  !imageUrl() && !initials() && !!icon()
-                "
+                [class.app-detail-header__avatar--icon]="!imageUrl() && !initials() && !!icon()"
               >
                 @if (visibleImageUrl(); as url) {
                   <button [appImagePreview]="url" [imagePreviewLabel]="title()">
@@ -124,6 +135,35 @@ import { ImagePreviewComponent } from '@shared/components/image-preview/image-pr
     .app-detail-header__overflow[hidden] {
       display: none;
     }
+
+    .mat-mdc-card.app-detail-header--plain {
+      margin-block-end: var(--appSpace4);
+      padding-block: var(--appSpace2) var(--appSpace3);
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .app-detail-header--plain > .mat-mdc-card-content {
+      padding: 0;
+    }
+    .app-detail-header--plain .app-detail-header__identity {
+      align-items: flex-start;
+    }
+    .app-detail-header--plain .app-detail-header__title {
+      font-size: clamp(var(--cj-text-2xl), 2.25vw, var(--cj-text-4xl));
+      line-height: 1.3;
+    }
+
+    @media (max-width: 767px) {
+      .app-detail-header--plain .app-detail-header__person {
+        flex-basis: 100%;
+      }
+      .app-detail-header--plain .app-detail-header__actions {
+        margin-inline-start: 0;
+        justify-content: flex-start;
+      }
+    }
   `,
 })
 export class DetailHeaderComponent {
@@ -136,6 +176,7 @@ export class DetailHeaderComponent {
     );
   }
   readonly title = input.required<string>();
+  readonly appearance = input<'card' | 'plain'>('card');
   readonly referenceTitle = input(false);
   readonly titlePrefix = input<string | null>(null);
   readonly titleReference = input<EntityReference | null>(null);

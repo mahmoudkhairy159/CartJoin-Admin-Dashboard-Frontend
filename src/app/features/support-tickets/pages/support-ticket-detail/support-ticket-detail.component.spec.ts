@@ -6,6 +6,7 @@ import { Subject, of, throwError } from 'rxjs';
 import { ApiError } from '@core/models/api-error.model';
 import { SupportTicketPriority } from '@domain/enums/support-ticket-priority';
 import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
+import { SupportTicketVisibility } from '@domain/enums/support-ticket-visibility';
 import { SupportTicket } from '@domain/models/support-ticket.model';
 import { AdminsApiService } from '@features/admins/services/admins-api.service';
 import { TenantAdminsApiService } from '@features/tenant-admins/services/tenant-admins-api.service';
@@ -74,13 +75,76 @@ describe('SupportTicketDetailComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Order never arrived');
   });
 
-  /** Constraint 6: no messages/attachments are serialized, so none may exist. */
-  it('renders no message thread, reply composer, attachment list or message count badge', () => {
+  it('keeps the legacy moderation layout for tickets without a workflow version', () => {
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('[data-testid="support-ticket-messages"]')).toBeNull();
-    expect(host.querySelector('[data-testid="support-ticket-reply"]')).toBeNull();
-    expect(host.querySelector('[data-testid="support-ticket-attachment-list"]')).toBeNull();
-    expect(host.textContent).not.toContain('supportTickets.messages');
+    expect(host.querySelector('[data-testid="support-ticket-moderation-form"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="ticket-thread"]')).toBeNull();
+    expect(host.querySelector('app-file-dropzone')).toBeNull();
+  });
+
+  it('renders the original report, internal notes and a legacy reply in one timeline', async () => {
+    TestBed.resetTestingModule();
+    await configure({
+      ...ticketRow(),
+      version: 2,
+      response: 'Legacy reply to the customer.',
+      reviewed_at: '2026-08-03T10:00:00Z',
+      messages: [
+        {
+          id: 1,
+          body: 'First internal note.',
+          visibility: SupportTicketVisibility.INTERNAL,
+          created_at: '2026-08-02T10:00:00Z',
+        },
+        {
+          id: 2,
+          body: 'Later internal note.',
+          visibility: SupportTicketVisibility.INTERNAL,
+          created_at: '2026-08-04T10:00:00Z',
+        },
+      ],
+    });
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const messages = Array.from(host.querySelectorAll('.ticket-thread-body'), (node) =>
+      node.textContent?.trim(),
+    );
+    expect(messages).toEqual([
+      'The courier marked it delivered but nothing arrived.',
+      'First internal note.',
+      'Legacy reply to the customer.',
+      'Later internal note.',
+    ]);
+    expect(host.querySelectorAll('[data-testid="support-ticket-assignee"]')).toHaveLength(1);
+  });
+
+  it('shows a public workflow reply once and offers a file drop zone for a resolved ticket', async () => {
+    TestBed.resetTestingModule();
+    await configure({
+      ...ticketRow(),
+      version: 2,
+      status: SupportTicketStatus.RESOLVED,
+      response: 'Public workflow reply.',
+      messages: [
+        {
+          id: 1,
+          body: 'Public workflow reply.',
+          visibility: SupportTicketVisibility.PUBLIC,
+          created_at: '2026-08-02T10:00:00Z',
+        },
+      ],
+    });
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    const messages = Array.from(host.querySelectorAll('.ticket-thread-body'), (node) =>
+      node.textContent?.trim(),
+    );
+    expect(messages).toEqual([
+      'The courier marked it delivered but nothing arrived.',
+      'Public workflow reply.',
+    ]);
+    expect(host.querySelector('app-file-dropzone')).not.toBeNull();
+    expect(host.textContent).toContain('supportTickets.workflow.noteAudience');
   });
 
   /** Known Limitation: the backend accepts `subject`, but no control is built. */

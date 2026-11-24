@@ -1,4 +1,33 @@
 @use '../../../../../styles/cartjoin-tokens' as cj;
+
+.support-ticket-detail__context,
+.support-ticket-detail__states {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--appSpace2);
+  min-inline-size: 0;
+}
+
+.support-ticket-detail__states {
+  flex-wrap: wrap;
+  padding-block-start: var(--appSpace1);
+}
+
+.support-ticket-detail__context i {
+  flex: none;
+  color: var(--cj-accent);
+}
+
+.support-ticket-detail__review {
+  display: grid;
+  gap: var(--appSpace1);
+  min-inline-size: 0;
+}
+
+app-support-ticket-workflow {
+  margin-block-start: var(--appSpace5);
+}
+
 .support-ticket-detail__content {
   display: grid;
   gap: 24px;

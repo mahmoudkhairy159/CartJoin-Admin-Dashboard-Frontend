@@ -1,0 +1,74 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.file-dropzone__button {
+  display: flex;
+  align-items: center;
+  gap: var(--appSpace3);
+  inline-size: 100%;
+  min-block-size: calc(var(--appTouchTarget) + var(--appSpace5));
+  padding: var(--appSpace3);
+  border: var(--appHairlineWidth) dashed var(--appControlBorderColor);
+  border-radius: var(--cj-radius-sm);
+  background: var(--appControlSurfaceColor);
+  color: var(--appHeadingColor);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
+
+.file-dropzone__button:enabled:is(:hover, .is-dragging) {
+  border-color: var(--appAccentFillColor);
+  background: var(--appPrimarySoftColor);
+}
+
+.file-dropzone__button:focus-visible {
+  outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+  outline-offset: var(--appFocusRingWidth);
+}
+
+.file-dropzone__button:disabled {
+  pointer-events: none;
+  border-color: var(--appBorderColor);
+  background: var(--appMutedSurfaceColor);
+  color: var(--appMutedTextColor);
+  cursor: default;
+}
+
+.file-dropzone__button > * {
+  pointer-events: none;
+}
+
+.file-dropzone__button i {
+  display: grid;
+  flex: 0 0 var(--cj-avatar-sm);
+  place-items: center;
+  block-size: var(--cj-avatar-sm);
+  border-radius: var(--cj-radius-sm);
+  background: var(--appMutedSurfaceColor);
+  color: var(--appMutedTextColor);
+  font-size: var(--appIconSize);
+}
+
+.file-dropzone__button:enabled:is(:hover, .is-dragging) i {
+  background: var(--appControlSurfaceColor);
+  color: var(--appLinkColor);
+}
+
+.file-dropzone__copy {
+  display: grid;
+  gap: var(--appSpace1);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-dropzone__label {
+  font-weight: var(--cj-weight-medium);
+}
+
+.file-dropzone__hint {
+  color: var(--appMutedTextColor);
+  font-size: var(--appTextSmall);
+}

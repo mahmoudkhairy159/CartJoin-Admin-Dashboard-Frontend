@@ -7,19 +7,15 @@ import {
   DetailTabsComponent,
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { SupportTicketVisibility } from '@domain/enums/support-ticket-visibility';
 import { SupportTicket, isSupportTicketUserCreator } from '@domain/models/support-ticket.model';
 import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
@@ -51,21 +47,7 @@ interface SupportTicketActorLike {
   type?: string | null;
 }
 
-/**
- * One ticket: the customer's report, and the operator's single moderation form.
- *
- * `GET /support-tickets/{id}` returns the **same** Resource as a list row —
- * `showWith()` adds `messages` and `attachments`, but the Resource serializes
- * neither. The conversation presents only the existing description and response,
- * not a fabricated messages collection or attachment gallery.
- *
- * There is no tab strip for the same reason — a single lazy "Overview" tab
- * would be chrome around one panel. The page is a flat two-card layout.
- *
- * After a successful save the ticket is **refetched**. The mutation response
- * carries no `data`, and `reviewed_by`/`reviewed_at` are stamped server-side,
- * so they are invisible until that round trip (Constraint 1).
- */
+/** Versioned tickets use the workflow thread. Older responses use inline moderation. */
 @Component({
   selector: 'app-support-ticket-detail',
   standalone: true,
@@ -76,6 +58,7 @@ interface SupportTicketActorLike {
     SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
+    NgTemplateOutlet,
     TranslatePipe,
     ActorReferenceComponent,
     DetailHeaderComponent,
@@ -121,12 +104,13 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
 
   readonly creatorInitials = computed(() => personInitials(this.creatorLabel()));
   readonly reviewerInitials = computed(() => personInitials(this.reviewerActor()?.name ?? ''));
-  readonly conversation = computed(() => {
+  readonly legacyConversation = computed(() => {
     const ticket = this.record();
     if (!ticket) return [];
     return [
       { kind: 'customer', text: ticket.description ?? '', at: ticket.created_at },
-      ...(ticket.response && !ticket.messages?.some((message) => message.visibility === 1)
+      ...(ticket.response &&
+      !ticket.messages?.some((message) => message.visibility === SupportTicketVisibility.PUBLIC)
         ? [{ kind: 'response', text: ticket.response, at: ticket.reviewed_at }]
         : []),
     ].sort(
@@ -183,9 +167,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     return {
       id: creator.id,
       type: creator.type,
-      name: kind
-        ? this.i18n.instant(`supportTickets.actors.${kind}`)
-        : this.i18n.instant('supportTickets.actors.unknown'),
+      name: this.i18n.instant(`supportTickets.actors.${kind ?? 'unknown'}`),
     };
   });
 
@@ -198,9 +180,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     return {
       id: assigned.id,
       type: assigned.type,
-      name: kind
-        ? this.i18n.instant(`supportTickets.actors.${kind}`)
-        : this.i18n.instant('supportTickets.actors.unknown'),
+      name: assigned.name || this.i18n.instant(`supportTickets.actors.${kind ?? 'unknown'}`),
     };
   });
 
@@ -212,7 +192,11 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     return {
       id: reviewer.id,
       type: reviewer.type ?? 'admin',
-      name: reviewer.name || this.i18n.instant(`supportTickets.actors.${morphActorKind(reviewer.type ?? 'admin') ?? 'unknown'}`),
+      name:
+        reviewer.name ||
+        this.i18n.instant(
+          `supportTickets.actors.${morphActorKind(reviewer.type ?? 'admin') ?? 'unknown'}`,
+        ),
     };
   });
 
@@ -228,7 +212,10 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
 
   /** Delegated to the inline form — the guard is on this route, not an edit route. */
   hasUnsavedChanges(): boolean {
-    return !!this.workflow()?.hasUnsavedChanges() || (this.moderationForm()?.hasUnsavedChanges() ?? false);
+    return (
+      !!this.workflow()?.hasUnsavedChanges() ||
+      (this.moderationForm()?.hasUnsavedChanges() ?? false)
+    );
   }
 
   /**

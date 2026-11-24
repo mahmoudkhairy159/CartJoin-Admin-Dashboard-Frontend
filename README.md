@@ -51,6 +51,8 @@ On **Products**, **Saved views** keeps the current search text, filters, and sor
 
 In a store's **Settings** tab, choose **Import snapshot file** to review and edit the settings in an exported `.json` file before confirming the overwrite. A plain settings object is also accepted. The dashboard reads the file locally and sends the reviewed settings to the import endpoint. **Clone another store** uses the store picker.
 
+Support ticket details bring the original request, replies, and notes into one conversation. The reply and note composer accepts files by drag and drop or through the file picker. [Support ticket detail guide](docs/support-tickets.md)
+
 ### Action placement
 
 The shared Tagus-derived detail header keeps record actions at the trailing edge and lets them move below the title when space is tight. Use `app-action-button` in the `detailHeaderActions` slot for visible actions and `detailHeaderSecondaryActions` for the **More** menu. For lists, project filter and action controls into `entityCardActions` or `appDataTableActions` to use the responsive toolbar layout.

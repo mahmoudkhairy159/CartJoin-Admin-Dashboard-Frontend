@@ -1,0 +1,523 @@
+// Shared by the workflow and the opening entries supplied by the detail page.
+app-support-ticket-workflow {
+  --ticket-panel-gutter: var(--appSpace4);
+  --ticket-timeline-marker-size: 32px;
+  --ticket-timeline-inset: var(--appSpace4);
+  display: block;
+  min-inline-size: 0;
+  container-type: inline-size;
+
+  .ticket-workflow-layout,
+  .ticket-workflow-rail {
+    display: grid;
+    min-inline-size: 0;
+    align-items: start;
+    gap: var(--appSpace4);
+  }
+
+  .ticket-workflow-rail > app-info-card {
+    min-inline-size: 0;
+
+    > app-entity-card > .mat-mdc-card.tagus-card {
+      margin-block-end: 0 !important;
+    }
+  }
+
+  .ticket-panel {
+    display: block;
+    min-inline-size: 0;
+
+    > .mat-mdc-card.tagus-card {
+      margin-block-end: 0 !important;
+      padding: 0;
+      border-color: var(--appBorderColor) !important;
+
+      > .mat-mdc-card-header {
+        box-sizing: border-box;
+        min-block-size: 56px;
+        margin-block: 0;
+        padding: var(--appSpace3) var(--ticket-panel-gutter);
+        border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+
+        h2 {
+          font-family: var(--fontFamily);
+          font-size: var(--cj-text-lg);
+          font-weight: var(--cj-weight-semibold);
+        }
+      }
+
+      > .mat-mdc-card-content {
+        padding: 0;
+      }
+    }
+  }
+
+  .ticket-panel--actions:not(:has(.ticket-action-group)) {
+    display: none;
+  }
+
+  .ticket-thread,
+  .ticket-history,
+  .ticket-selected-files {
+    margin: 0;
+    list-style: none;
+  }
+
+  .ticket-thread {
+    padding: var(--appSpace2) var(--ticket-panel-gutter) 0;
+  }
+
+  .ticket-thread-entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--ticket-timeline-marker-size) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--appSpace3);
+    padding-block-start: var(--ticket-timeline-inset);
+
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      inset-block-start: calc(var(--ticket-timeline-inset) + var(--ticket-timeline-marker-size));
+      inset-block-end: calc(var(--ticket-timeline-inset) * -1);
+      inset-inline-start: calc((var(--ticket-timeline-marker-size) - var(--appHairlineWidth)) / 2);
+      inline-size: var(--appHairlineWidth);
+      background: var(--appBorderColor);
+    }
+
+    &:not(:last-child) .ticket-thread-message {
+      border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+    }
+  }
+
+  .ticket-thread-marker,
+  .ticket-composer-marker {
+    box-sizing: border-box;
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--ticket-timeline-marker-size);
+    block-size: var(--ticket-timeline-marker-size);
+    border: var(--appHairlineWidth) solid var(--appHairlineColor);
+    border-radius: 50%;
+    background: var(--appSurfaceColor);
+    color: var(--appMutedTextColor);
+    font-size: var(--cj-text-base);
+    line-height: 1;
+  }
+
+  .ticket-thread-marker--opening,
+  .ticket-thread-marker--internal,
+  .ticket-composer--internal .ticket-composer-marker {
+    border-color: color-mix(in srgb, var(--heraBlueColor) 35%, var(--appHairlineColor));
+    background: var(--appPrimarySoftColor);
+    color: var(--heraBlueColor);
+  }
+
+  .ticket-thread-message {
+    min-inline-size: 0;
+    padding-block: var(--appSpace1) var(--ticket-timeline-inset);
+  }
+
+  .ticket-thread-header,
+  .ticket-thread-identity,
+  .ticket-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--appSpace1) var(--appSpace2);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-thread-header {
+    justify-content: space-between;
+    gap: var(--appSpace1) var(--appSpace3);
+
+    strong {
+      color: var(--appHeadingColor);
+      font-weight: var(--cj-weight-semibold);
+    }
+
+    app-actor-reference {
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+    }
+  }
+
+  .ticket-thread-entry--internal .ticket-thread-identity > strong {
+    color: var(--heraBlueColor);
+  }
+
+  .ticket-thread-body {
+    margin: var(--appSpace2) 0 0;
+    color: var(--appTextColor);
+    font-size: var(--cj-text-base);
+    line-height: 1.6;
+    text-align: start;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-thread-header app-relative-date,
+  .ticket-case-facts app-relative-date,
+  .ticket-history-meta app-relative-date {
+    color: var(--appMutedTextColor);
+    font-size: var(--appTextSmall);
+    font-variant-numeric: tabular-nums;
+
+    time {
+      overflow: visible;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .ticket-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--appSpace2);
+    min-inline-size: 0;
+    margin-block-start: var(--appSpace3);
+
+    .action-button {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      white-space: normal;
+    }
+
+    .mdc-button__label {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+
+  .ticket-file-name {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-composer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--appSpace3);
+    padding: var(--appSpace4) var(--ticket-panel-gutter) var(--appSpace5);
+    border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+    border-end-start-radius: var(--appRadiusCard);
+    border-end-end-radius: var(--appRadiusCard);
+    background: var(--appNeutralTintColor);
+  }
+
+  .ticket-composer-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: var(--appSpace3);
+  }
+
+  .ticket-composer-mode {
+    display: flex;
+    align-items: center;
+    gap: var(--appSpace3);
+    min-inline-size: 0;
+
+    h3,
+    p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    h3 {
+      color: var(--appHeadingColor);
+      font-family: var(--fontFamily);
+      font-size: var(--cj-text-base);
+      font-weight: var(--cj-weight-semibold);
+      line-height: 1.4;
+    }
+
+    p {
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+    }
+  }
+
+  .ticket-composer-marker {
+    border-radius: var(--appRadiusControl);
+  }
+
+  .ticket-field {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--appSpace1);
+    color: var(--appTextColor);
+    font-size: var(--appTextBody);
+    font-weight: var(--cj-weight-medium);
+  }
+
+  .ticket-field :is(select, input, textarea) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--appTouchTarget);
+    padding: var(--appSpace2) var(--appSpace3);
+    border: var(--appHairlineWidth) solid var(--appControlBorderColor);
+    border-radius: var(--appRadiusControl);
+    background: var(--appControlSurfaceColor);
+    color: var(--appHeadingColor);
+    font: inherit;
+    font-weight: var(--cj-weight-regular);
+    text-align: start;
+
+    &:disabled {
+      border-color: var(--appBorderColor);
+      background: var(--appMutedSurfaceColor);
+      color: var(--appMutedTextColor);
+      opacity: 1;
+    }
+  }
+
+  .ticket-field textarea {
+    min-block-size: 80px;
+    resize: vertical;
+    line-height: 1.6;
+
+    &::placeholder {
+      color: var(--appMutedTextColor);
+      opacity: 1;
+    }
+  }
+
+  .ticket-field :is(select, input, textarea):focus-visible,
+  .ticket-remove-file:focus-visible {
+    outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
+    outline-offset: 2px;
+  }
+
+  .ticket-select {
+    display: block;
+    position: relative;
+    min-inline-size: 0;
+
+    select {
+      appearance: none;
+      padding-inline-end: var(--appSpace8);
+    }
+
+    i {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: var(--appSpace3);
+      translate: 0 -50%;
+      color: var(--appMutedTextColor);
+      font-size: var(--appIconSize);
+      line-height: 1;
+      pointer-events: none;
+    }
+  }
+
+  .ticket-selected-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--appSpace2);
+    padding: 0;
+  }
+
+  .ticket-selected-file {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--appSpace2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    padding-inline-start: var(--appSpace3);
+    border: var(--appHairlineWidth) solid var(--appBorderColor);
+    border-radius: var(--appRadiusControl);
+    background: var(--appSurfaceColor);
+    color: var(--appTextColor);
+    font-size: var(--appTextBody);
+
+    > i {
+      color: var(--appMutedTextColor);
+    }
+  }
+
+  .ticket-remove-file {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-inline-size: var(--appTouchTarget);
+    min-block-size: var(--appTouchTarget);
+    padding: 0;
+    border: 0;
+    border-radius: var(--appRadiusControl);
+    background: none;
+    color: var(--appMutedTextColor);
+    font-size: var(--appIconSize);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--appHoverSurfaceColor);
+      color: var(--appHeadingColor);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
+  }
+
+  .ticket-attachment-error,
+  .ticket-workflow-alert {
+    margin: 0;
+    color: var(--appNegativeColor);
+    font-size: var(--appTextBody);
+    overflow-wrap: anywhere;
+  }
+
+  .ticket-workflow-alert {
+    margin-block-end: var(--appSpace4);
+    padding: var(--appSpace3) var(--appSpace4);
+    border: var(--appHairlineWidth) solid currentColor;
+    border-radius: var(--appRadiusControl);
+    background: var(--appNegativeSoftColor);
+  }
+
+  .ticket-case-facts {
+    margin: 0;
+    padding-inline: var(--ticket-panel-gutter);
+
+    > div {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      align-items: center;
+      gap: var(--appSpace2);
+      min-block-size: var(--appTouchTarget);
+      padding-block: var(--appSpace2);
+      font-size: var(--appTextBody);
+    }
+
+    > div + div {
+      border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+    }
+
+    dt,
+    dd {
+      min-inline-size: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    dt {
+      color: var(--appMutedTextColor);
+      font-weight: var(--cj-weight-regular);
+    }
+
+    dd {
+      color: var(--appHeadingColor);
+      text-align: end;
+    }
+
+    dd.ticket-fact-id {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      font-family: var(--appFontMono);
+    }
+
+    dd.ticket-case-warning {
+      color: var(--appWarningColor);
+      font-weight: var(--cj-weight-medium);
+    }
+
+    app-copy-button {
+      margin-block: calc(-1 * var(--appSpace2));
+    }
+  }
+
+  .ticket-case-links {
+    display: grid;
+    justify-items: start;
+    gap: var(--appSpace2);
+    min-inline-size: 0;
+    padding: var(--appSpace3) var(--ticket-panel-gutter);
+    border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+
+    .ticket-attachments {
+      margin-block-start: 0;
+    }
+  }
+
+  .ticket-action-group {
+    display: grid;
+    gap: var(--appSpace3);
+    min-inline-size: 0;
+    padding: var(--appSpace3) var(--ticket-panel-gutter) var(--appSpace4);
+
+    & + .ticket-action-group {
+      border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+    }
+  }
+
+  .ticket-action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--appSpace2);
+
+    .action-button {
+      white-space: normal;
+    }
+  }
+
+  .ticket-history {
+    padding-inline: var(--ticket-panel-gutter);
+
+    > li {
+      padding-block: var(--appSpace3);
+      overflow-wrap: anywhere;
+    }
+
+    > li + li {
+      border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+    }
+
+    .ticket-thread-body {
+      font-size: var(--appTextBody);
+    }
+  }
+
+  @container (min-width: 768px) {
+    .ticket-workflow-layout {
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 0.43fr);
+      gap: var(--appSpace5);
+    }
+
+    .ticket-panel--conversation {
+      --ticket-panel-gutter: var(--appSpace6);
+    }
+
+    .ticket-workflow-rail {
+      --ticket-panel-gutter: var(--appSpace5);
+    }
+  }
+
+  @container (max-width: 480px) {
+    .ticket-thread-entry {
+      gap: var(--appSpace2);
+    }
+
+    .ticket-thread-header {
+      flex-direction: column;
+    }
+
+    .ticket-visibility {
+      inline-size: 100%;
+    }
+
+    .ticket-case-facts > div {
+      min-block-size: 48px;
+    }
+  }
+}
