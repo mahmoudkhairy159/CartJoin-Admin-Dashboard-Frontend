@@ -8433,6 +8433,8 @@
     "chooseTypeFirst": "Choose a type first"
   },
   "webhooks": {
+    "retention": {"replayUntil": "Replay deadline", "payloadPurged": "Payload removed by retention", "signedAt": "Signature time", "signingKeyVersion": "Signing key version"},
+    "metrics": {"action": "Delivery metrics", "attempts": "Attempts in 24 hours", "success": "Success rate", "latency": "Response time (ms)", "backlog": "Queued", "overdue": "Overdue", "actor": "Requested by"},
     "title": "Webhooks",
     "emptyValue": "—",
     "actions": {
@@ -8547,6 +8549,7 @@
         "deliveryIdPlaceholder": "Full delivery UUID"
       },
       "retryDue": {
+        "overdue": "The scheduled send is overdue. Check the webhook and maintenance workers.",
         "label": "Retry due",
         "tooltip": "The retry time has passed. The sweeper runs every five minutes.",
         "description": "The scheduled retry time has passed. Retries are swept every five minutes, so this row is either waiting for the next sweep or has used up its retry ladder. It is not a fault."

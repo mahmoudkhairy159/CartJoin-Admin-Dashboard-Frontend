@@ -307,6 +307,7 @@ export type PermissionKey =
   | 'wallet.overview.show'
   | 'wallet.reconciliation.show'
   // Webhook
+  | 'webhook-deliveries.diagnostics'
   | 'webhook-deliveries.show'
   | 'webhooks.block'
   | 'webhooks.unblock';
@@ -559,6 +560,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'wallet.accounts.compliance-unfreeze',
   'wallet.overview.show',
   'wallet.reconciliation.show',
+  'webhook-deliveries.diagnostics',
   'webhook-deliveries.show',
   'webhooks.block',
   'webhooks.unblock',

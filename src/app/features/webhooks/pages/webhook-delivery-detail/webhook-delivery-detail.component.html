@@ -168,13 +168,18 @@
                     }
                   </ng-container>
 
-                  <!--
-                `DeliverWebhookJob` has tries=1, the ladder is per-attempt
-                (1m/5m/30m/2h/12h, jittered) and the sweeper runs every five
-                minutes — so a due `next_retry_at` on a FAILED row is expected.
-                Stated as guidance, never as an error state.
-              -->
-                  @if (awaitingSweep()) {
+                  @if (current.payload_purged_at) {
+                    <p>{{ 'webhooks.retention.payloadPurged' | translate }}</p>
+                  } @else if (current.replay_until) {
+                    <p>{{ 'webhooks.retention.replayUntil' | translate }}
+                      <app-relative-date [value]="current.replay_until" [empty]="emptyValue()" />
+                    </p>
+                  }
+                  @if (current.is_overdue) {
+                    <p class="webhook-delivery-detail__note" role="status">
+                      {{ 'webhooks.deliveries.retryDue.overdue' | translate }}
+                    </p>
+                  } @else if (awaitingSweep()) {
                     <p
                       class="webhook-delivery-detail__note"
                       data-testid="webhook-delivery-sweep-note"

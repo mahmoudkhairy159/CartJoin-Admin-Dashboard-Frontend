@@ -14,7 +14,7 @@ const DELIVERY_UUID = '9f3b1c2a-7d41-4e59-8f0a-2c6b5d4e3a11';
 
 describe('WebhookDeliveryListComponent', () => {
   let fixture: ComponentFixture<WebhookDeliveryListComponent>;
-  let api: { listDeliveries: ReturnType<typeof vi.fn> };
+  let api: { listDeliveries: ReturnType<typeof vi.fn>; eventCatalog: ReturnType<typeof vi.fn> };
 
   async function render(
     rows: readonly WebhookDelivery[] = [deliveryRow()],
@@ -22,7 +22,7 @@ describe('WebhookDeliveryListComponent', () => {
   ) {
     TestBed.resetTestingModule();
     const queryParamMap = convertToParamMap(params);
-    api = { listDeliveries: vi.fn(() => of(page(rows))) };
+    api = { listDeliveries: vi.fn(() => of(page(rows))), eventCatalog: vi.fn(() => of(undefined)) };
 
     await TestBed.configureTestingModule({
       imports: [WebhookDeliveryListComponent],

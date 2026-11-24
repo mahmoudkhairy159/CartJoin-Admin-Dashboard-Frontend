@@ -27,6 +27,17 @@
     <span>{{ 'webhooks.deliveries.list.noReplayNote' | translate }}</span>
   </p>
 
+  <button type="button" mat-button (click)="loadMetrics()">{{ 'webhooks.metrics.action' | translate }}</button>
+  @if (metrics(); as stats) {
+    <p>
+      {{ 'webhooks.metrics.attempts' | translate }} {{ stats.attempts_24h }} ·
+      {{ 'webhooks.metrics.success' | translate }} {{ stats.success_rate_24h === null ? '—' : stats.success_rate_24h + '%' }} ·
+      {{ 'webhooks.metrics.latency' | translate }} {{ stats.average_duration_ms_24h ?? '—' }} ·
+      {{ 'webhooks.metrics.backlog' | translate }} {{ stats.backlog }} ·
+      {{ 'webhooks.metrics.overdue' | translate }} {{ stats.overdue }}
+    </p>
+  }
+
   @if (status() === 'loading' && !page()) {
     <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'webhooks.deliveries.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {

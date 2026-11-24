@@ -9,6 +9,7 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -126,7 +127,13 @@ export class WebhookListComponent implements OnInit {
 
   private list!: ListPageController<TenantWebhook, WebhookFilters>;
 
+  readonly eventNames = signal<readonly string[]>([]);
+
   ngOnInit(): void {
+    this.api.eventCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (catalog) => this.eventNames.set(catalog?.events.map((event) => event.name) ?? []),
+      error: () => this.eventNames.set([]),
+    });
     this.list = new ListPageController<TenantWebhook, WebhookFilters>(
       {
         fixedFilters: this.relatedScope ?? undefined,
@@ -171,6 +178,7 @@ export class WebhookListComponent implements OnInit {
     const scoped = this.relatedScope ?? {};
     return webhookFilters(this.i18n, {
       tenant: tenantPicker(this.tenantsApi),
+      events: this.eventNames(),
     }).filter((definition) => !(definition.key in scoped));
   });
 

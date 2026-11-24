@@ -9,7 +9,9 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -17,7 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { WebhookDelivery } from '@domain/models/webhook.model';
+import { WebhookDelivery, WebhookMetrics } from '@domain/models/webhook.model';
 import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
 
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -110,9 +112,23 @@ export class WebhookDeliveryListComponent implements OnInit {
   readonly pageSizeOptions = WEBHOOK_DELIVERY_PAGE_SIZE_OPTIONS;
   readonly defaultPageSize = WEBHOOK_DELIVERY_PAGE_SIZE;
 
+  readonly metrics = signal<WebhookMetrics | null>(null);
+  readonly eventNames = signal<readonly string[]>([]);
+
+  loadMetrics(): void {
+    this.api.deliveryMetrics(this.query().tenantId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (metrics) => this.metrics.set(metrics ?? null),
+      error: () => this.metrics.set(null),
+    });
+  }
+
   private list!: ListPageController<WebhookDelivery, WebhookDeliveryFilters>;
 
   ngOnInit(): void {
+    this.api.eventCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (catalog) => this.eventNames.set(catalog?.events.map((event) => event.name) ?? []),
+      error: () => this.eventNames.set([]),
+    });
     this.list = new ListPageController<WebhookDelivery, WebhookDeliveryFilters>(
       {
         fixedFilters: this.relatedScope ?? undefined,
@@ -156,6 +172,7 @@ export class WebhookDeliveryListComponent implements OnInit {
     const scoped = this.relatedScope ?? {};
     return webhookDeliveryFilters(this.i18n, {
       tenant: tenantPicker(this.tenantsApi),
+      events: this.eventNames(),
     }).filter((definition) => !(definition.key in scoped));
   });
 

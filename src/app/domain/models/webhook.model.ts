@@ -85,6 +85,14 @@ export interface TenantWebhook {
 }
 
 /** One HTTP attempt inside a delivery (`TenantWebhookDeliveryAttemptResource`). */
+export interface WebhookMetrics {
+  attempts_24h: number;
+  success_rate_24h: number | null;
+  average_duration_ms_24h: number | null;
+  backlog: number;
+  overdue: number;
+}
+
 export interface WebhookDeliveryAttempt {
   /** The attempt's own integer key — unlike the delivery, this is not a UUID. */
   id: number;
@@ -92,6 +100,11 @@ export interface WebhookDeliveryAttempt {
   trigger: WebhookAttemptTrigger | null;
   requested_by_type: string | null;
   requested_by_id: number | null;
+  destination_origin?: string | null;
+  duration_ms?: number | null;
+  failure_code?: string | null;
+  signed_at?: string | null;
+  signing_key_version?: number | null;
   http_status_code: number | null;
   response_body: string | null;
   error: string | null;
@@ -132,6 +145,9 @@ export interface WebhookDelivery {
   attempt_count: number;
   manual_replay_count: number;
   next_retry_at: string | null;
+  is_overdue?: boolean;
+  replay_until?: string | null;
+  payload_purged_at?: string | null;
   delivered_at: string | null;
   exhausted_at: string | null;
   attempts?: readonly WebhookDeliveryAttempt[];

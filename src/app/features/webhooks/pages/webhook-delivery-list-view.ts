@@ -93,6 +93,7 @@ export function webhookDeliveryColumns(
 
 export interface WebhookDeliveryFilterSources {
   tenant: EntitySelectSource;
+  events?: readonly string[];
 }
 
 /**
@@ -132,7 +133,11 @@ export function webhookDeliveryFilters(
       placeholder: i18n.instant('webhooks.deliveries.filters.webhookPlaceholder'),
       dir: 'ltr',
     },
-    {
+    sources.events?.length ? {
+      key: 'eventType',
+      label: i18n.instant('webhooks.deliveries.filters.eventType'),
+      options: sources.events.map((event) => ({ label: event, value: event })),
+    } : {
       kind: 'text',
       key: 'eventType',
       label: i18n.instant('webhooks.deliveries.filters.eventType'),

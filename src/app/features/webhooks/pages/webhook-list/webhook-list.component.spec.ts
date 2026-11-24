@@ -16,6 +16,7 @@ describe('WebhookListComponent', () => {
   let api: {
     listRecords: ReturnType<typeof vi.fn>;
     unblock: ReturnType<typeof vi.fn>;
+    eventCatalog: ReturnType<typeof vi.fn>;
   };
   let dialog: { open: ReturnType<typeof vi.fn> };
 
@@ -24,6 +25,7 @@ describe('WebhookListComponent', () => {
     api = {
       listRecords: vi.fn(() => of(page(rows))),
       unblock: vi.fn(() => of(rows[0])),
+      eventCatalog: vi.fn(() => of(undefined)),
     };
     dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
 

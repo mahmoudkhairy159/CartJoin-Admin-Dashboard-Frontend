@@ -73,6 +73,7 @@ export function webhookColumns(
 
 export interface WebhookFilterSources {
   tenant: EntitySelectSource;
+  events?: readonly string[];
 }
 
 /**
@@ -121,7 +122,11 @@ export function webhookFilters(
         { label: no, value: 0 },
       ],
     },
-    {
+    sources.events?.length ? {
+      key: 'event',
+      label: i18n.instant('webhooks.filters.event'),
+      options: sources.events.map((event) => ({ label: event, value: event })),
+    } : {
       kind: 'text',
       key: 'event',
       label: i18n.instant('webhooks.filters.event'),
