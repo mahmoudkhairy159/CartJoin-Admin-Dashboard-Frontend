@@ -21,6 +21,11 @@
           @if (item.scheduled_at) {
             <time [attr.datetime]="item.scheduled_at">{{ item.scheduled_at | date:'medium':undefined:language() }}</time>
           }
+          @if (cancelAvailable(item)) {
+            <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(item)">
+              {{ 'notifications.campaign.cancel' | translate }}
+            </button>
+          }
         </div>
       } @empty {
         @if (!busy() && !error()) { <p>{{ 'notifications.campaign.empty' | translate }}</p> }
@@ -56,7 +61,7 @@
           <button mat-flat-button type="button" [disabled]="busy()" (click)="send(campaign)">{{ 'notifications.campaign.queue' | translate }}</button>
         </div>
       }
-      @if ((campaign.status === 'draft' || campaign.status === 'scheduled' || campaign.status === 'processing') && canCancel()) {
+      @if (cancelAvailable(campaign)) {
         <p>{{ 'notifications.campaign.cancelNote' | translate }}</p>
         <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(campaign)">{{ 'notifications.campaign.cancel' | translate }}</button>
       }

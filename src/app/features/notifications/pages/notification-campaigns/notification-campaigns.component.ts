@@ -97,6 +97,10 @@ export class NotificationCampaignsComponent {
     this.mutate('send', () => this.api.send(campaign.id));
   }
 
+  cancelAvailable(campaign: NotificationCampaign): boolean {
+    return this.canCancel() && ['draft', 'scheduled', 'processing'].includes(campaign.status);
+  }
+
   cancel(campaign: NotificationCampaign): void {
     this.mutate('cancel', () => this.api.cancel(campaign.id));
   }
