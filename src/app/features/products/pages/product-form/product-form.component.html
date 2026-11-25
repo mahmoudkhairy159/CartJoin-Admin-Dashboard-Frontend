@@ -136,6 +136,7 @@
 
         <div class="product-form__section">
           <app-entity-multi-picker
+            [busy]="busy()"
             formControlName="categories"
             [label]="'products.form.fields.categories' | translate"
             [placeholder]="'products.form.placeholders.categories' | translate"

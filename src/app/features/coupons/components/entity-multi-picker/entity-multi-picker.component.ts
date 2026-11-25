@@ -43,7 +43,7 @@ import {
     },
   ],
   template: `
-    <div class="entity-multi-picker" [class.is-disabled]="disabled()">
+    <fieldset class="entity-multi-picker" [disabled]="disabled()" [class.is-disabled]="disabled()" [attr.aria-label]="label()">
       <app-entity-select
         [label]="label()"
         [placeholder]="placeholder()"
@@ -71,10 +71,14 @@ import {
           }
         </div>
       }
-    </div>
+    </fieldset>
   `,
   styles: `
     .entity-multi-picker {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      min-inline-size: 0;
       display: grid;
       gap: 10px;
     }
@@ -169,7 +173,9 @@ export class EntityMultiPickerComponent implements ControlValueAccessor {
     );
 
   readonly entries = signal<readonly { id: number; name: string }[]>([]);
-  readonly disabled = signal(false);
+  readonly busy = input(false);
+  private readonly controlDisabled = signal(false);
+  readonly disabled = computed(() => this.busy() || this.controlDisabled());
 
   private onChange: (value: readonly number[]) => void = () => undefined;
   private onTouched: () => void = () => undefined;
@@ -192,7 +198,7 @@ export class EntityMultiPickerComponent implements ControlValueAccessor {
   }
 
   setDisabledState(isDisabled: boolean): void {
-    this.disabled.set(isDisabled);
+    this.controlDisabled.set(isDisabled);
   }
 
   /** Pre-seeds readable names for ids already on the form (edit hydration). */
@@ -204,7 +210,7 @@ export class EntityMultiPickerComponent implements ControlValueAccessor {
   }
 
   onSelected(option: { id: number; name: string } | null): void {
-    if (option === null) {
+    if (this.disabled() || option === null) {
       return;
     }
     this.labelEntries({ [option.id]: option.name });
@@ -217,6 +223,7 @@ export class EntityMultiPickerComponent implements ControlValueAccessor {
   }
 
   remove(id: number): void {
+    if (this.disabled()) return;
     this.entries.update((current) => current.filter((entry) => entry.id !== id));
     this.emit();
   }

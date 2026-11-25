@@ -340,6 +340,7 @@
               <div class="coupon-form__grid coupon-form__grid--two">
                 <div class="coupon-form__cell">
                   <app-entity-multi-picker
+                    [busy]="busy()"
                     formControlName="product_ids"
                     [label]="'coupons.form.restrictions.products' | translate"
                     [placeholder]="'coupons.form.placeholders.products' | translate"
@@ -353,6 +354,7 @@
                 </div>
                 <div class="coupon-form__cell">
                   <app-entity-multi-picker
+                    [busy]="busy()"
                     formControlName="category_ids"
                     [label]="'coupons.form.restrictions.categories' | translate"
                     [placeholder]="'coupons.form.placeholders.categories' | translate"
