@@ -10,6 +10,8 @@ Rechecked the 36 blocked rows on November 24. The 22 new-record loading rows sti
 
 On November 25, all 56 blocked rows still pointed to existing owning files with identical contents to the previous blocker review at `e0bdba5`. The changes since that checkpoint affect audit-log presentation and shared list refresh feedback. The additional 20 blockers cover 15 geography child states, four disabled entity pickers, and one embedded coupon 404. Both Maps environment keys are still empty. Each row retains its specific trigger and source evidence.
 
+The final blocker review resolved four save-time entity-picker states and the branch map dialog. The SDK fixture exercised pin selection, coordinate transfer and localized address display without a live Maps key. The 53 outstanding blockers comprise 22 synchronous create forms with no record-loading frame, 12 excluded tenant/vendor relationship states, 15 unsupported geography child states, and four individual triggers: report snapshot 404, Admin parcel submission, embedded coupon 404, and campaign mutation from the list. The individual rows record what the application renders and where the corresponding workflow lives.
+
 The subscription-plans capacity form now uses six labeled Material fields and a separate publish/save row. Browser checks covered all 12 display combinations, field geometry, keyboard order, and version, publication and retirement flows. The Arabic light desktop rendering showed two aligned rows of three fields; phone widths showed one column. The package-version editor groups its 18 fields into package details, pricing, limits and descriptions. The 12-combination browser pass checked field geometry, keyboard focus, the review/back round trip and both confirmation dialogs.
 
 ## Baseline and reference
@@ -30,13 +32,13 @@ The latest complete Playwright run on the Admin development server passed all 24
 
 Use Chromium at phone, tablet and desktop widths with English LTR and Arabic RTL, each in light and dark. Record exact viewports, locale, theme, fixture and action. Use local intercepted responses for authentication, data, failures, permissions and mutations. Inspect clipping and overflow, keyboard and focus return, touch targets, action wrapping, accessible names, contrast, and long or mixed-direction content. Verify shared changes through actual consumers.
 
-The Catalog save correction passed 44 focused unit tests across the three form suites. The six create and edit routes passed 72 browser journeys against the rebuilt production application. Profile routes, states, workflows and the three individual settings tabs passed the browser matrix, including protected mutations against local fixtures. Resume with remaining Catalog records, data states and dialogs, then continue through Commerce and Platform. Route-only observations are recorded independently of interaction verification. Browser evidence is in %TEMP%/cartjoin-admin-ui-evidence, %TEMP%/cartjoin-admin-sidebar-audit and %TEMP%/cartjoin-admin-catalog-evidence.
+The Catalog save correction passed 44 focused unit tests across the three form suites. The six create and edit routes passed 72 browser journeys against the rebuilt production application. Profile routes, states, workflows and the three individual settings tabs passed the browser matrix, including protected mutations against local fixtures. Every module has completed its reachable entries. Reopen an individual blocked row when its owning workflow changes. Route-only observations are recorded independently of interaction verification. Browser evidence is in %TEMP%/cartjoin-admin-ui-evidence, %TEMP%/cartjoin-admin-sidebar-audit and %TEMP%/cartjoin-admin-catalog-evidence.
 
 ## Checks
 
 | Check | Baseline | After changes |
 | --- | --- | --- |
-| npm run lint | Saved Views template at packages/dashboard-core/src/saved-views.ts line 67 fails interactive-supports-focus. | Same finding. |
+| npm run lint | Saved Views template at packages/dashboard-core/src/saved-views.ts line 67 fails interactive-supports-focus. | Passed after making the Saved Views disclosure programmatically focusable. |
 | tsc --project tsconfig.app.json --noEmit | Passed. | Passed. |
 | npm run build | Passed with Angular, Sass and stylesheet budget warnings. | Passed. Consolidating the Search and Help icon styles brought Filter Bar below the 8 kB warning threshold. The existing Support Ticket warning remains. |
 | npm test -- --watch=false | 3,502 passed and seven failed across six files covering tenant owners, branch columns, support, navigation and ticket permissions. | The single-worker repeat completed. 3,502 passed and eight failed. Seven matched baseline. Two missing Billing plan labels caused the eighth failure. Added the English and Arabic labels and reran the affected translation suite, which passed all five cases. Focused shared UI and sidebar suites also passed. |
