@@ -16,23 +16,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, map } from 'rxjs';
+import { map, of } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
-import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { SupportTicketPriority } from '@domain/enums/support-ticket-priority';
 import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
-import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { SupportTicket } from '@domain/models/support-ticket.model';
 import { AdminsApiService } from '@features/admins/services/admins-api.service';
 import { TenantAdminsApiService } from '@features/tenant-admins/services/tenant-admins-api.service';
-import { VendorAdminsApiService } from '@features/vendor-admins/services/vendor-admins-api.service';
 import {
-  EntitySelectQuery,
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
 import {
@@ -44,7 +40,6 @@ import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import {
-  ASSIGNABLE_MORPH_ACTOR_KINDS,
   MORPH_ACTOR_CLASSES,
   MorphActorClass,
   morphActorKind,
@@ -111,7 +106,6 @@ export class SupportTicketModerationFormComponent {
   private readonly api = inject(SupportTicketsApiService);
   private readonly adminsApi = inject(AdminsApiService);
   private readonly tenantAdminsApi = inject(TenantAdminsApiService);
-  private readonly vendorAdminsApi = inject(VendorAdminsApiService);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
@@ -155,24 +149,28 @@ export class SupportTicketModerationFormComponent {
     })),
   );
 
-  /**
-   * The closed allow-list handed to the shared picker. Each entry pairs a morph
-   * class with **that actor's own** list endpoint, so an id can only ever come
-   * from a record that exists.
-   *
-   * `vendor-admins` has no `list-dropdown` route (verified against
-   * `Modules/VendorAdmin/routes/admin-api.php`), so its paginated index is
-   * projected to the dropdown shape here rather than a missing endpoint being
-   * assumed.
-   */
+  /** The update service accepts only active, unblocked platform or tenant admins. */
   readonly assigneeOptions = translatedComputed<readonly MorphActorSelectOption[]>(() => {
     const sources: Record<string, EntitySelectSource> = {
-      admin: (query) => this.adminsApi.listDropdown(query.search, query.per_page, query.page),
-      'tenant-admin': (query) => this.tenantAdminsApi.listDropdown(query.search, query.per_page, query.page),
-      'vendor-admin': (query) => this.vendorAdminOptions(query),
+      admin: (query) => this.adminsApi.list({
+        search: query.search, per_page: query.per_page, page: query.page,
+        isActive: 1, blocked: 0,
+      }).pipe(map((page) => page && {
+        ...page, items: page.items.map((admin) => ({ id: admin.id, name: admin.name })),
+      })),
+      'tenant-admin': (query) => {
+        const tenantId = this.ticket().tenant_id;
+        if (tenantId === null) return of(undefined);
+        return this.tenantAdminsApi.list({
+          search: query.search, per_page: query.per_page, page: query.page,
+          tenantId, isActive: 1, blocked: 0, deletedByUser: 0,
+        }).pipe(map((page) => page && {
+          ...page, items: page.items.map((admin) => ({ id: admin.id, name: admin.name })),
+        }));
+      },
     };
 
-    return ASSIGNABLE_MORPH_ACTOR_KINDS.map((kind) => ({
+    return (['admin', 'tenant-admin'] as const).map((kind) => ({
       kind,
       label: this.i18n.instant(`supportTickets.actors.${kind}`),
       source: sources[kind]!,
@@ -248,25 +246,6 @@ export class SupportTicketModerationFormComponent {
       });
   }
 
-  /**
-   * Projects the vendor-admin index onto the dropdown shape. `VendorAdminResource`
-   * carries `id` and `name` on every list row, so nothing is invented.
-   */
-  private vendorAdminOptions(
-    query: EntitySelectQuery,
-  ): Observable<Paginated<DropdownOption> | undefined> {
-    return this.vendorAdminsApi.list({ search: query.search, per_page: query.per_page }).pipe(
-      map((page) =>
-        page
-          ? {
-              ...page,
-              items: page.items.map((admin) => ({ id: admin.id, name: admin.name })),
-            }
-          : page,
-      ),
-    );
-  }
-
   private hydrate(ticket: SupportTicket): void {
     const kind = morphActorKind(ticket.assigned?.type);
 
@@ -281,8 +260,8 @@ export class SupportTicketModerationFormComponent {
       // A stored type outside the allow-list is not echoed back into the
       // control — round-tripping it would re-persist a value that can break
       // the next `show`.
-      assigned_type: kind ? MORPH_ACTOR_CLASSES[kind] : null,
-      assigned_id: kind ? (ticket.assigned?.id ?? null) : null,
+      assigned_type: kind === 'admin' || kind === 'tenant-admin' ? MORPH_ACTOR_CLASSES[kind] : null,
+      assigned_id: kind === 'admin' || kind === 'tenant-admin' ? (ticket.assigned?.id ?? null) : null,
     });
     this.form.markAsPristine();
   }

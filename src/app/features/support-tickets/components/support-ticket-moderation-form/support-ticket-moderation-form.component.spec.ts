@@ -10,7 +10,6 @@ import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
 import { SupportTicket } from '@domain/models/support-ticket.model';
 import { AdminsApiService } from '@features/admins/services/admins-api.service';
 import { TenantAdminsApiService } from '@features/tenant-admins/services/tenant-admins-api.service';
-import { VendorAdminsApiService } from '@features/vendor-admins/services/vendor-admins-api.service';
 import { MORPH_ACTOR_CLASSES } from '@shared/utils/morph-actor';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -35,9 +34,8 @@ describe('SupportTicketModerationFormComponent', () => {
         provideTranslateStub(),
         { provide: SupportTicketsApiService, useValue: api },
         { provide: ToastService, useValue: toast },
-        { provide: AdminsApiService, useValue: { listDropdown: () => of(dropdownPage()) } },
-        { provide: TenantAdminsApiService, useValue: { listDropdown: () => of(dropdownPage()) } },
-        { provide: VendorAdminsApiService, useValue: { list: () => of(dropdownPage()) } },
+        { provide: AdminsApiService, useValue: { list: () => of(dropdownPage()) } },
+        { provide: TenantAdminsApiService, useValue: { list: () => of(dropdownPage()) } },
       ],
     }).compileComponents();
 
@@ -60,6 +58,10 @@ describe('SupportTicketModerationFormComponent', () => {
       assigned_id: 12,
     });
     expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('offers only the assignee types accepted by the ticket service', () => {
+    expect(component.assigneeOptions().map((option) => option.kind)).toEqual(['admin', 'tenant-admin']);
   });
 
   /** Known Limitation: `subject` is deliberately not editable here. */
@@ -127,11 +129,23 @@ describe('SupportTicketModerationFormComponent', () => {
    * the allow-list, so an arbitrary type has no path into the payload.
    */
   describe('assignee picker', () => {
-    it('offers only the three assignable morph classes, plus an explicit clear', () => {
+    it('offers only the two assignee classes accepted by the backend, plus an explicit clear', () => {
       const options = component.assigneeOptions().map((option) => option.kind);
-      expect(options).toEqual(['admin', 'tenant-admin', 'vendor-admin']);
+      expect(options).toEqual(['admin', 'tenant-admin']);
       // A customer is a creator, never an assignee.
       expect(options).not.toContain('user');
+    });
+
+    it('scopes assignee searches to available staff and the ticket tenant', () => {
+      const admins = vi.spyOn(TestBed.inject(AdminsApiService), 'list');
+      const tenantAdmins = vi.spyOn(TestBed.inject(TenantAdminsApiService), 'list');
+      const options = component.assigneeOptions();
+
+      options.find((option) => option.kind === 'admin')!.source({ search: 'Ali', page: 1, per_page: 10 }).subscribe();
+      options.find((option) => option.kind === 'tenant-admin')!.source({ search: 'Ali', page: 1, per_page: 10 }).subscribe();
+
+      expect(admins).toHaveBeenCalledWith({ search: 'Ali', page: 1, per_page: 10, isActive: 1, blocked: 0 });
+      expect(tenantAdmins).toHaveBeenCalledWith({ search: 'Ali', page: 1, per_page: 10, tenantId: 3, isActive: 1, blocked: 0, deletedByUser: 0 });
     });
 
     it('renders a select, never a free-text type input', () => {
