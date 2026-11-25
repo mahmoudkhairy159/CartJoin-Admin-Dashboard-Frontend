@@ -1,36 +1,57 @@
-<mat-card class="billing-card"
-  ><h2>{{ 'billingOps.plansTitle' | translate }}</h2>
-  <p class="billing-caption">{{ 'billingOps.planHelp' | translate }}</p>
-  <button
-    mat-flat-button
-    *appHasPermission="'subscriptions.manage'"
-    [disabled]="busy() || !!preview()"
-    (click)="newVersion()"
-  >
+<header class="plans-header">
+  <div>
+    <h1>{{ 'billingOps.plansTitle' | translate }}</h1>
+    <p>{{ 'billingOps.planHelp' | translate }}</p>
+  </div>
+  <button mat-flat-button *appHasPermission="'subscriptions.manage'"
+    [disabled]="busy() || !!preview()" (click)="newVersion()">
     {{ 'billingOps.newPlan' | translate }}
-  </button></mat-card
->
-<mat-card class="billing-card" *appHasPermission="'subscriptions.manage'">
+  </button>
+</header>
+
+<mat-card class="billing-card capacity-pack" *appHasPermission="'subscriptions.manage'">
   <h2>{{ 'billingOps.capacityPack' | translate }}</h2>
   <form #packForm="ngForm" (ngSubmit)="createCapacityPack()">
-    <label>{{ 'billingOps.packageFamily' | translate }} <input name="packSlug" [(ngModel)]="pack.slug" required pattern="[a-z0-9-]+" maxlength="64"></label>
-    <label>{{ 'billingOps.packVersion' | translate }} <input name="packVersion" type="number" [(ngModel)]="pack.version" required min="1"></label>
-    <label>{{ 'billingOps.packResource' | translate }}
-      <select name="packResource" [(ngModel)]="pack.resource">
-        <option value="staff">{{ 'billing.staff' | translate }}</option>
-        <option value="branches">{{ 'billing.branches' | translate }}</option>
-      </select>
-    </label>
-    <label>{{ 'billingOps.packUnits' | translate }} <input name="packUnits" type="number" [(ngModel)]="pack.units" required min="1" max="1000000"></label>
-    <label>{{ 'billingOps.packCycle' | translate }}
-      <select name="packCycle" [(ngModel)]="pack.billing_cycle">
-        <option [ngValue]="1">{{ 'billingOps.monthly' | translate }}</option>
-        <option [ngValue]="2">{{ 'billingOps.annual' | translate }}</option>
-      </select>
-    </label>
-    <label>{{ 'billingOps.packPrice' | translate }} <input name="packPrice" [(ngModel)]="pack.price" required inputmode="decimal"></label>
-    <label><input name="packPublished" type="checkbox" [(ngModel)]="pack.is_published"> {{ 'billingOps.publishVersion' | translate }}</label>
-    <button type="submit" mat-stroked-button [disabled]="busy() || packForm.invalid">{{ 'billingOps.savePack' | translate }}</button>
+    <div class="pack-fields">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'billingOps.packageFamily' | translate }}</mat-label>
+        <input matInput name="packSlug" [(ngModel)]="pack.slug" required pattern="[a-z0-9-]+" maxlength="64" dir="ltr" />
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'billingOps.packVersion' | translate }}</mat-label>
+        <input matInput name="packVersion" type="number" [(ngModel)]="pack.version" required min="1" />
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'billingOps.packResource' | translate }}</mat-label>
+        <select matNativeControl name="packResource" [(ngModel)]="pack.resource">
+          <option value="staff">{{ 'billing.staff' | translate }}</option>
+          <option value="branches">{{ 'billing.branches' | translate }}</option>
+        </select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'billingOps.packUnits' | translate }}</mat-label>
+        <input matInput name="packUnits" type="number" [(ngModel)]="pack.units" required min="1" max="1000000" />
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'billingOps.packCycle' | translate }}</mat-label>
+        <select matNativeControl name="packCycle" [(ngModel)]="pack.billing_cycle">
+          <option [ngValue]="1">{{ 'billingOps.monthly' | translate }}</option>
+          <option [ngValue]="2">{{ 'billingOps.annual' | translate }}</option>
+        </select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'billingOps.packPrice' | translate }}</mat-label>
+        <input matInput name="packPrice" [(ngModel)]="pack.price" required inputmode="decimal" dir="ltr" />
+      </mat-form-field>
+    </div>
+    <div class="pack-actions">
+      <mat-checkbox name="packPublished" [(ngModel)]="pack.is_published">
+        {{ 'billingOps.publishVersion' | translate }}
+      </mat-checkbox>
+      <button type="submit" mat-stroked-button [disabled]="busy() || packForm.invalid">
+        {{ 'billingOps.savePack' | translate }}
+      </button>
+    </div>
     @if (packSaved()) { <p role="status">{{ 'billingOps.packSaved' | translate }}</p> }
   </form>
 </mat-card>

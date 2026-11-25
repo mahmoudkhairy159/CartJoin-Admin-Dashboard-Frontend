@@ -41,7 +41,7 @@ interface PublishPreview {
     SkeletonComponent,
   ],
   templateUrl: './plans.component.html',
-  styleUrl: './billing.component.scss',
+  styleUrls: ['./billing.component.scss', './plans.component.scss'],
 })
 export class PlansComponent {
   private readonly api = inject(CommercialApiService);
