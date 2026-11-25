@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import {
   ChangeDetectionStrategy,
@@ -80,6 +81,7 @@ import { CouponsApiService } from '../../services/coupons-api.service';
   styleUrl: './coupon-redemptions.component.scss',
 })
 export class CouponRedemptionsComponent implements OnInit {
+  readonly formatMoney = formatMoney;
   /**
    * Present only when the coupon detail page mounts this as its Redemptions
    * tab. That host already resolved and rendered the coupon, so the embedded
