@@ -10,6 +10,7 @@ import {
   Signal,
   signal,
 } from '@angular/core';
+import { tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -121,7 +122,16 @@ export class CouponRedemptionsComponent implements OnInit {
 
     this.list = new ListPageController<CouponRedemption, CouponRedemptionFilters>(
       {
-        fetch: (query: CouponRedemptionListQuery) => this.api.listRedemptions(id, query),
+        fetch: (query: CouponRedemptionListQuery) =>
+          this.api.listRedemptions(id, query).pipe(
+            tap({
+              error: (error: ApiError) => {
+                if (this.embedded && error.statusCode === 404) {
+                  this.couponStatus.set('not-found');
+                }
+              },
+            }),
+          ),
         filters: COUPON_REDEMPTION_FILTER_SPEC,
       },
       {
