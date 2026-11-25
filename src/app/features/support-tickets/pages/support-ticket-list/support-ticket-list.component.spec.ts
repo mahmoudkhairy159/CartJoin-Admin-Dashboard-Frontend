@@ -162,11 +162,10 @@ describe('SupportTicketListComponent', () => {
     }
   });
 
-  /** Constraint 6: only the ticket's primary image is serialized on the list. */
-  it('renders the ticket thumbnail without a message thread, reply composer or attachment gallery', () => {
+  it('links to ticket detail and keeps protected media and conversation controls off the queue', () => {
     const host = fixture.nativeElement as HTMLElement;
-    const thumbnail = host.querySelector('.mat-column-image button[aria-haspopup="dialog"] img');
-    expect(thumbnail?.getAttribute('src')).toBe('/ticket-image.webp');
+    expect(host.querySelector('a.support-ticket-list__view-action[href="/support-tickets/1204"]')).not.toBeNull();
+    expect(host.querySelector('img[src="/api/admin/v1/support-tickets/1204/image"]')).toBeNull();
     expect(host.querySelector('.mat-column-subject img')).toBeNull();
     expect(host.querySelector('[data-testid="support-ticket-messages"]')).toBeNull();
     expect(host.querySelector('[data-testid="support-ticket-reply"]')).toBeNull();
@@ -244,7 +243,7 @@ function tenantTicket(): SupportTicket {
     tenant_name: 'Acme Store',
     subject: 'Order never arrived',
     description: 'The courier marked it delivered.',
-    image_url: '/ticket-image.webp',
+    image_url: '/api/admin/v1/support-tickets/1204/image',
     status: SupportTicketStatus.REVIEWING,
     priority: SupportTicketPriority.URGENT,
     response: null,

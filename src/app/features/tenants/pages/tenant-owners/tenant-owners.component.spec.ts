@@ -158,7 +158,7 @@ describe('TenantOwnersComponent', () => {
     expect(text()).toContain('tenants.owners.cannotViewAdmins');
   });
 
-  it('saves additions alongside the current pre-selected owners', () => {
+  it('replaces the pre-selected owner with the one chosen for transfer', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(TenantOwnersComponent);
     fixture.detectChanges();
@@ -175,7 +175,7 @@ describe('TenantOwnersComponent', () => {
         }),
       }),
     );
-    expect(tenantsApi.updateOwners).toHaveBeenCalledWith(7, { owner_ids: [4, 9] });
+    expect(tenantsApi.updateOwners).toHaveBeenCalledWith(7, { owner_ids: [9] });
     expect(navigate).toHaveBeenCalledWith(['/tenants', 7]);
   });
 

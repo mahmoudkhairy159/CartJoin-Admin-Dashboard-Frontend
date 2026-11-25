@@ -120,6 +120,7 @@ describe('TenantBranchListComponent', () => {
       'id',
       'identity',
       'address',
+      'status',
       'actions',
     ]);
     expect(fixture.componentInstance.filterDefinitions()).toEqual([]);
@@ -271,6 +272,7 @@ describe('TenantBranchListComponent', () => {
       'identity',
       'owningTenant',
       'address',
+      'status',
       'actions',
     ]);
     expect(query('.mat-column-image button[aria-haspopup="dialog"] img')?.getAttribute('src')).toBe(

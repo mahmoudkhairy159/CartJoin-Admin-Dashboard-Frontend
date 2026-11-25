@@ -44,6 +44,10 @@ describe('supportTicketsRoutes', () => {
     expect(Object.values(SUPPORT_TICKET_PERMISSIONS)).toEqual([
       'support-tickets.show',
       'support-tickets.update',
+      'support-tickets.reply',
+      'support-tickets.assign',
+      'support-tickets.transition',
+      'support-tickets.escalate',
       'support-tickets.export',
     ]);
   });

@@ -199,7 +199,10 @@ describe('NAV_ITEMS information architecture', () => {
     expect(routes).toContain('/notifications/broadcast');
     expect(routes).toContain('/notifications/inbox');
     expect(find('category-tree').permission).toBe(CATEGORY_PERMISSIONS.show);
-    expect(find('notifications-broadcast').permission).toBe(NOTIFICATION_PERMISSIONS.send);
+    expect(find('notifications-broadcast').permission).toEqual([
+      NOTIFICATION_PERMISSIONS.send,
+      'notification-campaigns.manage',
+    ]);
   });
 
   it('leaves the operator inbox ungated, because the endpoint is auth-only', () => {
