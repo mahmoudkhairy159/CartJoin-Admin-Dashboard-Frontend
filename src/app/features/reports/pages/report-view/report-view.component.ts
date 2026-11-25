@@ -57,7 +57,7 @@ import {
  * `available:false` — an HTTP **200** meaning "the nightly job has not written
  * this snapshot yet", which must never render as a failure or a 404.
  */
-type ViewStatus = 'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' | 'invalidRange';
+type ViewStatus = 'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' | 'notFound' | 'invalidRange';
 
 /**
  * One report snapshot — `GET /reports/{type}`.
@@ -445,7 +445,7 @@ export class ReportViewComponent {
       catchError((error: ApiError) => {
         this.errorMessage.set(error.message || 'errors.generic');
         this.sections.set(null);
-        this.status.set('error');
+        this.status.set(error.statusCode === 404 ? 'notFound' : 'error');
         return of(undefined);
       }),
     );

@@ -166,6 +166,12 @@
   <p class="report-view__hint">{{ 'reports.index.snapshotNote' | translate }}</p>
 
   @switch (status()) {
+    @case ('notFound') {
+      <app-not-found-state [title]="'reports.errors.unknownType' | translate" />
+      <a routerLink="/reports" class="btn btn-outline-primary">
+        {{ 'reports.unknownType.back' | translate }}
+      </a>
+    }
     @case ('unknownType') {
       <!--
         Checked client-side against the ten-type union. The backend would answer
