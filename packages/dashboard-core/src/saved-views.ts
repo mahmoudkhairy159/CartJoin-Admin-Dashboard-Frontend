@@ -64,7 +64,7 @@ function legacyViews(key: string): SavedListView[] {
   },
   template: `
     @if (scope()) {
-      <details (toggle)="onToggle($event)" (keydown.escape)="dismiss($event)">
+      <details tabindex="-1" (toggle)="onToggle($event)" (keydown.escape)="dismiss($event)">
         <summary>
           <i class="ri-file-list-3-line" aria-hidden="true"></i>
           <span>{{ labels().views }}</span>
