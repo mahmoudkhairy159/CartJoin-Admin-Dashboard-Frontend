@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -14,9 +16,8 @@ import { ListStatus } from '@shared/utils/list-page';
  * Deliberately keyed off `hasData` (whether `ListPageController.page()` is
  * non-null) rather than `status()` alone: once a page has loaded once, a
  * later `loading` (refetch) or `error` (failed refetch) keeps the stale table
- * on screen — dimmed via `.is-refreshing` while loading, left as-is on a
- * failed refetch — instead of replacing it with a full-page state. Only the
- * *first* load's loading/error state takes over the whole body.
+ * on screen. A failed refetch leaves the last results available with a
+ * compact retry alert. A first-load error takes over the body.
  *
  * The table markup itself is the caller's `<ng-content>` — this component
  * owns only the state switch and the empty-state copy, never columns,
@@ -26,7 +27,13 @@ import { ListStatus } from '@shared/utils/list-page';
   selector: 'app-list-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EmptyStateComponent, ErrorStateComponent, LoadingBlockComponent],
+  imports: [
+    ActionButtonComponent,
+    AlertComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+  ],
   template: `
     @if (status() === 'loading' && !hasData()) {
       <app-loading-block layout="table" [columnCount]="columnCount()" [label]="loadingLabel()" />
@@ -38,6 +45,16 @@ import { ListStatus } from '@shared/utils/list-page';
         (retry)="retry.emit()"
       />
     } @else if (hasData()) {
+      @if (status() === 'error') {
+        <app-alert tone="warning" [title]="errorTitle()">
+          <div class="app-list-page__refresh-error">
+            <span dir="auto">{{ errorMessage() }}</span>
+            <app-action-button variant="secondary" (clicked)="retry.emit()">
+              {{ retryLabel() }}
+            </app-action-button>
+          </div>
+        </app-alert>
+      }
       <div
         class="app-list-page__body"
         [class.is-refreshing]="isRefreshing()"
@@ -65,6 +82,14 @@ import { ListStatus } from '@shared/utils/list-page';
           />
         }
       </div>
+    }
+  `,
+  styles: `
+    .app-list-page__refresh-error {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--appSpace2) var(--appSpace4);
     }
   `,
 })
