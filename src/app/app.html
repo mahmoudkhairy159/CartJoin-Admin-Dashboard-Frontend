@@ -1,4 +1,9 @@
 <div class="app-navigation-status" role="status">
-  {{ navigation() ? ('loading.skeleton' | translate) : '' }}
+  {{ navigation() && !openingCreateForm() ? ('loading.skeleton' | translate) : '' }}
 </div>
+@if (openingCreateForm()) {
+  <div class="app-create-loading">
+    <app-loading-block layout="form" [repeat]="1" [columnCount]="2" [label]="'loading.skeleton' | translate" />
+  </div>
+}
 <router-outlet />

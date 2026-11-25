@@ -6,3 +6,16 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.app-create-loading {
+  position: fixed;
+  z-index: 1000;
+  inset-block-start: var(--appSpace3);
+  inset-inline-end: var(--appSpace3);
+  width: min(20rem, calc(100% - 2 * var(--appSpace3)));
+  padding: var(--appSpace3);
+  background: var(--mat-sys-surface);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--cj-radius-sm);
+  pointer-events: none;
+}
