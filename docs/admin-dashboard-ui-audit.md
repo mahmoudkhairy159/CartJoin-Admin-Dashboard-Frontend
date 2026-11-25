@@ -10,7 +10,7 @@ Rechecked the 36 blocked rows on November 24. The 22 new-record loading rows sti
 
 On November 25, all 56 blocked rows still pointed to existing owning files with identical contents to the previous blocker review at `e0bdba5`. The changes since that checkpoint affect audit-log presentation and shared list refresh feedback. The additional 20 blockers cover 15 geography child states, four disabled entity pickers, and one embedded coupon 404. Both Maps environment keys are still empty. Each row retains its specific trigger and source evidence.
 
-The subscription-plans capacity form now uses six labeled Material fields and a separate publish/save row. Browser checks covered all 12 display combinations, field geometry, keyboard order, and version, publication and retirement flows. The Arabic light desktop rendering showed two aligned rows of three fields; phone widths showed one column.
+The subscription-plans capacity form now uses six labeled Material fields and a separate publish/save row. Browser checks covered all 12 display combinations, field geometry, keyboard order, and version, publication and retirement flows. The Arabic light desktop rendering showed two aligned rows of three fields; phone widths showed one column. The package-version editor groups its 18 fields into package details, pricing, limits and descriptions. The 12-combination browser pass checked field geometry, keyboard focus, the review/back round trip and both confirmation dialogs.
 
 ## Baseline and reference
 

@@ -9721,6 +9721,10 @@
     }
   },
   "billingOps": {
+    "packageDetails": "تفاصيل الباقة",
+    "pricingTerms": "الأسعار والفوترة",
+    "usageLimits": "حدود الاستخدام",
+    "descriptions": "الأوصاف",
     "linkDuplicate": "ربط بالطلب الحالي",
     "reviewHistory": "سجل المراجعة",
     "capacityPack": "إضافة سعة",

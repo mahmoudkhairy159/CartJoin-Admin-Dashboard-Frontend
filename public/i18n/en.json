@@ -9721,6 +9721,10 @@
     }
   },
   "billingOps": {
+    "packageDetails": "Package details",
+    "pricingTerms": "Pricing and billing",
+    "usageLimits": "Usage limits",
+    "descriptions": "Descriptions",
     "linkDuplicate": "Link to existing application",
     "reviewHistory": "Review history",
     "capacityPack": "Capacity pack",

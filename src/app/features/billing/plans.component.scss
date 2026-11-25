@@ -56,3 +56,43 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.plan-editor {
+  container-type: inline-size;
+}
+
+.plan-section {
+  margin-block: var(--appSpace6);
+  padding-block-start: var(--appSpace4);
+  border-block-start: 1px solid var(--appBorderColor);
+}
+
+.plan-section h3 {
+  margin: 0 0 var(--appSpace4);
+  font-size: var(--appTextSectionTitle);
+  color: var(--appHeadingColor);
+}
+
+.plan-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--appSpace4);
+}
+
+.plan-fields mat-form-field {
+  --mat-form-field-filled-active-indicator-height: 0px;
+  --mat-form-field-filled-focus-active-indicator-height: 0px;
+  min-inline-size: 0;
+}
+
+.plan-section mat-checkbox {
+  margin-block-start: var(--appSpace4);
+}
+
+@container (min-width: 32rem) {
+  .plan-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (min-width: 50rem) {
+  .plan-fields:not(.plan-descriptions) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
