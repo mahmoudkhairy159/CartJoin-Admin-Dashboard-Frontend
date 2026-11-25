@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { InvoiceDetailSummaryComponent } from './invoice-detail-summary.component';
 import { NgTemplateOutlet } from '@angular/common';
@@ -118,6 +119,7 @@ export interface InvoiceSnapshotEntry {
   styleUrl: './invoice-detail.component.scss',
 })
 export class InvoiceDetailComponent {
+  readonly formatMoney = formatMoney;
   private readonly api = inject(InvoicesApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

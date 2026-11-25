@@ -142,7 +142,7 @@
             <span>{{ row.due_at | localDateTime }}</span>
           }
           @if (row.amount) {
-            <bdi>{{ row.amount }} {{ row.currency_code || '—' }}</bdi>
+            <bdi>{{ formatMoney(row.amount) }} {{ row.currency_code || '—' }}</bdi>
           }
         </ng-template>
         <ng-template appDataTableCell="observed_at" let-row>{{

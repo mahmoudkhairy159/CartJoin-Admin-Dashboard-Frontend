@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { DatePipe, KeyValuePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -63,6 +64,7 @@ import { GiftCardOperationsApiService } from '../../services/gift-card-operation
   styleUrl: './gift-card-operations-desk.component.scss',
 })
 export class GiftCardOperationsDeskComponent implements OnInit {
+  readonly formatMoney = formatMoney;
   readonly kind = input.required<GiftCardDeskKind>();
   private readonly api = inject(GiftCardOperationsApiService);
   private readonly tenantApi = inject(TenantsApiService);

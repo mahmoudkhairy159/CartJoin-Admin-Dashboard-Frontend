@@ -144,7 +144,7 @@
                         {{ 'coupons.detail.minOrderAmount' | translate }}
                       </dt>
                       <dd>
-                        <bdi dir="ltr" class="app-money">{{ current.min_order_amount ?? '—' }}</bdi>
+                        <bdi dir="ltr" class="app-money">{{ formatMoney(current.min_order_amount ?? '—') }}</bdi>
                       </dd>
                     </div>
                     <div class="entity-detail__fact">
@@ -153,7 +153,7 @@
                         {{ 'coupons.detail.maxDiscountAmount' | translate }}
                       </dt>
                       <dd>
-                        <bdi dir="ltr">{{ current.max_discount_amount ?? '—' }}</bdi>
+                        <bdi dir="ltr">{{ formatMoney(current.max_discount_amount ?? '—') }}</bdi>
                       </dd>
                     </div>
                     <div class="entity-detail__fact">

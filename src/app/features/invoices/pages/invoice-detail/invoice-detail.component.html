@@ -91,7 +91,7 @@
                stays unambiguous (CLAUDE.md rule 6). -->
           <ng-template appDataTableCell="line_total" let-row>
             <bdi dir="ltr" class="app-money invoice-detail__amount"
-              >{{ row.line_total }}
+              >{{ formatMoney(row.line_total) }}
               <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
             >
           </ng-template>
@@ -115,7 +115,7 @@
             <dt>{{ 'invoices.detail.totals.subtotal' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.subtotal }}
+                >{{ formatMoney(current.subtotal) }}
                 <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
               >
             </dd>
@@ -124,7 +124,7 @@
             <dt>{{ 'invoices.detail.totals.discount' | translate }}</dt>
             <dd>
               <bdi dir="ltr"
-                >{{ current.discount_total }}
+                >{{ formatMoney(current.discount_total) }}
                 <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
               >
             </dd>
@@ -133,7 +133,7 @@
             <dt>{{ 'invoices.detail.totals.tax' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.tax_total }}
+                >{{ formatMoney(current.tax_total) }}
                 <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
               >
             </dd>
@@ -142,7 +142,7 @@
             <dt>{{ 'invoices.detail.totals.shipping' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.shipping_total }}
+                >{{ formatMoney(current.shipping_total) }}
                 <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
               >
             </dd>
@@ -151,7 +151,7 @@
             <dt>{{ 'invoices.detail.totals.total' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.grand_total }}
+                >{{ formatMoney(current.grand_total) }}
                 <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
               >
             </dd>
@@ -242,7 +242,7 @@
           </ng-template>
           <ng-template appDataTableCell="grand_total" let-row>
             <bdi dir="ltr" class="app-money invoice-detail__amount"
-              >{{ row.grand_total }}
+              >{{ formatMoney(row.grand_total) }}
               <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
             >
           </ng-template>

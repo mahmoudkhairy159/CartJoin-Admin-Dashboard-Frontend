@@ -240,11 +240,11 @@
       @if (item.expected_amount !== null || item.actual_amount !== null) {
         <span
           >{{ 'giftCards.operations.expected' | translate }}
-          <bdi>{{ item.expected_amount ?? '—' }}</bdi></span
+          <bdi>{{ formatMoney(item.expected_amount ?? '—') }}</bdi></span
         >
         <span
           >{{ 'giftCards.operations.actual' | translate }}
-          <bdi>{{ item.actual_amount ?? '—' }}</bdi></span
+          <bdi>{{ formatMoney(item.actual_amount ?? '—') }}</bdi></span
         >
         @if (item.currency_id) {
           <app-entity-link type="currency" [id]="item.currency_id"

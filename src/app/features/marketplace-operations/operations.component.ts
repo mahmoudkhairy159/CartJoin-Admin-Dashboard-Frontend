@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -71,6 +72,7 @@ type OperationsSection = 'cases' | 'queues' | 'cod-statements';
   styleUrl: './operations.component.scss',
 })
 export class OperationsComponent {
+  readonly formatMoney = formatMoney;
   readonly publicationLabel = productReviewActionLabel;
   private readonly api = inject(OperationsApiService);
   private readonly route = inject(ActivatedRoute);

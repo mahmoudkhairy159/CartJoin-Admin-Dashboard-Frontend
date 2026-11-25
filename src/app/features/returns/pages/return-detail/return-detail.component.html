@@ -81,7 +81,7 @@
               approved refund figure (this module records none). Actual
               refunded money lives in the Refunds section.
             -->
-            <bdi dir="ltr" class="app-money">{{ row.line_total ?? emptyValue() }}</bdi>
+            <bdi dir="ltr" class="app-money">{{ formatMoney(row.line_total ?? emptyValue()) }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="condition" let-row>
             <bdi dir="auto">{{ conditionLabel(row) }}</bdi>
@@ -380,7 +380,7 @@
                             <app-entity-label [id]="payment.id" />
                           </app-entity-link>
                           <span class="return-detail__fact-meta">
-                            <bdi dir="ltr" class="app-money">{{ payment.amount }}</bdi>
+                            <bdi dir="ltr" class="app-money">{{ formatMoney(payment.amount) }}</bdi>
                           </span>
                         } @else {
                           <bdi dir="ltr">{{ emptyValue() }}</bdi>

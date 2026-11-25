@@ -20,10 +20,10 @@
       <p>{{ session.number }} <button type="button" mat-button (click)="selectTenant(session.tenant_id)">{{ 'billingOps.openStore' | translate }}</button></p>
     }
     @for (observation of queue.unmatched_observations; track observation.id) {
-      <p><bdi>{{ observation.provider_transaction_id }}</bdi> · {{ observation.event_type }} · {{ observation.amount }} {{ observation.currency_code }}</p>
+      <p><bdi>{{ observation.provider_transaction_id }}</bdi> · {{ observation.event_type }} · {{ formatMoney(observation.amount) }} {{ observation.currency_code }}</p>
     }
     @for (refund of queue.refund_reviews; track refund.id) {
-      <p><bdi>{{ refund.refund_reference }}</bdi> · {{ refund.amount }}
+      <p><bdi>{{ refund.refund_reference }}</bdi> · {{ formatMoney(refund.amount) }}
         <button type="button" mat-button [disabled]="busy()" (click)="approveRefund(refund.tenant_id, refund.id)">{{ 'billing.verifyRefund' | translate }}</button>
       </p>
     }
@@ -82,7 +82,7 @@
             <div>
               <dt>{{ 'billing.price' | translate }}</dt>
               <dd>
-                <bdi>{{ subscription.plan.price }} {{ subscription.plan.currency_code }}</bdi>
+                <bdi>{{ formatMoney(subscription.plan.price) }} {{ subscription.plan.currency_code }}</bdi>
               </dd>
             </div>
           </dl>
@@ -194,7 +194,7 @@
               }}
             </h3>
             <strong
-              ><bdi>{{ quote.total }} {{ quote.currency_code }}</bdi></strong
+              ><bdi>{{ formatMoney(quote.total) }} {{ quote.currency_code }}</bdi></strong
             >
             @if (quote.period_starts_on_settlement) {
               <p>{{ 'planAccess.startsOnPayment' | translate }}</p>
@@ -354,7 +354,7 @@
               </td>
               <td>{{ invoice.status_label }}</td>
               <td>
-                <bdi>{{ invoice.total }} {{ invoice.currency_code }}</bdi>
+                <bdi>{{ formatMoney(invoice.total) }} {{ invoice.currency_code }}</bdi>
               </td>
               <td>{{ invoice.period_ends_at | localDateTime }}</td>
               <td>

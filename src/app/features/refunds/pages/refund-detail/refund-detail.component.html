@@ -73,7 +73,7 @@
           </ng-template>
           <ng-template appDataTableCell="amount" let-row>
             <bdi dir="ltr" class="app-money"
-              >{{ row.amount }}
+              >{{ formatMoney(row.amount) }}
               @if (currencyCode(current); as code) {
                 <span class="app-money__currency">{{ code }}</span>
               }
@@ -103,7 +103,7 @@
             <dt>{{ 'refunds.columns.amount' | translate }}</dt>
             <dd>
               <bdi dir="ltr" class="app-money"
-                >{{ current.amount }}
+                >{{ formatMoney(current.amount) }}
                 @if (currencyCode(current); as code) {
                   <span class="app-money__currency">{{ code }}</span>
                 }

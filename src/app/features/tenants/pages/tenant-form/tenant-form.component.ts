@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -160,7 +161,7 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
       const label = [
         plan.translations[this.i18n.language()]?.name ?? plan.name,
         this.i18n.instant('tenants.provisioning.version', { version: plan.version }),
-        `${plan.price} ${plan.currency_code}`,
+        `${formatMoney(plan.price)} ${plan.currency_code}`,
       ];
       if (plan.is_test) label.push(this.i18n.instant('tenants.provisioning.testPlan'));
       return { id: plan.id, name: label.join(' · ') };

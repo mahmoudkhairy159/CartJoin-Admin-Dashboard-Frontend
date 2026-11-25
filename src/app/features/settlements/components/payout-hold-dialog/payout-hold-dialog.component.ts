@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
@@ -253,7 +254,7 @@ export class PayoutHoldDialogComponent {
   readonly payoutNumber = computed(() => this.payout.payout_number?.trim() || `#${this.payout.id}`);
   readonly amountLabel = computed(() => {
     const currency = this.data.currencyName?.trim();
-    return currency ? `${this.payout.amount} ${currency}` : this.payout.amount;
+    return currency ? `${formatMoney(this.payout.amount)} ${currency}` : formatMoney(this.payout.amount);
   });
 
   reasonError(): string | null {

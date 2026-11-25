@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -92,6 +93,7 @@ import {
   styleUrl: './order-list.component.scss',
 })
 export class OrderListComponent implements OnInit {
+  readonly formatMoney = formatMoney;
   readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(OrdersApiService);
   private readonly tenantsApi = inject(TenantsApiService);

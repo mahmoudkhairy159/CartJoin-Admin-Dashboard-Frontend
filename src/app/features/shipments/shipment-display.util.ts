@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { ShipmentStatus } from '@domain/enums/shipment-status';
 import { ShippingMethodType } from '@domain/enums/shipping-method-type';
@@ -90,5 +91,6 @@ export function shipmentMoney(
   if (amount === null || amount === undefined || amount === '') {
     return null;
   }
-  return currencyCode ? `${currencyCode}\u2009${amount}` : amount;
+  const formatted = formatMoney(amount);
+  return currencyCode ? `${currencyCode}\u2009${formatted}` : formatted;
 }

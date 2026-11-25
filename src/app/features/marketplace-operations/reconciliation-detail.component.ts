@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -33,6 +34,7 @@ import { ReconciliationCase, ReconciliationSelection } from './reconciliation.mo
   styleUrl: './operations.component.scss',
 })
 export class ReconciliationDetailComponent {
+  readonly formatMoney = formatMoney;
   private readonly api = inject(OperationsApiService);
   readonly selection = input.required<ReconciliationSelection>();
   readonly closed = output<void>();

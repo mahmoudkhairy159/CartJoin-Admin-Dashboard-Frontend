@@ -99,11 +99,11 @@
             </ng-template>
 
             <ng-template appDataTableCell="discount_amount" let-row>
-              <bdi dir="ltr">{{ row.discount_amount }} {{ row.currency_code }}</bdi>
+              <bdi dir="ltr">{{ formatMoney(row.discount_amount) }} {{ row.currency_code }}</bdi>
               @if (row.shipping_discount_amount && row.shipping_discount_amount !== '0.00') {
                 <div class="coupon-redemptions__sub">
                   {{ 'coupons.redemptions.includesShipping' | translate }}
-                  <bdi dir="ltr">{{ row.shipping_discount_amount }} {{ row.currency_code }}</bdi>
+                  <bdi dir="ltr">{{ formatMoney(row.shipping_discount_amount) }} {{ row.currency_code }}</bdi>
                 </div>
               }
             </ng-template>

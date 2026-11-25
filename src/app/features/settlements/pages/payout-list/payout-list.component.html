@@ -138,7 +138,7 @@
                hardcoded default. -->
           <ng-template appDataTableCell="amount" let-row>
             <bdi dir="ltr" class="app-money payout-list__amount"
-              >{{ row.amount }}
+              >{{ formatMoney(row.amount) }}
               @if (currencyCode(row); as code) {
                 <span class="app-money__currency">{{ code }}</span>
               }

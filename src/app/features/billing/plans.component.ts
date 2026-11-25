@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { Component, ChangeDetectionStrategy, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
@@ -44,6 +45,7 @@ interface PublishPreview {
   styleUrls: ['./billing.component.scss', './plans.component.scss'],
 })
 export class PlansComponent {
+  readonly formatMoney = formatMoney;
   private readonly api = inject(CommercialApiService);
   private readonly destroyRef = inject(DestroyRef);
   /** Shared confirm → mutate → toast pipeline (§15: destructive + consequential writes). */

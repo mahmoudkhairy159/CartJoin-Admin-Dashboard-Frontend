@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
@@ -79,6 +80,7 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
   styleUrl: './coupon-detail.component.scss',
 })
 export class CouponDetailComponent {
+  readonly formatMoney = formatMoney;
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
     {

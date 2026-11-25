@@ -131,7 +131,7 @@
 
           <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money order-list__total">{{ row.grand_total }}</bdi>
+            <bdi dir="ltr" class="app-money order-list__total">{{ formatMoney(row.grand_total) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

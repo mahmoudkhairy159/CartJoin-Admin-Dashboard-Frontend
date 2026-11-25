@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
@@ -12,6 +13,7 @@ import { Payment } from '@domain/models/payment.model';
   templateUrl: './payment-detail-summary.component.html',
 })
 export class PaymentDetailSummaryComponent {
+  readonly formatMoney = formatMoney;
   readonly record = input.required<Payment>();
   readonly providerLabel = input.required<string>();
 }

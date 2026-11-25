@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { ReturnDetailSummaryComponent } from './return-detail-summary.component';
@@ -119,6 +120,7 @@ import {
   styleUrl: './return-detail.component.scss',
 })
 export class ReturnDetailComponent {
+  readonly formatMoney = formatMoney;
   private readonly api = inject(ReturnsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

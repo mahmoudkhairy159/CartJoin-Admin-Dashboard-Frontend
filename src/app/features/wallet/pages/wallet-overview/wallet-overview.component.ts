@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
@@ -156,6 +157,7 @@ import {
   styleUrl: './wallet-overview.component.scss',
 })
 export class WalletOverviewComponent {
+  readonly formatMoney = formatMoney;
   private readonly api = inject(WalletApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly currenciesApi = inject(CurrenciesApiService);

@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { Component, ChangeDetectionStrategy, computed, inject, signal, DestroyRef } from '@angular/core';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -55,6 +56,7 @@ import { TenantsApiService, tenantPicker } from '@features/tenants/services/tena
   styleUrl: './billing.component.scss',
 })
 export class BillingComponent {
+  readonly formatMoney = formatMoney;
   private readonly api = inject(BillingApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly permission = inject(PermissionService);
@@ -64,7 +66,7 @@ export class BillingComponent {
   private readonly tenantsApi = inject(TenantsApiService);
   readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
   readonly planSource: EntitySelectSource = (query) => this.api.plans(query).pipe(
-    map((page) => billingPlanOptions(page, (plan) => `${this.planName(plan)} · v${plan.version} · ${plan.price} ${plan.currency_code}`)),
+    map((page) => billingPlanOptions(page, (plan) => `${this.planName(plan)} · v${plan.version} · ${formatMoney(plan.price)} ${plan.currency_code}`)),
   );
   tenantId: number | undefined;
   readonly loading = signal(false);

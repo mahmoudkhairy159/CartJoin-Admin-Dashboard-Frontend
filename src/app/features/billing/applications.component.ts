@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import {
   Component,
   ChangeDetectionStrategy,
@@ -289,7 +290,7 @@ export class ApplicationsComponent {
     const cycle = this.translate.instant(
       plan.billing_cycle === BillingCycle.ANNUAL ? 'billingOps.annual' : 'billingOps.monthly',
     );
-    return `${plan.name} · v${plan.version} · ${plan.price} ${plan.currency_code} · ${cycle}`;
+    return `${plan.name} · v${plan.version} · ${formatMoney(plan.price)} ${plan.currency_code} · ${cycle}`;
   }
   private isEligible(application: MerchantApplication, plan: BillingPlan): boolean {
     return (

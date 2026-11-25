@@ -21,7 +21,7 @@
     >
       <p detailHeaderSubtitle class="commission-detail__subtitle">
         <bdi dir="ltr" class="app-money"
-          >{{ current.commission_amount }}
+          >{{ formatMoney(current.commission_amount) }}
           <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
         ><span aria-hidden="true">·</span
         ><app-entity-link type="vendor" [id]="current.vendor_id" [name]="vendorLabel(current)" />
@@ -100,7 +100,7 @@
               <div>
                 <span>{{ 'commissions.columns.grossAmount' | translate }}</span
                 ><bdi dir="ltr" class="app-money"
-                  >{{ current.gross_amount }}
+                  >{{ formatMoney(current.gross_amount) }}
                   <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
                 >
               </div>
@@ -108,7 +108,7 @@
               <div>
                 <span>{{ 'commissions.columns.commissionBaseAmount' | translate }}</span
                 ><bdi dir="ltr" class="app-money"
-                  >{{ current.commission_base_amount }}
+                  >{{ formatMoney(current.commission_base_amount) }}
                   <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
                 >
               </div>
@@ -126,7 +126,7 @@
               <div class="commission-calculation__result">
                 <span>{{ 'commissions.columns.commissionAmount' | translate }}</span
                 ><bdi dir="ltr" class="app-money"
-                  >{{ current.commission_amount }}
+                  >{{ formatMoney(current.commission_amount) }}
                   <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
                 >
               </div>

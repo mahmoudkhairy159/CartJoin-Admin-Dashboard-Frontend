@@ -82,7 +82,7 @@
           <div>
             <dt>{{ 'billing.price' | translate }}</dt>
             <dd>
-              <bdi>{{ review.draft.price }} {{ review.draft.currency }}</bdi>
+              <bdi>{{ formatMoney(review.draft.price) }} {{ review.draft.currency }}</bdi>
             </dd>
           </div>
           <div>
@@ -143,7 +143,7 @@
         @if (review.previous; as previous) {
           <p class="billing-caption">
             {{ 'billingOps.replacesVersion' | translate: { version: previous.version } }}
-            <bdi>{{ previous.price }} {{ previous.currency_code }}</bdi> ·
+            <bdi>{{ formatMoney(previous.price) }} {{ previous.currency_code }}</bdi> ·
             {{
               (previous.billing_cycle === cycles.ANNUAL
                 ? 'billingOps.annual'
@@ -484,7 +484,7 @@
               }
             </td>
             <td>
-              <bdi>{{ plan.price }} {{ plan.currency_code }}</bdi>
+              <bdi>{{ formatMoney(plan.price) }} {{ plan.currency_code }}</bdi>
               ·
               {{
                 (plan.billing_cycle === cycles.ANNUAL ? 'billingOps.annual' : 'billingOps.monthly')

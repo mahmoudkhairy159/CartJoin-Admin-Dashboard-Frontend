@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
@@ -88,6 +89,7 @@ import { CommissionsApiService } from '../../services/commissions-api.service';
   styleUrl: './commission-detail.component.scss',
 })
 export class CommissionDetailComponent {
+  readonly formatMoney = formatMoney;
   private readonly api = inject(CommissionsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

@@ -355,7 +355,7 @@
               {{ item.labelKey | translate }}
               @if (currencyId() !== null && item.amount) {
                 <!-- Money string, verbatim. -->
-                <bdi dir="ltr" class="app-money gray-color d-block">{{ item.amount }}</bdi>
+                <bdi dir="ltr" class="app-money gray-color d-block">{{ formatMoney(item.amount) }}</bdi>
               }
             </span>
             <bdi dir="ltr" class="wallet-overview__attention-count">{{ figure(item.count) }}</bdi>

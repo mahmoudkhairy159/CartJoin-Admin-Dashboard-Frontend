@@ -1,3 +1,4 @@
+import { formatMoney } from '@shared/utils/money-format';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import {
   ChangeDetectionStrategy,
@@ -114,6 +115,7 @@ import {
   styleUrl: './payout-list.component.scss',
 })
 export class PayoutListComponent implements OnInit {
+  readonly formatMoney = formatMoney;
   readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(PayoutsApiService);
   private readonly tenantsApi = inject(TenantsApiService);
@@ -368,7 +370,7 @@ export class PayoutListComponent implements OnInit {
   /** DECIMAL string + currency name — concatenated, never arithmetic. */
   amountWithCurrency(row: Payout): string {
     const currency = this.currencyLookup.nameFor(row.currency_id);
-    return currency ? `${row.amount} ${currency}` : row.amount;
+    return currency ? `${formatMoney(row.amount)} ${currency}` : formatMoney(row.amount);
   }
 
   /**
