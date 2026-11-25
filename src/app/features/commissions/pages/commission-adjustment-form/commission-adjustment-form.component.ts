@@ -36,6 +36,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
+import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { CommissionAdjustment } from '@domain/models/commission.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
@@ -178,7 +179,7 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
       this.permissions.has(this.session.admin()?.role, TENANT_VENDOR_PERMISSIONS.show)
     ) {
       return this.tenantVendorsApi
-        .list({ tenantId, search: query.search, per_page: query.per_page, page: query.page })
+        .list({ tenantId, status: TenantVendorStatus.APPROVED, search: query.search, per_page: query.per_page, page: query.page })
         .pipe(
           map((page) =>
             page

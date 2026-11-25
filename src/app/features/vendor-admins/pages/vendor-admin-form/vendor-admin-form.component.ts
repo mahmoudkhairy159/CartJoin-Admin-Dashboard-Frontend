@@ -31,7 +31,7 @@ import { VendorAdmin } from '@domain/models/vendor-admin.model';
 import { VendorRolesApiService } from '@features/vendor-roles/services/vendor-roles-api.service';
 import { vendorRoleOptions } from '@features/vendor-roles/vendor-role-label';
 import { VENDOR_ROLE_PERMISSIONS } from '@features/vendor-roles/vendor-roles.permissions';
-import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
+import { VendorsApiService, activeVendorPicker } from '@features/vendors/services/vendors-api.service';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { dateBeforeTodayMax } from '@shared/utils/picker-value';
 import {
@@ -132,7 +132,7 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly passwordLabelKey = computed(() =>
     this.isCreate() ? 'vendorAdmins.form.fields.password' : 'vendorAdmins.form.fields.newPassword',
   );
-  readonly vendorSource: EntitySelectSource = (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page, 1);
+  readonly vendorSource: EntitySelectSource = activeVendorPicker(this.vendorsApi);
   readonly roleSource: EntitySelectSource = (query) => {
     const vendorId = this.form.controls.vendor_id.value;
     if (!vendorId) return of(emptyPaginated<DropdownOption>(query));

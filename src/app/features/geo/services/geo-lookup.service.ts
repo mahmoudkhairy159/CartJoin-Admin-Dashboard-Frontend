@@ -37,6 +37,18 @@ export class GeoLookupService {
     return this.feed('country', this.countriesApi, query);
   }
 
+  countryOption(id: number): Observable<DropdownOption | undefined> {
+    return this.countriesApi.show(id).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
+  }
+
+  stateOption(id: number): Observable<DropdownOption | undefined> {
+    return this.statesApi.show(id).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
+  }
+
+  cityOption(id: number): Observable<DropdownOption | undefined> {
+    return this.citiesApi.show(id).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
+  }
+
   /**
    * State options for one country. Passing no `countryId` returns every state,
    * which is what the states *list* filter wants; the cascading form control

@@ -32,6 +32,7 @@
     "@angular/material": "^22.1.2",
     "@angular/platform-browser": "^22.1.0",
     "@angular/router": "^22.1.0",
+    "@cartjoin/dashboard-core": "file:vendor/cartjoin-dashboard-core-1.8.4.tgz",
     "@fontsource/fraunces": "^5.3.0",
     "@fontsource/ibm-plex-mono": "^5.2.5",
     "@fontsource/ibm-plex-sans": "^5.3.0",
@@ -45,8 +46,7 @@
     "remixicon": "^4.9.1",
     "rxjs": "~7.8.0",
     "sass": "^1.102.0",
-    "tslib": "^2.3.0",
-    "@cartjoin/dashboard-core": "file:vendor/cartjoin-dashboard-core-1.8.3.tgz"
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^22.1.4",

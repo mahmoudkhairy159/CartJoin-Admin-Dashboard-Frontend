@@ -28,7 +28,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { VendorRolePermissionType } from '@domain/enums/vendor-role-permission-type';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { VendorRole } from '@domain/models/vendor-role.model';
-import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
+import { VendorsApiService, activeVendorPicker } from '@features/vendors/services/vendors-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -99,8 +99,7 @@ export class VendorRoleFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreate() ? 'vendorRoles.actions.save' : 'vendorRoles.actions.update',
   );
   readonly isCustom = signal(true);
-  readonly vendorSource = (query: { search?: string; per_page?: number; page?: number }) =>
-    this.vendorsApi.listDropdown(query.search, query.per_page, query.page, 1);
+  readonly vendorSource = activeVendorPicker(this.vendorsApi);
   readonly locales = computed<readonly TranslatableLocale[]>(() => {
     this.i18n.catalogueVersion();
     return [

@@ -1,6 +1,6 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -11,6 +11,7 @@ import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { Vendor, VendorListItem } from '@domain/models/vendor.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { validateVendorImportFile } from '@shared/validators/vendor.validators';
+import type { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { VendorListQuery } from '../models/vendor-filters.model';
 import { VendorCreatePayload, VendorUpdatePayload } from '../models/vendor-payload.model';
 
@@ -19,6 +20,19 @@ export interface VendorWriteOptions {
 }
 
 export type VendorUpdateInput = VendorUpdatePayload;
+
+/** New assignments use active vendors; an edit can still resolve its saved vendor. */
+export function activeVendorPicker(api: VendorsApiService): EntitySelectSource {
+  return Object.assign(
+    (query: { search?: string; per_page: number; page?: number }) =>
+      api.listDropdown(query.search, query.per_page, query.page, 1),
+    {
+      resolve: (id: number) => api.show(id).pipe(
+        map((vendor) => vendor ? { id: vendor.id, name: vendor.name } : undefined),
+      ),
+    },
+  );
+}
 
 @Injectable({ providedIn: 'root' })
 export class VendorsApiService extends CrudApiService<Vendor, number, VendorListItem> {

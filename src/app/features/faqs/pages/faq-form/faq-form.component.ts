@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -101,12 +102,17 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
   });
 
   readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
-  readonly categorySource = (query: { search?: string; per_page: number }) =>
-    this.categoriesApi.dropdown({
+  readonly categorySource = Object.assign(
+    (query: { search?: string; per_page: number }) => this.categoriesApi.dropdown({
       search: query.search,
       per_page: query.per_page,
       tenantId: this.form.controls.tenant_id.value ?? undefined,
-    });
+      isActive: 1,
+    }),
+    { resolve: (id: number) => this.categoriesApi.show(id).pipe(
+      map((category) => category ? { id: category.id, name: category.name } : undefined),
+    ) },
+  );
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, Validators.required),

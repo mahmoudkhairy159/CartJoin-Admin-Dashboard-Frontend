@@ -25,6 +25,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { CouponType } from '@domain/enums/coupon-type';
+import { ProductStatus } from '@domain/enums/product-status';
 import { Coupon } from '@domain/models/coupon.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
@@ -137,6 +138,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
         search: query.search,
         per_page: query.per_page,
         tenantId: this.selectedTenantId() ?? undefined,
+        status: ProductStatus.ACTIVE,
       })
       .pipe(
         // Adapt Product rows to the DropdownOption shape the picker consumes;
@@ -159,6 +161,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       search: query.search,
       per_page: query.per_page,
       tenantId: this.selectedTenantId() ?? undefined,
+      isActive: 1,
     });
 
   readonly form = this.fb.group(

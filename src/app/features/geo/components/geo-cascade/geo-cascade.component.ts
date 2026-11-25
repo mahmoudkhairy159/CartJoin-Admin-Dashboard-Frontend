@@ -16,6 +16,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import {
   EntitySelectComponent,
+  EntitySelectQuery,
   EntitySelectSource,
 } from '@shared/components/entity-select/entity-select.component';
 import { GeoLookupService } from '../../services/geo-lookup.service';
@@ -44,9 +45,8 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
  * - **Options refetch when the parent changes**, through `entity-select`'s
  *   `reloadToken`. Without it the state list would keep the previous country's
  *   options, which look plausible and are wrong.
- * - **Inactive rows are offered.** This surface manages them, and filtering
- *   them out would make a record whose parent was later deactivated
- *   un-editable: the picker could no longer resolve its stored id to a name.
+ * - **Only active rows are offered for new selection.** A saved inactive value
+ *   still resolves by id, so edit mode keeps its readable label.
  */
 @Component({
   selector: 'app-geo-cascade',
@@ -155,23 +155,31 @@ export class GeoCascadeComponent implements OnInit {
   );
   readonly cityReloadToken = computed(() => this.cityParentId());
 
-  readonly countrySource: EntitySelectSource = (query) =>
-    this.lookup.countries({ search: query.search, per_page: query.per_page });
+  readonly countrySource: EntitySelectSource = Object.assign(
+    (query: EntitySelectQuery) => this.lookup.countries({ search: query.search, per_page: query.per_page, isActive: 1 }),
+    { resolve: (id: number) => this.lookup.countryOption(id) },
+  );
 
-  readonly stateSource: EntitySelectSource = (query) =>
-    this.lookup.states({
+  readonly stateSource: EntitySelectSource = Object.assign(
+    (query: EntitySelectQuery) => this.lookup.states({
       search: query.search,
       per_page: query.per_page,
       countryId: this.countryValue() ?? undefined,
-    });
+      isActive: 1,
+    }),
+    { resolve: (id: number) => this.lookup.stateOption(id) },
+  );
 
-  readonly citySource: EntitySelectSource = (query) =>
-    this.lookup.cities({
+  readonly citySource: EntitySelectSource = Object.assign(
+    (query: EntitySelectQuery) => this.lookup.cities({
       search: query.search,
       per_page: query.per_page,
       stateId: this.stateControl() ? (this.stateValue() ?? undefined) : undefined,
       countryId: this.stateControl() ? undefined : (this.countryValue() ?? undefined),
-    });
+      isActive: 1,
+    }),
+    { resolve: (id: number) => this.lookup.cityOption(id) },
+  );
 
   ngOnInit(): void {
     const country = this.countryControl();

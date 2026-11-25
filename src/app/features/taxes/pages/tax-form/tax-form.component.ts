@@ -109,8 +109,11 @@ export class TaxFormComponent implements CanLeaveWithUnsavedChanges {
   );
 
   readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
-  readonly countrySource = (query: { search?: string; per_page: number }) =>
-    this.geoLookup.countries(query);
+  readonly countrySource = Object.assign(
+    (query: { search?: string; per_page: number }) =>
+      this.geoLookup.countries({ ...query, isActive: 1 }),
+    { resolve: (id: number) => this.geoLookup.countryOption(id) },
+  );
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, Validators.required),
