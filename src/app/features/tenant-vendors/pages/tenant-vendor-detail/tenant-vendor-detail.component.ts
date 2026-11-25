@@ -105,9 +105,6 @@ export class TenantVendorDetailComponent {
     const row = this.tenantVendor();
     return row
       ? relatedDetailTabs('vendor', row.vendor_id)
-          // The link itself is the parent, so the vendor's own tenant links
-          // and tenants tabs are noise here.
-          .filter((tab) => tab.id !== 'tenant-vendors' && tab.id !== 'tenants')
           // Narrow to this storefront wherever the list's filter spec can
           // carry `tenantId`; the scope key must always be a whitelisted
           // filter (registry invariant), never a blind query param.
