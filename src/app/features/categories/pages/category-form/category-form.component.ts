@@ -164,7 +164,7 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly selectedTenantId = signal<number | null>(null);
 
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
 
   readonly parentSource = (query: { search?: string; page?: number; per_page: number }) => {
     const tenantId = this.selectedTenantId();

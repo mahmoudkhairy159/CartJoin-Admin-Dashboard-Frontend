@@ -100,7 +100,7 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     return this.existingTenantName() ?? (id ? (this.tenantLookup.nameFor(id) ?? `#${id}`) : null);
   });
 
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
   readonly categorySource = (query: { search?: string; per_page: number }) =>
     this.categoriesApi.dropdown({
       search: query.search,

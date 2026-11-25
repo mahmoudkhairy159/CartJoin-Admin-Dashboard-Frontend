@@ -62,9 +62,9 @@ export class TenantVendorFormComponent implements CanLeaveWithUnsavedChanges {
   readonly status = signal<PageStatus>('ready');
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
   readonly vendorSource = (query: { search?: string; per_page?: number; page?: number }) =>
-    this.vendorsApi.listDropdown(query.search, query.per_page, query.page);
+    this.vendorsApi.listDropdown(query.search, query.per_page, query.page, 1);
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),

@@ -46,9 +46,9 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
     });
   }
 
-  override listDropdown(search?: string, perPage = 100, page?: number, id?: number): Observable<Paginated<DropdownOption> | undefined> {
+  override listDropdown(search?: string, perPage = 100, page?: number, id?: number, isActive?: 1): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
-      params: toQueryParams({ search, per_page: perPage, page, id }),
+      params: toQueryParams({ search, per_page: perPage, page, id, isActive }),
     });
   }
 
@@ -58,9 +58,10 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
     perPage = 100,
     page?: number,
     id?: number,
+    isActive?: 1,
   ): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
-      params: toQueryParams({ search, per_page: perPage, page, id, vendorId }),
+      params: toQueryParams({ search, per_page: perPage, page, id, vendorId, isActive }),
     });
   }
 
@@ -186,12 +187,14 @@ function withoutBlankOptionals<TPayload extends object>(payload: TPayload): TPay
 export function tenantPicker(
   api: Pick<TenantsApiService, 'listDropdown' | 'listApprovedForVendorDropdown'>,
   vendorId?: () => number | null,
+  activeOnly = false,
 ): EntitySelectSource {
   const request = ({ search, per_page, page }: EntitySelectQuery, id?: number) => {
     const vendor = vendorId?.();
+    const isActive = activeOnly && id === undefined ? 1 : undefined;
     return vendor === undefined || vendor === null
-      ? api.listDropdown(search, per_page, page, id)
-      : api.listApprovedForVendorDropdown(vendor, search, per_page, page, id);
+      ? api.listDropdown(search, per_page, page, id, isActive)
+      : api.listApprovedForVendorDropdown(vendor, search, per_page, page, id, isActive);
   };
 
   return Object.assign(

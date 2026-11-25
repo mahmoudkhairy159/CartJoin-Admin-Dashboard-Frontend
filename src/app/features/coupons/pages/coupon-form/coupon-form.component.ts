@@ -128,7 +128,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   readonly restrictionsDirty = signal(false);
   readonly productLabels = signal<Readonly<Record<number, string>>>({});
   readonly categoryLabels = signal<Readonly<Record<number, string>>>({});
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
 
   /** Products have no dropdown endpoint — list results adapted to options. */
   readonly productSource = (query: { search?: string; per_page: number }) =>

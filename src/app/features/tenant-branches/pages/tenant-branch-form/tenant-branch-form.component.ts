@@ -191,7 +191,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
    */
   readonly locationLabel = signal<string | null>(null);
 
-  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi, undefined, true);
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('tenantBranches.form.locales.en'), dir: 'ltr' },

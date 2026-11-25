@@ -226,11 +226,11 @@
             }
 
             @if (!readOnly()) {
-              <div class="tagus-form-group without-icon">
+              <div class="tagus-form-group without-icon release-reason">
                 <label class="app-field-label" for="release-reason">
                   {{ 'featureReleases.reason' | translate }}
                 </label>
-                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <textarea
                     matInput
                     id="release-reason"

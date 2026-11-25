@@ -132,7 +132,7 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly passwordLabelKey = computed(() =>
     this.isCreate() ? 'vendorAdmins.form.fields.password' : 'vendorAdmins.form.fields.newPassword',
   );
-  readonly vendorSource: EntitySelectSource = (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page);
+  readonly vendorSource: EntitySelectSource = (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page, 1);
   readonly roleSource: EntitySelectSource = (query) => {
     const vendorId = this.form.controls.vendor_id.value;
     if (!vendorId) return of(emptyPaginated<DropdownOption>(query));

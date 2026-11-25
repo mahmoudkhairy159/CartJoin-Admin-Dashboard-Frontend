@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { RouterLink } from '@angular/router';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 
 import {
@@ -39,7 +38,6 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     QueueOperationsComponent,
-    RouterLink,
     HasPermissionDirective,
     AlertComponent,
     TranslatePipe,

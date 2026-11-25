@@ -108,7 +108,7 @@ export class TaxFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreateMode() ? 'taxes.form.createTitle' : 'taxes.form.editTitle',
   );
 
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
   readonly countrySource = (query: { search?: string; per_page: number }) =>
     this.geoLookup.countries(query);
 

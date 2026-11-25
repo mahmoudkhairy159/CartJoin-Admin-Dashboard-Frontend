@@ -84,6 +84,15 @@
 }
 .reconciliation-run__jobs {
   margin-block-start: 16px;
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+.reconciliation-run__jobs code {
+  display: inline-block;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
 }
 .reconciliation-run__jobs summary {
   cursor: pointer;

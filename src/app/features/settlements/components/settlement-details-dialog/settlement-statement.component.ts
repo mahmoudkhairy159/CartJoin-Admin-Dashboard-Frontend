@@ -102,10 +102,10 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
         ><mat-form-field appearance="fill" subscriptSizing="dynamic">
           <mat-select
             id="statement-type"
-            [value]="lineType()"
+            [value]="lineType() ?? ''"
             (selectionChange)="filterType($event.value)"
           >
-            <mat-option [value]="null">{{
+            <mat-option value="">{{
               'settlements.statement.allTypes' | translate
             }}</mat-option>
             @for (type of types; track type) {
@@ -329,8 +329,8 @@ export class SettlementStatementComponent {
   changePage(page: DataTablePageEvent): void {
     this.paging.set(page);
   }
-  filterType(type: SettlementLineType | null): void {
-    this.lineType.set(type);
+  filterType(type: SettlementLineType | ''): void {
+    this.lineType.set(type === '' ? null : type);
     this.paging.update((page) => ({ ...page, page: 1 }));
   }
 

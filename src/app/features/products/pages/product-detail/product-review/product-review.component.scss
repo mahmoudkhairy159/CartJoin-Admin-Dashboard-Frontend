@@ -33,9 +33,11 @@ table {
   border-collapse: collapse;
   width: 100%;
   min-width: 480px;
+  color: var(--appTextColor);
 }
 th,
 td {
+  color: inherit;
   text-align: start;
   padding: 12px;
   border-block-end: 1px solid var(--appBorderColor);

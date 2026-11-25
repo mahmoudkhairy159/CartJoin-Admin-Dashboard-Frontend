@@ -1,4 +1,4 @@
-﻿import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -157,7 +157,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   readonly currentMobileImageUrl = signal<string | null>(null);
   readonly validateImage = validateBannerImage;
 
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
 
   readonly form = this.fb.group(
     {

@@ -204,7 +204,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     }
   }
 
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
   /** Categories belong to a tenant; the feed follows the chosen owner. */
   readonly categorySource = (query: { search?: string; per_page?: number; page?: number }) =>
     this.categoriesApi.dropdownSource({

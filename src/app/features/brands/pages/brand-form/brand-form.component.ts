@@ -142,7 +142,7 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
     is_active: this.fb.control(true),
   });
 
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('brands.form.locales.en'), dir: 'ltr' },

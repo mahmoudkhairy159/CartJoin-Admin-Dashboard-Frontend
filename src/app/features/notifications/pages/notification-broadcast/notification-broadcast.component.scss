@@ -175,6 +175,11 @@
   gap: 8px;
 }
 
+.notification-broadcast__actions {
+  gap: var(--appSpace3);
+  padding-block-end: var(--appSpace6);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .notification-broadcast__chip-remove {
     transition: none;

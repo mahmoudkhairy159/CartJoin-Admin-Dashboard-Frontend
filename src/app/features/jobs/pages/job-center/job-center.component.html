@@ -1,8 +1,13 @@
 <app-entity-card [title]="'jobs.title' | translate" [count]="entries().length">
   <div entityCardActions class="job-center__toolbar">
-    <a *appHasPermission="reportsExportPermission" routerLink="/reports/export-history" class="btn btn-outline-primary">
+    <app-action-button
+      *appHasPermission="reportsExportPermission"
+      variant="secondary"
+      icon="ri-history-line"
+      [routerLink]="'/reports/export-history'"
+    >
       {{ 'reportExportOperations.title' | translate }}
-    </a>
+    </app-action-button>
     <app-action-button
       variant="secondary"
       icon="ri-eraser-line"

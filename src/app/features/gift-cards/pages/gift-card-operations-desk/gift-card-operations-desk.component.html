@@ -66,28 +66,32 @@
       [source]="tenantSource"
     />
     @if (view() === 'cases') {
-      <mat-form-field appearance="fill" subscriptSizing="dynamic">
-        <mat-label>{{ 'giftCards.operations.status' | translate }}</mat-label>
-        <mat-select [formControl]="statusFilter">
-          <mat-option value="">{{ 'giftCards.operations.all' | translate }}</mat-option>
-          @for (status of statuses; track status) {
-            <mat-option [value]="status">{{
-              'giftCards.operations.statuses.' + status | translate
-            }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field appearance="fill" subscriptSizing="dynamic">
-        <mat-label>{{ 'giftCards.operations.severity' | translate }}</mat-label>
-        <mat-select [formControl]="severityFilter">
-          <mat-option value="">{{ 'giftCards.operations.all' | translate }}</mat-option>
-          @for (severity of severities; track severity) {
-            <mat-option [value]="severity">{{
-              'giftCards.operations.severities.' + severity | translate
-            }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+      <div class="desk-filter-field">
+        <label class="app-field-label" id="gift-card-status-label">{{ 'giftCards.operations.status' | translate }}</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select [formControl]="statusFilter" aria-labelledby="gift-card-status-label">
+            <mat-option value="">{{ 'giftCards.operations.all' | translate }}</mat-option>
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{
+                'giftCards.operations.statuses.' + status | translate
+              }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="desk-filter-field">
+        <label class="app-field-label" id="gift-card-severity-label">{{ 'giftCards.operations.severity' | translate }}</label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select [formControl]="severityFilter" aria-labelledby="gift-card-severity-label">
+            <mat-option value="">{{ 'giftCards.operations.all' | translate }}</mat-option>
+            @for (severity of severities; track severity) {
+              <mat-option [value]="severity">{{
+                'giftCards.operations.severities.' + severity | translate
+              }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
     } @else if (canStartRun()) {
       <app-action-button
         variant="primary"

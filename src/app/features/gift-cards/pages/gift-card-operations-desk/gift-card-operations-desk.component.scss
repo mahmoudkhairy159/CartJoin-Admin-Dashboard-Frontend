@@ -11,6 +11,16 @@
   min-inline-size: 12rem;
 }
 
+.desk-filter-field {
+  display: grid;
+  gap: var(--appSpace1);
+  min-inline-size: 12rem;
+
+  mat-form-field {
+    inline-size: 100%;
+  }
+}
+
 .desk-table {
   overflow-x: auto;
 }

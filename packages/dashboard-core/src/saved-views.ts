@@ -196,6 +196,11 @@ function legacyViews(key: string): SavedListView[] {
       box-shadow: var(--appOverlayShadow, 0 8px 24px rgb(0 0 0 / 10%));
     }
 
+    :host-context([dir='rtl']) .menu {
+      inset-inline-end: auto;
+      inset-inline-start: 0;
+    }
+
     .menu.above {
       inset-block-start: auto;
       inset-block-end: calc(100% + 0.5rem);
@@ -404,8 +409,9 @@ export class SavedViewsComponent {
     const bounds = details.getBoundingClientRect();
     const width = menu.getBoundingClientRect().width;
     const viewport = menu.ownerDocument.documentElement;
-    const rtl = menu.ownerDocument.defaultView?.getComputedStyle(menu).direction === 'rtl';
-    const left = rtl ? bounds.left : bounds.right - width;
+    // The menu follows the trigger's physical right edge in both directions.
+    // In RTL that edge is the logical start; viewport clamping still keeps it visible.
+    const left = bounds.right - width;
     const margin = 8;
     const fittedLeft = Math.max(margin, Math.min(left, viewport.clientWidth - width - margin));
     this.menuShift.set(fittedLeft - left);

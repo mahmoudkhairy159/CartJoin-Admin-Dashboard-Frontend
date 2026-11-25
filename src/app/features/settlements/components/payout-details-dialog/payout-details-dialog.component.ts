@@ -253,7 +253,9 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
               }
             </ol>
             @if (historyPage(); as events) {
-              <app-paginator [data]="events" (pageChange)="loadHistory($event)" />
+              @if (events.pagination.total > events.pagination.per_page) {
+                <app-paginator class="payout-history-paginator" [data]="events" (pageChange)="loadHistory($event)" />
+              }
             }
             @if (historyUnavailable()) {
               <button mat-button type="button" (click)="loadHistory()">{{ 'actions.retry' | translate }}</button>
@@ -355,6 +357,12 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
       grid-column: 2;
       margin: 0;
       overflow-wrap: break-word;
+    }
+    .payout-history-paginator {
+      display: block;
+      margin-block-start: var(--appSpace4);
+      padding-block-start: var(--appSpace3);
+      border-block-start: 1px solid var(--appBorderColor);
     }
     .payout-details__note {
       margin: 0;

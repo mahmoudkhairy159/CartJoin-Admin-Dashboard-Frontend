@@ -20,6 +20,7 @@ export interface GeoDropdownQuery {
   per_page?: number;
   countryId?: number;
   stateId?: number;
+  isActive?: 1;
 }
 
 /**
@@ -105,10 +106,8 @@ export abstract class GeoApiService<
    * rows ordered `created_at desc` — a country picker that trusted it would
    * silently offer ten arbitrary countries.
    *
-   * Never sends `isActive`. The admin guard is exempt from the global active
-   * scope, so this feed legitimately returns inactive rows, and that is what
-   * keeps a record whose parent was later deactivated editable: pinning
-   * `isActive=1` would leave such a form rendering `#12` instead of a name.
+   * Form callers may request active rows; general lookups remain unfiltered so
+   * existing inactive references can still be resolved and displayed.
    */
   dropdown(query: GeoDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
@@ -117,6 +116,7 @@ export abstract class GeoApiService<
         per_page: query.per_page ?? GEO_DROPDOWN_PAGE_SIZE,
         countryId: query.countryId,
         stateId: query.stateId,
+        isActive: query.isActive,
       }),
     });
   }

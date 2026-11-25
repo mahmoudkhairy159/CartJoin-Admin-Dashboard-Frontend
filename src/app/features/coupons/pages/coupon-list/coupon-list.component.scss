@@ -15,7 +15,13 @@
 .coupon-list__all-tenants {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
+  min-height: var(--appTouchTarget);
+  padding: 8px 12px;
+  border: 1px solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor);
+  color: var(--appTextColor);
   white-space: nowrap;
 }
 

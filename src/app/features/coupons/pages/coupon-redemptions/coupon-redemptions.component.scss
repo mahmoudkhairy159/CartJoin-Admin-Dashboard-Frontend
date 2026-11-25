@@ -13,7 +13,15 @@
 }
 
 .coupon-redemptions__code {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--appTouchTarget);
   margin-inline-end: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusControl);
+  background: var(--appControlSurfaceColor);
+  color: var(--appTextColor);
   font-family: var(--fontFamily);
   font-weight: 500;
   letter-spacing: 0;

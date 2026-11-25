@@ -28,6 +28,9 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { QuillEditorComponent, QuillModules } from 'ngx-quill';
+import { map } from 'rxjs';
+import { CurrencyLookupService } from '../../../features/currencies/services/currency-lookup.service';
+import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 
 import { fieldError } from '@shared/forms/form-errors';
 import { LaravelValidationErrors, mapLaravelErrorsToForm } from '@shared/forms/form-errors';
@@ -106,6 +109,7 @@ const LOCALE_FIELD_ORDER = [
     MatSelectModule,
     MatSlideToggleModule,
     MatTabsModule,
+    EntitySelectComponent,
     QuillEditorComponent,
   ],
   templateUrl: './settings-form.component.html',
@@ -114,6 +118,7 @@ const LOCALE_FIELD_ORDER = [
 export class SettingsFormComponent implements OnChanges {
   private readonly destroyRef = inject(DestroyRef);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly currencyLookup = inject(CurrencyLookupService);
   private initialValues: Record<string, unknown> = {};
 
   readonly entries = input.required<readonly SettingsFormEntry[]>();
@@ -132,6 +137,17 @@ export class SettingsFormComponent implements OnChanges {
   readonly dirtyChange = output<boolean>();
 
   readonly form = new FormGroup({});
+  readonly currencySource: EntitySelectSource = Object.assign(
+    (query: { search?: string; per_page: number; page?: number }) =>
+      this.currencyLookup.activeCurrencies(query),
+    { resolve: (id: number) => this.currencyLookup.codes().pipe(
+      map((codes) => codes.has(id) ? { id, name: codes.get(id)! } : undefined),
+    ) },
+  );
+
+  currencyControl(key: string): FormControl<number | null> {
+    return this.form.get(key) as FormControl<number | null>;
+  }
   readonly richTextModules = RICH_TEXT_MODULES;
   readonly richTextFormats = [...RICH_TEXT_FORMATS];
 
@@ -429,6 +445,9 @@ function sortLocaleEntries(entries: readonly SettingsFormEntry[]): SettingsFormE
 }
 
 function controlValue(entry: SettingsFormEntry): string | number | boolean | null {
+  if (entry.key === 'default_currency_id') {
+    return entry.value === '' ? null : entry.value;
+  }
   if (entry.secretStatus) {
     return '';
   }

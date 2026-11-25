@@ -99,7 +99,7 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
     this.isCreate() ? 'tenantRoles.actions.save' : 'tenantRoles.actions.update',
   );
   readonly isCustom = signal(true);
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
   readonly locales = computed<readonly TranslatableLocale[]>(() => {
     this.i18n.catalogueVersion();
     return [

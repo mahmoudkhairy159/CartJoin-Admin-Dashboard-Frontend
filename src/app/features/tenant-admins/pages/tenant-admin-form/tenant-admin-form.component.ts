@@ -143,7 +143,7 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly passwordLabelKey = computed(() =>
     this.isCreate() ? 'tenantAdmins.form.fields.password' : 'tenantAdmins.form.fields.newPassword',
   );
-  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi, undefined, true);
   readonly roleSource: EntitySelectSource = (query) => {
     const tenantId = this.form.controls.tenant_id.value;
     if (!tenantId) return of(emptyPaginated<DropdownOption>(query));

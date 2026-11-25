@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatPaginatorIntl } from '@angular/material/paginator';
+import { AppPaginatorIntl } from '@core/i18n/app-paginator-intl';
 
 import { Paginated } from '@core/models/paginated.model';
 
@@ -22,6 +24,7 @@ export interface PaginatorPageEvent {
   selector: 'app-paginator',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: MatPaginatorIntl, useClass: AppPaginatorIntl }],
   imports: [MatPaginatorModule],
   template: `
     @if (data(); as page) {

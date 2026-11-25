@@ -107,7 +107,7 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
       ? 'users.form.errors.nameMinLengthCreate'
       : 'users.form.errors.nameMinLengthUpdate',
   );
-  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi, undefined, true);
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),

@@ -7,6 +7,7 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { Vendor, VendorListItem } from '@domain/models/vendor.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { validateVendorImportFile } from '@shared/validators/vendor.validators';
@@ -35,6 +36,12 @@ export class VendorsApiService extends CrudApiService<Vendor, number, VendorList
   override list(query: VendorListQuery = {}): Observable<Paginated<VendorListItem> | undefined> {
     return this.api.get<Paginated<VendorListItem>>(this.resourcePath, {
       params: toQueryParams(toVendorQueryRecord(query)),
+    });
+  }
+
+  override listDropdown(search?: string, perPage = 100, page?: number, isActive?: 1): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
+      params: toQueryParams({ search, per_page: perPage, page, isActive }),
     });
   }
 

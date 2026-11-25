@@ -3,6 +3,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--appSpace4);
   max-inline-size: 76rem;
+  padding-block-end: var(--appSpace6);
 }
 
 .release-card {
@@ -179,8 +180,18 @@
 }
 
 .release-actions {
+  margin-block-start: var(--appSpace4);
   padding-block-start: var(--appSpace4);
   border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+}
+
+.release-reason mat-form-field {
+  inline-size: 100%;
+}
+
+.release-reason textarea {
+  min-block-size: 5.5rem;
+  resize: vertical;
 }
 
 app-settings-history {

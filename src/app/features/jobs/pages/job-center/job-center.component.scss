@@ -1,8 +1,10 @@
 .job-center__toolbar {
   display: flex;
   flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: var(--appSpace3);
 }
 
 .job-center__live {

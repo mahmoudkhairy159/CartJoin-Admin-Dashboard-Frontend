@@ -98,7 +98,7 @@ export class FaqCategoryFormComponent implements CanLeaveWithUnsavedChanges {
   });
   readonly existingSlugLabel = signal<string | null>(null);
 
-  readonly tenantSource = tenantPicker(this.tenantsApi);
+  readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, Validators.required),
