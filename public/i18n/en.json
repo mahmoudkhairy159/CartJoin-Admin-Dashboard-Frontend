@@ -2028,6 +2028,8 @@
       "view": "View"
     },
     "tabs": {
+      "citiesInState": "Cities in this state",
+      "countryTaxes": "Taxes for this country",
       "overview": "Overview",
       "states": "States",
       "cities": "Cities",

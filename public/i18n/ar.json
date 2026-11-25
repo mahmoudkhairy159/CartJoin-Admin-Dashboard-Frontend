@@ -2028,6 +2028,8 @@
       "view": "عرض"
     },
     "tabs": {
+      "citiesInState": "مدن هذه المحافظة",
+      "countryTaxes": "ضرائب هذه الدولة",
       "overview": "نظرة عامة",
       "states": "المحافظات",
       "cities": "المدن",

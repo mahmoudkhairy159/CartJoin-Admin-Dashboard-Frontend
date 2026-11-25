@@ -124,54 +124,34 @@ export class GeoDetailComponent {
       icon: this.config.icon,
     };
 
+    const tabs: DetailTabDescriptor[] = [overview];
     if (this.config.level === 'country') {
-      return [
-        overview,
-        {
-          id: 'states',
-          labelKey: 'geo.tabs.states',
-          icon: 'ri-map-2-line',
-          permission: STATE_PERMISSIONS.show,
-        },
-        {
-          id: 'cities',
-          labelKey: 'geo.tabs.cities',
-          icon: 'ri-building-2-line',
-          permission: CITY_PERMISSIONS.show,
-        },
-        {
-          id: 'taxes',
-          labelKey: 'geo.tabs.taxes',
-          icon: 'ri-percent-line',
-          permission: TAX_PERMISSIONS.show,
-        },
-      ];
+      tabs.push({ id: 'states', labelKey: 'geo.tabs.states', icon: 'ri-map-2-line', permission: STATE_PERMISSIONS.show });
     }
-
-    if (this.config.level === 'state') {
-      return [
-        overview,
-        {
-          id: 'cities',
-          labelKey: 'geo.tabs.cities',
-          icon: 'ri-building-2-line',
-          permission: CITY_PERMISSIONS.show,
-        },
-      ];
+    if (this.config.level !== 'city' || this.stateId()) {
+      tabs.push({
+        id: 'cities',
+        labelKey: this.config.level === 'city' ? 'geo.tabs.citiesInState' : 'geo.tabs.cities',
+        icon: 'ri-building-2-line',
+        permission: CITY_PERMISSIONS.show,
+      });
     }
-
-    return [overview];
+    if (this.config.level === 'country' || this.countryId()) {
+      tabs.push({
+        id: 'taxes',
+        labelKey: this.config.level === 'country' ? 'geo.tabs.taxes' : 'geo.tabs.countryTaxes',
+        icon: 'ri-percent-line',
+        permission: TAX_PERMISSIONS.show,
+      });
+    }
+    return tabs;
   });
 
-  readonly embeddedListFilterSpecs = computed(() => {
-    if (this.config.level === 'country') {
-      return [STATE_FILTER_SPEC, CITY_FILTER_SPEC, TAX_FILTER_SPEC];
-    }
-    if (this.config.level === 'state') {
-      return [CITY_FILTER_SPEC];
-    }
-    return [];
-  });
+  readonly embeddedListFilterSpecs = computed(() =>
+    this.config.level === 'country'
+      ? [STATE_FILTER_SPEC, CITY_FILTER_SPEC, TAX_FILTER_SPEC]
+      : [CITY_FILTER_SPEC, TAX_FILTER_SPEC],
+  );
 
   /**
    * The map is rendered only for a complete, finite pair. Coordinates are
