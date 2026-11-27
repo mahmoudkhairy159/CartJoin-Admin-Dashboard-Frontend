@@ -1,3 +1,4 @@
+import { WebhookEventLabelPipe } from '../../webhook-event-label.pipe';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
   ChangeDetectionStrategy,
@@ -76,6 +77,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    WebhookEventLabelPipe,
     ActionButtonComponent,
     FilterBarComponent,
     RouterLink,

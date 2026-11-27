@@ -91,7 +91,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="event_type" let-row>
-            <bdi dir="ltr" class="webhook-delivery-list__event">{{ row.event_type }}</bdi>
+            <bdi dir="auto" class="webhook-delivery-list__event">{{ row.event_type | webhookEventLabel }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

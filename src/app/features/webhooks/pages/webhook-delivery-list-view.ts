@@ -1,4 +1,5 @@
 import { I18nService } from '@core/i18n/i18n.service';
+import { webhookEventLabel } from '../webhook-event-label.pipe';
 import { WEBHOOK_DELIVERY_STATUSES, WebhookDelivery } from '@domain/models/webhook.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
@@ -50,7 +51,7 @@ export function webhookDeliveryColumns(
     {
       key: 'event_type',
       header: i18n.instant('webhooks.deliveries.columns.eventType'),
-      cell: (row) => row.event_type,
+      cell: (row) => webhookEventLabel(i18n, row.event_type),
     },
     { key: 'status', header: i18n.instant('webhooks.deliveries.columns.status') },
     {
@@ -136,7 +137,7 @@ export function webhookDeliveryFilters(
     sources.events?.length ? {
       key: 'eventType',
       label: i18n.instant('webhooks.deliveries.filters.eventType'),
-      options: sources.events.map((event) => ({ label: event, value: event })),
+      options: sources.events.map((event) => ({ label: webhookEventLabel(i18n, event), value: event })),
     } : {
       kind: 'text',
       key: 'eventType',

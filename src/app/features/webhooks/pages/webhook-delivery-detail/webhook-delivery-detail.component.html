@@ -14,7 +14,7 @@
   @if (record(); as current) {
     <app-detail-header
       detailPageHeader
-      [title]="title()"
+      [title]="title() | webhookEventLabel"
       [subtitle]="subtitle()"
       icon="ri-send-plane-line"
     >
@@ -284,7 +284,7 @@
                 <div>
                   <dt>{{ 'webhooks.deliveries.columns.eventType' | translate }}</dt>
                   <dd>
-                    <bdi dir="ltr">{{ current.event_type }}</bdi>
+                    <bdi dir="auto">{{ current.event_type | webhookEventLabel }}</bdi>
                   </dd>
                 </div>
                 <div>

@@ -54,7 +54,7 @@
               <span class="webhook-list__events">
                 @for (event of row.events; track event) {
                   <span class="badge webhook-list__event"
-                    ><bdi dir="ltr">{{ event }}</bdi></span
+                    ><bdi dir="auto">{{ event | webhookEventLabel }}</bdi></span
                   >
                 }
               </span>

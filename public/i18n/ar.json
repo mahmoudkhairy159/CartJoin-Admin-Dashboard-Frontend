@@ -8628,6 +8628,38 @@
     "chooseTypeFirst": "اختر النوع أولًا"
   },
   "webhooks": {
+    "eventNames": {
+      "order": {
+        "placed": "تم تقديم الطلب",
+        "confirmed": "تم تأكيد الطلب",
+        "status_changed": "تغيرت حالة الطلب",
+        "cancelled": "تم إلغاء الطلب",
+        "delivered": "تم تسليم الطلب"
+      },
+      "payment": {
+        "succeeded": "نجح الدفع",
+        "failed": "فشل الدفع",
+        "refunded": "تم رد المبلغ"
+      },
+      "shipment": {
+        "dispatched": "تم شحن الطلب",
+        "delivered": "تم تسليم الشحنة",
+        "status_changed": "تغيرت حالة الشحنة"
+      },
+      "inventory": {
+        "low_stock": "مخزون منخفض"
+      },
+      "review": {
+        "published": "تم نشر التقييم"
+      },
+      "return": {
+        "approved": "تمت الموافقة على الإرجاع",
+        "refunded": "تم رد مبلغ الإرجاع"
+      },
+      "user": {
+        "registered": "تم تسجيل عميل"
+      }
+    },
     "retention": {"replayUntil": "آخر موعد لإعادة الإرسال", "payloadPurged": "حُذفت البيانات وفق سياسة الاحتفاظ", "signedAt": "وقت التوقيع", "signingKeyVersion": "إصدار مفتاح التوقيع"},
     "metrics": {"action": "مقاييس التسليم", "attempts": "المحاولات خلال 24 ساعة", "success": "نسبة النجاح", "latency": "زمن الاستجابة (مللي ثانية)", "backlog": "في الطابور", "overdue": "متأخر", "actor": "طلبه"},
     "title": "الربط عبر Webhook",

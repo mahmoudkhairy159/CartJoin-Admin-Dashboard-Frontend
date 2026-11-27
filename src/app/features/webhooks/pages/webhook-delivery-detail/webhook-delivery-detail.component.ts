@@ -1,3 +1,4 @@
+import { WebhookEventLabelPipe } from '../../webhook-event-label.pipe';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
@@ -74,6 +75,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    WebhookEventLabelPipe,
     BidiTranslateComponent,
     RelativeDateComponent,
     TechnicalDetailsComponent,

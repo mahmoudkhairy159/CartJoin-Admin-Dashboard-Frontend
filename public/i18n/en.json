@@ -8628,6 +8628,38 @@
     "chooseTypeFirst": "Choose a type first"
   },
   "webhooks": {
+    "eventNames": {
+      "order": {
+        "placed": "Order placed",
+        "confirmed": "Order confirmed",
+        "status_changed": "Order status changed",
+        "cancelled": "Order cancelled",
+        "delivered": "Order delivered"
+      },
+      "payment": {
+        "succeeded": "Payment succeeded",
+        "failed": "Payment failed",
+        "refunded": "Payment refunded"
+      },
+      "shipment": {
+        "dispatched": "Shipment dispatched",
+        "delivered": "Shipment delivered",
+        "status_changed": "Shipment status changed"
+      },
+      "inventory": {
+        "low_stock": "Low stock"
+      },
+      "review": {
+        "published": "Review published"
+      },
+      "return": {
+        "approved": "Return approved",
+        "refunded": "Return refunded"
+      },
+      "user": {
+        "registered": "Customer registered"
+      }
+    },
     "retention": {"replayUntil": "Replay deadline", "payloadPurged": "Payload removed by retention", "signedAt": "Signature time", "signingKeyVersion": "Signing key version"},
     "metrics": {"action": "Delivery metrics", "attempts": "Attempts in 24 hours", "success": "Success rate", "latency": "Response time (ms)", "backlog": "Queued", "overdue": "Overdue", "actor": "Requested by"},
     "title": "Webhooks",

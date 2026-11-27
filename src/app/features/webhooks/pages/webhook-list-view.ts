@@ -1,4 +1,5 @@
 import { I18nService } from '@core/i18n/i18n.service';
+import { webhookEventLabel } from '../webhook-event-label.pipe';
 import { TenantWebhook } from '@domain/models/webhook.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
@@ -125,7 +126,7 @@ export function webhookFilters(
     sources.events?.length ? {
       key: 'event',
       label: i18n.instant('webhooks.filters.event'),
-      options: sources.events.map((event) => ({ label: event, value: event })),
+      options: sources.events.map((event) => ({ label: webhookEventLabel(i18n, event), value: event })),
     } : {
       kind: 'text',
       key: 'event',
