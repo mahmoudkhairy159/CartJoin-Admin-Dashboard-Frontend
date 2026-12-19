@@ -42,6 +42,9 @@ export function provideGeoLookupStub(): Provider {
   return {
     provide: GeoLookupService,
     useValue: {
+      countryOption: () => of(undefined),
+      stateOption: () => of(undefined),
+      cityOption: () => of(undefined),
       countries: () => emptyFeed(),
       states: () => emptyFeed(),
       cities: () => emptyFeed(),

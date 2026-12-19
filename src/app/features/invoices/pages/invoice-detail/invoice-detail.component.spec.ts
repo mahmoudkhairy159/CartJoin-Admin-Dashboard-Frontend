@@ -157,11 +157,11 @@ describe('InvoiceDetailComponent', () => {
     const summary = host.querySelector('[data-testid="invoice-summary"]');
     expect(summary).not.toBeNull();
     const text = summary?.textContent ?? '';
-    expect(text).toContain('1200.00');
+    expect(text).toContain('1,200.00');
     expect(text).toContain('0.00');
     expect(text).toContain('50.70');
     expect(text).toContain('10.00');
-    expect(text).toContain('1260.70');
+    expect(text).toContain('1,260.70');
     // The blended rate is metadata, not part of the build-up: not shown twice,
     // and the grid no longer carries it at all.
     expect(host.textContent).not.toContain('invoices.columns.taxRate');
@@ -203,7 +203,7 @@ describe('InvoiceDetailComponent', () => {
         '660.70',
       );
       expect(host.querySelector('[data-testid="invoice-summary-due"]')?.textContent).not.toContain(
-        '1260.70',
+        '1,260.70',
       );
       // And the header chip agrees with the canonical status.
       expect(host.textContent).toContain('invoices.document.partiallyPaid');

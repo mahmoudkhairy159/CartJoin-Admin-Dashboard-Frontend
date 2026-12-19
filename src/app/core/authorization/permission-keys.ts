@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 257 permission keys from 45 module acl.php files.
+// 259 permission keys from 45 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -47,7 +47,6 @@ export type PermissionKey =
   // AuditLog
   | 'audit-logs.export'
   | 'audit-logs.show'
-  | 'queue-operations.show'
   // Banner
   | 'banners.create'
   | 'banners.destroy'
@@ -85,6 +84,7 @@ export type PermissionKey =
   | 'configs.show'
   | 'configs.update'
   | 'import-templates.show'
+  | 'queue-operations.show'
   | 'tags.create'
   | 'tags.destroy'
   | 'tags.show'
@@ -216,11 +216,11 @@ export type PermissionKey =
   | 'discovery.review'
   | 'storefront.settings.show'
   // Subscription
-  | 'merchant-applications.manage'
   | 'merchant-applications.documents'
+  | 'merchant-applications.manage'
   | 'merchant-applications.show'
-  | 'subscriptions.manage'
   | 'subscriptions.finance'
+  | 'subscriptions.manage'
   | 'subscriptions.show'
   // SupportTicket
   | 'support-tickets.assign'
@@ -331,7 +331,6 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'admins.update',
   'audit-logs.export',
   'audit-logs.show',
-  'queue-operations.show',
   'banners.create',
   'banners.destroy',
   'banners.show',
@@ -417,8 +416,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'loyalty.risk-monitor',
   'marketplace-cases.review',
   'marketplace-operations.show',
-  'merchant-applications.manage',
   'merchant-applications.documents',
+  'merchant-applications.manage',
   'merchant-applications.show',
   'navigation-menus.moderate',
   'navigation-menus.show',
@@ -442,6 +441,7 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'payouts.reconcile',
   'payouts.show-all',
   'price_lists.show',
+  'queue-operations.show',
   'refund-reconciliation.show',
   'refunds.show',
   'reports.export',
@@ -483,8 +483,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'states.show',
   'states.update',
   'storefront.settings.show',
-  'subscriptions.manage',
   'subscriptions.finance',
+  'subscriptions.manage',
   'subscriptions.show',
   'support-tickets.assign',
   'support-tickets.escalate',

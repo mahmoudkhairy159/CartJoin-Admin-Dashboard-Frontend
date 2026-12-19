@@ -42,7 +42,13 @@ describe('VendorRoleFormComponent', () => {
         provideTranslateStub(),
         { provide: VendorRolesApiService, useValue: rolesApi },
         { provide: VendorPermissionsApiService, useValue: { catalogue: () => of(PERMISSIONS) } },
-        { provide: VendorsApiService, useValue: { listDropdown: vi.fn(() => of(undefined)) } },
+        {
+          provide: VendorsApiService,
+          useValue: {
+            listDropdown: vi.fn(() => of(undefined)),
+            show: (id: number) => of({ id, name: 'Test vendor' }),
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: {

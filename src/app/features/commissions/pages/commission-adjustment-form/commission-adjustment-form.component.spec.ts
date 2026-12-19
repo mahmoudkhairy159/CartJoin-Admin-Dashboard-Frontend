@@ -1,3 +1,4 @@
+import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { TenantVendorsApiService } from '@features/tenant-vendors/services/tenant-vendors-api.service';
 import { TENANT_VENDOR_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
 import { signInWith } from '../../../../../testing/session.stub';
@@ -157,6 +158,7 @@ describe('CommissionAdjustmentFormComponent', () => {
       .subscribe((page) => (names = page?.items.map((row) => row.name) ?? []));
     expect(source.list).toHaveBeenCalledWith({
       tenantId: 4,
+      status: TenantVendorStatus.APPROVED,
       search: 'Nile',
       per_page: 25,
       page: undefined,

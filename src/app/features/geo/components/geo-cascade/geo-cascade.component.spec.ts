@@ -122,13 +122,15 @@ describe('GeoCascadeComponent', () => {
     ).toBe(true);
   });
 
-  it('never pins isActive on a picker feed', () => {
+  it('offers only active regions for a new selection', () => {
     pickCountry(12);
     const urls = flushDropdowns();
 
-    // Inactive geography must stay selectable: this surface manages it, and a
-    // record whose parent was deactivated has to remain editable.
-    expect(urls.every((url) => !url.includes('isActive'))).toBe(true);
+    // Existing selections resolve by id independently of this filtered feed.
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      expect(new URL(url, 'http://localhost').searchParams.get('isActive')).toBe('1');
+    }
   });
 
   function pickCountry(id: number): void {
@@ -168,6 +170,15 @@ describe('GeoCascadeComponent', () => {
       });
     });
 
+    // Resolving a saved id can read a detail even when it is outside the dropdown page.
+    const details = http.match(
+      (req) => req.method === 'GET' && /\/area\/(countries|states|cities)\/\d+$/.test(req.url),
+    );
+    for (const req of details) {
+      if (req.cancelled) continue;
+      const id = Number(req.request.url.split('/').pop());
+      req.flush({ success: true, statusCode: 200, data: { id, name: 'Region ' + id } });
+    }
     fixture.detectChanges();
     return urls;
   }

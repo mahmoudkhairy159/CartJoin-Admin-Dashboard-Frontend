@@ -8,6 +8,7 @@ import { Router, provideRouter } from '@angular/router';
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { signInWith } from '../../../../testing/session.stub';
 import { DataTableCellDirective } from './data-table-cell.directive';
 import {
@@ -30,7 +31,7 @@ describe('DataTableComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DataTableComponent, DataTableHostComponent, RowLinkHostComponent],
-      providers: [provideNoopAnimations(), provideRouter([])],
+      providers: [provideNoopAnimations(), provideRouter([]), provideTranslateStub()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DataTableComponent<Row>);
@@ -328,7 +329,7 @@ describe('DataTableComponent', () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
         imports: [ReferencedCellHostComponent, ReferencedNameHostComponent, MediaCellHostComponent],
-        providers: [provideNoopAnimations(), provideRouter([])],
+        providers: [provideNoopAnimations(), provideRouter([]), provideTranslateStub()],
       }).compileComponents();
       signInWith(['orders.show', 'tenants.show']);
     });

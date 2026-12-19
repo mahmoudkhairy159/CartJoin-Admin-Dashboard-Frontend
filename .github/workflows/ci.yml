@@ -19,9 +19,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # gen:types:check diffs generated output; a shallow clone is enough
-          # because the backend checkout it reads is git-ignored and must be
-          # restored separately — skip the check when it is absent.
           fetch-depth: 1
 
       - uses: actions/setup-node@v4
@@ -38,17 +35,20 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # The generated enums/permission keys are committed and verified against
-      # the backend checkout — which is git-ignored and not present in CI, so
-      # the check only runs when the checkout is restored (e.g. a self-hosted
-      # runner or a later workflow step that materializes it).
+      - name: Check out the matching public Laravel enums and admin permissions
+        uses: actions/checkout@v6
+        with:
+          repository: mahmoudkhairy159/CartJoin-Backend
+          ref: 762ee29a9685357c5cf7075f84a54e2ef14e2827
+          persist-credentials: false
+          path: Laravel-Multitenancy-Ecommerce-Single-DB
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            Modules/*/App/Enums/*.php
+            Modules/*/config/acl.php
+
       - name: Generated types drift check
-        run: |
-          if [ -d Laravel-Multitenancy-Ecommerce-Single-DB ]; then
-            npm run gen:types:check
-          else
-            echo "Backend reference checkout not present in CI — skipping gen:types:check."
-          fi
+        run: npm run gen:types:check
 
       - name: Build (production)
         run: npm run build -- --configuration production --output-path=dist/release

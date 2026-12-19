@@ -28,6 +28,8 @@ describe('GeoFormComponent', () => {
     update: ReturnType<typeof vi.fn>;
   };
   let lookup: {
+    countryOption: ReturnType<typeof vi.fn>;
+    stateOption: ReturnType<typeof vi.fn>;
     countries: ReturnType<typeof vi.fn>;
     states: ReturnType<typeof vi.fn>;
     cities: ReturnType<typeof vi.fn>;
@@ -47,6 +49,8 @@ describe('GeoFormComponent', () => {
       update: vi.fn(() => of(undefined)),
     };
     lookup = {
+      countryOption: vi.fn((id: number) => of({ id, name: 'Egypt' })),
+      stateOption: vi.fn((id: number) => of({ id, name: 'Cairo' })),
       countries: vi.fn(() => of(emptyPage())),
       states: vi.fn(() => of(emptyPage())),
       cities: vi.fn(() => of(emptyPage())),

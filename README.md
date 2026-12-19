@@ -4,22 +4,21 @@
 
 # CartJoin — Admin Dashboard
 
-**Platform-wide back office for the CartJoin marketplace — every tenant, every vendor, one screen.**
+**Administrators manage tenants, vendor approvals, orders and settlements from a single Angular dashboard.**
 
 [![Angular](https://img.shields.io/badge/Angular-22-0F0F11?style=flat-square&logo=angular&logoColor=white)](https://angular.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Generated types](https://img.shields.io/badge/enums%20%26%20permissions-code%20generated-1F6FEB?style=flat-square)](scripts/generate-backend-types.mjs)
 [![Live](https://img.shields.io/badge/%E2%97%8F%20live-admin--cart--join.mahmoud--khairy.com-2EA043?style=flat-square)](https://admin-cart-join.mahmoud-khairy.com)
+[![CI](https://github.com/mahmoudkhairy159/CartJoin-Admin-Dashboard-Frontend/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mahmoudkhairy159/CartJoin-Admin-Dashboard-Frontend/actions/workflows/ci.yml)
 
-_Frontend #2 of 4 in the [CartJoin](https://github.com/mahmoudkhairy159/CartJoin-Backend) platform._
+[Explore CartJoin](https://platform-cart-join.mahmoud-khairy.com/en) · [Laravel API](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Product guides](https://github.com/mahmoudkhairy159/CartJoin-Client-Docs)
 
 </div>
 
----
+After an operator closes a row action with Escape, keyboard focus needs to return to the button that opened it. The [Playwright regression test](e2e/menu-dialog-focus.spec.ts) follows that interaction in the dashboard.
 
-## What this is
-
-The super-admin surface: manage every tenant, approve vendors, read every order and settlement, configure the platform. It consumes the `admin-api` guard of the CartJoin core — the only client allowed to see across tenants.
+![CartJoin admin in dark mode with platform metrics and shortcuts](https://raw.githubusercontent.com/mahmoudkhairy159/CartJoin-Platform-Frontend/fa359d47885c6f9ac085aa5cff8fad8e390212f2/public/guided-screens/admin-dashboard-960w.webp)
 
 ## Coverage
 
@@ -35,7 +34,7 @@ The super-admin surface: manage every tenant, approve vendors, read every order 
 ## Engineering notes
 
 - **Permission-filtered UI** — nav, routes and buttons all render from a generated permission catalogue; nothing hand-written
-- **Generated backend types** — `npm run gen:types:check` diffs 133 generated enum/permission files against the Laravel checkout; CI-gradable by design
+- **Generated backend types** — `npm run gen:types:check` checks enums and admin permissions against the [Laravel version used by CI](https://github.com/mahmoudkhairy159/CartJoin-Backend/tree/762ee29a9685357c5cf7075f84a54e2ef14e2827). For local checks, place that checkout at `Laravel-Multitenancy-Ecommerce-Single-DB/` inside this repository.
 - **Shared-component discipline** — detail pages, data tables, filter bars, dialogs and status chips are one component each; pages compose them instead of re-styling
 - **Detail-page pattern** — every entity gets the same fact-card overview + related-tabs anatomy (orders under a product, statement lines under a settlement)
 
@@ -59,9 +58,9 @@ The shared Tagus-derived detail header keeps record actions at the trailing edge
 
 Use `.app-form-actions` for save and cancel groups and `mat-dialog-actions` inside the shared dialog shell. These groups wrap at the trailing edge in both English and Arabic. Shared text buttons use a 44px minimum height, and table overflow controls use a compact square on desktop that expands for touch and mobile.
 
-## Run locally and try the demo
+## Run locally
 
-Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend#running-locally) first. Use Node.js 24.15+ (24.x) and npm with the checked-in lockfile.
+Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend) first. Use Node.js 24.15+ (24.x) and npm with the checked-in lockfile.
 
 In `src/environments/environment.development.ts`, set `apiBaseUrl` to `http://localhost:8000/api/admin/v1`.
 
@@ -70,13 +69,15 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4200/auth/login` and sign in.
+Open `http://localhost:4200/auth/login` and sign in with a local administrator account you created in the development database.
 
-| Email                      | Password         |
-| -------------------------- | ---------------- |
-| `demo.admin@cartjoin.test` | `Cartjoin@12345` |
+Run these checks in a separate terminal.
 
-Open the tenants or vendors list to explore the seeded marketplace.
+```sh
+npm run format:check
+npm run lint
+npm test -- --watch=false
+```
 
 ## Deploy to the Dell
 
@@ -84,7 +85,7 @@ Pushes to `master` build and test the dashboard on GitHub. Once the Dell runner 
 
 ## The platform
 
-One of four Angular clients on the [CartJoin core API](https://github.com/mahmoudkhairy159/CartJoin-Backend):
+CartJoin also includes a [merchant platform](https://github.com/mahmoudkhairy159/CartJoin-Platform-Frontend) and these companion repositories.
 
 [Platform core (Laravel 12)](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Storefront](https://github.com/mahmoudkhairy159/CartJoin-Storefront-Frontend) · [Tenant back office](https://github.com/mahmoudkhairy159/CartJoin-Tenant-Dashboard-Frontend) · [Vendor portal](https://github.com/mahmoudkhairy159/CartJoin-Vendor-Dashboard-Frontend)
 

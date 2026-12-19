@@ -46,7 +46,13 @@ describe('VendorAdminFormComponent', () => {
         provideGeoLookupStub(),
         { provide: VendorAdminsApiService, useValue: adminsApi },
         { provide: VendorRolesApiService, useValue: rolesApi },
-        { provide: VendorsApiService, useValue: { listDropdown: () => of(undefined) } },
+        {
+          provide: VendorsApiService,
+          useValue: {
+            listDropdown: () => of(undefined),
+            show: (id: number) => of({ id, name: 'Test vendor' }),
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: {

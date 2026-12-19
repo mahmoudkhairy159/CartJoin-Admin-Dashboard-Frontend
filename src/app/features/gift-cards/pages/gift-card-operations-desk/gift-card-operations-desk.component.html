@@ -67,9 +67,9 @@
     />
     @if (view() === 'cases') {
       <div class="desk-filter-field">
-        <label class="app-field-label" id="gift-card-status-label">{{
+        <span class="app-field-label" id="gift-card-status-label">{{
           'giftCards.operations.status' | translate
-        }}</label>
+        }}</span>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-select [formControl]="statusFilter" aria-labelledby="gift-card-status-label">
             <mat-option value="">{{ 'giftCards.operations.all' | translate }}</mat-option>
@@ -82,9 +82,9 @@
         </mat-form-field>
       </div>
       <div class="desk-filter-field">
-        <label class="app-field-label" id="gift-card-severity-label">{{
+        <span class="app-field-label" id="gift-card-severity-label">{{
           'giftCards.operations.severity' | translate
-        }}</label>
+        }}</span>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-select [formControl]="severityFilter" aria-labelledby="gift-card-severity-label">
             <mat-option value="">{{ 'giftCards.operations.all' | translate }}</mat-option>

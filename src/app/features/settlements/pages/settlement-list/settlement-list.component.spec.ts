@@ -122,8 +122,8 @@ describe('SettlementListComponent', () => {
    */
   it('renders money strings verbatim inside LTR-isolated cells', () => {
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('1240.50');
-    expect(host.textContent).toContain('1116.45');
+    expect(host.textContent).toContain('1,240.50');
+    expect(host.textContent).toContain('1,116.45');
 
     const amount = host.querySelector('.settlement-list__amount')!;
     expect(amount.tagName.toLowerCase()).toBe('bdi');

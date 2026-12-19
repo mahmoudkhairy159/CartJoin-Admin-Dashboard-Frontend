@@ -115,6 +115,7 @@ describe('VendorPayoutAccountDialogComponent', () => {
       15,
       2,
       undefined,
+      undefined,
     );
   });
 
