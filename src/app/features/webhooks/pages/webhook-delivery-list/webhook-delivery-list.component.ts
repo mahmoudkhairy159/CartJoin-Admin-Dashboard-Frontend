@@ -118,19 +118,25 @@ export class WebhookDeliveryListComponent implements OnInit {
   readonly eventNames = signal<readonly string[]>([]);
 
   loadMetrics(): void {
-    this.api.deliveryMetrics(this.query().tenantId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (metrics) => this.metrics.set(metrics ?? null),
-      error: () => this.metrics.set(null),
-    });
+    this.api
+      .deliveryMetrics(this.query().tenantId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (metrics) => this.metrics.set(metrics ?? null),
+        error: () => this.metrics.set(null),
+      });
   }
 
   private list!: ListPageController<WebhookDelivery, WebhookDeliveryFilters>;
 
   ngOnInit(): void {
-    this.api.eventCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (catalog) => this.eventNames.set(catalog?.events.map((event) => event.name) ?? []),
-      error: () => this.eventNames.set([]),
-    });
+    this.api
+      .eventCatalog()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (catalog) => this.eventNames.set(catalog?.events.map((event) => event.name) ?? []),
+        error: () => this.eventNames.set([]),
+      });
     this.list = new ListPageController<WebhookDelivery, WebhookDeliveryFilters>(
       {
         fixedFilters: this.relatedScope ?? undefined,

@@ -32,7 +32,10 @@ import { CommerceMode } from '@domain/enums/commerce-mode';
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
-import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
@@ -115,8 +118,15 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
   readonly modes = CommerceMode;
   readonly canProvision = computed(() => {
     const role = this.session.admin()?.role;
-    return (['tenants.update', 'tenant-roles.create', 'tenant-admins.create', 'subscriptions.show', 'subscriptions.manage'] as const)
-      .every((permission) => this.permissions.has(role, permission));
+    return (
+      [
+        'tenants.update',
+        'tenant-roles.create',
+        'tenant-admins.create',
+        'subscriptions.show',
+        'subscriptions.manage',
+      ] as const
+    ).every((permission) => this.permissions.has(role, permission));
   });
   /** Bound into the avatar field so the logo limit is the tenant's 15,000 KB, never the avatar's 5,000 (FR-024). */
   readonly validateTenantLogo = validateTenantLogo;
@@ -151,22 +161,30 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
     }),
   });
 
-  readonly planSource: EntitySelectSource = (query) => this.commercialApi.plans({
-    ...query,
-    acquirable: true,
-    marketplace_enabled: this.mode() === CommerceMode.MARKETPLACE ? true : undefined,
-  }).pipe(map((page) => page && ({
-    ...page,
-    items: page.items.map((plan) => {
-      const label = [
-        plan.translations[this.i18n.language()]?.name ?? plan.name,
-        this.i18n.instant('tenants.provisioning.version', { version: plan.version }),
-        `${formatMoney(plan.price)} ${plan.currency_code}`,
-      ];
-      if (plan.is_test) label.push(this.i18n.instant('tenants.provisioning.testPlan'));
-      return { id: plan.id, name: label.join(' · ') };
-    }),
-  })));
+  readonly planSource: EntitySelectSource = (query) =>
+    this.commercialApi
+      .plans({
+        ...query,
+        acquirable: true,
+        marketplace_enabled: this.mode() === CommerceMode.MARKETPLACE ? true : undefined,
+      })
+      .pipe(
+        map(
+          (page) =>
+            page && {
+              ...page,
+              items: page.items.map((plan) => {
+                const label = [
+                  plan.translations[this.i18n.language()]?.name ?? plan.name,
+                  this.i18n.instant('tenants.provisioning.version', { version: plan.version }),
+                  `${formatMoney(plan.price)} ${plan.currency_code}`,
+                ];
+                if (plan.is_test) label.push(this.i18n.instant('tenants.provisioning.testPlan'));
+                return { id: plan.id, name: label.join(' · ') };
+              }),
+            },
+        ),
+      );
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('tenants.form.locales.en'), dir: 'ltr' },
@@ -188,15 +206,19 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
   constructor() {
     const setup = this.form.controls.provisioning;
     setup.disable({ emitEvent: false });
-    this.form.controls.initial_setup.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((enabled) => {
-      this.showProvisioning.set(enabled);
-      if (enabled) setup.enable({ emitEvent: false });
-      else setup.disable({ emitEvent: false });
-    });
-    setup.controls.commerce_mode.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((mode) => {
-      this.mode.set(mode);
-      setup.controls.plan_id.reset();
-    });
+    this.form.controls.initial_setup.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((enabled) => {
+        this.showProvisioning.set(enabled);
+        if (enabled) setup.enable({ emitEvent: false });
+        else setup.disable({ emitEvent: false });
+      });
+    setup.controls.commerce_mode.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((mode) => {
+        this.mode.set(mode);
+        setup.controls.plan_id.reset();
+      });
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.createTenantKey = crypto.randomUUID();
     });
@@ -283,7 +305,10 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
     const expectsHandoff = id === null && this.showProvisioning();
     const request =
       id === null
-        ? this.tenantsApi.create(this.toCreatePayload(), { ...writeOptions, idempotencyKey: this.createTenantKey })
+        ? this.tenantsApi.create(this.toCreatePayload(), {
+            ...writeOptions,
+            idempotencyKey: this.createTenantKey,
+          })
         : this.tenantsApi.update(id, this.toUpdatePayload(), writeOptions);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -312,8 +337,8 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
           form: this.form,
           defaultMessage: 'errors.generic',
           validationAliases: {
-            'plan_id': 'provisioning.plan_id',
-            'commerce_mode': 'provisioning.commerce_mode',
+            plan_id: 'provisioning.plan_id',
+            commerce_mode: 'provisioning.commerce_mode',
             'owner.name': 'provisioning.owner.name',
             'owner.phone': 'provisioning.owner.phone',
             'owner.email': 'provisioning.owner.email',
@@ -368,7 +393,11 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
       email: tenant.email ?? '',
       phone: tenant.phone,
       initial_setup: false,
-      provisioning: { plan_id: null, commerce_mode: CommerceMode.STORE, owner: { name: '', phone: '', email: '' } },
+      provisioning: {
+        plan_id: null,
+        commerce_mode: CommerceMode.STORE,
+        owner: { name: '', phone: '', email: '' },
+      },
     });
     this.currentImageUrl.set(tenant.image_url);
     this.logoFile.set(null);

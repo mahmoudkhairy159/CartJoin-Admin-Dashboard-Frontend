@@ -168,7 +168,8 @@ export class OrderListComponent implements OnInit {
       tenant: tenantPicker(this.tenantsApi),
       user: (query) => this.usersApi.listDropdown(query.search, query.per_page, query.page),
       vendor: (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
-      currency: (query) => this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
+      currency: (query) =>
+        this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
     }).filter((filter) => !(filter.key in scoped));
   });
 

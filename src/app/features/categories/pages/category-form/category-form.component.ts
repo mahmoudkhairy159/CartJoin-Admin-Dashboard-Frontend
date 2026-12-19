@@ -169,7 +169,11 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   readonly parentSource = (query: { search?: string; page?: number; per_page: number }) => {
     const tenantId = this.selectedTenantId();
     if (!tenantId) return of(undefined);
-    return this.api.dropdown({ ...query, tenantId, excludeSubtreeId: this.recordId() ?? undefined });
+    return this.api.dropdown({
+      ...query,
+      tenantId,
+      excludeSubtreeId: this.recordId() ?? undefined,
+    });
   };
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [

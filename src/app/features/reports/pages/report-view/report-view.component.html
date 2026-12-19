@@ -1,7 +1,11 @@
 <app-entity-card [title]="title()">
-    <a *appHasPermission="exportPermission" routerLink="/reports/export-history" class="btn btn-outline-primary mb-3">
-      {{ 'reportExportOperations.title' | translate }}
-    </a>
+  <a
+    *appHasPermission="exportPermission"
+    routerLink="/reports/export-history"
+    class="btn btn-outline-primary mb-3"
+  >
+    {{ 'reportExportOperations.title' | translate }}
+  </a>
   <!--
     The filter bar is body content, not header chrome: a labelled period
     group plus two labelled date fields cannot sit inside mat-card-header's
@@ -248,7 +252,9 @@
         @if (generatedAt(); as timestamp) {
           <p class="muted-color mb-15">
             {{ 'reports.snapshotGeneratedAt' | translate }}
-            <time [attr.datetime]="timestamp"><bdi dir="ltr">{{ timestamp }}</bdi></time>
+            <time [attr.datetime]="timestamp"
+              ><bdi dir="ltr">{{ timestamp }}</bdi></time
+            >
           </p>
         }
       }

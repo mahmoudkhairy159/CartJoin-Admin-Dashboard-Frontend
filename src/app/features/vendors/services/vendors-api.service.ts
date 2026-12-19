@@ -27,9 +27,10 @@ export function activeVendorPicker(api: VendorsApiService): EntitySelectSource {
     (query: { search?: string; per_page: number; page?: number }) =>
       api.listDropdown(query.search, query.per_page, query.page, 1),
     {
-      resolve: (id: number) => api.show(id).pipe(
-        map((vendor) => vendor ? { id: vendor.id, name: vendor.name } : undefined),
-      ),
+      resolve: (id: number) =>
+        api
+          .show(id)
+          .pipe(map((vendor) => (vendor ? { id: vendor.id, name: vendor.name } : undefined))),
     },
   );
 }
@@ -53,7 +54,12 @@ export class VendorsApiService extends CrudApiService<Vendor, number, VendorList
     });
   }
 
-  override listDropdown(search?: string, perPage = 100, page?: number, isActive?: 1): Observable<Paginated<DropdownOption> | undefined> {
+  override listDropdown(
+    search?: string,
+    perPage = 100,
+    page?: number,
+    isActive?: 1,
+  ): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({ search, per_page: perPage, page, isActive }),
     });

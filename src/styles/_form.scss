@@ -663,7 +663,7 @@ input[type='file'] {
     }
   }
 }
- /*
+/*
  * Auth CTAs and back-link, ported from Tagus authentication/{login,reset-password}
  * so every `.tagus-form` screen shares one sizing/hover treatment.
  */
@@ -747,18 +747,20 @@ body.dark-theme {
   }
 }
 
-@include cj.cj-up(md) { @include cj.cj-down(lg) {
-  .tagus-form {
-    .mdc-button {
-      margin-top: 16px;
-      font-size: var(--cj-text-base) !important;
-    }
+@include cj.cj-up(md) {
+  @include cj.cj-down(lg) {
+    .tagus-form {
+      .mdc-button {
+        margin-top: 16px;
+        font-size: var(--cj-text-base) !important;
+      }
 
-    .back-to-login {
-      margin-top: 20px;
+      .back-to-login {
+        margin-top: 20px;
+      }
     }
   }
-}} /* Field-level validation copy shared by every plain form-group field (auth
+} /* Field-level validation copy shared by every plain form-group field (auth
    screens, plain inputs beside custom value accessors). Custom accessors
    (password-field, entity-select) carry their own equivalent rule. */
 

@@ -153,7 +153,8 @@ export class VendorAdminListComponent implements OnInit {
       (!this.isScoped() && query.vendorId !== undefined),
     );
   });
-  readonly vendorSource: EntitySelectSource = (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page);
+  readonly vendorSource: EntitySelectSource = (query) =>
+    this.vendorsApi.listDropdown(query.search, query.per_page, query.page);
   readonly roleSource: EntitySelectSource = (query) => this.loadRoleOptions(query);
   readonly activeLabels = translatedComputed(() => vendorAdminActiveLabels(this.i18n));
   readonly ownerLabels = translatedComputed<Readonly<Record<0 | 1, string>>>(() => ({
@@ -280,8 +281,12 @@ export class VendorAdminListComponent implements OnInit {
   ): Observable<Paginated<DropdownOption> | undefined> {
     const vendorId = this.scopedVendorId() ?? this.query().vendorId;
     if (!vendorId) return of(emptyPaginated<DropdownOption>(query));
-    return this.rolesApi.listAll(vendorId, query).pipe(
-      map((page) => page ? { ...page, items: vendorRoleOptions(page.items, this.i18n) } : undefined),
-    );
+    return this.rolesApi
+      .listAll(vendorId, query)
+      .pipe(
+        map((page) =>
+          page ? { ...page, items: vendorRoleOptions(page.items, this.i18n) } : undefined,
+        ),
+      );
   }
 }

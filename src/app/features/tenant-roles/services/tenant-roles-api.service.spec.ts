@@ -56,9 +56,18 @@ describe('TenantRolesApiService', () => {
     let result: TenantRoleListItem[] | undefined;
     service.listAll(7, { search: 'support' }).subscribe((value) => (result = value?.items));
 
-    const request = http.expectOne(apiUrl('/tenant-roles/all?tenantId=7&search=support&page=1&per_page=20'));
+    const request = http.expectOne(
+      apiUrl('/tenant-roles/all?tenantId=7&search=support&page=1&per_page=20'),
+    );
     expect(request.request.method).toBe('GET');
-    request.flush({ success: true, statusCode: 200, data: { data: [roleListItem], pagination: { total: [roleListItem].length, per_page: 20, current_page: 1, last_page: 1 } } });
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        data: [roleListItem],
+        pagination: { total: [roleListItem].length, per_page: 20, current_page: 1, last_page: 1 },
+      },
+    });
 
     expect(result).toEqual([roleListItem]);
     expect(result?.[0]).not.toHaveProperty('permissions');

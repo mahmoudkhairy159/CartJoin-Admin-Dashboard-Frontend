@@ -131,7 +131,12 @@
                     >
                       @if (current.image_url; as url) {
                         <button [appImagePreview]="url" [imagePreviewLabel]="current.name ?? ''">
-                          <img appImage appImagePlaceholder [src]="url" [alt]="current.name ?? ''" />
+                          <img
+                            appImage
+                            appImagePlaceholder
+                            [src]="url"
+                            [alt]="current.name ?? ''"
+                          />
                         </button>
                       } @else {
                         <span class="entity-detail__media-placeholder" aria-hidden="true">

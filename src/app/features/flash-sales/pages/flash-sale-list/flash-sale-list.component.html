@@ -19,7 +19,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'flashSales.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'flashSales.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'flashSales.list.error.title' | translate"
@@ -54,8 +58,17 @@
             />
           </ng-template>
 
-          <ng-template appDataTableCell="name" let-row let-reference="reference" [managesReference]="true">
-            <app-media-cell layout="label" [name]="row.name ?? ('flashSales.emptyValue' | translate)" [nameReference]="reference" />
+          <ng-template
+            appDataTableCell="name"
+            let-row
+            let-reference="reference"
+            [managesReference]="true"
+          >
+            <app-media-cell
+              layout="label"
+              [name]="row.name ?? ('flashSales.emptyValue' | translate)"
+              [nameReference]="reference"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>

@@ -16,14 +16,20 @@ import { CmsRevisionState } from '@domain/models/cms.model';
     @let publishedRevision = record().published_revision;
     @if (publishedRevision !== null && publishedRevision !== undefined) {
       <span data-testid="cms-published-revision">
-        {{ (visible() ? 'cms.publication.liveRevision' : 'cms.publication.previousRevision')
-          | translate: { revision: publishedRevision } }}
+        {{
+          (visible() ? 'cms.publication.liveRevision' : 'cms.publication.previousRevision')
+            | translate: { revision: publishedRevision }
+        }}
       </span>
     }
   `,
   styles: `
-    :host { display: contents; }
-    span { font-size: var(--cj-text-sm); }
+    :host {
+      display: contents;
+    }
+    span {
+      font-size: var(--cj-text-sm);
+    }
   `,
 })
 export class CmsPublicationStateComponent {

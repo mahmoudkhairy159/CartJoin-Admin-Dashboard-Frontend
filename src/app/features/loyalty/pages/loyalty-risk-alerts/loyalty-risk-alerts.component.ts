@@ -155,16 +155,30 @@ export class LoyaltyRiskAlertsComponent implements OnInit {
   readonly selected = signal<LoyaltyRiskAlert | null>(null);
   readonly triageBusy = signal(false);
   readonly triageFailed = signal(false);
-  readonly triageStatuses = [LoyaltyRiskAlertStatus.INVESTIGATING, LoyaltyRiskAlertStatus.RESOLVED, LoyaltyRiskAlertStatus.DISMISSED];
+  readonly triageStatuses = [
+    LoyaltyRiskAlertStatus.INVESTIGATING,
+    LoyaltyRiskAlertStatus.RESOLVED,
+    LoyaltyRiskAlertStatus.DISMISSED,
+  ];
 
   triage(alert: LoyaltyRiskAlert, status: LoyaltyRiskAlertStatus, reason: string): void {
-    if (!alert.public_id || this.triageBusy() || reason.trim().length < 10 || reason.length > 255) return;
+    if (!alert.public_id || this.triageBusy() || reason.trim().length < 10 || reason.length > 255)
+      return;
     this.triageBusy.set(true);
     this.triageFailed.set(false);
-    this.api.updateRiskAlert(alert.public_id, status, reason.trim()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.triageBusy.set(false); this.retry(); },
-      error: () => { this.triageBusy.set(false); this.triageFailed.set(true); },
-    });
+    this.api
+      .updateRiskAlert(alert.public_id, status, reason.trim())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.triageBusy.set(false);
+          this.retry();
+        },
+        error: () => {
+          this.triageBusy.set(false);
+          this.triageFailed.set(true);
+        },
+      });
   }
 
   ngOnInit(): void {

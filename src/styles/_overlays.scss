@@ -1316,7 +1316,9 @@ body.dark-theme .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
   gap: var(--appSpace2) var(--appSpace4);
   padding-inline: 0;
 }
-.app-dialog-shell app-paginator :is(.mat-mdc-paginator-page-size, .mat-mdc-paginator-range-actions) {
+.app-dialog-shell
+  app-paginator
+  :is(.mat-mdc-paginator-page-size, .mat-mdc-paginator-range-actions) {
   flex: 0 0 auto;
 }
 .app-dialog-shell app-paginator .mat-mdc-paginator-page-size-label {

@@ -45,7 +45,9 @@ export class DiscoveryApiService extends CrudApiService<DiscoveryOfferReview> {
     super(inject(ApiClient), 'discovery');
   }
   queue(page = 1, perPage?: number) {
-    return this.api.get<DiscoveryReviewQueue>('discovery', { params: offsetPageParams(page, perPage) });
+    return this.api.get<DiscoveryReviewQueue>('discovery', {
+      params: offsetPageParams(page, perPage),
+    });
   }
   reviewStore(tenant: number, input: DiscoveryReviewInput) {
     return this.api.put(`discovery/stores/${tenant}`, input);

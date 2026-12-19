@@ -6,7 +6,12 @@ import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
-import { BranchLifecycleChange, BranchLifecyclePreview, TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
+import {
+  BranchLifecycleChange,
+  BranchLifecyclePreview,
+  TenantBranch,
+  TenantBranchListItem,
+} from '@domain/models/tenant-branch.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
 import { TenantBranchListQuery } from '../models/tenant-branch-filters.model';
 import {

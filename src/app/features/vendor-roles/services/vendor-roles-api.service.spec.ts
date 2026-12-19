@@ -57,9 +57,23 @@ describe('VendorRolesApiService', () => {
     let result: VendorRoleListItem[] | undefined;
     service.listAll(7, { search: 'ops' }).subscribe((value) => (result = value?.items));
 
-    const request = http.expectOne(apiUrl('/vendor-roles/all?vendorId=7&search=ops&page=1&per_page=20'));
+    const request = http.expectOne(
+      apiUrl('/vendor-roles/all?vendorId=7&search=ops&page=1&per_page=20'),
+    );
     expect(request.request.method).toBe('GET');
-    request.flush({ success: true, statusCode: 200, data: { data: [roleListItem, otherVendorRole], pagination: { total: [roleListItem, otherVendorRole].length, per_page: 20, current_page: 1, last_page: 1 } } });
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        data: [roleListItem, otherVendorRole],
+        pagination: {
+          total: [roleListItem, otherVendorRole].length,
+          per_page: 20,
+          current_page: 1,
+          last_page: 1,
+        },
+      },
+    });
 
     expect(result).toEqual([roleListItem]);
   });

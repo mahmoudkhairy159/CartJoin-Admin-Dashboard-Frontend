@@ -82,9 +82,16 @@
 
               <div class="notification-inbox__item-actions">
                 @if (actionUrl(row); as link) {
-                  <a mat-button [routerLink]="link">{{ 'notifications.actions.openRecord' | translate }}</a>
+                  <a mat-button [routerLink]="link">{{
+                    'notifications.actions.openRecord' | translate
+                  }}</a>
                 }
-                <button type="button" mat-button [disabled]="busyId() !== null || markingAll()" (click)="dismiss(row)">
+                <button
+                  type="button"
+                  mat-button
+                  [disabled]="busyId() !== null || markingAll()"
+                  (click)="dismiss(row)"
+                >
                   {{ 'actions.dismiss' | translate }}
                 </button>
                 @if (!row.is_read) {

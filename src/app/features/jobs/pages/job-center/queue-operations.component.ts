@@ -23,7 +23,8 @@ interface QueueOperation {
     <details class="mb-3">
       <summary>{{ 'queueOperations.title' | translate }}</summary>
       <p>{{ 'queueOperations.note' | translate }}</p>
-      <label>{{ 'queueOperations.status' | translate }}
+      <label
+        >{{ 'queueOperations.status' | translate }}
         <select #status>
           <option value="">{{ 'reportExportOperations.all' | translate }}</option>
           @for (state of states; track state) {
@@ -31,21 +32,38 @@ interface QueueOperation {
           }
         </select>
       </label>
-      <button type="button" class="btn btn-outline-primary ms-2" [disabled]="busy()" (click)="load(status.value)">
+      <button
+        type="button"
+        class="btn btn-outline-primary ms-2"
+        [disabled]="busy()"
+        (click)="load(status.value)"
+      >
         {{ 'queueOperations.load' | translate }}
       </button>
-      @if (error()) { <p role="alert">{{ 'reportExportOperations.error' | translate }}</p> }
+      @if (error()) {
+        <p role="alert">{{ 'reportExportOperations.error' | translate }}</p>
+      }
       @if (page(); as result) {
         <ul class="mt-2">
           @for (row of result.items; track row.id) {
-            <li><bdi>{{ row.kind }}</bdi> · <bdi>{{ row.queue }}</bdi> ·
+            <li>
+              <bdi>{{ row.kind }}</bdi> · <bdi>{{ row.queue }}</bdi> ·
               {{ 'queueOperations.' + row.status | translate }} · {{ row.attempts }}
-              @if (row.reference) { <br /><bdi>{{ row.reference }}</bdi> }
+              @if (row.reference) {
+                <br /><bdi>{{ row.reference }}</bdi>
+              }
             </li>
-          } @empty { <li>{{ 'queueOperations.empty' | translate }}</li> }
+          } @empty {
+            <li>{{ 'queueOperations.empty' | translate }}</li>
+          }
         </ul>
         @if (result.pagination.next_cursor; as cursor) {
-          <button type="button" class="btn btn-outline-primary" [disabled]="busy()" (click)="load(status.value, cursor)">
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [disabled]="busy()"
+            (click)="load(status.value, cursor)"
+          >
             {{ 'queueOperations.older' | translate }}
           </button>
         }
@@ -64,14 +82,17 @@ export class QueueOperationsComponent {
   load(status: string, cursor?: string): void {
     this.busy.set(true);
     this.error.set(false);
-    this.api.get<Paginated<QueueOperation>>('queue-operations', {
-      params: { ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) },
-    }).pipe(
-      takeUntilDestroyed(this.destroy),
-      finalize(() => this.busy.set(false)),
-    ).subscribe({
-      next: (page) => this.page.set(page),
-      error: () => this.error.set(true),
-    });
+    this.api
+      .get<Paginated<QueueOperation>>('queue-operations', {
+        params: { ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) },
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroy),
+        finalize(() => this.busy.set(false)),
+      )
+      .subscribe({
+        next: (page) => this.page.set(page),
+        error: () => this.error.set(true),
+      });
   }
 }

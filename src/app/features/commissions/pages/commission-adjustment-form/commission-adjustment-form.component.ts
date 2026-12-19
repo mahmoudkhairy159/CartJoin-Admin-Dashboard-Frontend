@@ -179,7 +179,13 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
       this.permissions.has(this.session.admin()?.role, TENANT_VENDOR_PERMISSIONS.show)
     ) {
       return this.tenantVendorsApi
-        .list({ tenantId, status: TenantVendorStatus.APPROVED, search: query.search, per_page: query.per_page, page: query.page })
+        .list({
+          tenantId,
+          status: TenantVendorStatus.APPROVED,
+          search: query.search,
+          per_page: query.per_page,
+          page: query.page,
+        })
         .pipe(
           map((page) =>
             page

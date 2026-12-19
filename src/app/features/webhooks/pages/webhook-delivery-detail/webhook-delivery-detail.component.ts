@@ -146,7 +146,10 @@ export class WebhookDeliveryDetailComponent {
       { key: 'duration_ms', header: this.i18n.instant('webhooks.metrics.latency') },
       { key: 'requested_by_id', header: this.i18n.instant('webhooks.metrics.actor') },
       { key: 'signed_at', header: this.i18n.instant('webhooks.retention.signedAt') },
-      { key: 'signing_key_version', header: this.i18n.instant('webhooks.retention.signingKeyVersion') },
+      {
+        key: 'signing_key_version',
+        header: this.i18n.instant('webhooks.retention.signingKeyVersion'),
+      },
       { key: 'error', header: this.i18n.instant('webhooks.deliveries.detail.attempts.error') },
       {
         key: 'started_at',

@@ -343,6 +343,13 @@ function admin(overrides: Partial<TenantAdmin> = {}): TenantAdmin {
 function rolePage<T>(items: T[]) {
   return {
     items,
-    pagination: { total: items.length, per_page: 20, current_page: 1, last_page: 1, from: null, to: null },
+    pagination: {
+      total: items.length,
+      per_page: 20,
+      current_page: 1,
+      last_page: 1,
+      from: null,
+      to: null,
+    },
   };
 }

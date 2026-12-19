@@ -65,49 +65,60 @@ export function createTenantActions(
     const opener = document.activeElement;
     let opened = false;
     togglingId.set(tenant.id);
-    tenantsApi.lifecycle(tenant.id).pipe(
-      switchMap((state) => {
-        const valid = state && state.lifecycle_state !== 'archived'
-          && (action === 'archive' || (action === 'suspend') === (state.lifecycle_state === 'active'));
-        if (!valid || !state) {
-          toast.error('tenants.lifecycle.stale');
+    tenantsApi
+      .lifecycle(tenant.id)
+      .pipe(
+        switchMap((state) => {
+          const valid =
+            state &&
+            state.lifecycle_state !== 'archived' &&
+            (action === 'archive' ||
+              (action === 'suspend') === (state.lifecycle_state === 'active'));
+          if (!valid || !state) {
+            toast.error('tenants.lifecycle.stale');
+            outcome.onSuccess();
+            return EMPTY;
+          }
+          opened = true;
+          return dialog
+            .open<ActionReasonDialogComponent, unknown, string>(ActionReasonDialogComponent, {
+              data: {
+                title: `tenants.lifecycle.${action}`,
+                description: `tenants.lifecycle.${action}Prompt`,
+                name: tenant.name,
+                reasonLabel: 'tenants.lifecycle.reason',
+                destructive: action !== 'reactivate',
+              },
+              panelClass: 'app-dialog-panel',
+            })
+            .afterClosed()
+            .pipe(
+              switchMap((reason) =>
+                typeof reason === 'string' && reason.trim()
+                  ? tenantsApi.changeLifecycle(tenant.id, action, reason, state.lifecycle_version)
+                  : EMPTY,
+              ),
+            );
+        }),
+        takeUntilDestroyed(destroyRef),
+        finalize(() => {
+          togglingId.set(null);
+          if (opened && opener instanceof HTMLElement) {
+            document.defaultView?.requestAnimationFrame(() => {
+              if (opener.isConnected && document.activeElement === document.body) {
+                opener.focus({ preventScroll: true });
+              }
+            });
+          }
+        }),
+      )
+      .subscribe({
+        next: () => {
+          toast.success('tenants.lifecycle.changed');
           outcome.onSuccess();
-          return EMPTY;
-        }
-        opened = true;
-        return dialog.open<ActionReasonDialogComponent, unknown, string>(ActionReasonDialogComponent, {
-          data: {
-            title: `tenants.lifecycle.${action}`,
-            description: `tenants.lifecycle.${action}Prompt`,
-            name: tenant.name,
-            reasonLabel: 'tenants.lifecycle.reason',
-            destructive: action !== 'reactivate',
-          },
-          panelClass: 'app-dialog-panel',
-        }).afterClosed().pipe(
-          switchMap((reason) => typeof reason === 'string' && reason.trim()
-            ? tenantsApi.changeLifecycle(tenant.id, action, reason, state.lifecycle_version)
-            : EMPTY),
-        );
-      }),
-      takeUntilDestroyed(destroyRef),
-      finalize(() => {
-        togglingId.set(null);
-        if (opened && opener instanceof HTMLElement) {
-          document.defaultView?.requestAnimationFrame(() => {
-            if (opener.isConnected && document.activeElement === document.body) {
-              opener.focus({ preventScroll: true });
-            }
-          });
-        }
-      }),
-    ).subscribe({
-      next: () => {
-        toast.success('tenants.lifecycle.changed');
-        outcome.onSuccess();
-      },
-      error: (error: ApiError) => onError(error, outcome),
-    });
+        },
+        error: (error: ApiError) => onError(error, outcome),
+      });
   };
 
   return {
@@ -116,26 +127,35 @@ export function createTenantActions(
     resultingStateLabel,
 
     confirmDelete(tenant, outcome) {
-      tenantsApi.deletionPreview(tenant.id).pipe(
-        tap((preview) => {
-          if (!preview?.can_delete) {
-            const active = preview?.blockers.includes('active_tenant');
-            toast.error(active ? 'tenants.lifecycle.deleteActive' : 'tenants.lifecycle.deleteRetained');
-            return;
-          }
-          typeToConfirm.run(
-            {
-              title: 'tenants.delete.title',
-              prompt: 'tenants.delete.prompt',
-              expectedValue: tenant.name,
-              confirmLabel: 'tenants.actions.delete',
-            },
-            () => tenantsApi.destroy(tenant.id),
-            { success: 'tenants.delete.success', onSuccess: outcome.onSuccess, onError: outcome.onError },
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      ).subscribe({ error: (error: ApiError) => onError(error, outcome) });
+      tenantsApi
+        .deletionPreview(tenant.id)
+        .pipe(
+          tap((preview) => {
+            if (!preview?.can_delete) {
+              const active = preview?.blockers.includes('active_tenant');
+              toast.error(
+                active ? 'tenants.lifecycle.deleteActive' : 'tenants.lifecycle.deleteRetained',
+              );
+              return;
+            }
+            typeToConfirm.run(
+              {
+                title: 'tenants.delete.title',
+                prompt: 'tenants.delete.prompt',
+                expectedValue: tenant.name,
+                confirmLabel: 'tenants.actions.delete',
+              },
+              () => tenantsApi.destroy(tenant.id),
+              {
+                success: 'tenants.delete.success',
+                onSuccess: outcome.onSuccess,
+                onError: outcome.onError,
+              },
+            );
+          }),
+          takeUntilDestroyed(destroyRef),
+        )
+        .subscribe({ error: (error: ApiError) => onError(error, outcome) });
     },
 
     confirmToggleActive(tenant, event, outcome) {

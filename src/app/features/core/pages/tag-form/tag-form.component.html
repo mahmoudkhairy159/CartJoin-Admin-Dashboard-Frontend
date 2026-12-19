@@ -4,7 +4,12 @@
   </mat-card-header>
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'tags.form.loading' | translate" />
+      <app-loading-block
+        layout="form"
+        [columnCount]="2"
+        [repeat]="3"
+        [label]="'tags.form.loading' | translate"
+      />
     } @else if (status() === 'not-found') {
       <app-not-found-state
         [title]="'tags.detail.notFound.title' | translate"

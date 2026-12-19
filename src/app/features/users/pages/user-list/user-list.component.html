@@ -19,7 +19,11 @@
       <a *appHasPermission="'users.update'" routerLink="closed" class="btn btn-secondary">
         {{ 'users.closure.title' | translate }}
       </a>
-      <a *appHasPermission="'users.duplicate_review'" routerLink="duplicate-cases" class="btn btn-secondary">
+      <a
+        *appHasPermission="'users.duplicate_review'"
+        routerLink="duplicate-cases"
+        class="btn btn-secondary"
+      >
         {{ 'users.duplicates.title' | translate }}
       </a>
       <app-export-button
@@ -52,7 +56,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'users.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'users.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'users.list.error.title' | translate"
@@ -77,7 +85,12 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="identity" let-user let-reference="reference" [managesReference]="true">
+          <ng-template
+            appDataTableCell="identity"
+            let-user
+            let-reference="reference"
+            [managesReference]="true"
+          >
             <app-user-info
               layout="label"
               [nameReference]="reference"

@@ -43,7 +43,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'admins.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'admins.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'admins.list.error.title' | translate"
@@ -68,7 +72,12 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="identity" let-admin let-reference="reference" [managesReference]="true">
+          <ng-template
+            appDataTableCell="identity"
+            let-admin
+            let-reference="reference"
+            [managesReference]="true"
+          >
             <app-user-info
               layout="label"
               [nameReference]="reference"

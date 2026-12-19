@@ -51,14 +51,20 @@ describe('Platform operations API contract', () => {
 
   it('reads saved COD exceptions with an explicit tenant scope and without a mutation', () => {
     api.codStatementExceptions(7, 2).subscribe();
-    const request = http.expectOne((r) => r.url === apiUrl('/shipping-providers/bosta/statement-exceptions'));
+    const request = http.expectOne(
+      (r) => r.url === apiUrl('/shipping-providers/bosta/statement-exceptions'),
+    );
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('tenant_id')).toBe('7');
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('per_page')).toBe('15');
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
     expect(request.request.body).toBeNull();
-    request.flush({ data: { items: [], pagination: { total: 0, current_page: 2, per_page: 15, last_page: 1 } }, success: true, statusCode: 200 });
+    request.flush({
+      data: { items: [], pagination: { total: 0, current_page: 2, per_page: 15, last_page: 1 } },
+      success: true,
+      statusCode: 200,
+    });
   });
   it('retains populated cases and sends only supported list filters', () => {
     api

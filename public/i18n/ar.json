@@ -8660,8 +8660,21 @@
         "registered": "تم تسجيل عميل"
       }
     },
-    "retention": {"replayUntil": "آخر موعد لإعادة الإرسال", "payloadPurged": "حُذفت البيانات وفق سياسة الاحتفاظ", "signedAt": "وقت التوقيع", "signingKeyVersion": "إصدار مفتاح التوقيع"},
-    "metrics": {"action": "مقاييس التسليم", "attempts": "المحاولات خلال 24 ساعة", "success": "نسبة النجاح", "latency": "زمن الاستجابة (مللي ثانية)", "backlog": "في الطابور", "overdue": "متأخر", "actor": "طلبه"},
+    "retention": {
+      "replayUntil": "آخر موعد لإعادة الإرسال",
+      "payloadPurged": "حُذفت البيانات وفق سياسة الاحتفاظ",
+      "signedAt": "وقت التوقيع",
+      "signingKeyVersion": "إصدار مفتاح التوقيع"
+    },
+    "metrics": {
+      "action": "مقاييس التسليم",
+      "attempts": "المحاولات خلال 24 ساعة",
+      "success": "نسبة النجاح",
+      "latency": "زمن الاستجابة (مللي ثانية)",
+      "backlog": "في الطابور",
+      "overdue": "متأخر",
+      "actor": "طلبه"
+    },
     "title": "الربط عبر Webhook",
     "emptyValue": "—",
     "actions": {

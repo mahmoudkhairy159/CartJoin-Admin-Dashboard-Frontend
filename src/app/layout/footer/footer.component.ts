@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
-
 /** Ported from Tagus's `common/footer/footer.component.html` (`.footer-area`). */
 @Component({
   selector: 'app-footer',
@@ -9,9 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   standalone: true,
   imports: [TranslatePipe],
   template: `
-    <footer
-      class="footer-area bg-white border-top-radius box-shadow"
-    >
+    <footer class="footer-area bg-white border-top-radius box-shadow">
       <p class="mb-0">{{ 'nav.footer' | translate }}</p>
     </footer>
   `,
@@ -27,5 +24,4 @@ import { TranslatePipe } from '@ngx-translate/core';
     }
   `,
 })
-export class FooterComponent {
-}
+export class FooterComponent {}

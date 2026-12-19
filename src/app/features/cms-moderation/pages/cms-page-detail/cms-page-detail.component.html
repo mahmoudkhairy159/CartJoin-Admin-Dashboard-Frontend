@@ -61,14 +61,18 @@
           </app-action-button>
         }
         @if (current.moderation_held_at) {
-          <span>{{ 'cms.hold.active' | translate }} <bdi dir="auto">{{ current.moderation_reason }}</bdi></span>
+          <span
+            >{{ 'cms.hold.active' | translate }}
+            <bdi dir="auto">{{ current.moderation_reason }}</bdi></span
+          >
           <app-action-button
             *appHasPermission="permissions.moderate"
             variant="secondary"
             icon="ri-lock-unlock-line"
             [disabled]="moderatingId() !== null"
             (clicked)="confirmRelease(current)"
-          >{{ 'cms.hold.release' | translate }}</app-action-button>
+            >{{ 'cms.hold.release' | translate }}</app-action-button
+          >
         }
       </ng-container>
     </app-detail-header>
@@ -137,8 +141,18 @@
                           @for (item of current.media; track item.id) {
                             <li class="cms-detail__media-item">
                               @if (item.url) {
-                                <button [appImagePreview]="item.url" [imagePreviewLabel]="item.alt_text || item.file_name">
-                                  <img appImage appImagePlaceholder [src]="item.url" [appImageSources]="item.variants" appImageSizes="120px" [alt]="item.alt_text || ''" />
+                                <button
+                                  [appImagePreview]="item.url"
+                                  [imagePreviewLabel]="item.alt_text || item.file_name"
+                                >
+                                  <img
+                                    appImage
+                                    appImagePlaceholder
+                                    [src]="item.url"
+                                    [appImageSources]="item.variants"
+                                    appImageSizes="120px"
+                                    [alt]="item.alt_text || ''"
+                                  />
                                 </button>
                               }
                               <span class="cms-detail__media-name">

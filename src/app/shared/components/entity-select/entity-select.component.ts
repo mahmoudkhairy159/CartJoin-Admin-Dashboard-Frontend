@@ -123,7 +123,9 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
             </mat-option>
           }
           @if (!loading() && optionPage() > 1) {
-            <mat-option [value]="previousOptionPage">{{ 'paginator.previousPage' | translate }}</mat-option>
+            <mat-option [value]="previousOptionPage">{{
+              'paginator.previousPage' | translate
+            }}</mat-option>
           }
           @for (option of options(); track option.id) {
             <mat-option [value]="option">
@@ -335,8 +337,8 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     }
 
     const hint = this.selectedOptionHint();
-    const known = this.options().find((option) => option.id === value) ??
-      (hint?.id === value ? hint : null);
+    const known =
+      this.options().find((option) => option.id === value) ?? (hint?.id === value ? hint : null);
     if (known) {
       this.pendingResolveId = null;
       this.searchText.set(known.name);
@@ -505,7 +507,9 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
           const actualPage = page?.pagination.current_page ?? 1;
           this.optionPage.set(actualPage);
           // Stop at the returned page if an older source omits page support.
-          this.optionLastPage.set(actualPage === (query.page ?? 1) ? page?.pagination.last_page ?? 1 : 1);
+          this.optionLastPage.set(
+            actualPage === (query.page ?? 1) ? (page?.pagination.last_page ?? 1) : 1,
+          );
           const items = page?.items ?? [];
           this.options.set(items);
           this.applyPendingSelection(items);

@@ -225,7 +225,9 @@ describe('OrderDetailComponent', () => {
 
     expect(itemsPanel?.classList).toContain('mat-expanded');
     expect(addressesPanel?.classList).toContain('mat-expanded');
-    const thumbnail = itemsPanel?.querySelector('.mat-column-image button[aria-haspopup="dialog"] img');
+    const thumbnail = itemsPanel?.querySelector(
+      '.mat-column-image button[aria-haspopup="dialog"] img',
+    );
     expect(thumbnail?.getAttribute('src')).toBe('/linen-shirt.webp');
     expect(itemsPanel?.querySelector('.mat-column-product img')).toBeNull();
     expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual([

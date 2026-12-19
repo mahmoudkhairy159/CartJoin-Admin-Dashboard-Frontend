@@ -47,7 +47,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'tenantBranches.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'tenantBranches.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'tenantBranches.list.error.title' | translate"
@@ -74,7 +78,12 @@
             <app-user-info layout="label" [name]="branch.name" />
           </ng-template>
 
-          <ng-template appDataTableCell="owningTenant" let-branch let-reference="reference" [managesReference]="true">
+          <ng-template
+            appDataTableCell="owningTenant"
+            let-branch
+            let-reference="reference"
+            [managesReference]="true"
+          >
             <app-user-info
               layout="label"
               [nameReference]="reference"

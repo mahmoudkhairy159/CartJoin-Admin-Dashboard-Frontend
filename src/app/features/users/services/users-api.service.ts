@@ -118,7 +118,10 @@ export class UsersApiService extends CrudApiService<User, number> {
     return this.api.post<void>(`${this.resourcePath}/${id}/erase`, { confirm: true });
   }
 
-  previewDuplicateCase(first: number, second: number): Observable<DuplicateCustomerCase | undefined> {
+  previewDuplicateCase(
+    first: number,
+    second: number,
+  ): Observable<DuplicateCustomerCase | undefined> {
     return this.api.post<DuplicateCustomerCase>(`${this.resourcePath}/duplicate-cases/preview`, {
       first_customer_id: first,
       second_customer_id: second,
@@ -126,7 +129,9 @@ export class UsersApiService extends CrudApiService<User, number> {
   }
 
   resolveDuplicateCase(id: number): Observable<void | undefined> {
-    return this.api.post<void>(`${this.resourcePath}/duplicate-cases/${id}/resolve`, { confirm: true });
+    return this.api.post<void>(`${this.resourcePath}/duplicate-cases/${id}/resolve`, {
+      confirm: true,
+    });
   }
 
   /**

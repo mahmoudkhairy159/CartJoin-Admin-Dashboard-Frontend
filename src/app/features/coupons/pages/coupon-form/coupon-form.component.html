@@ -5,7 +5,12 @@
 
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'coupons.form.loading' | translate" />
+      <app-loading-block
+        layout="form"
+        [columnCount]="2"
+        [repeat]="3"
+        [label]="'coupons.form.loading' | translate"
+      />
     } @else if (status() === 'not-found') {
       <app-not-found-state
         [title]="'coupons.detail.notFound.title' | translate"
@@ -400,7 +405,12 @@
               ) | translate
             }}
           </button>
-          <button mat-flat-button type="button" class="action-button action-button--secondary" (click)="backToList()">
+          <button
+            mat-flat-button
+            type="button"
+            class="action-button action-button--secondary"
+            (click)="backToList()"
+          >
             {{ 'actions.cancel' | translate }}
           </button>
         </div>

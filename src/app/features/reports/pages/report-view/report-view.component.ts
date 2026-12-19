@@ -57,7 +57,8 @@ import {
  * `available:false` — an HTTP **200** meaning "the nightly job has not written
  * this snapshot yet", which must never render as a failure or a 404.
  */
-type ViewStatus = 'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' | 'notFound' | 'invalidRange';
+type ViewStatus =
+  'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' | 'notFound' | 'invalidRange';
 
 /**
  * One report snapshot — `GET /reports/{type}`.

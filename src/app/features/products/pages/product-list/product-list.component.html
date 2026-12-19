@@ -47,7 +47,7 @@
   </div>
 
   <app-list-page
-    [columnCount]="(columns()).length"
+    [columnCount]="columns().length"
     [status]="status()"
     [hasData]="!!page()"
     [hasItems]="!!page()?.items?.length"
@@ -89,8 +89,17 @@
           />
         </ng-template>
 
-        <ng-template appDataTableCell="name" let-row let-reference="reference" [managesReference]="true">
-          <app-media-cell layout="label" [name]="row.name ?? ('products.emptyValue' | translate)" [nameReference]="reference" />
+        <ng-template
+          appDataTableCell="name"
+          let-row
+          let-reference="reference"
+          [managesReference]="true"
+        >
+          <app-media-cell
+            layout="label"
+            [name]="row.name ?? ('products.emptyValue' | translate)"
+            [nameReference]="reference"
+          />
         </ng-template>
 
         <ng-template appDataTableCell="sku" let-row>

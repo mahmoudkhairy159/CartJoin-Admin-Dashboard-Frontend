@@ -2,10 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { AuthService } from '@core/auth/auth.service';
-import {
-  ChangePasswordRequest,
-  ProfileUpdateRequest,
-} from '@core/auth/auth.models';
+import { ChangePasswordRequest, ProfileUpdateRequest } from '@core/auth/auth.models';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
 import { Administrator } from '@domain/models/admin.model';
 

@@ -17,8 +17,18 @@ html {
         tertiary: cjp.$cj-tertiary-palette,
       ),
       typography: (
-        plain-family: ('IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif),
-        brand-family: ('IBM Plex Sans', 'IBM Plex Sans Arabic', system-ui, sans-serif),
+        plain-family: (
+          'IBM Plex Sans',
+          'IBM Plex Sans Arabic',
+          system-ui,
+          sans-serif,
+        ),
+        brand-family: (
+          'IBM Plex Sans',
+          'IBM Plex Sans Arabic',
+          system-ui,
+          sans-serif,
+        ),
         regular-weight: 400,
         medium-weight: 500,
         bold-weight: 600,
@@ -662,7 +672,12 @@ button {
       padding: 0;
       margin-bottom: var(--cj-space-4);
 
-      h1, h2, h3, h4, h5, .mat-mdc-card-title {
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      .mat-mdc-card-title {
         color: var(--cj-ink);
         font-size: var(--cj-text-xl);
         font-weight: var(--cj-weight-semibold);
@@ -1427,7 +1442,6 @@ quill-editor {
 
   // Mat Card
   .mat-mdc-card {
-
     .mat-mdc-card-subtitle {
       color: var(--appMutedTextColor);
     }
@@ -1709,7 +1723,6 @@ quill-editor {
     }
   }
 
-
   // Menu Dropdown CSS
   .menu-dropdown {
     &.mat-mdc-menu-panel {
@@ -1939,9 +1952,6 @@ quill-editor {
     }
   }
 }
-
-
-
 
 /* Max width 767px */
 
@@ -2325,125 +2335,126 @@ quill-editor {
       height: 140px;
     }
   }
-
 } /* Min width 768px to Max width 991px */
 
-@include cj.cj-up(md) { @include cj.cj-down(lg) {
-  body {
-    font-size: var(--cj-text-md);
-  }
+@include cj.cj-up(md) {
+  @include cj.cj-down(lg) {
+    body {
+      font-size: var(--cj-text-md);
+    }
 
-  p {
-    font-size: var(--cj-text-md);
-  }
+    p {
+      font-size: var(--cj-text-md);
+    }
 
-  input {
-    font-size: var(--cj-text-md);
-  }
+    input {
+      font-size: var(--cj-text-md);
+    }
 
-  button {
-    font-size: var(--cj-text-md) !important;
-  }
+    button {
+      font-size: var(--cj-text-md) !important;
+    }
 
-  // Menu Dropdown CSS
-  .menu-dropdown {
-    &.mat-mdc-menu-panel {
+    // Menu Dropdown CSS
+    .menu-dropdown {
       &.mat-mdc-menu-panel {
-        .menu-header {
-          h5 {
-            font-size: var(--cj-text-base);
+        &.mat-mdc-menu-panel {
+          .menu-header {
+            h5 {
+              font-size: var(--cj-text-base);
+            }
+
+            button {
+              font-size: var(--cj-text-sm);
+            }
           }
 
-          button {
-            font-size: var(--cj-text-sm);
+          .menu-body {
+            li {
+              .title {
+                margin-inline-start: 12px;
+
+                h6 {
+                  font-size: var(--cj-text-md);
+                }
+
+                span {
+                  i {
+                    margin-top: 1px;
+                  }
+                }
+              }
+            }
           }
         }
+      }
+    }
 
-        .menu-body {
-          li {
-            .title {
-              margin-inline-start: 12px;
-
-              h6 {
+    .language-menu-dropdown {
+      &.mat-mdc-menu-panel {
+        &.mat-mdc-menu-panel {
+          ul {
+            li {
+              button {
                 font-size: var(--cj-text-md);
               }
-
-              span {
-                i {
-                  margin-top: 1px;
-                }
-              }
             }
           }
         }
       }
     }
-  }
 
-  .language-menu-dropdown {
-    &.mat-mdc-menu-panel {
-      &.mat-mdc-menu-panel {
-        ul {
-          li {
-            button {
-              font-size: var(--cj-text-md);
-            }
-          }
-        }
-      }
-    }
-  }
+    // Mat Card CSS
+    .mat-mdc-card {
+      &.tagus-card {
+        padding: 20px;
 
-  // Mat Card CSS
-  .mat-mdc-card {
-    &.tagus-card {
-      padding: 20px;
+        .mat-mdc-card-header {
+          margin-bottom: 20px;
 
-      .mat-mdc-card-header {
-        margin-bottom: 20px;
+          .btn {
+            padding-block: 0 2px !important;
+            padding-inline: 23px 0 !important;
+            font-size: var(--cj-text-md) !important;
 
-        .btn {
-          padding-block: 0 2px !important;
-          padding-inline: 23px 0 !important;
-          font-size: var(--cj-text-md) !important;
-
-          &::before {
-            font: {
-              size: var(--cj-text-md);
-            }
-          }
-        }
-
-        &.border-bottom {
-          padding-bottom: 16px;
-        }
-      }
-
-      .mat-mdc-card-content {
-        .tagus-mat-table {
-          -webkit-overflow-scrolling: touch;
-          overflow: {
-            x: auto;
-            y: hidden;
-          }
-
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                padding: 16px 20px;
-                white-space: nowrap;
-
-                &::after {
-                  height: 15px;
-                }
+            &::before {
+              font: {
+                size: var(--cj-text-md);
               }
             }
+          }
 
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
+          &.border-bottom {
+            padding-bottom: 16px;
+          }
+        }
+
+        .mat-mdc-card-content {
+          .tagus-mat-table {
+            -webkit-overflow-scrolling: touch;
+            overflow: {
+              x: auto;
+              y: hidden;
+            }
+
+            .mat-mdc-table {
+              .mdc-data-table__header-row {
+                .mdc-data-table__header-cell {
                   padding: 16px 20px;
                   white-space: nowrap;
+
+                  &::after {
+                    height: 15px;
+                  }
+                }
+              }
+
+              .mdc-data-table__content {
+                .mdc-data-table__row {
+                  .mdc-data-table__cell {
+                    padding: 16px 20px;
+                    white-space: nowrap;
+                  }
                 }
               }
             }
@@ -2452,66 +2463,33 @@ quill-editor {
       }
     }
   }
+} /* Min width 992px to Max width 1199px */
 
-}} /* Min width 992px to Max width 1199px */
-
-@include cj.cj-up(lg) { @include cj.cj-down(xl) {
-  // Mat Card CSS
-  .mat-mdc-card {
-    &.tagus-card {
-      .mat-mdc-card-content {
-        .tagus-mat-table {
-          -webkit-overflow-scrolling: touch;
-          overflow: {
-            x: auto;
-            y: hidden;
-          }
-
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                white-space: nowrap;
-              }
+@include cj.cj-up(lg) {
+  @include cj.cj-down(xl) {
+    // Mat Card CSS
+    .mat-mdc-card {
+      &.tagus-card {
+        .mat-mdc-card-content {
+          .tagus-mat-table {
+            -webkit-overflow-scrolling: touch;
+            overflow: {
+              x: auto;
+              y: hidden;
             }
 
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
+            .mat-mdc-table {
+              .mdc-data-table__header-row {
+                .mdc-data-table__header-cell {
                   white-space: nowrap;
                 }
               }
-            }
-          }
-        }
-      }
-    }
-  }
 
-}} /* Min width 1200px to Max width 1399px */
-
-@include cj.cj-up(xl) { @include cj.cj-down(2xl) {
-  // Mat Card CSS
-  .mat-mdc-card {
-    &.tagus-card {
-      .mat-mdc-card-content {
-        .tagus-mat-table {
-          -webkit-overflow-scrolling: touch;
-          overflow: {
-            x: auto;
-            y: hidden;
-          }
-
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                white-space: nowrap;
-              }
-            }
-
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  white-space: nowrap;
+              .mdc-data-table__content {
+                .mdc-data-table__row {
+                  .mdc-data-table__cell {
+                    white-space: nowrap;
+                  }
                 }
               }
             }
@@ -2520,8 +2498,42 @@ quill-editor {
       }
     }
   }
+} /* Min width 1200px to Max width 1399px */
 
-}} /* Min width 1600px */
+@include cj.cj-up(xl) {
+  @include cj.cj-down(2xl) {
+    // Mat Card CSS
+    .mat-mdc-card {
+      &.tagus-card {
+        .mat-mdc-card-content {
+          .tagus-mat-table {
+            -webkit-overflow-scrolling: touch;
+            overflow: {
+              x: auto;
+              y: hidden;
+            }
+
+            .mat-mdc-table {
+              .mdc-data-table__header-row {
+                .mdc-data-table__header-cell {
+                  white-space: nowrap;
+                }
+              }
+
+              .mdc-data-table__content {
+                .mdc-data-table__row {
+                  .mdc-data-table__cell {
+                    white-space: nowrap;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+} /* Min width 1600px */
 
 @include cj.cj-up(2xl) {
   // Default BTN
@@ -2553,7 +2565,6 @@ quill-editor {
       }
     }
   }
-
 }
 
 // ---------------------------------------------------------------------------
@@ -2706,22 +2717,24 @@ body.dark-theme {
   }
 }
 
-@include cj.cj-up(md) { @include cj.cj-down(2xl) {
-  .header-area {
-    .profile-btn {
-      max-width: 136px;
-    }
-    .tenant-scope .tenant-scope-btn {
-      max-width: 156px;
-    }
-    .header-right-side > li:last-child {
-      padding-inline-start: 4px;
-    }
-    app-nav-search {
-      min-width: 100px;
+@include cj.cj-up(md) {
+  @include cj.cj-down(2xl) {
+    .header-area {
+      .profile-btn {
+        max-width: 136px;
+      }
+      .tenant-scope .tenant-scope-btn {
+        max-width: 156px;
+      }
+      .header-right-side > li:last-child {
+        padding-inline-start: 4px;
+      }
+      app-nav-search {
+        min-width: 100px;
+      }
     }
   }
-}}
+}
 
 @include cj.cj-down(md) {
   .header-area .header-toolbar {

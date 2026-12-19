@@ -163,14 +163,22 @@
                     @for (event of current.moderation_history; track event.revision) {
                       <li class="mb-12">
                         <div>
-                          <strong>{{ ('reviews.history.actions.' + event.action) | translate }}</strong>
-                          <span class="muted-color"> · {{ moderationActor(event.actor_type, event.actor_id) }}</span>
+                          <strong>{{
+                            'reviews.history.actions.' + event.action | translate
+                          }}</strong>
+                          <span class="muted-color">
+                            · {{ moderationActor(event.actor_type, event.actor_id) }}</span
+                          >
                         </div>
                         <div class="muted-color">
                           <app-relative-date [value]="event.created_at" />
-                          @if (event.status !== null) { · {{ statusLabels()[event.status] }} }
+                          @if (event.status !== null) {
+                            · {{ statusLabels()[event.status] }}
+                          }
                         </div>
-                        @if (event.reason) { <bdi dir="auto">{{ event.reason }}</bdi> }
+                        @if (event.reason) {
+                          <bdi dir="auto">{{ event.reason }}</bdi>
+                        }
                       </li>
                     }
                   </ul>

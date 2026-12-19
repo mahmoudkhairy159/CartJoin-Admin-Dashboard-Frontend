@@ -109,12 +109,14 @@ describe('ProductListComponent', () => {
     fixture = TestBed.createComponent(ProductListComponent);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('td.mat-column-name')?.textContent)
-      .toContain('Chair');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-name')?.textContent,
+    ).toContain('Chair');
     i18n.use('ar');
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('td.mat-column-name')?.textContent)
-      .toContain('كرسي');
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-name')?.textContent,
+    ).toContain('كرسي');
     expect(productsApi.listRecords).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 2, tenantId: 7 }),
     );

@@ -19,7 +19,10 @@ import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';
-import { VendorsApiService, activeVendorPicker } from '@features/vendors/services/vendors-api.service';
+import {
+  VendorsApiService,
+  activeVendorPicker,
+} from '@features/vendors/services/vendors-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';

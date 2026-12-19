@@ -3,7 +3,9 @@ import { expect, test } from '@playwright/test';
 
 import { envelope, installApiMocks, paginated, seedCredential } from './support/mock-backend';
 
-test('broadcast sends a scoped link and legacy edit preserves typed extra data across reload', async ({ page }) => {
+test('broadcast sends a scoped link and legacy edit preserves typed extra data across reload', async ({
+  page,
+}) => {
   test.slow();
   seedCredential(page);
   installApiMocks(page);
@@ -100,7 +102,9 @@ test('broadcast sends a scoped link and legacy edit preserves typed extra data a
   await expect(delivery.locator('.null-value')).toHaveText('Null');
 });
 
-test('personal inbox reads and dismisses a delivered notice using the current API contract', async ({ page }) => {
+test('personal inbox reads and dismisses a delivered notice using the current API contract', async ({
+  page,
+}) => {
   seedCredential(page);
   installApiMocks(page);
   let unread = 1;
@@ -114,15 +118,35 @@ test('personal inbox reads and dismisses a delivered notice using the current AP
       return route.fulfill(envelope({ unread_count: unread }));
     }
 
-    const items = dismissed ? [] : [{
-      id: 20, title: 'Local maintenance', message: 'Planned downtime',
-      type: 'custom', channel: 'database', status: 'sent', is_read: unread === 0,
-      created_at: '2026-11-24T12:00:00Z', action_url: '/orders/12',
-    }];
-    return route.fulfill(envelope({
-      items, unread_count: unread,
-      pagination: { current_page: 1, last_page: 1, per_page: 15, total: items.length, from: items.length, to: items.length },
-    }));
+    const items = dismissed
+      ? []
+      : [
+          {
+            id: 20,
+            title: 'Local maintenance',
+            message: 'Planned downtime',
+            type: 'custom',
+            channel: 'database',
+            status: 'sent',
+            is_read: unread === 0,
+            created_at: '2026-11-24T12:00:00Z',
+            action_url: '/orders/12',
+          },
+        ];
+    return route.fulfill(
+      envelope({
+        items,
+        unread_count: unread,
+        pagination: {
+          current_page: 1,
+          last_page: 1,
+          per_page: 15,
+          total: items.length,
+          from: items.length,
+          to: items.length,
+        },
+      }),
+    );
   });
 
   await page.goto('/notifications/inbox');

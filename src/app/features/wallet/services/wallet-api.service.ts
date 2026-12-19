@@ -58,11 +58,15 @@ export interface WalletWriteOptions {
 @Injectable({ providedIn: 'root' })
 export class WalletApiService {
   listRuns(page = 1, tenantId?: number) {
-    return this.api.get<Paginated<WalletReconciliationRun>>('wallet/reconciliation-runs', { params: toQueryParams({ page, tenant_id: tenantId }) });
+    return this.api.get<Paginated<WalletReconciliationRun>>('wallet/reconciliation-runs', {
+      params: toQueryParams({ page, tenant_id: tenantId }),
+    });
   }
 
   showRun(id: string, findingsPage = 1, tenantId?: number) {
-    return this.api.get<{ run: WalletReconciliationRun }>(`wallet/reconciliation-runs/${id}`, { params: toQueryParams({ findings_page: findingsPage, tenant_id: tenantId }) });
+    return this.api.get<{ run: WalletReconciliationRun }>(`wallet/reconciliation-runs/${id}`, {
+      params: toQueryParams({ findings_page: findingsPage, tenant_id: tenantId }),
+    });
   }
 
   private readonly api = inject(ApiClient);

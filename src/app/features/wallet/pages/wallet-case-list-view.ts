@@ -113,7 +113,10 @@ export function walletCaseColumns(
   ];
 }
 
-export function walletCaseFilters(i18n: I18nService, tenantSource: EntitySelectSource): readonly FilterDefinition[] {
+export function walletCaseFilters(
+  i18n: I18nService,
+  tenantSource: EntitySelectSource,
+): readonly FilterDefinition[] {
   const statusLabels = walletCaseStatusLabels(i18n);
   const severityLabels = walletCaseSeverityLabels(i18n);
   const typeLabels = walletCaseTypeLabels(i18n);
@@ -128,7 +131,10 @@ export function walletCaseFilters(i18n: I18nService, tenantSource: EntitySelectS
     {
       key: 'caseType',
       label: i18n.instant('wallet.cases.columns.type'),
-      options: WalletReconciliationCaseTypeValues.map(value => ({ label: typeLabels[value] ?? String(value), value })),
+      options: WalletReconciliationCaseTypeValues.map((value) => ({
+        label: typeLabels[value] ?? String(value),
+        value,
+      })),
     },
     {
       key: 'status',

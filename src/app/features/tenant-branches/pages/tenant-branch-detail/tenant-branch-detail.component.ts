@@ -195,12 +195,18 @@ export class TenantBranchDetailComponent {
   }
 
   openOperations(branch: TenantBranch): void {
-    this.dialog.open<BranchOperationsDialogComponent, TenantBranch, boolean>(BranchOperationsDialogComponent, {
-      data: branch,
-      panelClass: 'app-dialog-panel',
-    }).afterClosed().subscribe((updated) => {
-      if (updated) this.reload();
-    });
+    this.dialog
+      .open<BranchOperationsDialogComponent, TenantBranch, boolean>(
+        BranchOperationsDialogComponent,
+        {
+          data: branch,
+          panelClass: 'app-dialog-panel',
+        },
+      )
+      .afterClosed()
+      .subscribe((updated) => {
+        if (updated) this.reload();
+      });
   }
 
   backToList(): void {

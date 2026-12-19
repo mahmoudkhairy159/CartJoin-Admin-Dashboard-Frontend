@@ -38,15 +38,21 @@ export class GeoLookupService {
   }
 
   countryOption(id: number): Observable<DropdownOption | undefined> {
-    return this.countriesApi.show(id).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
+    return this.countriesApi
+      .show(id)
+      .pipe(map((row) => (row ? { id: row.id, name: row.name } : undefined)));
   }
 
   stateOption(id: number): Observable<DropdownOption | undefined> {
-    return this.statesApi.show(id).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
+    return this.statesApi
+      .show(id)
+      .pipe(map((row) => (row ? { id: row.id, name: row.name } : undefined)));
   }
 
   cityOption(id: number): Observable<DropdownOption | undefined> {
-    return this.citiesApi.show(id).pipe(map((row) => row ? { id: row.id, name: row.name } : undefined));
+    return this.citiesApi
+      .show(id)
+      .pipe(map((row) => (row ? { id: row.id, name: row.name } : undefined)));
   }
 
   /**

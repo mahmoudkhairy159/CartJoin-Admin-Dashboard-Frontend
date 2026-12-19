@@ -138,9 +138,13 @@ export class CmsPageDetailComponent {
   }
 
   confirmRelease(record: CmsPage): void {
-    this.moderation.confirmRelease('page', { id: record.id, label: record.title ?? record.slug }, {
-      onSuccess: () => this.reload(),
-    });
+    this.moderation.confirmRelease(
+      'page',
+      { id: record.id, label: record.title ?? record.slug },
+      {
+        onSuccess: () => this.reload(),
+      },
+    );
   }
 
   canModerate(record: CmsPage): boolean {

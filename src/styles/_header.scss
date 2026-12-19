@@ -421,31 +421,33 @@
   }
 }
 
-@include cj.cj-up(md) { @include cj.cj-down(2xl) {
-  .header-area {
-    app-nav-search {
-      flex: none;
-      inline-size: 44px;
-    }
-    .search-box:not(:focus-within) {
-      .input-search {
-        padding: 0;
-        color: transparent;
-        &::placeholder {
+@include cj.cj-up(md) {
+  @include cj.cj-down(2xl) {
+    .header-area {
+      app-nav-search {
+        flex: none;
+        inline-size: 44px;
+      }
+      .search-box:not(:focus-within) {
+        .input-search {
+          padding: 0;
           color: transparent;
+          &::placeholder {
+            color: transparent;
+          }
+        }
+        button {
+          pointer-events: none;
         }
       }
-      button {
-        pointer-events: none;
+      .search-box:focus-within {
+        position: absolute !important;
+        inset-inline: 20px;
+        inset-block-start: 16px;
+        inline-size: auto;
+        z-index: 2;
+        background: var(--appSurfaceColor);
       }
     }
-    .search-box:focus-within {
-      position: absolute !important;
-      inset-inline: 20px;
-      inset-block-start: 16px;
-      inline-size: auto;
-      z-index: 2;
-      background: var(--appSurfaceColor);
-    }
   }
-}}
+}

@@ -167,7 +167,11 @@ describe('CategoryFormComponent', () => {
 
     expect(categoriesApi.tree).not.toHaveBeenCalled();
     expect(categoriesApi.dropdown).toHaveBeenCalledWith({
-      tenantId: record().tenant_id, search: 'tools', page: 2, per_page: 20, excludeSubtreeId: 12,
+      tenantId: record().tenant_id,
+      search: 'tools',
+      page: 2,
+      per_page: 20,
+      excludeSubtreeId: 12,
     });
   });
 

@@ -3,8 +3,12 @@
     <h1>{{ 'billingOps.plansTitle' | translate }}</h1>
     <p>{{ 'billingOps.planHelp' | translate }}</p>
   </div>
-  <button mat-flat-button *appHasPermission="'subscriptions.manage'"
-    [disabled]="busy() || !!preview()" (click)="newVersion()">
+  <button
+    mat-flat-button
+    *appHasPermission="'subscriptions.manage'"
+    [disabled]="busy() || !!preview()"
+    (click)="newVersion()"
+  >
     {{ 'billingOps.newPlan' | translate }}
   </button>
 </header>
@@ -15,11 +19,26 @@
     <div class="pack-fields">
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ 'billingOps.packageFamily' | translate }}</mat-label>
-        <input matInput name="packSlug" [(ngModel)]="pack.slug" required pattern="[a-z0-9-]+" maxlength="64" dir="ltr" />
+        <input
+          matInput
+          name="packSlug"
+          [(ngModel)]="pack.slug"
+          required
+          pattern="[a-z0-9-]+"
+          maxlength="64"
+          dir="ltr"
+        />
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ 'billingOps.packVersion' | translate }}</mat-label>
-        <input matInput name="packVersion" type="number" [(ngModel)]="pack.version" required min="1" />
+        <input
+          matInput
+          name="packVersion"
+          type="number"
+          [(ngModel)]="pack.version"
+          required
+          min="1"
+        />
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ 'billingOps.packResource' | translate }}</mat-label>
@@ -30,7 +49,15 @@
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ 'billingOps.packUnits' | translate }}</mat-label>
-        <input matInput name="packUnits" type="number" [(ngModel)]="pack.units" required min="1" max="1000000" />
+        <input
+          matInput
+          name="packUnits"
+          type="number"
+          [(ngModel)]="pack.units"
+          required
+          min="1"
+          max="1000000"
+        />
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ 'billingOps.packCycle' | translate }}</mat-label>
@@ -41,7 +68,14 @@
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ 'billingOps.packPrice' | translate }}</mat-label>
-        <input matInput name="packPrice" [(ngModel)]="pack.price" required inputmode="decimal" dir="ltr" />
+        <input
+          matInput
+          name="packPrice"
+          [(ngModel)]="pack.price"
+          required
+          inputmode="decimal"
+          dir="ltr"
+        />
       </mat-form-field>
     </div>
     <div class="pack-actions">
@@ -52,7 +86,9 @@
         {{ 'billingOps.savePack' | translate }}
       </button>
     </div>
-    @if (packSaved()) { <p role="status">{{ 'billingOps.packSaved' | translate }}</p> }
+    @if (packSaved()) {
+      <p role="status">{{ 'billingOps.packSaved' | translate }}</p>
+    }
   </form>
 </mat-card>
 @if (error()) {
@@ -199,7 +235,12 @@
           <button mat-stroked-button type="button" [disabled]="busy()" (click)="saveDraft()">
             {{ 'billingOps.saveDraft' | translate }}
           </button>
-          <button mat-flat-button type="button" [disabled]="busy() || !!draftTarget()" (click)="save()">
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="busy() || !!draftTarget()"
+            (click)="save()"
+          >
             {{
               (review.draft.isTest ? 'billingOps.publishTest' : 'billingOps.publishCommercial')
                 | translate
@@ -220,157 +261,216 @@
           <h3>{{ 'billingOps.packageDetails' | translate }}</h3>
           <div class="plan-fields">
             <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'billingOps.packageMode' | translate }}</mat-label>
-            <mat-select [(ngModel)]="draft.isTest" name="is_test">
-              <mat-option [value]="true">{{ 'billing.test' | translate }}</mat-option>
-              <mat-option [value]="false">{{
-                'billingOps.commercialPackage' | translate
-              }}</mat-option>
-            </mat-select>
-          </mat-form-field>
+              <mat-label>{{ 'billingOps.packageMode' | translate }}</mat-label>
+              <mat-select [(ngModel)]="draft.isTest" name="is_test">
+                <mat-option [value]="true">{{ 'billing.test' | translate }}</mat-option>
+                <mat-option [value]="false">{{
+                  'billingOps.commercialPackage' | translate
+                }}</mat-option>
+              </mat-select>
+            </mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.code' | translate }}</mat-label
-            ><input
-              matInput
-              type="text"
-              [(ngModel)]="draft.slug"
-              name="slug" dir="ltr"
-              required
-              pattern="[a-z0-9-]+"
-              maxlength="100"
-          /></mat-form-field>
+              ><mat-label>{{ 'billingOps.fields.code' | translate }}</mat-label
+              ><input
+                matInput
+                type="text"
+                [(ngModel)]="draft.slug"
+                name="slug"
+                dir="ltr"
+                required
+                pattern="[a-z0-9-]+"
+                maxlength="100"
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic">
-          <mat-label>{{ 'billingOps.packageFamily' | translate }}</mat-label>
-          <input matInput [(ngModel)]="draft.family" name="family" dir="ltr" maxlength="100" pattern="[a-z0-9-]+">
-        </mat-form-field>
+              <mat-label>{{ 'billingOps.packageFamily' | translate }}</mat-label>
+              <input
+                matInput
+                [(ngModel)]="draft.family"
+                name="family"
+                dir="ltr"
+                maxlength="100"
+                pattern="[a-z0-9-]+"
+              />
+            </mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.version' | translate }}</mat-label
-            ><input
-              matInput
-              type="number"
-              [(ngModel)]="draft.version"
-              name="version"
-              required
-              min="1"
-          /></mat-form-field>
+              ><mat-label>{{ 'billingOps.fields.version' | translate }}</mat-label
+              ><input
+                matInput
+                type="number"
+                [(ngModel)]="draft.version"
+                name="version"
+                required
+                min="1"
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.nameEn' | translate }}</mat-label
-            ><input matInput type="text" [(ngModel)]="draft.nameEn" name="nameEn" dir="ltr" required
-          /></mat-form-field>
+              ><mat-label>{{ 'billingOps.fields.nameEn' | translate }}</mat-label
+              ><input
+                matInput
+                type="text"
+                [(ngModel)]="draft.nameEn"
+                name="nameEn"
+                dir="ltr"
+                required
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.nameAr' | translate }}</mat-label
-            ><input matInput type="text" [(ngModel)]="draft.nameAr" name="nameAr" dir="rtl" required
-          /></mat-form-field>
+              ><mat-label>{{ 'billingOps.fields.nameAr' | translate }}</mat-label
+              ><input
+                matInput
+                type="text"
+                [(ngModel)]="draft.nameAr"
+                name="nameAr"
+                dir="rtl"
+                required
+            /></mat-form-field>
           </div>
         </section>
         <section class="plan-section">
           <h3>{{ 'billingOps.pricingTerms' | translate }}</h3>
           <div class="plan-fields">
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.price' | translate }}</mat-label
-            ><input
-              matInput
-              type="text"
-              [(ngModel)]="draft.price"
-              name="price" dir="ltr"
-              required
-              pattern="[0-9]{1,8}([.][0-9]{1,2})?"
-          /></mat-form-field>
+              ><mat-label>{{ 'billingOps.fields.price' | translate }}</mat-label
+              ><input
+                matInput
+                type="text"
+                [(ngModel)]="draft.price"
+                name="price"
+                dir="ltr"
+                required
+                pattern="[0-9]{1,8}([.][0-9]{1,2})?"
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.currency' | translate }}</mat-label
-            ><input
-              matInput
-              type="text"
-              [(ngModel)]="draft.currency"
-              name="currency" dir="ltr"
-              required
-              pattern="[A-Za-z]{3}"
-              maxlength="3"
-          /></mat-form-field>
+              ><mat-label>{{ 'billingOps.fields.currency' | translate }}</mat-label
+              ><input
+                matInput
+                type="text"
+                [(ngModel)]="draft.currency"
+                name="currency"
+                dir="ltr"
+                required
+                pattern="[A-Za-z]{3}"
+                maxlength="3"
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.cycle' | translate }}</mat-label
-            ><mat-select [(ngModel)]="draft.cycle" name="cycle"
-              ><mat-option [value]="cycles.MONTHLY">{{
-                'billingOps.monthly' | translate
-              }}</mat-option
-              ><mat-option [value]="cycles.ANNUAL">{{
-                'billingOps.annual' | translate
-              }}</mat-option></mat-select
-            ></mat-form-field
-          >
+              ><mat-label>{{ 'billingOps.fields.cycle' | translate }}</mat-label
+              ><mat-select [(ngModel)]="draft.cycle" name="cycle"
+                ><mat-option [value]="cycles.MONTHLY">{{
+                  'billingOps.monthly' | translate
+                }}</mat-option
+                ><mat-option [value]="cycles.ANNUAL">{{
+                  'billingOps.annual' | translate
+                }}</mat-option></mat-select
+              ></mat-form-field
+            >
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.trial' | translate }}</mat-label
-            ><input
-              matInput
-              type="number"
-              [(ngModel)]="draft.trial"
-              name="trial"
-              required
-              min="0"
-              max="90"
-          /></mat-form-field>
+              ><mat-label>{{ 'billingOps.fields.trial' | translate }}</mat-label
+              ><input
+                matInput
+                type="number"
+                [(ngModel)]="draft.trial"
+                name="trial"
+                required
+                min="0"
+                max="90"
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.fields.grace' | translate }}</mat-label
-            ><input
-              matInput
-              type="number"
-              [(ngModel)]="draft.grace"
-              name="grace"
-              required
-              min="0"
-              max="30"
-          /></mat-form-field>
+              ><mat-label>{{ 'billingOps.fields.grace' | translate }}</mat-label
+              ><input
+                matInput
+                type="number"
+                [(ngModel)]="draft.grace"
+                name="grace"
+                required
+                min="0"
+                max="30"
+            /></mat-form-field>
           </div>
         </section>
         <section class="plan-section">
           <h3>{{ 'billingOps.usageLimits' | translate }}</h3>
-          <p class="billing-caption" id="plan-limit-hint">{{ 'billing.unlimitedWhenEmpty' | translate }}</p>
+          <p class="billing-caption" id="plan-limit-hint">
+            {{ 'billing.unlimitedWhenEmpty' | translate }}
+          </p>
           <div class="plan-fields">
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billing.resources.products' | translate }}</mat-label
-            ><input
-              matInput
-              type="number"
-              [(ngModel)]="draft.maxProducts"
-              name="maxProducts" aria-describedby="plan-limit-hint"
-              min="0"
-          /></mat-form-field>
+              ><mat-label>{{ 'billing.resources.products' | translate }}</mat-label
+              ><input
+                matInput
+                type="number"
+                [(ngModel)]="draft.maxProducts"
+                name="maxProducts"
+                aria-describedby="plan-limit-hint"
+                min="0"
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billing.resources.vendors' | translate }}</mat-label
-            ><input matInput type="number" [(ngModel)]="draft.maxVendors" name="maxVendors" aria-describedby="plan-limit-hint" min="0"
-          /></mat-form-field>
+              ><mat-label>{{ 'billing.resources.vendors' | translate }}</mat-label
+              ><input
+                matInput
+                type="number"
+                [(ngModel)]="draft.maxVendors"
+                name="maxVendors"
+                aria-describedby="plan-limit-hint"
+                min="0"
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billing.resources.staff' | translate }}</mat-label
-            ><input matInput type="number" [(ngModel)]="draft.maxStaff" name="maxStaff" aria-describedby="plan-limit-hint" min="0"
-          /></mat-form-field>
+              ><mat-label>{{ 'billing.resources.staff' | translate }}</mat-label
+              ><input
+                matInput
+                type="number"
+                [(ngModel)]="draft.maxStaff"
+                name="maxStaff"
+                aria-describedby="plan-limit-hint"
+                min="0"
+            /></mat-form-field>
             <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'billing.resources.branches' | translate }}</mat-label>
-            <input matInput type="number" [(ngModel)]="draft.maxBranches" name="maxBranches" aria-describedby="plan-limit-hint" min="0" max="1000000" />
-          </mat-form-field>
+              <mat-label>{{ 'billing.resources.branches' | translate }}</mat-label>
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="draft.maxBranches"
+                name="maxBranches"
+                aria-describedby="plan-limit-hint"
+                min="0"
+                max="1000000"
+              />
+            </mat-form-field>
             <mat-form-field subscriptSizing="dynamic">
-            <mat-label>{{ 'billing.resources.orders' | translate }}</mat-label>
-            <input matInput type="number" [(ngModel)]="draft.maxOrders" name="maxOrders" aria-describedby="plan-limit-hint" min="0" max="1000000" />
-          </mat-form-field>
+              <mat-label>{{ 'billing.resources.orders' | translate }}</mat-label>
+              <input
+                matInput
+                type="number"
+                [(ngModel)]="draft.maxOrders"
+                name="maxOrders"
+                aria-describedby="plan-limit-hint"
+                min="0"
+                max="1000000"
+              />
+            </mat-form-field>
           </div>
           <mat-checkbox [(ngModel)]="draft.marketplace" name="marketplace">{{
-          'billingOps.marketplace' | translate
-        }}</mat-checkbox>
+            'billingOps.marketplace' | translate
+          }}</mat-checkbox>
         </section>
         <section class="plan-section">
           <h3>{{ 'billingOps.descriptions' | translate }}</h3>
           <div class="plan-fields plan-descriptions">
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.descriptionEn' | translate }}</mat-label
-            ><textarea
-              matInput
-              [(ngModel)]="draft.descriptionEn"
-              name="description_en" dir="ltr"
-            ></textarea></mat-form-field
-          >
+              ><mat-label>{{ 'billingOps.descriptionEn' | translate }}</mat-label
+              ><textarea
+                matInput
+                [(ngModel)]="draft.descriptionEn"
+                name="description_en"
+                dir="ltr"
+              ></textarea>
+            </mat-form-field>
             <mat-form-field subscriptSizing="dynamic"
-            ><mat-label>{{ 'billingOps.descriptionAr' | translate }}</mat-label
-            ><textarea matInput [(ngModel)]="draft.descriptionAr" name="description_ar" dir="rtl"></textarea>
-          </mat-form-field>
+              ><mat-label>{{ 'billingOps.descriptionAr' | translate }}</mat-label
+              ><textarea
+                matInput
+                [(ngModel)]="draft.descriptionAr"
+                name="description_ar"
+                dir="rtl"
+              ></textarea>
+            </mat-form-field>
           </div>
         </section>
         <h3>{{ 'billingFeatures.title' | translate }}</h3>
@@ -450,9 +550,16 @@
       </thead>
       <tbody>
         @if (plansLoading() && !planPage()) {
-          <tr><td colspan="5">
-            <cj-skeleton kind="table-row" [repeat]="4" [columns]="5" [label]="'billingOps.loadingOffers' | translate" />
-          </td></tr>
+          <tr>
+            <td colspan="5">
+              <cj-skeleton
+                kind="table-row"
+                [repeat]="4"
+                [columns]="5"
+                [label]="'billingOps.loadingOffers' | translate"
+              />
+            </td>
+          </tr>
         }
         @for (plan of plans(); track plan.id) {
           <tr>
@@ -508,9 +615,15 @@
             <td>
               <ng-container *appHasPermission="'subscriptions.manage'"
                 ><button mat-button [disabled]="busy() || !!preview()" (click)="newVersion(plan)">
-                  {{ 'billingOps.createVersion' | translate }}</button>
+                  {{ 'billingOps.createVersion' | translate }}
+                </button>
                 @if (!plan.is_published && !plan.retired_at) {
-                  <button mat-button type="button" [disabled]="busy()" (click)="openExistingDraft(plan)">
+                  <button
+                    mat-button
+                    type="button"
+                    [disabled]="busy()"
+                    (click)="openExistingDraft(plan)"
+                  >
                     {{ 'billingOps.editDraft' | translate }}
                   </button>
                   <button mat-button type="button" [disabled]="busy()" (click)="publishDraft(plan)">
@@ -536,6 +649,5 @@
         }
       </tbody>
     </table>
-    <app-paginator [data]="planPage()" (pageChange)="load($event.page, $event.per_page)" />
-  </div></mat-card
->
+    <app-paginator [data]="planPage()" (pageChange)="load($event.page, $event.per_page)" /></div
+></mat-card>

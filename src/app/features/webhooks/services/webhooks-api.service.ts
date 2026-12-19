@@ -6,7 +6,12 @@ import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
-import { TenantWebhook, WebhookBlockPayload, WebhookDelivery, WebhookMetrics } from '@domain/models/webhook.model';
+import {
+  TenantWebhook,
+  WebhookBlockPayload,
+  WebhookDelivery,
+  WebhookMetrics,
+} from '@domain/models/webhook.model';
 import { WebhookListQuery } from '../models/webhook-filters.model';
 import { WebhookDeliveryListQuery } from '../models/webhook-delivery-filters.model';
 import { webhookDeliveryListParams, webhookListParams } from './webhook-query.util';
@@ -62,12 +67,16 @@ export class WebhooksApiService extends CrudApiService<TenantWebhook, number> {
     return this.list(webhookListParams(query));
   }
 
-  eventCatalog(): Observable<{ events: readonly { name: string; schema_version: number }[] } | undefined> {
+  eventCatalog(): Observable<
+    { events: readonly { name: string; schema_version: number }[] } | undefined
+  > {
     return this.api.get('webhooks/events');
   }
 
   deliveryMetrics(tenantId?: number): Observable<WebhookMetrics | undefined> {
-    return this.api.get<WebhookMetrics>('webhooks/delivery-metrics', { params: toQueryParams({ tenantId }) });
+    return this.api.get<WebhookMetrics>('webhooks/delivery-metrics', {
+      params: toQueryParams({ tenantId }),
+    });
   }
 
   /** `GET /webhooks/deliveries` — the delivery queue across every tenant. */

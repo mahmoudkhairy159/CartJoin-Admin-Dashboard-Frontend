@@ -90,7 +90,11 @@
         <div class="col-lg-3 col-sm-6">
           <app-stat-card
             [label]="'commissions.reports.clawback.ratio' | translate"
-            [value]="report.clawback_ratio.clawback_ratio === null ? '—' : report.clawback_ratio.clawback_ratio + '%'"
+            [value]="
+              report.clawback_ratio.clawback_ratio === null
+                ? '—'
+                : report.clawback_ratio.clawback_ratio + '%'
+            "
             [hint]="'commissions.reports.clawback.hint' | translate"
             tone="warning"
             icon="ri-arrow-go-back-line"

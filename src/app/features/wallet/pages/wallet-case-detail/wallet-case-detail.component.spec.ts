@@ -254,13 +254,25 @@ describe('WalletCaseDetailComponent', () => {
     fixture.componentInstance.openLifecycleDialog('freeze');
     expect(dialogOpen).toHaveBeenCalledWith(
       AccountFreezeDialogComponent,
-      expect.objectContaining({ data: { action: 'freeze', tenantId: 4, accountPublicId: 'a0000000-0000-4000-8000-000000000001' } }),
+      expect.objectContaining({
+        data: {
+          action: 'freeze',
+          tenantId: 4,
+          accountPublicId: 'a0000000-0000-4000-8000-000000000001',
+        },
+      }),
     );
 
     fixture.componentInstance.openLifecycleDialog('unfreeze');
     expect(dialogOpen).toHaveBeenLastCalledWith(
       AccountFreezeDialogComponent,
-      expect.objectContaining({ data: { action: 'unfreeze', tenantId: 4, accountPublicId: 'a0000000-0000-4000-8000-000000000001' } }),
+      expect.objectContaining({
+        data: {
+          action: 'unfreeze',
+          tenantId: 4,
+          accountPublicId: 'a0000000-0000-4000-8000-000000000001',
+        },
+      }),
     );
   });
 

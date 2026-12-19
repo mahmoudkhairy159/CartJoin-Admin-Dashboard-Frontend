@@ -164,8 +164,9 @@ export class NavigationMenuListComponent implements OnInit {
 
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
-    return navigationMenuFilters(this.i18n, tenantPicker(this.tenantsApi),
-    ).filter((filter) => !(filter.key in scoped));
+    return navigationMenuFilters(this.i18n, tenantPicker(this.tenantsApi)).filter(
+      (filter) => !(filter.key in scoped),
+    );
   });
 
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);

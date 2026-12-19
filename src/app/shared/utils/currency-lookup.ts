@@ -16,7 +16,11 @@ export class CurrencyLookup {
 
   nameFor(id: number | null | undefined): string | undefined {
     if (typeof id !== 'number') return undefined;
-    return this.page()?.items.find((entry) => entry.id === id)?.name?.trim() || undefined;
+    return (
+      this.page()
+        ?.items.find((entry) => entry.id === id)
+        ?.name?.trim() || undefined
+    );
   }
 
   nameWithIdFor(id: number | null | undefined): string | undefined {

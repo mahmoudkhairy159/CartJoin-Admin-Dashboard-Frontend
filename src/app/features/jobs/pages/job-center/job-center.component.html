@@ -22,7 +22,9 @@
   <app-queue-operations *appHasPermission="queueOperationsPermission" />
 
   @if (downloadError()) {
-    <app-alert tone="danger" role="alert">{{ 'reportExportOperations.error' | translate }}</app-alert>
+    <app-alert tone="danger" role="alert">{{
+      'reportExportOperations.error' | translate
+    }}</app-alert>
   }
   <app-alert tone="info" class="job-center__note" data-testid="job-center-scope-note">
     {{ 'jobs.sessionScope' | translate }}

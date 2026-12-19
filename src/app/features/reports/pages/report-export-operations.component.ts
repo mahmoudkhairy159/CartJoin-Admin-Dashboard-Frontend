@@ -28,11 +28,18 @@ interface ExportOperation {
         <select #state (change)="setStatus(state.value)" [disabled]="busy()">
           <option value="">{{ 'reportExportOperations.all' | translate }}</option>
           @for (status of statuses; track status) {
-            <option [value]="status">{{ 'reportExportOperations.states.' + status | translate }}</option>
+            <option [value]="status">
+              {{ 'reportExportOperations.states.' + status | translate }}
+            </option>
           }
         </select>
       </label>
-      <button type="button" class="btn btn-outline-primary mb-3" [disabled]="busy()" (click)="load()">
+      <button
+        type="button"
+        class="btn btn-outline-primary mb-3"
+        [disabled]="busy()"
+        (click)="load()"
+      >
         {{ 'reportExportOperations.refresh' | translate }}
       </button>
       @if (error()) {
@@ -41,48 +48,74 @@ interface ExportOperation {
       @if (page(); as result) {
         <div class="table-responsive">
           <table class="table align-middle">
-            <thead><tr>
-              <th scope="col">{{ 'reportExportOperations.operation' | translate }}</th>
-              <th scope="col">{{ 'reportExportOperations.created' | translate }}</th>
-              <th scope="col">{{ 'reportExportOperations.status' | translate }}</th>
-              <th scope="col">{{ 'reportExportOperations.attempts' | translate }}</th>
-              <th scope="col">{{ 'reportExportOperations.actions' | translate }}</th>
-            </tr></thead>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'reportExportOperations.operation' | translate }}</th>
+                <th scope="col">{{ 'reportExportOperations.created' | translate }}</th>
+                <th scope="col">{{ 'reportExportOperations.status' | translate }}</th>
+                <th scope="col">{{ 'reportExportOperations.attempts' | translate }}</th>
+                <th scope="col">{{ 'reportExportOperations.actions' | translate }}</th>
+              </tr>
+            </thead>
             <tbody>
               @for (row of result.items; track row.id) {
                 <tr>
-                  <td>{{ row.kind }} <br /><bdi>{{ row.id }}</bdi>
+                  <td>
+                    {{ row.kind }} <br /><bdi>{{ row.id }}</bdi>
                     @if (row.retry_of) {
-                      <br />{{ 'reportExportOperations.retryOf' | translate }} <bdi>{{ row.retry_of }}</bdi>
+                      <br />{{ 'reportExportOperations.retryOf' | translate }}
+                      <bdi>{{ row.retry_of }}</bdi>
                     }
                   </td>
-                  <td>{{ row.created_at | date:'medium' }}</td>
+                  <td>{{ row.created_at | date: 'medium' }}</td>
                   <td>{{ 'reportExportOperations.states.' + row.status | translate }}</td>
                   <td>{{ row.attempts }}</td>
                   <td>
                     @if (row.status === 'ready') {
-                      <button type="button" class="btn btn-outline-primary" [disabled]="busy()" (click)="download(row)">
+                      <button
+                        type="button"
+                        class="btn btn-outline-primary"
+                        [disabled]="busy()"
+                        (click)="download(row)"
+                      >
                         {{ 'reportExportOperations.download' | translate }}
                       </button>
                     } @else if (row.status === 'failed' || row.status === 'cancelled') {
-                      <button type="button" class="btn btn-outline-primary" [disabled]="busy()" (click)="act(row, 'retry')">
+                      <button
+                        type="button"
+                        class="btn btn-outline-primary"
+                        [disabled]="busy()"
+                        (click)="act(row, 'retry')"
+                      >
                         {{ 'reportExportOperations.retry' | translate }}
                       </button>
                     } @else if (row.status === 'queued' || row.status === 'processing') {
-                      <button type="button" class="btn btn-outline-danger" [disabled]="busy()" (click)="act(row, 'cancel')">
+                      <button
+                        type="button"
+                        class="btn btn-outline-danger"
+                        [disabled]="busy()"
+                        (click)="act(row, 'cancel')"
+                      >
                         {{ 'reportExportOperations.cancel' | translate }}
                       </button>
                     }
                   </td>
                 </tr>
               } @empty {
-                <tr><td colspan="5">{{ 'reportExportOperations.empty' | translate }}</td></tr>
+                <tr>
+                  <td colspan="5">{{ 'reportExportOperations.empty' | translate }}</td>
+                </tr>
               }
             </tbody>
           </table>
         </div>
         @if (result.pagination.next_cursor; as cursor) {
-          <button type="button" class="btn btn-outline-primary" [disabled]="busy()" (click)="load(cursor)">
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [disabled]="busy()"
+            (click)="load(cursor)"
+          >
             {{ 'reportExportOperations.next' | translate }}
           </button>
         }
@@ -95,7 +128,15 @@ export class ReportExportOperationsComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   readonly page = signal<Paginated<ExportOperation> | undefined>(undefined);
-  readonly statuses: ExportOperation['status'][] = ['queued', 'processing', 'ready', 'failed', 'cancelling', 'cancelled', 'expired'];
+  readonly statuses: ExportOperation['status'][] = [
+    'queued',
+    'processing',
+    'ready',
+    'failed',
+    'cancelling',
+    'cancelled',
+    'expired',
+  ];
   private status = '';
   readonly busy = signal(false);
   readonly error = signal(false);
@@ -112,47 +153,56 @@ export class ReportExportOperationsComponent {
   load(cursor?: string): void {
     this.busy.set(true);
     this.error.set(false);
-    this.api.get<Paginated<ExportOperation>>('reports/export-operations', {
-      params: { ...(cursor ? { cursor } : {}), ...(this.status ? { status: this.status } : {}) },
-    }).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.busy.set(false)),
-    ).subscribe({
-      next: (page) => this.page.set(page),
-      error: () => this.error.set(true),
-    });
+    this.api
+      .get<Paginated<ExportOperation>>('reports/export-operations', {
+        params: { ...(cursor ? { cursor } : {}), ...(this.status ? { status: this.status } : {}) },
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.busy.set(false)),
+      )
+      .subscribe({
+        next: (page) => this.page.set(page),
+        error: () => this.error.set(true),
+      });
   }
 
   download(row: ExportOperation): void {
     this.busy.set(true);
     this.error.set(false);
-    this.api.getBlob(`reports/exports/${row.id}/download`).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.busy.set(false)),
-    ).subscribe({
-      next: (blob) => {
-        const link = this.document.createElement('a');
-        const url = URL.createObjectURL(blob);
-        link.href = url;
-        link.download = ['search-analytics', 'audit-log'].includes(row.kind) ? `${row.kind}.csv` : `report-${row.id}.json`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      },
-      error: () => this.error.set(true),
-    });
+    this.api
+      .getBlob(`reports/exports/${row.id}/download`)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.busy.set(false)),
+      )
+      .subscribe({
+        next: (blob) => {
+          const link = this.document.createElement('a');
+          const url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = ['search-analytics', 'audit-log'].includes(row.kind)
+            ? `${row.kind}.csv`
+            : `report-${row.id}.json`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        },
+        error: () => this.error.set(true),
+      });
   }
 
   act(row: ExportOperation, action: 'retry' | 'cancel'): void {
     this.busy.set(true);
     this.error.set(false);
-    this.api.post(`reports/export-operations/${row.id}/${action}`).pipe(
-      takeUntilDestroyed(this.destroyRef),
-    ).subscribe({
-      next: () => this.load(),
-      error: () => {
-        this.busy.set(false);
-        this.error.set(true);
-      },
-    });
+    this.api
+      .post(`reports/export-operations/${row.id}/${action}`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.load(),
+        error: () => {
+          this.busy.set(false);
+          this.error.set(true);
+        },
+      });
   }
 }

@@ -163,7 +163,8 @@ export class PaymentListComponent implements OnInit {
     const scoped = this.relatedScope ?? {};
     return paymentFilters(this.i18n, {
       tenant: tenantPicker(this.tenantsApi),
-      currency: (query) => this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
+      currency: (query) =>
+        this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
     }).filter((filter) => !(filter.key in scoped));
   });
 

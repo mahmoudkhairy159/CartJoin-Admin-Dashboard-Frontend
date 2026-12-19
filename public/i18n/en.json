@@ -8660,8 +8660,21 @@
         "registered": "Customer registered"
       }
     },
-    "retention": {"replayUntil": "Replay deadline", "payloadPurged": "Payload removed by retention", "signedAt": "Signature time", "signingKeyVersion": "Signing key version"},
-    "metrics": {"action": "Delivery metrics", "attempts": "Attempts in 24 hours", "success": "Success rate", "latency": "Response time (ms)", "backlog": "Queued", "overdue": "Overdue", "actor": "Requested by"},
+    "retention": {
+      "replayUntil": "Replay deadline",
+      "payloadPurged": "Payload removed by retention",
+      "signedAt": "Signature time",
+      "signingKeyVersion": "Signing key version"
+    },
+    "metrics": {
+      "action": "Delivery metrics",
+      "attempts": "Attempts in 24 hours",
+      "success": "Success rate",
+      "latency": "Response time (ms)",
+      "backlog": "Queued",
+      "overdue": "Overdue",
+      "actor": "Requested by"
+    },
     "title": "Webhooks",
     "emptyValue": "—",
     "actions": {

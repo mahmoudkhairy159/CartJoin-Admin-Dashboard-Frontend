@@ -69,23 +69,39 @@
       <p class="billing-caption">{{ 'billingOps.ownerSetup' | translate }}</p>
     }
     @if (canReview(application)) {
-      <button mat-button type="button" (click)="loadHistory()">{{ 'billingOps.reviewHistory' | translate }}</button>
+      <button mat-button type="button" (click)="loadHistory()">
+        {{ 'billingOps.reviewHistory' | translate }}
+      </button>
       @for (event of history(); track event.revision) {
         <p>v{{ event.revision }} · {{ event.created_at }} · {{ event.notes }}</p>
       }
       <div *appHasPermission="'merchant-applications.documents'">
-        <button mat-button [disabled]="busy()" type="button" (click)="documentAction('list')">{{ 'billingOps.reviewDocuments' | translate }}</button>
+        <button mat-button [disabled]="busy()" type="button" (click)="documentAction('list')">
+          {{ 'billingOps.reviewDocuments' | translate }}
+        </button>
         <mat-form-field class="billing-plan-select">
           <mat-label>{{ 'billingOps.documentType' | translate }}</mat-label>
-          <input matInput [(ngModel)]="documentType" maxlength="64">
+          <input matInput [(ngModel)]="documentType" maxlength="64" />
         </mat-form-field>
-        <button mat-button [disabled]="busy()" type="button" (click)="documentAction('request')">{{ 'billingOps.requestDocument' | translate }}</button>
+        <button mat-button [disabled]="busy()" type="button" (click)="documentAction('request')">
+          {{ 'billingOps.requestDocument' | translate }}
+        </button>
         @for (document of documents(); track document.reference) {
-          <p>{{ document.type }}
+          <p>
+            {{ document.type }}
             @if (document.uploaded_at) {
-              <button mat-button type="button" (click)="downloadDocument(document.reference)">{{ 'billingOps.downloadDocument' | translate }}</button>
+              <button mat-button type="button" (click)="downloadDocument(document.reference)">
+                {{ 'billingOps.downloadDocument' | translate }}
+              </button>
               @if (!document.verified_at) {
-                <button mat-button [disabled]="busy()" type="button" (click)="documentAction('verify', document.reference)">{{ 'billingOps.verifyDocument' | translate }}</button>
+                <button
+                  mat-button
+                  [disabled]="busy()"
+                  type="button"
+                  (click)="documentAction('verify', document.reference)"
+                >
+                  {{ 'billingOps.verifyDocument' | translate }}
+                </button>
               }
             }
           </p>
@@ -93,7 +109,9 @@
       </div>
       <div *appHasPermission="'merchant-applications.manage'">
         @if (application.status === statuses.SUBMITTED && application.revision) {
-          <button mat-button [disabled]="busy()" type="button" (click)="claim()">{{ 'billingOps.claimApplication' | translate }}</button>
+          <button mat-button [disabled]="busy()" type="button" (click)="claim()">
+            {{ 'billingOps.claimApplication' | translate }}
+          </button>
         }
         @if (catalogLoading()) {
           <cj-skeleton kind="text" [label]="'billingOps.loadingOffers' | translate" />
@@ -140,7 +158,12 @@
         </mat-form-field>
         <mat-form-field class="billing-plan-select">
           <mat-label>{{ 'billingOps.duplicateOverride' | translate }}</mat-label>
-          <textarea matInput [(ngModel)]="duplicateOverride" maxlength="500" [disabled]="busy()"></textarea>
+          <textarea
+            matInput
+            [(ngModel)]="duplicateOverride"
+            maxlength="500"
+            [disabled]="busy()"
+          ></textarea>
         </mat-form-field>
         <p class="billing-warning">{{ 'billingOps.approvalHelp' | translate }}</p>
         <div class="billing-actions">
@@ -158,10 +181,18 @@
             {{ 'billingOps.reject' | translate }}
           </button>
           @if (application.revision) {
-            <button mat-stroked-button [disabled]="busy() || notes.trim().length < 10" (click)="requestChanges()">
+            <button
+              mat-stroked-button
+              [disabled]="busy() || notes.trim().length < 10"
+              (click)="requestChanges()"
+            >
               {{ 'billingOps.requestChanges' | translate }}
             </button>
-            <button mat-stroked-button [disabled]="busy() || notes.trim().length < 10" (click)="requestChanges(true)">
+            <button
+              mat-stroked-button
+              [disabled]="busy() || notes.trim().length < 10"
+              (click)="requestChanges(true)"
+            >
               {{ 'billingOps.linkDuplicate' | translate }}
             </button>
           }
@@ -184,9 +215,16 @@
       </thead>
       <tbody>
         @if (loading() && !applicationsPage()) {
-          <tr><td colspan="5">
-            <cj-skeleton kind="table-row" [repeat]="4" [columns]="5" [label]="'billing.loading' | translate" />
-          </td></tr>
+          <tr>
+            <td colspan="5">
+              <cj-skeleton
+                kind="table-row"
+                [repeat]="4"
+                [columns]="5"
+                [label]="'billing.loading' | translate"
+              />
+            </td>
+          </tr>
         }
         @for (application of applications(); track application.id) {
           <tr>
@@ -207,14 +245,19 @@
               </button>
             </td>
           </tr>
-        } @empty { @if (!loading() && !error()) {
-          <tr>
-            <td colspan="5">{{ 'billingOps.noApplications' | translate }}</td>
-          </tr>
-        } }
+        } @empty {
+          @if (!loading() && !error()) {
+            <tr>
+              <td colspan="5">{{ 'billingOps.noApplications' | translate }}</td>
+            </tr>
+          }
+        }
       </tbody>
     </table>
   </div>
-  <app-paginator [data]="applicationsPage()" [disabled]="loading()"
-    (pageChange)="load($event.page, $event.per_page)" />
+  <app-paginator
+    [data]="applicationsPage()"
+    [disabled]="loading()"
+    (pageChange)="load($event.page, $event.per_page)"
+  />
 </mat-card>

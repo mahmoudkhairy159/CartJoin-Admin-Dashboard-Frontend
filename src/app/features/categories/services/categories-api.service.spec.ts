@@ -120,7 +120,9 @@ describe('CategoriesApiService', () => {
 
   it('loads one scoped tree level with the parent and page', () => {
     service.tree(3, { parentId: 8, page: 2, per_page: 10 }).subscribe();
-    const request = http.expectOne(apiUrl('/category/categories/tree?tenant_id=3&parent_id=8&page=2&per_page=10'));
+    const request = http.expectOne(
+      apiUrl('/category/categories/tree?tenant_id=3&parent_id=8&page=2&per_page=10'),
+    );
     expect(request.request.method).toBe('GET');
     request.flush({ success: true, statusCode: 200, data: [] });
   });

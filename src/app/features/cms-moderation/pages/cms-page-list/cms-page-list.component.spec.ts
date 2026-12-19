@@ -31,7 +31,9 @@ describe('CmsPageListComponent', () => {
       // Message-only endpoint: the observable emits `undefined`.
       moderate: vi.fn(() => of(undefined)),
     };
-    dialog = { open: vi.fn(() => ({ afterClosed: () => of(confirmed ? 'Policy review' : undefined) })) };
+    dialog = {
+      open: vi.fn(() => ({ afterClosed: () => of(confirmed ? 'Policy review' : undefined) })),
+    };
 
     await TestBed.configureTestingModule({
       imports: [CmsPageListComponent],

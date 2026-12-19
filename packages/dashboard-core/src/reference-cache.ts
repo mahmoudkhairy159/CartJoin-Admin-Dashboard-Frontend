@@ -92,9 +92,13 @@ export class ReferenceCache {
 
   invalidate(domain: ReferenceCacheDomain, filter: ReferenceCacheInvalidation = {}): void {
     for (const [key, { request }] of this.entries) {
-      if (request.domain === domain && (filter.scope === undefined || request.scope === filter.scope) &&
-        Object.entries(filter.params ?? {}).every(([name, value]) =>
-          JSON.stringify(request.params?.[name]) === JSON.stringify(value))) {
+      if (
+        request.domain === domain &&
+        (filter.scope === undefined || request.scope === filter.scope) &&
+        Object.entries(filter.params ?? {}).every(
+          ([name, value]) => JSON.stringify(request.params?.[name]) === JSON.stringify(value),
+        )
+      ) {
         this.entries.delete(key);
       }
     }
@@ -142,24 +146,29 @@ export function createReferenceSnapshot<T>(
     revision();
     if (pendingIdentity !== identity) {
       pendingIdentity = identity;
-      load().pipe(
-        take(1),
-        finalize(() => {
-          queueMicrotask(() => {
-          if (pendingIdentity === identity) pendingIdentity = undefined;
+      load()
+        .pipe(
+          take(1),
+          finalize(() => {
+            queueMicrotask(() => {
+              if (pendingIdentity === identity) pendingIdentity = undefined;
+            });
+          }),
+        )
+        .subscribe({
+          next: (value) => {
+            if (
+              value !== undefined &&
+              readIdentity() === identity &&
+              (current?.identity !== identity || current.value !== value)
+            ) {
+              current = { identity, value };
+              // Synchronous hits can occur while Angular renders a table cell.
+              queueMicrotask(() => revision.update((previous) => previous + 1));
+            }
+          },
+          error: () => undefined,
         });
-        }),
-      ).subscribe({
-        next: (value) => {
-          if (value !== undefined && readIdentity() === identity &&
-            (current?.identity !== identity || current.value !== value)) {
-            current = { identity, value };
-            // Synchronous hits can occur while Angular renders a table cell.
-            queueMicrotask(() => revision.update((previous) => previous + 1));
-          }
-        },
-        error: () => undefined,
-      });
     }
     return current?.identity === identity ? current.value : undefined;
   };

@@ -254,7 +254,9 @@ export class PayoutHoldDialogComponent {
   readonly payoutNumber = computed(() => this.payout.payout_number?.trim() || `#${this.payout.id}`);
   readonly amountLabel = computed(() => {
     const currency = this.data.currencyName?.trim();
-    return currency ? `${formatMoney(this.payout.amount)} ${currency}` : formatMoney(this.payout.amount);
+    return currency
+      ? `${formatMoney(this.payout.amount)} ${currency}`
+      : formatMoney(this.payout.amount);
   });
 
   reasonError(): string | null {
@@ -276,10 +278,14 @@ export class PayoutHoldDialogComponent {
     }
 
     this.api
-      .hold(this.payout.id, { reason: this.form.controls.reason.value.trim() }, {
-        ...formWriteOptions(),
-        revision: this.payout.updated_at,
-      })
+      .hold(
+        this.payout.id,
+        { reason: this.form.controls.reason.value.trim() },
+        {
+          ...formWriteOptions(),
+          revision: this.payout.updated_at,
+        },
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (payout) => {

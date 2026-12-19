@@ -3,7 +3,12 @@
 </div>
 @if (openingCreateForm()) {
   <div class="app-create-loading">
-    <app-loading-block layout="form" [repeat]="1" [columnCount]="2" [label]="'loading.skeleton' | translate" />
+    <app-loading-block
+      layout="form"
+      [repeat]="1"
+      [columnCount]="2"
+      [label]="'loading.skeleton' | translate"
+    />
   </div>
 }
 <router-outlet />

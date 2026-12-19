@@ -177,7 +177,9 @@ export type SkeletonKind = 'text' | 'avatar' | 'card' | 'table-row' | 'chart' | 
       }
     }
     @keyframes shimmer {
-      to { background-position-x: -200%; }
+      to {
+        background-position-x: -200%;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       .surface {

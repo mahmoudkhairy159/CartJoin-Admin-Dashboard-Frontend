@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, Observable, finalize, switchMap } from 'rxjs';
 
@@ -40,9 +45,16 @@ interface ModerationData {
       (closeRequested)="dialog.close()"
     >
       <div mat-dialog-content>
-        <p>{{ (data.release ? 'cms.hold.releasePrompt' : 'cms.hold.prompt') | translate: { name: data.label } }}</p>
+        <p>
+          {{
+            (data.release ? 'cms.hold.releasePrompt' : 'cms.hold.prompt')
+              | translate: { name: data.label }
+          }}
+        </p>
         <div class="tagus-form-group">
-          <label class="d-block mb-8" for="cms-moderation-reason">{{ 'cms.hold.reason' | translate }}</label>
+          <label class="d-block mb-8" for="cms-moderation-reason">{{
+            'cms.hold.reason' | translate
+          }}</label>
           <textarea
             #note
             id="cms-moderation-reason"
@@ -56,8 +68,16 @@ interface ModerationData {
         </div>
       </div>
       <mat-dialog-actions align="end">
-        <button mat-flat-button type="button" class="gray" (click)="dialog.close()">{{ 'dialog.cancel' | translate }}</button>
-        <button mat-flat-button type="button" class="tagus" [disabled]="!reason()" (click)="dialog.close(reason())">
+        <button mat-flat-button type="button" class="gray" (click)="dialog.close()">
+          {{ 'dialog.cancel' | translate }}
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          class="tagus"
+          [disabled]="!reason()"
+          (click)="dialog.close(reason())"
+        >
           {{ (data.release ? 'cms.hold.release' : 'cms.hold.apply') | translate }}
         </button>
       </mat-dialog-actions>
@@ -95,10 +115,15 @@ export function createCmsModerationAction(
       release: releasing,
     };
     moderatingId.set(target.id);
-    dialog.open<CmsModerationDialogComponent, ModerationData, string>(CmsModerationDialogComponent, { data })
+    dialog
+      .open<CmsModerationDialogComponent, ModerationData, string>(CmsModerationDialogComponent, {
+        data,
+      })
       .afterClosed()
       .pipe(
-        switchMap((reason) => typeof reason === 'string' && reason.trim() ? action(target.id, reason.trim()) : EMPTY),
+        switchMap((reason) =>
+          typeof reason === 'string' && reason.trim() ? action(target.id, reason.trim()) : EMPTY,
+        ),
         takeUntilDestroyed(destroyRef),
         finalize(() => moderatingId.set(null)),
       )
@@ -115,9 +140,15 @@ export function createCmsModerationAction(
 
   return {
     moderatingId: moderatingId.asReadonly(),
-    confirmModerate: (resource: CmsModerationResource, target: CmsModerationTarget, outcome: CmsModerationOutcome) =>
-      confirm(resource, target, outcome, false),
-    confirmRelease: (resource: CmsModerationResource, target: CmsModerationTarget, outcome: CmsModerationOutcome) =>
-      confirm(resource, target, outcome, true),
+    confirmModerate: (
+      resource: CmsModerationResource,
+      target: CmsModerationTarget,
+      outcome: CmsModerationOutcome,
+    ) => confirm(resource, target, outcome, false),
+    confirmRelease: (
+      resource: CmsModerationResource,
+      target: CmsModerationTarget,
+      outcome: CmsModerationOutcome,
+    ) => confirm(resource, target, outcome, true),
   };
 }

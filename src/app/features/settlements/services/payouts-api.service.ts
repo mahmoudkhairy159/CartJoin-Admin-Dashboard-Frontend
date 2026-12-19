@@ -61,7 +61,11 @@ export class PayoutsApiService extends CrudApiService<Payout> {
     super(api, 'payouts');
   }
 
-  history(id: number, page: number, perPage: number): Observable<Paginated<PayoutHistoryEvent> | undefined> {
+  history(
+    id: number,
+    page: number,
+    perPage: number,
+  ): Observable<Paginated<PayoutHistoryEvent> | undefined> {
     return this.api.get<Paginated<PayoutHistoryEvent>>(`${this.resourcePath}/${id}/events`, {
       params: toQueryParams({ page, per_page: perPage }),
     });

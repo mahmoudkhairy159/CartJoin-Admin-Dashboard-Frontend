@@ -5,7 +5,10 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
-import { duplicateCustomerInventoryFields, DuplicateCustomerCase } from '../models/customer-operations.model';
+import {
+  duplicateCustomerInventoryFields,
+  DuplicateCustomerCase,
+} from '../models/customer-operations.model';
 import { UsersApiService } from '../services/users-api.service';
 
 @Component({
@@ -38,7 +41,11 @@ import { UsersApiService } from '../services/users-api.service';
         @if (review.financial_review_required) {
           <p role="status">{{ 'users.duplicates.financialReview' | translate }}</p>
         }
-        <p>{{ 'users.duplicates.overlappingReviews' | translate: { count: review.overlapping_reviews } }}</p>
+        <p>
+          {{
+            'users.duplicates.overlappingReviews' | translate: { count: review.overlapping_reviews }
+          }}
+        </p>
         <table class="table">
           <thead>
             <tr>
@@ -51,7 +58,7 @@ import { UsersApiService } from '../services/users-api.service';
           <tbody>
             @for (field of fields; track field) {
               <tr>
-                <th scope="row">{{ ('users.duplicates.fields.' + field) | translate }}</th>
+                <th scope="row">{{ 'users.duplicates.fields.' + field | translate }}</th>
                 @for (account of review.accounts; track account.customer_id) {
                   <td>{{ account[field] }}</td>
                 }
@@ -64,15 +71,35 @@ import { UsersApiService } from '../services/users-api.service';
         } @else if (canResolve(review)) {
           <div *appHasPermission="'users.merge'">
             @if (confirming()) {
-              <p>{{ 'users.duplicates.resolveConfirm' | translate: { id: review.surviving_customer_id } }}</p>
-              <button type="button" class="btn btn-secondary" [disabled]="busy()" (click)="confirming.set(false)">
+              <p>
+                {{
+                  'users.duplicates.resolveConfirm'
+                    | translate: { id: review.surviving_customer_id }
+                }}
+              </p>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [disabled]="busy()"
+                (click)="confirming.set(false)"
+              >
                 {{ 'actions.cancel' | translate }}
               </button>
-              <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="resolve(review)">
+              <button
+                type="button"
+                class="btn btn-danger"
+                [disabled]="busy()"
+                (click)="resolve(review)"
+              >
                 {{ 'users.duplicates.resolve' | translate }}
               </button>
             } @else {
-              <button type="button" class="btn btn-danger" [disabled]="busy()" (click)="confirming.set(true)">
+              <button
+                type="button"
+                class="btn btn-danger"
+                [disabled]="busy()"
+                (click)="confirming.set(true)"
+              >
                 {{ 'users.duplicates.resolve' | translate }}
               </button>
             }
@@ -99,7 +126,9 @@ export class DuplicateCustomersComponent {
   });
 
   constructor() {
-    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.result.set(null));
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.result.set(null));
   }
 
   preview(): void {
@@ -112,17 +141,27 @@ export class DuplicateCustomersComponent {
 
     this.busy.set(true);
     this.form.disable({ emitEvent: false });
-    this.api.previewDuplicateCase(first, second).pipe(finalize(() => {
-      this.form.enable({ emitEvent: false });
-      this.busy.set(false);
-    }), takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (result) => this.result.set(result ?? null),
-      error: () => this.errorKey.set('users.duplicates.failed'),
-    });
+    this.api
+      .previewDuplicateCase(first, second)
+      .pipe(
+        finalize(() => {
+          this.form.enable({ emitEvent: false });
+          this.busy.set(false);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (result) => this.result.set(result ?? null),
+        error: () => this.errorKey.set('users.duplicates.failed'),
+      });
   }
 
   canResolve(review: DuplicateCustomerCase): boolean {
-    return review.surviving_customer_id !== null && review.proof_complete && !review.financial_review_required;
+    return (
+      review.surviving_customer_id !== null &&
+      review.proof_complete &&
+      !review.financial_review_required
+    );
   }
 
   resolve(review: DuplicateCustomerCase): void {
@@ -130,20 +169,24 @@ export class DuplicateCustomersComponent {
     this.busy.set(true);
     this.errorKey.set(null);
     this.form.disable({ emitEvent: false });
-    this.api.resolveDuplicateCase(review.id).pipe(
-      finalize(() => {
-        this.form.enable({ emitEvent: false });
-        this.busy.set(false);
-      }), takeUntilDestroyed(this.destroyRef),
-    ).subscribe({
-      next: () => {
-        this.result.set({ ...review, resolved_at: new Date().toISOString() });
-        this.confirming.set(false);
-      },
-      error: () => {
-        this.confirming.set(false);
-        this.errorKey.set('users.duplicates.resolveFailed');
-      },
-    });
+    this.api
+      .resolveDuplicateCase(review.id)
+      .pipe(
+        finalize(() => {
+          this.form.enable({ emitEvent: false });
+          this.busy.set(false);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.result.set({ ...review, resolved_at: new Date().toISOString() });
+          this.confirming.set(false);
+        },
+        error: () => {
+          this.confirming.set(false);
+          this.errorKey.set('users.duplicates.resolveFailed');
+        },
+      });
   }
 }

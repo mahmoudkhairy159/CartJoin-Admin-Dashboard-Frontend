@@ -30,7 +30,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { QuillEditorComponent, QuillModules } from 'ngx-quill';
 import { map } from 'rxjs';
 import { CurrencyLookupService } from '../../../features/currencies/services/currency-lookup.service';
-import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 
 import { fieldError } from '@shared/forms/form-errors';
 import { LaravelValidationErrors, mapLaravelErrorsToForm } from '@shared/forms/form-errors';
@@ -140,9 +143,12 @@ export class SettingsFormComponent implements OnChanges {
   readonly currencySource: EntitySelectSource = Object.assign(
     (query: { search?: string; per_page: number; page?: number }) =>
       this.currencyLookup.activeCurrencies(query),
-    { resolve: (id: number) => this.currencyLookup.codes().pipe(
-      map((codes) => codes.has(id) ? { id, name: codes.get(id)! } : undefined),
-    ) },
+    {
+      resolve: (id: number) =>
+        this.currencyLookup
+          .codes()
+          .pipe(map((codes) => (codes.has(id) ? { id, name: codes.get(id)! } : undefined))),
+    },
   );
 
   currencyControl(key: string): FormControl<number | null> {

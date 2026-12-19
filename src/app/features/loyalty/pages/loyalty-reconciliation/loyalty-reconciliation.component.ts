@@ -263,14 +263,27 @@ export class LoyaltyReconciliationComponent {
   }
 
   refreshRun(job: LoyaltyReconciliationJob): void {
-    this.api.reconciliationRun(job.job_id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (run) => {
-        if (!run) return;
-        this.result.update((result) => result && ({ ...result, jobs: result.jobs.map((entry) =>
-          entry.job_id === job.job_id ? { ...entry, ...run } : entry) }));
-      },
-      error: (error: ApiError) => { this.errorMessage.set(error.message || 'errors.generic'); this.runStatus.set('error'); },
-    });
+    this.api
+      .reconciliationRun(job.job_id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (run) => {
+          if (!run) return;
+          this.result.update(
+            (result) =>
+              result && {
+                ...result,
+                jobs: result.jobs.map((entry) =>
+                  entry.job_id === job.job_id ? { ...entry, ...run } : entry,
+                ),
+              },
+          );
+        },
+        error: (error: ApiError) => {
+          this.errorMessage.set(error.message || 'errors.generic');
+          this.runStatus.set('error');
+        },
+      });
   }
 
   hasQueued(): boolean {

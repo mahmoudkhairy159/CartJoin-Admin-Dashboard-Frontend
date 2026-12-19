@@ -100,7 +100,9 @@
           </ng-template>
           <!-- DECIMAL strings, rendered verbatim — never parsed. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money payment-detail__amount">{{ formatMoney(row.grand_total) }}</bdi>
+            <bdi dir="ltr" class="app-money payment-detail__amount">{{
+              formatMoney(row.grand_total)
+            }}</bdi>
           </ng-template>
         </app-data-table>
       } @else {

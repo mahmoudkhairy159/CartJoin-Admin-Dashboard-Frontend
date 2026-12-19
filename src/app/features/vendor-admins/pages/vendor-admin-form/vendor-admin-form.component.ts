@@ -31,7 +31,10 @@ import { VendorAdmin } from '@domain/models/vendor-admin.model';
 import { VendorRolesApiService } from '@features/vendor-roles/services/vendor-roles-api.service';
 import { vendorRoleOptions } from '@features/vendor-roles/vendor-role-label';
 import { VENDOR_ROLE_PERMISSIONS } from '@features/vendor-roles/vendor-roles.permissions';
-import { VendorsApiService, activeVendorPicker } from '@features/vendors/services/vendors-api.service';
+import {
+  VendorsApiService,
+  activeVendorPicker,
+} from '@features/vendors/services/vendors-api.service';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { dateBeforeTodayMax } from '@shared/utils/picker-value';
 import {
@@ -47,10 +50,7 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
-import {
-  emptyPaginated,
-  positiveIntegerQueryValue,
-} from '@shared/utils/list-query';
+import { emptyPaginated, positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import {
@@ -137,8 +137,12 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
     const vendorId = this.form.controls.vendor_id.value;
     if (!vendorId) return of(emptyPaginated<DropdownOption>(query));
     const initial = this.rolePage();
-    if (initial && !query.search && (query.page ?? 1) === 1 &&
-        query.per_page === initial.pagination.per_page) {
+    if (
+      initial &&
+      !query.search &&
+      (query.page ?? 1) === 1 &&
+      query.per_page === initial.pagination.per_page
+    ) {
       return of(initial);
     }
     return this.readRolePage(vendorId, query);
@@ -339,9 +343,13 @@ export class VendorAdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private readRolePage(vendorId: number, query: Parameters<EntitySelectSource>[0]) {
-    return this.rolesApi.listAll(vendorId, query).pipe(
-      map((page) => page ? { ...page, items: vendorRoleOptions(page.items, this.i18n) } : undefined),
-    );
+    return this.rolesApi
+      .listAll(vendorId, query)
+      .pipe(
+        map((page) =>
+          page ? { ...page, items: vendorRoleOptions(page.items, this.i18n) } : undefined,
+        ),
+      );
   }
 
   private configurePasswordValidators(): void {

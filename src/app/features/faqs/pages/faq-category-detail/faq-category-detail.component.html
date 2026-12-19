@@ -84,7 +84,9 @@
         <div class="app-detail-columns">
           <main>
             <app-info-card [title]="'faqCategories.detail.translations' | translate">
-              @if (current.translation_status?.en === false || current.translation_status?.ar === false) {
+              @if (
+                current.translation_status?.en === false || current.translation_status?.ar === false
+              ) {
                 <p role="status">{{ 'faqs.missingTranslation' | translate }}</p>
               }
               @for (locale of locales; track locale) {

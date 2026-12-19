@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
@@ -24,11 +31,14 @@ interface CmsRevisionRow {
       <app-action-button variant="secondary" [disabled]="loading()" (clicked)="load()">
         {{ 'cms.hold.history' | translate }}
       </app-action-button>
-      @if (error()) { <p role="alert">{{ error() }}</p> }
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
       @if (rows(); as revisions) {
         <ul class="mt-8">
           @for (row of revisions; track row.revision) {
-            <li><bdi>#{{ row.revision }}</bdi> · {{ row.created_at | date: 'medium' }}
+            <li>
+              <bdi>#{{ row.revision }}</bdi> · {{ row.created_at | date: 'medium' }}
               @if (row.created_by_id || row.actor_id) {
                 <bdi>· #{{ row.created_by_id || row.actor_id }}</bdi>
               }
@@ -54,8 +64,12 @@ export class CmsHistoryComponent {
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.api.get<CmsRevisionRow[]>('cms/' + this.resource() + '/' + this.recordId() + '/revisions')
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false)))
+    this.api
+      .get<CmsRevisionRow[]>('cms/' + this.resource() + '/' + this.recordId() + '/revisions')
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
       .subscribe({
         next: (revisions) => this.rows.set(revisions ?? []),
         error: (error: ApiError) => this.error.set(error.message),

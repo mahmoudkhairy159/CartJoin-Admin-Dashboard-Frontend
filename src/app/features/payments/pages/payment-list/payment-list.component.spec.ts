@@ -105,7 +105,12 @@ describe('PaymentListComponent', () => {
     TestBed.resetTestingModule();
     await configureWith({
       ...invoiceLevelRow(),
-      order_payment: { scope, invoice_total: '125.00', invoice_amount: '90.00', order_amount: orderAmount },
+      order_payment: {
+        scope,
+        invoice_total: '125.00',
+        invoice_amount: '90.00',
+        order_amount: orderAmount,
+      },
     });
     fixture = TestBed.createComponent(PaymentListComponent);
     fixture.detectChanges();
@@ -118,8 +123,9 @@ describe('PaymentListComponent', () => {
     expect(amount).toContain('90.00');
     expect(amount).toContain(label);
     if (orderAmount !== null) expect(amount).toContain(orderAmount);
-    expect(host.querySelector('td.mat-column-refunded_amount')?.textContent)
-      .toContain('payments.orderContext.invoiceRefunded');
+    expect(host.querySelector('td.mat-column-refunded_amount')?.textContent).toContain(
+      'payments.orderContext.invoiceRefunded',
+    );
   });
 
   /**

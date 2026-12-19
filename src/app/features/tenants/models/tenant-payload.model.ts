@@ -25,7 +25,10 @@ export interface TenantCreatePayload extends TenantLocaleNames {
  * `UpdateTenantRequest` and no path to change after creation. The type never
  * declares it, and the service strips it from stale input besides.
  */
-export type TenantUpdatePayload = Omit<TenantCreatePayload, 'code' | 'is_active' | 'plan_id' | 'commerce_mode' | 'owner'>;
+export type TenantUpdatePayload = Omit<
+  TenantCreatePayload,
+  'code' | 'is_active' | 'plan_id' | 'commerce_mode' | 'owner'
+>;
 
 export interface ImportTenantsPayload {
   file: File;

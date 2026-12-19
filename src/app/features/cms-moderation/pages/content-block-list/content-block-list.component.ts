@@ -166,8 +166,9 @@ export class ContentBlockListComponent implements OnInit {
 
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
-    return contentBlockFilters(this.i18n, tenantPicker(this.tenantsApi),
-    ).filter((filter) => !(filter.key in scoped));
+    return contentBlockFilters(this.i18n, tenantPicker(this.tenantsApi)).filter(
+      (filter) => !(filter.key in scoped),
+    );
   });
 
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);

@@ -172,7 +172,8 @@ export class NotificationInboxComponent implements OnInit {
     if (this.busyId() !== null || this.markingAll()) return;
 
     this.busyId.set(row.id);
-    this.api.dismissMine(row.id)
+    this.api
+      .dismissMine(row.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {

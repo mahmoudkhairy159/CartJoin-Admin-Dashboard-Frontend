@@ -220,9 +220,13 @@ describe('PayoutListComponent', () => {
       expect(can(PayoutStatus.PENDING)).toBe(true);
       expect(can(PayoutStatus.PROCESSING)).toBe(true);
       expect(can(PayoutStatus.OUTCOME_UNKNOWN)).toBe(true);
-      expect(fixture.componentInstance.canHold({
-        ...payoutRow(), status: PayoutStatus.HELD, hold_origin: 'tenant',
-      })).toBe(true);
+      expect(
+        fixture.componentInstance.canHold({
+          ...payoutRow(),
+          status: PayoutStatus.HELD,
+          hold_origin: 'tenant',
+        }),
+      ).toBe(true);
       expect(can(PayoutStatus.HELD)).toBe(false);
       expect(can(PayoutStatus.PAID)).toBe(false);
       expect(can(PayoutStatus.FAILED)).toBe(false);

@@ -132,10 +132,13 @@ export class WebhookListComponent implements OnInit {
   readonly eventNames = signal<readonly string[]>([]);
 
   ngOnInit(): void {
-    this.api.eventCatalog().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (catalog) => this.eventNames.set(catalog?.events.map((event) => event.name) ?? []),
-      error: () => this.eventNames.set([]),
-    });
+    this.api
+      .eventCatalog()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (catalog) => this.eventNames.set(catalog?.events.map((event) => event.name) ?? []),
+        error: () => this.eventNames.set([]),
+      });
     this.list = new ListPageController<TenantWebhook, WebhookFilters>(
       {
         fixedFilters: this.relatedScope ?? undefined,

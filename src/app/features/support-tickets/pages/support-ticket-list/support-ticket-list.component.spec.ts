@@ -164,7 +164,9 @@ describe('SupportTicketListComponent', () => {
 
   it('links to ticket detail and keeps protected media and conversation controls off the queue', () => {
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('a.support-ticket-list__view-action[href="/support-tickets/1204"]')).not.toBeNull();
+    expect(
+      host.querySelector('a.support-ticket-list__view-action[href="/support-tickets/1204"]'),
+    ).not.toBeNull();
     expect(host.querySelector('img[src="/api/admin/v1/support-tickets/1204/image"]')).toBeNull();
     expect(host.querySelector('.mat-column-subject img')).toBeNull();
     expect(host.querySelector('[data-testid="support-ticket-messages"]')).toBeNull();

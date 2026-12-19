@@ -142,7 +142,15 @@
                     >
                       @if (current.image_url; as url) {
                         <button [appImagePreview]="url" [imagePreviewLabel]="current.name ?? ''">
-                          <img appImage appImagePlaceholder appImagePriority [src]="url" [appImageSources]="current.image_variants" appImageSizes="144px" [alt]="current.name ?? ''" />
+                          <img
+                            appImage
+                            appImagePlaceholder
+                            appImagePriority
+                            [src]="url"
+                            [appImageSources]="current.image_variants"
+                            appImageSizes="144px"
+                            [alt]="current.name ?? ''"
+                          />
                         </button>
                       } @else {
                         <span class="entity-detail__media-placeholder" aria-hidden="true">
@@ -254,9 +262,13 @@
                           class="product-detail__gallery-item"
                           [class.product-detail__gallery-item--primary]="image.is_primary"
                         >
-                          <button [appImagePreview]="image.url" [imagePreviewLabel]="image.alt_text ?? current.name ?? ''">
+                          <button
+                            [appImagePreview]="image.url"
+                            [imagePreviewLabel]="image.alt_text ?? current.name ?? ''"
+                          >
                             <img
-                              appImage appImagePlaceholder
+                              appImage
+                              appImagePlaceholder
                               [src]="image.url"
                               [appImageSources]="image.image_variants"
                               appImageSizes="(max-width: 600px) 40vw, 192px"

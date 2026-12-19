@@ -172,14 +172,12 @@ html {
 
 .mat-mdc-raised-button {
   &.tagus {
-
     &.mat-unthemed {
       --mat-button-protected-label-text-color: var(--whiteColor);
     }
   }
 
   &.gray {
-
     &.mat-unthemed {
       --mat-button-protected-label-text-color: var(--blackColor);
     }
@@ -259,7 +257,6 @@ html {
   }
 
   &.mat-accent {
-
     &.tagus {
       --mat-icon-color: var(--whiteColor);
     }
@@ -636,62 +633,53 @@ a {
 // Mat Checkbox
 .mat-mdc-checkbox {
   &.mat-accent {
-
     .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
       background: var(--appAccentFillColor);
     }
 
     &.primary {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appAccentFillColor);
       }
     }
 
     &.secondary {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appMutedTextColor);
       }
     }
 
     &.success {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appPositiveColor);
       }
     }
 
     &.info {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appInfoColor);
       }
     }
 
     &.warning {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appWarningColor);
       }
     }
 
     &.danger {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appNegativeColor);
       }
     }
 
     &.light {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appMutedTextColor);
       }
     }
 
     &.dark {
-
       .mdc-checkbox--selected ~ .mdc-checkbox__ripple {
         background: var(--appTextColor);
       }
@@ -1148,14 +1136,12 @@ blockquote {
     }
 
     &.tagus {
-
       &.mat-unthemed {
         --mat-button-protected-label-text-color: var(--whiteColor);
       }
     }
 
     &.gray {
-
       &.mat-unthemed {
         --mat-button-protected-label-text-color: var(--appHeadingColor);
       }
@@ -1630,7 +1616,6 @@ blockquote {
   }
 }
 
-
 @include cj.cj-down(md) {
   // Mat Button
   .mdc-button:where(:not(.action-button, .dot-btn)) {
@@ -1671,15 +1656,16 @@ blockquote {
       }
     }
   }
-
 }
 
-@include cj.cj-up(md) { @include cj.cj-down(lg) {
-  // Mat Button
-  .mdc-button:where(:not(.action-button, .dot-btn)) {
-    font-size: var(--cj-text-md) !important;
+@include cj.cj-up(md) {
+  @include cj.cj-down(lg) {
+    // Mat Button
+    .mdc-button:where(:not(.action-button, .dot-btn)) {
+      font-size: var(--cj-text-md) !important;
+    }
   }
-}}
+}
 
 // Legacy native alert consumers share the same neutral recipe as app-alert.
 .alert {

@@ -75,8 +75,8 @@ export class SeoApiService extends CrudApiService<SeoRedirect> {
       per_page: Number(params['per_page'] ?? SEO_PAGE_SIZE),
     };
 
-    return this.api.get<unknown>('seo/meta', { params: toQueryParams(params) }).pipe(
-      map((raw) => adaptSeoMetaPage(raw, requested)),
-    );
+    return this.api
+      .get<unknown>('seo/meta', { params: toQueryParams(params) })
+      .pipe(map((raw) => adaptSeoMetaPage(raw, requested)));
   }
 }

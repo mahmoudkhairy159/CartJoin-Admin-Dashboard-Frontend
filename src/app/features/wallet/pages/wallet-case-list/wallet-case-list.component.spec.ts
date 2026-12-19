@@ -90,23 +90,33 @@ describe('WalletCaseListComponent', () => {
 
   it('renders a search box and the supported case filters', () => {
     expect(fixture.nativeElement.querySelector('.filter-bar__search-input')).not.toBeNull();
-    expect(fixture.componentInstance.filterDefinitions().map(filter => filter.key))
-      .toEqual(['tenantId', 'caseType', 'status', 'severity']);
+    expect(fixture.componentInstance.filterDefinitions().map((filter) => filter.key)).toEqual([
+      'tenantId',
+      'caseType',
+      'status',
+      'severity',
+    ]);
   });
 
   it('restores the case type and tenant for both cases and runs', async () => {
     await configure([caseRow()], { caseType: '3', tenantId: '4', search: 'drift' });
     await create(['wallet.reconciliation.show']);
-    expect(api.listCases).toHaveBeenCalledWith(expect.objectContaining({
-      caseType: 3, tenantId: 4, search: 'drift',
-    }));
+    expect(api.listCases).toHaveBeenCalledWith(
+      expect.objectContaining({
+        caseType: 3,
+        tenantId: 4,
+        search: 'drift',
+      }),
+    );
     expect(api.listRuns).toHaveBeenCalledWith(1, 4);
     expect(fixture.componentInstance.isAllTenants()).toBe(false);
   });
 
   it('shows the all-tenants badge when the list is unscoped', () => {
     expect(fixture.componentInstance.isAllTenants()).toBe(true);
-    expect(fixture.nativeElement.querySelector('[data-testid="wallet-cases-all-tenants"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="wallet-cases-all-tenants"]'),
+    ).not.toBeNull();
   });
 
   /** Money string, rendered verbatim — never parsed to a number. */
@@ -188,7 +198,13 @@ describe('WalletCaseListComponent', () => {
 
     expect(dialogOpen).toHaveBeenCalledWith(
       AccountFreezeDialogComponent,
-      expect.objectContaining({ data: { action: 'freeze', tenantId: 4, accountPublicId: 'a0000000-0000-4000-8000-000000000001' } }),
+      expect.objectContaining({
+        data: {
+          action: 'freeze',
+          tenantId: 4,
+          accountPublicId: 'a0000000-0000-4000-8000-000000000001',
+        },
+      }),
     );
   });
 

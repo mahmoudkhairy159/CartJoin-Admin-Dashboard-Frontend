@@ -55,8 +55,17 @@ describe('SupportTicketDetailComponent', () => {
           },
         },
         { provide: TenantsApiService, useValue: { listDropdown: () => of(dropdownPage()) } },
-        { provide: AdminsApiService, useValue: { listDropdown: () => of(dropdownPage()), list: () => of(dropdownPage()) } },
-        { provide: TenantAdminsApiService, useValue: { listDropdown: () => of(dropdownPage()), listByTenant: () => of(dropdownPage()) } },
+        {
+          provide: AdminsApiService,
+          useValue: { listDropdown: () => of(dropdownPage()), list: () => of(dropdownPage()) },
+        },
+        {
+          provide: TenantAdminsApiService,
+          useValue: {
+            listDropdown: () => of(dropdownPage()),
+            listByTenant: () => of(dropdownPage()),
+          },
+        },
         { provide: VendorAdminsApiService, useValue: { list: () => of(dropdownPage()) } },
       ],
     }).compileComponents();

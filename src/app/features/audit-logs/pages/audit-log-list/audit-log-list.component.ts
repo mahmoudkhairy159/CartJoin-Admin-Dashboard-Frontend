@@ -115,13 +115,16 @@ export class AuditLogListComponent implements OnInit {
     }
     this.auditQueueBusy.set(true);
     this.auditQueueStatus.set(null);
-    this.api.queueExport(params).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.auditQueueBusy.set(false)),
-    ).subscribe({
-      next: (result) => this.auditQueueStatus.set(result?.job_id ? 'queued' : 'error'),
-      error: () => this.auditQueueStatus.set('error'),
-    });
+    this.api
+      .queueExport(params)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.auditQueueBusy.set(false)),
+      )
+      .subscribe({
+        next: (result) => this.auditQueueStatus.set(result?.job_id ? 'queued' : 'error'),
+        error: () => this.auditQueueStatus.set('error'),
+      });
   }
 
   readonly tenantLookup = inject(TenantLookup);

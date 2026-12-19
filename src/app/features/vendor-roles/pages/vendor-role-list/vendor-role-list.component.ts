@@ -142,7 +142,8 @@ export class VendorRoleListComponent implements OnInit {
             kind: 'entity',
             key: 'vendorId',
             label: this.i18n.instant('vendorRoles.filters.vendor'),
-            source: (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
+            source: (query) =>
+              this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
           },
         ],
   );
@@ -183,8 +184,7 @@ export class VendorRoleListComponent implements OnInit {
         fetch: (query) => {
           const vendorId = this.scopedVendorId() ?? query.vendorId;
           return vendorId
-            ? this.rolesApi
-                .list({ ...query, vendorId } as VendorRoleListQuery)
+            ? this.rolesApi.list({ ...query, vendorId } as VendorRoleListQuery)
             : of(emptyPaginated<VendorRoleListItem>(query));
         },
       },

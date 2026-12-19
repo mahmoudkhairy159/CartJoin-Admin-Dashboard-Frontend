@@ -162,8 +162,8 @@ export function supportTicketTenantLabel(
   return ticket.tenant_name?.trim() || tenantName(ticket.tenant_id) || `#${ticket.tenant_id}`;
 }
 export function supportTicketTopicLabel(topic: SupportTicketTopic, i18n: I18nService): string {
-  const label = Object.keys(SupportTicketTopic).find(
-    (key) => SupportTicketTopic[key as keyof typeof SupportTicketTopic] === topic,
-  )?.toLowerCase();
+  const label = Object.keys(SupportTicketTopic)
+    .find((key) => SupportTicketTopic[key as keyof typeof SupportTicketTopic] === topic)
+    ?.toLowerCase();
   return i18n.instant(`supportTickets.workflow.topics.${label ?? 'general'}`);
 }

@@ -142,9 +142,13 @@ export class NavigationMenuDetailComponent {
 
   /** Courtesy: the controller's `if ($menu->is_active)` makes this a no-op. */
   confirmRelease(record: NavigationMenu): void {
-    this.moderation.confirmRelease('menu', { id: record.id, label: record.name ?? record.location }, {
-      onSuccess: () => this.reload(),
-    });
+    this.moderation.confirmRelease(
+      'menu',
+      { id: record.id, label: record.name ?? record.location },
+      {
+        onSuccess: () => this.reload(),
+      },
+    );
   }
 
   canModerate(record: NavigationMenu): boolean {

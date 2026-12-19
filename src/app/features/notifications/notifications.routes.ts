@@ -46,15 +46,23 @@ const loadEdit = () =>
  * and a half-edited repair are both worth a confirmation before they are
  * thrown away.
  */
-const loadCampaigns = () => import('./pages/notification-campaigns/notification-campaigns.component')
-  .then((module) => module.NotificationCampaignsComponent);
+const loadCampaigns = () =>
+  import('./pages/notification-campaigns/notification-campaigns.component').then(
+    (module) => module.NotificationCampaignsComponent,
+  );
 
 export const notificationRoutes: Routes = [
   {
     path: 'campaigns/:id/edit',
     loadComponent: loadBroadcast,
-    canMatch: [permissionGuard, () => inject(PermissionService)
-      .has(inject(SessionStore).admin()?.role, 'notification-campaigns.show')],
+    canMatch: [
+      permissionGuard,
+      () =>
+        inject(PermissionService).has(
+          inject(SessionStore).admin()?.role,
+          'notification-campaigns.show',
+        ),
+    ],
     canDeactivate: [unsavedChangesGuard],
     data: { permission: 'notification-campaigns.manage', title: 'notifications.campaign.edit' },
   },

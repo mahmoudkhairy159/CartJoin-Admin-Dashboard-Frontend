@@ -338,8 +338,8 @@ describe('LoyaltyRiskAlertsComponent', () => {
       fixture.detectChanges();
       const details = Array.from(host().querySelectorAll('dt'));
       for (const field of ['assigned', 'resolver', 'note']) {
-        const label = details.find((term) =>
-          term.textContent?.trim() === 'loyalty.riskAlerts.details.' + field,
+        const label = details.find(
+          (term) => term.textContent?.trim() === 'loyalty.riskAlerts.details.' + field,
         );
         expect(label?.nextElementSibling?.textContent?.trim()).toBe('loyalty.emptyValue');
       }

@@ -23,10 +23,12 @@ describe('CategoryTreeNodeComponent', () => {
     fixture = TestBed.createComponent(CategoryTreeNodeComponent);
     fixture.componentRef.setInput('node', branch());
     fixture.componentRef.setInput('statusLabels', { 0: 'Inactive', 1: 'Active' });
-    const branchSource = vi.fn(() => of({
-      items: [{ ...branch(), id: 2, parent_id: 1, name: 'Mobile Phones', children_count: 0 }],
-      pagination: { total: 26, per_page: 20, current_page: 1, last_page: 2, from: 1, to: 20 },
-    }));
+    const branchSource = vi.fn(() =>
+      of({
+        items: [{ ...branch(), id: 2, parent_id: 1, name: 'Mobile Phones', children_count: 0 }],
+        pagination: { total: 26, per_page: 20, current_page: 1, last_page: 2, from: 1, to: 20 },
+      }),
+    );
     fixture.componentRef.setInput('branchSource', branchSource);
     fixture.componentRef.setInput('expandedIds', new Set());
     fixture.detectChanges();

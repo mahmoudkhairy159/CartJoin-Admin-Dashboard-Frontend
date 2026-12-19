@@ -42,7 +42,9 @@ export class VendorAdminsApiService extends CrudApiService<
     super(api, 'vendor-admins');
   }
 
-  override startExport(query: VendorAdminListQuery = {}): Observable<ExportJobDispatch | undefined> {
+  override startExport(
+    query: VendorAdminListQuery = {},
+  ): Observable<ExportJobDispatch | undefined> {
     return super.startExport(toVendorAdminQueryRecord(query));
   }
 

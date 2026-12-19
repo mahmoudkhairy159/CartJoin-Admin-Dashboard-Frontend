@@ -148,8 +148,12 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
     const tenantId = this.form.controls.tenant_id.value;
     if (!tenantId) return of(emptyPaginated<DropdownOption>(query));
     const initial = this.rolePage();
-    if (initial && !query.search && (query.page ?? 1) === 1 &&
-        query.per_page === initial.pagination.per_page) {
+    if (
+      initial &&
+      !query.search &&
+      (query.page ?? 1) === 1 &&
+      query.per_page === initial.pagination.per_page
+    ) {
       return of(initial);
     }
     return this.readRolePage(tenantId, query);
@@ -366,9 +370,13 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private readRolePage(tenantId: number, query: Parameters<EntitySelectSource>[0]) {
-    return this.rolesApi.listAll(tenantId, query).pipe(
-      map((page) => page ? { ...page, items: page.items.map(({ id, name }) => ({ id, name })) } : undefined),
-    );
+    return this.rolesApi
+      .listAll(tenantId, query)
+      .pipe(
+        map((page) =>
+          page ? { ...page, items: page.items.map(({ id, name }) => ({ id, name })) } : undefined,
+        ),
+      );
   }
 
   private configurePasswordValidators(): void {

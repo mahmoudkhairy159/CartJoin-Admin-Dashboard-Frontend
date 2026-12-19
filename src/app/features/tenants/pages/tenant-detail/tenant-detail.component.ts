@@ -172,8 +172,10 @@ export class TenantDetailComponent {
   readonly canToggleActive = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.tenantsUpdatePermission),
   );
-  readonly canArchive = computed(() =>
-    this.canToggleActive() && this.permissions.has(this.session.admin()?.role, this.tenantsDestroyPermission),
+  readonly canArchive = computed(
+    () =>
+      this.canToggleActive() &&
+      this.permissions.has(this.session.admin()?.role, this.tenantsDestroyPermission),
   );
 
   /**

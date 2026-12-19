@@ -191,9 +191,15 @@ export class ShipmentDetailComponent {
       at: event.occurred_at,
       variant: shipmentStatusVariant(event.status),
       note:
-        [event.location, event.description,
-          event.is_test ? this.i18n.instant('deliveryOperations.testEvent')
-            : event.is_verified ? this.i18n.instant('deliveryOperations.verifiedEvent') : null]
+        [
+          event.location,
+          event.description,
+          event.is_test
+            ? this.i18n.instant('deliveryOperations.testEvent')
+            : event.is_verified
+              ? this.i18n.instant('deliveryOperations.verifiedEvent')
+              : null,
+        ]
           .map((part) => part?.trim())
           .filter((part): part is string => !!part)
           .join(' · ') || null,

@@ -23,7 +23,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'seo.meta.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'seo.meta.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'seo.meta.list.error.title' | translate"
@@ -85,39 +89,39 @@
         </app-data-table>
 
         @if (!hasTotal()) {
-        <nav
-          class="seo-meta__pager"
-          data-testid="seo-meta-pager"
-          [attr.aria-label]="'seo.meta.pager.label' | translate"
-        >
-          <button
-            type="button"
-            class="seo-meta__pager-button"
-            data-testid="seo-meta-previous"
-            [disabled]="!hasPrevious()"
-            (click)="previousPage()"
+          <nav
+            class="seo-meta__pager"
+            data-testid="seo-meta-pager"
+            [attr.aria-label]="'seo.meta.pager.label' | translate"
           >
-            <i class="ri-arrow-left-line" aria-hidden="true"></i>
-            <span>{{ 'seo.meta.pager.previous' | translate }}</span>
-          </button>
+            <button
+              type="button"
+              class="seo-meta__pager-button"
+              data-testid="seo-meta-previous"
+              [disabled]="!hasPrevious()"
+              (click)="previousPage()"
+            >
+              <i class="ri-arrow-left-line" aria-hidden="true"></i>
+              <span>{{ 'seo.meta.pager.previous' | translate }}</span>
+            </button>
 
-          <span class="seo-meta__pager-position" aria-live="polite">
-            <app-bidi-translate key="seo.meta.pager.page" [params]="{ page: currentPage() }" />
-          </span>
+            <span class="seo-meta__pager-position" aria-live="polite">
+              <app-bidi-translate key="seo.meta.pager.page" [params]="{ page: currentPage() }" />
+            </span>
 
-          <button
-            type="button"
-            class="seo-meta__pager-button"
-            data-testid="seo-meta-next"
-            [disabled]="!hasMore()"
-            (click)="nextPage()"
-          >
-            <span>{{ 'seo.meta.pager.next' | translate }}</span>
-            <i class="ri-arrow-right-line" aria-hidden="true"></i>
-          </button>
-        </nav>
+            <button
+              type="button"
+              class="seo-meta__pager-button"
+              data-testid="seo-meta-next"
+              [disabled]="!hasMore()"
+              (click)="nextPage()"
+            >
+              <span>{{ 'seo.meta.pager.next' | translate }}</span>
+              <i class="ri-arrow-right-line" aria-hidden="true"></i>
+            </button>
+          </nav>
 
-        <p class="seo-meta__pager-note">{{ 'seo.meta.pager.note' | translate }}</p>
+          <p class="seo-meta__pager-note">{{ 'seo.meta.pager.note' | translate }}</p>
         }
       } @else if (isBeyondEnd()) {
         <!--

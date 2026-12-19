@@ -44,7 +44,10 @@ export class RolesApiService extends CrudApiService<Role> {
     query: { page?: number; per_page?: number; search?: string } = {},
   ): Observable<Paginated<Role> | undefined> {
     return this.api.get<Paginated<Role>>(`${this.resourcePath}/list`, {
-      params: toQueryParams({ search: query.search, ...offsetPageParams(query.page, query.per_page) }),
+      params: toQueryParams({
+        search: query.search,
+        ...offsetPageParams(query.page, query.per_page),
+      }),
     });
   }
 

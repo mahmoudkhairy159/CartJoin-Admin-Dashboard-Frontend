@@ -28,7 +28,9 @@ test('profile keeps the draft on cancellation and saves the edited fields', asyn
   await expect.poll(() => savedName).toBe('Updated fixture administrator');
 });
 
-test('weak and mismatched passwords stay local, and a valid change clears the fields', async ({ page }) => {
+test('weak and mismatched passwords stay local, and a valid change clears the fields', async ({
+  page,
+}) => {
   let writes = 0;
   await page.route('**/api/admin/v1/me/change-password', async (route) => {
     writes++;
@@ -50,7 +52,9 @@ test('weak and mismatched passwords stay local, and a valid change clears the fi
   expect(writes).toBe(1);
 });
 
-test('account closure restores focus on Escape and requires the exact username', async ({ page }) => {
+test('account closure restores focus on Escape and requires the exact username', async ({
+  page,
+}) => {
   let closed = false;
   await page.route('**/api/admin/v1/me/account', async (route) => {
     expect(route.request().method()).toBe('DELETE');
@@ -59,7 +63,9 @@ test('account closure restores focus on Escape and requires the exact username',
   });
   await page.goto('/profile');
   await expect(page.locator('#profile-username')).toHaveValue(admin.username);
-  const opener = page.locator('app-profile').getByRole('button', { name: 'Close account', exact: true });
+  const opener = page
+    .locator('app-profile')
+    .getByRole('button', { name: 'Close account', exact: true });
   await opener.press('Enter');
   const dialog = page.locator('mat-dialog-container');
   await expect(dialog).toBeVisible();

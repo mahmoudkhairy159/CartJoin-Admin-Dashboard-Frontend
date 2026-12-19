@@ -11,8 +11,20 @@ import {
 } from './billing.models';
 export interface FinanceQueue {
   sessions: { tenant_id: number; invoice_id: number; number: string }[];
-  unmatched_observations: { id: number; provider_transaction_id: string; event_type: string; amount: string; currency_code: string }[];
-  refund_reviews: { id: number; tenant_id: number; invoice_id: number; amount: string; refund_reference: string }[];
+  unmatched_observations: {
+    id: number;
+    provider_transaction_id: string;
+    event_type: string;
+    amount: string;
+    currency_code: string;
+  }[];
+  refund_reviews: {
+    id: number;
+    tenant_id: number;
+    invoice_id: number;
+    amount: string;
+    refund_reference: string;
+  }[];
 }
 @Injectable({ providedIn: 'root' })
 export class BillingApiService {
@@ -63,13 +75,27 @@ export class BillingApiService {
     return this.api.post(this.base(tenantId) + `/invoices/${invoiceId}/reconcile`, {});
   }
   reconcilePayment(invoiceId: number, tenantId: number) {
-    return this.api.post<BillingInvoice>(this.base(tenantId) + `/invoices/${invoiceId}/reconcile-payment`);
+    return this.api.post<BillingInvoice>(
+      this.base(tenantId) + `/invoices/${invoiceId}/reconcile-payment`,
+    );
   }
   financeQueue() {
     return this.api.get<FinanceQueue>('subscription-finance');
   }
-  submitRefund(tenantId: number, invoiceId: number, payload: { capture_reference: string; refund_reference: string; amount: string; reason: string }) {
-    return this.api.post(`subscription-finance/${tenantId}/invoices/${invoiceId}/refund-reviews`, payload);
+  submitRefund(
+    tenantId: number,
+    invoiceId: number,
+    payload: {
+      capture_reference: string;
+      refund_reference: string;
+      amount: string;
+      reason: string;
+    },
+  ) {
+    return this.api.post(
+      `subscription-finance/${tenantId}/invoices/${invoiceId}/refund-reviews`,
+      payload,
+    );
   }
   approveRefund(tenantId: number, reviewId: number) {
     return this.api.post(`subscription-finance/${tenantId}/refund-reviews/${reviewId}/approve`, {});

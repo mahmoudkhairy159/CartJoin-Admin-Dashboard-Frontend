@@ -39,10 +39,12 @@ export class ReferenceDataCache {
     load: () => Observable<T>,
     locale?: string,
   ): Observable<T> {
-    return defer(() => this.cache.read(
-      { domain, scope: this.scope(), locale: locale ?? this.i18n.language(), params },
-      load,
-    ));
+    return defer(() =>
+      this.cache.read(
+        { domain, scope: this.scope(), locale: locale ?? this.i18n.language(), params },
+        load,
+      ),
+    );
   }
 
   snapshot<T>(load: () => Observable<T | undefined>): () => T | undefined {

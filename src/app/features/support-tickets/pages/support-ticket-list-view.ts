@@ -77,12 +77,12 @@ export function supportTicketColumns(
     {
       key: 'topic',
       header: i18n.instant('supportTickets.workflow.topic'),
-      cell: (row) => row.topic ? supportTicketTopicLabel(row.topic, i18n) : dash,
+      cell: (row) => (row.topic ? supportTicketTopicLabel(row.topic, i18n) : dash),
     },
     {
       key: 'sla_overdue',
       header: i18n.instant('supportTickets.workflow.sla'),
-      cell: (row) => row.sla_overdue ? i18n.instant('supportTickets.workflow.overdue') : dash,
+      cell: (row) => (row.sla_overdue ? i18n.instant('supportTickets.workflow.overdue') : dash),
     },
     {
       key: 'assigned',
@@ -160,7 +160,8 @@ export function supportTicketFilters(
       key: 'topic',
       label: i18n.instant('supportTickets.workflow.topic'),
       options: SupportTicketTopicValues.map((value) => ({
-        value, label: supportTicketTopicLabel(value, i18n),
+        value,
+        label: supportTicketTopicLabel(value, i18n),
       })),
     },
     {

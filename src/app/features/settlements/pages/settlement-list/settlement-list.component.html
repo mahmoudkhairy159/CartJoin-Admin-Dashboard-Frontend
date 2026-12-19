@@ -26,7 +26,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'settlements.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'settlements.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'settlements.list.error.title' | translate"
@@ -69,7 +73,9 @@
             passed through a number pipe that would round or regroup them.
           -->
           <ng-template appDataTableCell="gross_amount" let-row>
-            <bdi dir="ltr" class="app-money settlement-list__amount">{{ formatMoney(row.gross_amount) }}</bdi>
+            <bdi dir="ltr" class="app-money settlement-list__amount">{{
+              formatMoney(row.gross_amount)
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="commission_amount" let-row>
@@ -77,7 +83,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="net_amount" let-row>
-            <bdi dir="ltr" class="app-money settlement-list__amount">{{ formatMoney(row.net_amount) }}</bdi>
+            <bdi dir="ltr" class="app-money settlement-list__amount">{{
+              formatMoney(row.net_amount)
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

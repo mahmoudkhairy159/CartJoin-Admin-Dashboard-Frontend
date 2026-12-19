@@ -31,7 +31,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'banners.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'banners.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'banners.list.error.title' | translate"
@@ -67,8 +71,17 @@
             />
           </ng-template>
 
-          <ng-template appDataTableCell="title" let-row let-reference="reference" [managesReference]="true">
-            <app-media-cell layout="label" [name]="title(row) ?? ('banners.emptyValue' | translate)" [nameReference]="reference" />
+          <ng-template
+            appDataTableCell="title"
+            let-row
+            let-reference="reference"
+            [managesReference]="true"
+          >
+            <app-media-cell
+              layout="label"
+              [name]="title(row) ?? ('banners.emptyValue' | translate)"
+              [nameReference]="reference"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="placement" let-row>
@@ -120,8 +133,7 @@
                 [class.is-open]="rowMenuTrigger.menuOpen"
                 [attr.data-testid]="'banner-row-menu-' + row.id"
                 [attr.aria-label]="
-                  'banners.list.actionsFor'
-                    | translate: { name: title(row) ?? '#' + row.id }
+                  'banners.list.actionsFor' | translate: { name: title(row) ?? '#' + row.id }
                 "
                 [matMenuTriggerFor]="rowActionsMenu"
               >

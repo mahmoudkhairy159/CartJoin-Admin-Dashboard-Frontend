@@ -12,7 +12,8 @@ export type StatusChipVariant =
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.app-status-chip--outline]': 'outline()',
-    '[class]': '"app-status-chip app-status-chip--" + resolvedVariant() + " app-status-chip--tone-" + tone()',
+    '[class]':
+      '"app-status-chip app-status-chip--" + resolvedVariant() + " app-status-chip--tone-" + tone()',
     '[style.--chip-color]': "'var(--chip-' + tone() + ')'",
     '[style.--chip-fill]': "'var(--chip-' + tone() + '-soft)'",
   },

@@ -38,18 +38,20 @@ export class CurrencyLookupService {
    * reference a currency that is inactive now or sorts past the first page.
    */
   codes(): Observable<ReadonlyMap<number, string>> {
-    return this.cache.read('currencies', { view: 'codes' }, () => this.api.listRecords({ per_page: 100 }).pipe(
-      expand((page) =>
-        page && page.pagination.current_page < page.pagination.last_page
-          ? this.api.listRecords({ per_page: 100, page: page.pagination.current_page + 1 })
-          : EMPTY,
+    return this.cache.read('currencies', { view: 'codes' }, () =>
+      this.api.listRecords({ per_page: 100 }).pipe(
+        expand((page) =>
+          page && page.pagination.current_page < page.pagination.last_page
+            ? this.api.listRecords({ per_page: 100, page: page.pagination.current_page + 1 })
+            : EMPTY,
+        ),
+        reduce((codes, page) => {
+          for (const item of page?.items ?? []) {
+            codes.set(item.id, item.code);
+          }
+          return codes;
+        }, new Map<number, string>()),
       ),
-      reduce((codes, page) => {
-        for (const item of page?.items ?? []) {
-          codes.set(item.id, item.code);
-        }
-        return codes;
-      }, new Map<number, string>()),
-    ));
+    );
   }
 }

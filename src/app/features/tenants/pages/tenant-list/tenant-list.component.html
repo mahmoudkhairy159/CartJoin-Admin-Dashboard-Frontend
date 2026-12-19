@@ -45,7 +45,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'tenants.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'tenants.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'tenants.list.error.title' | translate"
@@ -70,7 +74,12 @@
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
         >
-          <ng-template appDataTableCell="identity" let-tenant let-reference="reference" [managesReference]="true">
+          <ng-template
+            appDataTableCell="identity"
+            let-tenant
+            let-reference="reference"
+            [managesReference]="true"
+          >
             <app-user-info layout="label" [name]="tenant.name" [nameReference]="reference" />
           </ng-template>
 

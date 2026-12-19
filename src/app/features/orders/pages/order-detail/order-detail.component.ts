@@ -3,7 +3,14 @@ import { RelativeDateComponent } from '@shared/components/relative-date/relative
 import { OrderMoneyDetailsComponent } from './order-money-details.component';
 import { OrderDetailSummaryComponent } from './order-detail-summary.component';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -149,24 +156,37 @@ export class OrderDetailComponent {
   downloadConfirmation(): void {
     const order = this.record();
     const admin = this.session.admin();
-    if (!order || !admin || this.confirmationBusy() || !this.permissionService.has(admin.role, this.permissions.show)) return;
+    if (
+      !order ||
+      !admin ||
+      this.confirmationBusy() ||
+      !this.permissionService.has(admin.role, this.permissions.show)
+    )
+      return;
 
     this.confirmationBusy.set(true);
-    this.api.confirmation(order.id).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.confirmationBusy.set(false)),
-    ).subscribe({
-      next: (blob) => {
-        if (this.record()?.id !== order.id || this.session.admin()?.id !== admin.id ||
-          !this.permissionService.has(this.session.admin()?.role, this.permissions.show)) return;
-        if (!blob.size || !blob.type.startsWith('text/html')) {
-          this.toast.error('orders.actions.confirmationFailed');
-          return;
-        }
-        downloadBlob(blob, `order-${order.id}-confirmation.html`, this.document);
-      },
-      error: () => this.toast.error('orders.actions.confirmationFailed'),
-    });
+    this.api
+      .confirmation(order.id)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.confirmationBusy.set(false)),
+      )
+      .subscribe({
+        next: (blob) => {
+          if (
+            this.record()?.id !== order.id ||
+            this.session.admin()?.id !== admin.id ||
+            !this.permissionService.has(this.session.admin()?.role, this.permissions.show)
+          )
+            return;
+          if (!blob.size || !blob.type.startsWith('text/html')) {
+            this.toast.error('orders.actions.confirmationFailed');
+            return;
+          }
+          downloadBlob(blob, `order-${order.id}-confirmation.html`, this.document);
+        },
+        error: () => this.toast.error('orders.actions.confirmationFailed'),
+      });
   }
 
   reload(): void {

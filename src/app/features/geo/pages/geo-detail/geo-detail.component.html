@@ -274,7 +274,10 @@
       @if (config.level === 'state' || (config.level === 'city' && stateId())) {
         <ng-template appDetailTabContent="cities">
           <div class="app-detail-tabs__panel">
-            <app-geo-cities-tab [countryId]="countryId()" [stateId]="config.level === 'state' ? current.id : stateId()" />
+            <app-geo-cities-tab
+              [countryId]="countryId()"
+              [stateId]="config.level === 'state' ? current.id : stateId()"
+            />
           </div>
         </ng-template>
       }

@@ -112,7 +112,11 @@ export class DataTableActionsDirective {}
     }
 
     <ng-template #tableChrome>
-      <div cdkScrollable class="mat-elevation-z8 tagus-mat-table" [class.tagus-mat-table--compact]="compact()">
+      <div
+        cdkScrollable
+        class="mat-elevation-z8 tagus-mat-table"
+        [class.tagus-mat-table--compact]="compact()"
+      >
         <table
           mat-table
           matSort
@@ -379,12 +383,7 @@ export class DataTableComponent<T extends object> {
   readonly columnKeys = computed(() => this.columns().map((column) => column.key));
   private readonly cellDefinitionsByKey = computed(
     () =>
-      new Map(
-        this.cellTemplates().map((cellTemplate) => [
-          cellTemplate.columnKey(),
-          cellTemplate,
-        ]),
-      ),
+      new Map(this.cellTemplates().map((cellTemplate) => [cellTemplate.columnKey(), cellTemplate])),
   );
   readonly hasHeader = computed(
     () => this.titleSlots().length > 0 || this.actionSlots().length > 0,

@@ -137,9 +137,16 @@ describe('ContentBlockDetailComponent', () => {
       products: [{ id: 42, title: 'Linen shirt' }],
     });
     const host = productList.nativeElement as HTMLElement;
-    expect(host.querySelector('[data-testid="cms-working-revision"]')?.textContent).toContain('cms.publication.workingRevision');
-    expect(host.querySelector('[data-testid="cms-published-revision"]')?.textContent).toContain('cms.publication.liveRevision');
-    const configured = Array.from(host.querySelectorAll('[data-testid="cms-block-products"] li'), (row) => row.textContent);
+    expect(host.querySelector('[data-testid="cms-working-revision"]')?.textContent).toContain(
+      'cms.publication.workingRevision',
+    );
+    expect(host.querySelector('[data-testid="cms-published-revision"]')?.textContent).toContain(
+      'cms.publication.liveRevision',
+    );
+    const configured = Array.from(
+      host.querySelectorAll('[data-testid="cms-block-products"] li'),
+      (row) => row.textContent,
+    );
     expect(configured[0]).toContain('#91');
     expect(configured[0]).toContain('cms.blockSettings.unavailable');
     expect(configured[1]).toContain('Linen shirt');

@@ -80,10 +80,14 @@ dd {
      more columns (the `local` covers scroll with the content and hide the
      shadow once that edge is reached). Works for LTR and RTL alike. */
   background:
-    linear-gradient(to right, var(--cj-surface) 30%, transparent) left center / 32px 100% no-repeat local,
-    linear-gradient(to left, var(--cj-surface) 30%, transparent) right center / 32px 100% no-repeat local,
-    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.2), transparent) left center / 12px 100% no-repeat scroll,
-    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.2), transparent) right center / 12px 100% no-repeat scroll;
+    linear-gradient(to right, var(--cj-surface) 30%, transparent) left center / 32px 100% no-repeat
+      local,
+    linear-gradient(to left, var(--cj-surface) 30%, transparent) right center / 32px 100% no-repeat
+      local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.2), transparent) left center / 12px 100%
+      no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.2), transparent) right center / 12px
+      100% no-repeat scroll;
   background-color: var(--cj-surface);
 }
 .matrix-scroll:focus-visible {

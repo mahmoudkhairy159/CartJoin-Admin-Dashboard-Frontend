@@ -110,7 +110,9 @@ export class FaqDetailComponent {
     return [
       {
         id: 'en',
-        question: translationField(current.translations, 'en', 'question') || this.i18n.instant('faqs.missingTranslation'),
+        question:
+          translationField(current.translations, 'en', 'question') ||
+          this.i18n.instant('faqs.missingTranslation'),
         answer: translationField(current.translations, 'en', 'answer'),
         eyebrow: this.i18n.instant('faqs.form.locales.en'),
         dir: 'ltr',
@@ -118,7 +120,9 @@ export class FaqDetailComponent {
       },
       {
         id: 'ar',
-        question: translationField(current.translations, 'ar', 'question') || this.i18n.instant('faqs.missingTranslation'),
+        question:
+          translationField(current.translations, 'ar', 'question') ||
+          this.i18n.instant('faqs.missingTranslation'),
         answer: translationField(current.translations, 'ar', 'answer'),
         eyebrow: this.i18n.instant('faqs.form.locales.ar'),
         dir: 'rtl',

@@ -156,28 +156,31 @@ export class GeoCascadeComponent implements OnInit {
   readonly cityReloadToken = computed(() => this.cityParentId());
 
   readonly countrySource: EntitySelectSource = Object.assign(
-    (query: EntitySelectQuery) => this.lookup.countries({ search: query.search, per_page: query.per_page, isActive: 1 }),
+    (query: EntitySelectQuery) =>
+      this.lookup.countries({ search: query.search, per_page: query.per_page, isActive: 1 }),
     { resolve: (id: number) => this.lookup.countryOption(id) },
   );
 
   readonly stateSource: EntitySelectSource = Object.assign(
-    (query: EntitySelectQuery) => this.lookup.states({
-      search: query.search,
-      per_page: query.per_page,
-      countryId: this.countryValue() ?? undefined,
-      isActive: 1,
-    }),
+    (query: EntitySelectQuery) =>
+      this.lookup.states({
+        search: query.search,
+        per_page: query.per_page,
+        countryId: this.countryValue() ?? undefined,
+        isActive: 1,
+      }),
     { resolve: (id: number) => this.lookup.stateOption(id) },
   );
 
   readonly citySource: EntitySelectSource = Object.assign(
-    (query: EntitySelectQuery) => this.lookup.cities({
-      search: query.search,
-      per_page: query.per_page,
-      stateId: this.stateControl() ? (this.stateValue() ?? undefined) : undefined,
-      countryId: this.stateControl() ? undefined : (this.countryValue() ?? undefined),
-      isActive: 1,
-    }),
+    (query: EntitySelectQuery) =>
+      this.lookup.cities({
+        search: query.search,
+        per_page: query.per_page,
+        stateId: this.stateControl() ? (this.stateValue() ?? undefined) : undefined,
+        countryId: this.stateControl() ? undefined : (this.countryValue() ?? undefined),
+        isActive: 1,
+      }),
     { resolve: (id: number) => this.lookup.cityOption(id) },
   );
 

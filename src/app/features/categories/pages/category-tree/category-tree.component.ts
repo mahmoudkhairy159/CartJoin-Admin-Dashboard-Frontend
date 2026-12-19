@@ -1,7 +1,10 @@
 import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { dashboardLanguageChanges } from '@core/i18n/dashboard-language-changes';
 import { Paginated } from '@core/models/paginated.model';
-import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
+import {
+  PaginatorComponent,
+  PaginatorPageEvent,
+} from '@shared/components/paginator/paginator.component';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import {
   ChangeDetectionStrategy,
@@ -87,8 +90,6 @@ export class CategoryTreeComponent {
 
   readonly statusLabels = translatedComputed(() => categoryStatusLabels(this.i18n));
   readonly tenantSource = tenantPicker(this.tenantsApi);
-
-
 
   constructor() {
     this.route.queryParamMap

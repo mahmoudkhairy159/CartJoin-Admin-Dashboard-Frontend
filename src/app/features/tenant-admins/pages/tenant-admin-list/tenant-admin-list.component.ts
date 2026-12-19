@@ -303,8 +303,12 @@ export class TenantAdminListComponent implements OnInit {
   ): Observable<Paginated<DropdownOption> | undefined> {
     const tenantId = this.scopedTenantId() ?? this.query().tenantId;
     if (!tenantId) return of(emptyPaginated<DropdownOption>(query));
-    return this.rolesApi.listAll(tenantId, query).pipe(
-      map((page) => page ? { ...page, items: page.items.map(({ id, name }) => ({ id, name })) } : undefined),
-    );
+    return this.rolesApi
+      .listAll(tenantId, query)
+      .pipe(
+        map((page) =>
+          page ? { ...page, items: page.items.map(({ id, name }) => ({ id, name })) } : undefined,
+        ),
+      );
   }
 }

@@ -104,19 +104,28 @@ export class VendorListComponent {
   readonly sellerStatus = signal('');
   readonly sellerBusy = signal(false);
   readonly sellerArabic = this.localeIsArabic();
-  private localeIsArabic(): boolean { return inject(LOCALE_ID).startsWith('ar'); }
+  private localeIsArabic(): boolean {
+    return inject(LOCALE_ID).startsWith('ar');
+  }
 
   loadSellerApplications(page = 1): void {
     this.sellerBusy.set(true);
-    this.sellerApi.get<{ records: SellerApplication[]; last_page: number }>('seller-applications', { params: { page } }).subscribe({
-      next: (result) => {
-        this.sellerApplications.set(result?.records ?? []);
-        this.sellerPage.set(page);
-        this.sellerLastPage.set(result?.last_page ?? 1);
-        this.sellerBusy.set(false);
-      },
-      error: (error: Error) => { this.sellerStatus.set(error.message); this.sellerBusy.set(false); },
-    });
+    this.sellerApi
+      .get<{ records: SellerApplication[]; last_page: number }>('seller-applications', {
+        params: { page },
+      })
+      .subscribe({
+        next: (result) => {
+          this.sellerApplications.set(result?.records ?? []);
+          this.sellerPage.set(page);
+          this.sellerLastPage.set(result?.last_page ?? 1);
+          this.sellerBusy.set(false);
+        },
+        error: (error: Error) => {
+          this.sellerStatus.set(error.message);
+          this.sellerBusy.set(false);
+        },
+      });
   }
 
   reviewSeller(reference: string, approve: boolean): void {
@@ -125,7 +134,10 @@ export class VendorListComponent {
     this.sellerStatus.set('');
     this.sellerApi.post(`seller-applications/${reference}/review`, { approve }).subscribe({
       next: () => this.loadSellerApplications(),
-      error: (error: Error) => { this.sellerStatus.set(error.message); this.sellerBusy.set(false); },
+      error: (error: Error) => {
+        this.sellerStatus.set(error.message);
+        this.sellerBusy.set(false);
+      },
     });
   }
   private readonly vendorsApi = inject(VendorsApiService);

@@ -47,7 +47,10 @@ describe('NotificationBroadcastComponent', () => {
         { provide: NotificationsApiService, useValue: api },
         { provide: PermissionService, useValue: { hasAny: () => true } },
         { provide: SessionStore, useValue: { admin: () => null } },
-        { provide: NotificationCampaignsApiService, useValue: { preview: () => of({ estimated_recipients: 1 }) } },
+        {
+          provide: NotificationCampaignsApiService,
+          useValue: { preview: () => of({ estimated_recipients: 1 }) },
+        },
         { provide: UsersApiService, useValue: { listDropdown: dropdown } },
         { provide: AdminsApiService, useValue: { listDropdown: dropdown } },
         { provide: TenantAdminsApiService, useValue: { listDropdown: dropdown } },

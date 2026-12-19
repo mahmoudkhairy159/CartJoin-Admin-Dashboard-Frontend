@@ -223,9 +223,9 @@ describe('PayoutsApiService', () => {
       const result = firstValueFrom(service.hold(4242, { reason: 'Fraud review' }));
 
       (await transitionRequest('/payouts/4242/hold')).flush(
-          { success: false, statusCode: 404, message: 'Not found.' },
-          { status: 404, statusText: 'Not Found' },
-        );
+        { success: false, statusCode: 404, message: 'Not found.' },
+        { status: 404, statusText: 'Not Found' },
+      );
 
       await expect(result).rejects.toMatchObject({ status: 404 });
     });

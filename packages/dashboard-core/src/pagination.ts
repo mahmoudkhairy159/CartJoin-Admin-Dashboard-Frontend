@@ -67,10 +67,27 @@ function normalizePage(value: WireRecord): WireRecord | null {
     if (!isRecord(block)) continue;
     const pagination = readPagination(block, items.length);
     if (pagination) {
-      const { data: _data, items: _items, pagination: _pagination, meta: _meta, ...sidecars } = value;
+      const {
+        data: _data,
+        items: _items,
+        pagination: _pagination,
+        meta: _meta,
+        ...sidecars
+      } = value;
       if (block === value) {
-        for (const key of ['mode', 'total', 'per_page', 'current_page', 'last_page', 'total_pages',
-          'from', 'to', 'next_cursor', 'prev_cursor', 'previous_cursor']) {
+        for (const key of [
+          'mode',
+          'total',
+          'per_page',
+          'current_page',
+          'last_page',
+          'total_pages',
+          'from',
+          'to',
+          'next_cursor',
+          'prev_cursor',
+          'previous_cursor',
+        ]) {
           delete sidecars[key];
         }
       }
@@ -86,9 +103,16 @@ function readPagination(block: WireRecord, count: number): Pagination | CursorPa
   const lastPage = integer(block['last_page'], 0) ?? integer(block['total_pages'], 0);
   const perPage = integer(block['per_page'], 1) ?? count;
 
-  if (block['mode'] !== 'cursor' && total !== undefined && currentPage !== undefined && lastPage !== undefined) {
+  if (
+    block['mode'] !== 'cursor' &&
+    total !== undefined &&
+    currentPage !== undefined &&
+    lastPage !== undefined
+  ) {
     return {
-      ...(block['mode'] === 'offset' ? { mode: 'offset' as const, next_cursor: null, prev_cursor: null } : {}),
+      ...(block['mode'] === 'offset'
+        ? { mode: 'offset' as const, next_cursor: null, prev_cursor: null }
+        : {}),
       total,
       per_page: perPage,
       current_page: currentPage,
@@ -100,8 +124,12 @@ function readPagination(block: WireRecord, count: number): Pagination | CursorPa
 
   const next = block['next_cursor'];
   const previous = 'prev_cursor' in block ? block['prev_cursor'] : block['previous_cursor'];
-  if ((block['mode'] === 'cursor' || ('next_cursor' in block && integer(block['per_page'], 1) !== undefined))
-    && isCursor(next) && (previous === undefined || isCursor(previous))) {
+  if (
+    (block['mode'] === 'cursor' ||
+      ('next_cursor' in block && integer(block['per_page'], 1) !== undefined)) &&
+    isCursor(next) &&
+    (previous === undefined || isCursor(previous))
+  ) {
     return {
       mode: 'cursor',
       per_page: perPage,
@@ -113,11 +141,17 @@ function readPagination(block: WireRecord, count: number): Pagination | CursorPa
 }
 
 function isCursor(value: unknown): value is CursorToken | null {
-  return value === null || (typeof value === 'string' && value.length > 0) || integer(value, 0) !== undefined;
+  return (
+    value === null ||
+    (typeof value === 'string' && value.length > 0) ||
+    integer(value, 0) !== undefined
+  );
 }
 
 function integer(value: unknown, minimum: number): number | undefined {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum ? value : undefined;
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= minimum
+    ? value
+    : undefined;
 }
 
 function isRecord(value: unknown): value is WireRecord {

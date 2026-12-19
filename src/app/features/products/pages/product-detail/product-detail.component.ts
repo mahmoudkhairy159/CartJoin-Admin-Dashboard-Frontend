@@ -138,43 +138,45 @@ export class ProductDetailComponent {
     1: this.i18n.instant('products.variantStatus.active'),
   }));
   /** Variant matrix rendered through the shared data-table (Tagus styling). */
-  readonly variantColumns = translatedComputed<readonly DataTableColumn<ProductVariantSummary>[]>(() => [
-    { key: 'id', header: this.i18n.instant('table.columns.id') },
-    { key: 'image', header: this.i18n.instant('imagePreview.column') },
-    { key: 'sku', header: this.i18n.instant('products.variantColumns.sku') },
-    { key: 'name', header: this.i18n.instant('products.variantColumns.name') },
-    {
-      key: 'price',
-      header: this.i18n.instant('products.variantColumns.price'),
-      cell: (row) => row.price ?? '—',
-      align: 'end',
-    },
-    {
-      key: 'compare_at_price',
-      header: this.i18n.instant('products.variantColumns.compareAtPrice'),
-      cell: (row) => row.compare_at_price ?? '—',
-      align: 'end',
-    },
-    {
-      key: 'cost_price',
-      header: this.i18n.instant('products.variantColumns.costPrice'),
-      cell: (row) => row.cost_price ?? '—',
-      align: 'end',
-    },
-    {
-      key: 'weight',
-      header: this.i18n.instant('products.variantColumns.weight'),
-      cell: (row) => row.weight ?? '—',
-      align: 'end',
-    },
-    {
-      key: 'sort_order',
-      header: this.i18n.instant('products.variantColumns.sortOrder'),
-      cell: (row) => row.sort_order ?? '—',
-      align: 'end',
-    },
-    { key: 'is_active', header: this.i18n.instant('products.variantColumns.status') },
-  ]);
+  readonly variantColumns = translatedComputed<readonly DataTableColumn<ProductVariantSummary>[]>(
+    () => [
+      { key: 'id', header: this.i18n.instant('table.columns.id') },
+      { key: 'image', header: this.i18n.instant('imagePreview.column') },
+      { key: 'sku', header: this.i18n.instant('products.variantColumns.sku') },
+      { key: 'name', header: this.i18n.instant('products.variantColumns.name') },
+      {
+        key: 'price',
+        header: this.i18n.instant('products.variantColumns.price'),
+        cell: (row) => row.price ?? '—',
+        align: 'end',
+      },
+      {
+        key: 'compare_at_price',
+        header: this.i18n.instant('products.variantColumns.compareAtPrice'),
+        cell: (row) => row.compare_at_price ?? '—',
+        align: 'end',
+      },
+      {
+        key: 'cost_price',
+        header: this.i18n.instant('products.variantColumns.costPrice'),
+        cell: (row) => row.cost_price ?? '—',
+        align: 'end',
+      },
+      {
+        key: 'weight',
+        header: this.i18n.instant('products.variantColumns.weight'),
+        cell: (row) => row.weight ?? '—',
+        align: 'end',
+      },
+      {
+        key: 'sort_order',
+        header: this.i18n.instant('products.variantColumns.sortOrder'),
+        cell: (row) => row.sort_order ?? '—',
+        align: 'end',
+      },
+      { key: 'is_active', header: this.i18n.instant('products.variantColumns.status') },
+    ],
+  );
   readonly variantRows = computed(() =>
     (this.record()?.variants ?? []).map((v) => ({
       ...v,

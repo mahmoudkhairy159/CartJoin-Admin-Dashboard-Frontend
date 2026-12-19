@@ -173,7 +173,10 @@ describe('ReviewListComponent', () => {
 
       expect(dialog.open).toHaveBeenCalled();
       expect(dialog.open.mock.calls[0]![1].data).toBe('hide');
-      expect(api.hide).toHaveBeenCalledWith(501, { expected_revision: 1, reason: 'Policy violation' });
+      expect(api.hide).toHaveBeenCalledWith(501, {
+        expected_revision: 1,
+        reason: 'Policy violation',
+      });
     });
 
     it('does not call the API when the dialog is dismissed', () => {

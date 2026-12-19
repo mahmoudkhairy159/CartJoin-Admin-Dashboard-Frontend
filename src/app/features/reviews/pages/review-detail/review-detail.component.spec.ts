@@ -210,7 +210,10 @@ describe('ReviewDetailComponent', () => {
 
       expect(dialog.open).toHaveBeenCalled();
       expect(dialog.open.mock.calls[0]![1].data).toBe('hide');
-      expect(api.hide).toHaveBeenCalledWith(501, { expected_revision: 1, reason: 'Policy violation' });
+      expect(api.hide).toHaveBeenCalledWith(501, {
+        expected_revision: 1,
+        reason: 'Policy violation',
+      });
       // The record stays on screen; only its status changes.
       expect(fixture.componentInstance.record()?.id).toBe(501);
       expect(fixture.componentInstance.record()?.status).toBe(ReviewStatus.HIDDEN);
@@ -314,8 +317,9 @@ describe('ReviewDetailComponent', () => {
 
       expect(previews).toHaveLength(1);
       expect(previews[0]?.getAttribute('aria-haspopup')).toBe('dialog');
-      expect(previews[0]?.querySelector('img')?.getAttribute('src'))
-        .toBe('https://assets.example/reviews/501/a.jpg');
+      expect(previews[0]?.querySelector('img')?.getAttribute('src')).toBe(
+        'https://assets.example/reviews/501/a.jpg',
+      );
       expect(host.querySelector('.review-detail__image-fallback')).not.toBeNull();
       expect(host.querySelectorAll('.review-detail__image-caption')).toHaveLength(2);
     });

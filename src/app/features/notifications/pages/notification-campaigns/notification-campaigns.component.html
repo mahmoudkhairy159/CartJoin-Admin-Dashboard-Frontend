@@ -1,11 +1,17 @@
 <section class="campaigns">
   <div class="actions">
     @if (selected !== null) {
-      <a mat-button routerLink="/notifications/campaigns">{{ 'notifications.campaign.history' | translate }}</a>
+      <a mat-button routerLink="/notifications/campaigns">{{
+        'notifications.campaign.history' | translate
+      }}</a>
     }
-    <button mat-button type="button" [disabled]="busy()" (click)="refresh()">{{ 'notifications.campaign.refresh' | translate }}</button>
+    <button mat-button type="button" [disabled]="busy()" (click)="refresh()">
+      {{ 'notifications.campaign.refresh' | translate }}
+    </button>
     @if (selected === null && canManage()) {
-      <a mat-flat-button routerLink="/notifications/broadcast">{{ 'notifications.campaign.create' | translate }}</a>
+      <a mat-flat-button routerLink="/notifications/broadcast">{{
+        'notifications.campaign.create' | translate
+      }}</a>
     }
   </div>
 
@@ -16,10 +22,14 @@
     <app-entity-card [title]="'notifications.campaign.history' | translate">
       @for (item of rows(); track item.id) {
         <div class="campaign-row">
-          <a [routerLink]="['/notifications/campaigns', item.id]"><bdi>{{ title(item) }}</bdi></a>
+          <a [routerLink]="['/notifications/campaigns', item.id]"
+            ><bdi>{{ title(item) }}</bdi></a
+          >
           <span>{{ 'notifications.campaign.status.' + item.status | translate }}</span>
           @if (item.scheduled_at) {
-            <time [attr.datetime]="item.scheduled_at">{{ item.scheduled_at | date:'medium':undefined:language() }}</time>
+            <time [attr.datetime]="item.scheduled_at">{{
+              item.scheduled_at | date: 'medium' : undefined : language()
+            }}</time>
           }
           @if (cancelAvailable(item)) {
             <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(item)">
@@ -28,20 +38,42 @@
           }
         </div>
       } @empty {
-        @if (!busy() && !error()) { <p>{{ 'notifications.campaign.empty' | translate }}</p> }
+        @if (!busy() && !error()) {
+          <p>{{ 'notifications.campaign.empty' | translate }}</p>
+        }
       }
       <div class="actions">
-        <button mat-button type="button" [disabled]="busy() || page() <= 1" (click)="refresh(page() - 1)">{{ 'notifications.campaign.previous' | translate }}</button>
-        <button mat-button type="button" [disabled]="busy() || page() >= lastPage()" (click)="refresh(page() + 1)">{{ 'notifications.campaign.next' | translate }}</button>
+        <button
+          mat-button
+          type="button"
+          [disabled]="busy() || page() <= 1"
+          (click)="refresh(page() - 1)"
+        >
+          {{ 'notifications.campaign.previous' | translate }}
+        </button>
+        <button
+          mat-button
+          type="button"
+          [disabled]="busy() || page() >= lastPage()"
+          (click)="refresh(page() + 1)"
+        >
+          {{ 'notifications.campaign.next' | translate }}
+        </button>
       </div>
     </app-entity-card>
   } @else if (detail(); as campaign) {
     <app-entity-card [title]="title(campaign)">
       <p>{{ 'notifications.campaign.status.' + campaign.status | translate }}</p>
       @if (campaign.scheduled_at) {
-        <p><time [attr.datetime]="campaign.scheduled_at">{{ campaign.scheduled_at | date:'medium':undefined:language() }}</time></p>
+        <p>
+          <time [attr.datetime]="campaign.scheduled_at">{{
+            campaign.scheduled_at | date: 'medium' : undefined : language()
+          }}</time>
+        </p>
       }
-      <p>{{ 'notifications.campaign.recipients' | translate: { count: campaign.recipients_count } }}</p>
+      <p>
+        {{ 'notifications.campaign.recipients' | translate: { count: campaign.recipients_count } }}
+      </p>
       @for (channel of campaign.delivery_counts | keyvalue; track channel.key) {
         <dl>
           @for (outcome of channel.value | keyvalue; track outcome.key) {
@@ -51,19 +83,34 @@
         </dl>
       }
       @if (campaign.status === 'draft' && canManage()) {
-        <a mat-button [routerLink]="['/notifications/campaigns', campaign.id, 'edit']">{{ 'notifications.campaign.edit' | translate }}</a>
+        <a mat-button [routerLink]="['/notifications/campaigns', campaign.id, 'edit']">{{
+          'notifications.campaign.edit' | translate
+        }}</a>
       }
       @if ((campaign.status === 'draft' || campaign.status === 'scheduled') && canSend()) {
         <div class="actions">
-          <label for="campaign-schedule">{{ 'notifications.campaign.schedule' | translate }} ({{ timeZone }})</label>
-          <input type="datetime-local" id="campaign-schedule" [value]="scheduleValue()" (input)="scheduleValue.set($any($event.target).value)" />
-          <button mat-stroked-button type="button" [disabled]="busy()" (click)="schedule()">{{ 'notifications.campaign.schedule' | translate }}</button>
-          <button mat-flat-button type="button" [disabled]="busy()" (click)="send(campaign)">{{ 'notifications.campaign.queue' | translate }}</button>
+          <label for="campaign-schedule"
+            >{{ 'notifications.campaign.schedule' | translate }} ({{ timeZone }})</label
+          >
+          <input
+            type="datetime-local"
+            id="campaign-schedule"
+            [value]="scheduleValue()"
+            (input)="scheduleValue.set($any($event.target).value)"
+          />
+          <button mat-stroked-button type="button" [disabled]="busy()" (click)="schedule()">
+            {{ 'notifications.campaign.schedule' | translate }}
+          </button>
+          <button mat-flat-button type="button" [disabled]="busy()" (click)="send(campaign)">
+            {{ 'notifications.campaign.queue' | translate }}
+          </button>
         </div>
       }
       @if (cancelAvailable(campaign)) {
         <p>{{ 'notifications.campaign.cancelNote' | translate }}</p>
-        <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(campaign)">{{ 'notifications.campaign.cancel' | translate }}</button>
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(campaign)">
+          {{ 'notifications.campaign.cancel' | translate }}
+        </button>
       }
     </app-entity-card>
   } @else if (!busy() && !error()) {

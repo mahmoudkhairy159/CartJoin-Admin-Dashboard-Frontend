@@ -211,9 +211,12 @@ export class VendorDocumentDialogComponent {
   }
 
   openFile(document: VendorDocument): void {
-    this.documentsApi.openFile(document.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      error: () => this.toast.error(this.i18n.instant('vendorDocuments.list.previewUnavailable')),
-    });
+    this.documentsApi
+      .openFile(document.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: () => this.toast.error(this.i18n.instant('vendorDocuments.list.previewUnavailable')),
+      });
   }
 
   close(): void {

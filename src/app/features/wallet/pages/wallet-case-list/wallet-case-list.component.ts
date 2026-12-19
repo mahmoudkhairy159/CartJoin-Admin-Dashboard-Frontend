@@ -146,7 +146,9 @@ export class WalletCaseListComponent implements OnInit {
     walletCaseColumns(this.i18n, this.locale, this.tenantLookup),
   );
 
-  readonly filterDefinitions = translatedComputed(() => walletCaseFilters(this.i18n, tenantPicker(this.tenantsApi)));
+  readonly filterDefinitions = translatedComputed(() =>
+    walletCaseFilters(this.i18n, tenantPicker(this.tenantsApi)),
+  );
 
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 

@@ -58,8 +58,10 @@ describe('InvoiceSequenceFindingsComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('invoices.sequences.kind.missingRange');
     expect(fixture.nativeElement.textContent).toContain('invoices.sequences.kind.outOfRange');
     expect(fixture.nativeElement.textContent).toContain('CN-TEST-3');
-    expect(fixture.nativeElement.querySelector('[data-testid="sequence-findings-snapshot"]')?.textContent)
-      .toContain('12:45:00');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="sequence-findings-snapshot"]')
+        ?.textContent,
+    ).toContain('12:45:00');
     const items = fixture.componentInstance.data()?.items ?? [];
     const source = items.find((row) => row.id === stray.id)!;
     fixture.componentInstance.showDocument(source);

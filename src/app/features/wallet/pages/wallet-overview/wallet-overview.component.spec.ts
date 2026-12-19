@@ -120,7 +120,7 @@ describe('WalletOverviewComponent', () => {
    * the DOM byte-for-byte: no separator, no rounding, no `parseFloat`.
    */
   it('renders every money string verbatim, including the per-currency legend', () => {
-    configure({ query: {currencyId: '1'} });
+    configure({ query: { currencyId: '1' } });
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
 
     expect(text).toContain('152340.75');
@@ -153,7 +153,14 @@ describe('WalletOverviewComponent', () => {
     configure();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('[data-testid="wallet-overview-currency-legend"]')).not.toBeNull();
-    for (const key of ['posted', 'held', 'available', 'credited', 'movement-chart', 'top-balances']) {
+    for (const key of [
+      'posted',
+      'held',
+      'available',
+      'credited',
+      'movement-chart',
+      'top-balances',
+    ]) {
       expect(host.querySelector(`[data-testid="wallet-overview-${key}"]`)).toBeNull();
     }
   });
@@ -230,7 +237,7 @@ describe('WalletOverviewComponent', () => {
 
   /** No admin account-detail route exists, so the table must not be clickable. */
   it('renders the largest balances with no row link and no paginator', () => {
-    configure({ query: {currencyId: '1'} });
+    configure({ query: { currencyId: '1' } });
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelector('[data-testid="wallet-overview-top-balances"]')).not.toBeNull();
@@ -321,7 +328,10 @@ describe('WalletOverviewComponent', () => {
 
   /** The whole point of splitting the aggregates: one failure, one tile. */
   it('keeps the flat totals when the insights aggregate fails', () => {
-    configure({ query: {currencyId: '1'}, insights: throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError) });
+    configure({
+      query: { currencyId: '1' },
+      insights: throwError(() => ({ statusCode: 500, message: 'Boom' }) as ApiError),
+    });
 
     expect(fixture.componentInstance.status('overview')).toBe('ready');
     expect(fixture.componentInstance.status('insights')).toBe('error');

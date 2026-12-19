@@ -105,9 +105,7 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
             [value]="lineType() ?? ''"
             (selectionChange)="filterType($event.value)"
           >
-            <mat-option value="">{{
-              'settlements.statement.allTypes' | translate
-            }}</mat-option>
+            <mat-option value="">{{ 'settlements.statement.allTypes' | translate }}</mat-option>
             @for (type of types; track type) {
               <mat-option [value]="type">{{ typeLabels()[type] }}</mat-option>
             }

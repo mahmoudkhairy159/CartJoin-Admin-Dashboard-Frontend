@@ -136,7 +136,9 @@ export class PollingNotificationTransport implements NotificationTransport {
     if (this.unreadCount() === 0) return;
 
     this.acknowledge(this.api.markAllMineAsRead(), () =>
-      this.rows.update((rows) => rows.map((row) => (row.is_read ? row : { ...row, is_read: true }))),
+      this.rows.update((rows) =>
+        rows.map((row) => (row.is_read ? row : { ...row, is_read: true })),
+      ),
     );
   }
 
@@ -146,16 +148,20 @@ export class PollingNotificationTransport implements NotificationTransport {
   ): void {
     if (this.mutation && !this.mutation.closed) return;
     this.cancelRequest();
-    this.mutation = request.pipe(finalize(() => {
-      this.mutation = null;
-      this.refresh();
-    })).subscribe({
-      next: (result) => {
-        updateRows();
-        if (typeof result?.unread_count === 'number') this.totalUnread.set(result.unread_count);
-      },
-      error: (error: ApiError) => this.toast.error(error.message || 'errors.generic'),
-    });
+    this.mutation = request
+      .pipe(
+        finalize(() => {
+          this.mutation = null;
+          this.refresh();
+        }),
+      )
+      .subscribe({
+        next: (result) => {
+          updateRows();
+          if (typeof result?.unread_count === 'number') this.totalUnread.set(result.unread_count);
+        },
+        error: (error: ApiError) => this.toast.error(error.message || 'errors.generic'),
+      });
   }
 
   /**

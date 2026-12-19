@@ -11,7 +11,11 @@ export class MenuDialogFocusService {
     const doc = inject(DOCUMENT);
     const abort = new AbortController();
     const capture = (event: Event) => {
-      if (event instanceof KeyboardEvent && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      if (
+        event instanceof KeyboardEvent &&
+        !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(event.key)
+      )
+        return;
       const target = event.target;
       if (!(target instanceof Element)) return;
 
@@ -23,7 +27,8 @@ export class MenuDialogFocusService {
       }
       const menu = target.closest<HTMLElement>('[role="menu"]');
       this.dialogOpener = menu
-        ? doc.querySelector<HTMLElement>('[aria-controls="' + CSS.escape(menu.id) + '"]') ?? this.opener
+        ? (doc.querySelector<HTMLElement>('[aria-controls="' + CSS.escape(menu.id) + '"]') ??
+          this.opener)
         : null;
       if (!menu) this.opener = null;
     };

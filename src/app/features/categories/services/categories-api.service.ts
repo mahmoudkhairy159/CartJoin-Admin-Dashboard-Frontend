@@ -71,10 +71,15 @@ export class CategoriesApiService extends CrudApiService<Category, number, Categ
   }
 
   tree(
-    tenantId: number, query: { parentId?: number; page?: number; per_page?: number } = {},
+    tenantId: number,
+    query: { parentId?: number; page?: number; per_page?: number } = {},
   ): Observable<Paginated<CategoryTreeNode> | undefined> {
     return this.api.get<Paginated<CategoryTreeNode>>(`${this.resourcePath}/tree`, {
-      params: toQueryParams({ tenant_id: tenantId, parent_id: query.parentId, ...offsetPageParams(query.page, query.per_page) }),
+      params: toQueryParams({
+        tenant_id: tenantId,
+        parent_id: query.parentId,
+        ...offsetPageParams(query.page, query.per_page),
+      }),
     });
   }
 

@@ -30,7 +30,15 @@ import { I18nService } from '@core/i18n/i18n.service';
   template: `
     <div class="tagus-form" [class.auth-card--sign-in-size]="reserveSignInSpace()">
       <div class="auth-card__brand">
-        <img appImage loading="eager" class="auth-card__mark" src="cartjoin-mark.svg" width="44" height="44" alt="" />
+        <img
+          appImage
+          loading="eager"
+          class="auth-card__mark"
+          src="cartjoin-mark.svg"
+          width="44"
+          height="44"
+          alt=""
+        />
         <span class="auth-card__wordmark">{{ brand() }}</span>
       </div>
 

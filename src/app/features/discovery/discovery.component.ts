@@ -1,6 +1,13 @@
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
-import { Component, computed, DestroyRef, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';

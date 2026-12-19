@@ -6,7 +6,8 @@ import { AppImageComponent, imageSrcset } from '@cartjoin/dashboard-core/image';
   imports: [AppImageComponent],
   template: `
     <img
-      appImage appImagePlaceholder
+      appImage
+      appImagePlaceholder
       [appImageFallback]="fallback"
       [appImageSources]="sources"
       appImageSizes="120px"
@@ -16,13 +17,23 @@ import { AppImageComponent, imageSrcset } from '@cartjoin/dashboard-core/image';
     />
     <picture>
       <source media="(max-width: 440px)" srcset="mobile.png" />
-      <img appImage appImagePriority src="desktop.png" width="440" height="320" alt="New collection" />
+      <img
+        appImage
+        appImagePriority
+        src="desktop.png"
+        width="440"
+        height="320"
+        alt="New collection"
+      />
     </picture>
   `,
 })
 class ImageHostComponent {
   readonly fallback = 'fallback.png';
-  readonly sources = [{ url: 'medium.webp', width: 640 }, { url: 'thumb.webp', width: 160 }];
+  readonly sources = [
+    { url: 'medium.webp', width: 640 },
+    { url: 'thumb.webp', width: 160 },
+  ];
   failures = 0;
 }
 
@@ -66,14 +77,16 @@ describe('AppImageComponent', () => {
   });
 
   it('rejects invalid width candidates and emits one safe URL for each width', () => {
-    expect(imageSrcset([
-      { url: '/valid.webp', width: 120 },
-      { url: '/duplicate.webp', width: 120 },
-      { url: '/without-width.webp' },
-      { url: 'https://assets.example/thumb.webp', width: 240 },
-      { url: 'javascript:broken', width: 13 },
-      { url: '/malformed.webp 30w', width: 30 },
-    ])).toBe('/valid.webp 120w, https://assets.example/thumb.webp 240w');
+    expect(
+      imageSrcset([
+        { url: '/valid.webp', width: 120 },
+        { url: '/duplicate.webp', width: 120 },
+        { url: '/without-width.webp' },
+        { url: 'https://assets.example/thumb.webp', width: 240 },
+        { url: 'javascript:broken', width: 13 },
+        { url: '/malformed.webp 30w', width: 30 },
+      ]),
+    ).toBe('/valid.webp 120w, https://assets.example/thumb.webp 240w');
     expect(imageSrcset(undefined)).toBeNull();
   });
 

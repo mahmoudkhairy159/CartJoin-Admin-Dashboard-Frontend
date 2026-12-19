@@ -115,7 +115,10 @@
     </article>
   } @empty {
     @if (loading() && !queue()) {
-      <app-loading-block layout="table" [label]="t('Loading store requests', 'جارٍ تحميل طلبات المتاجر')" />
+      <app-loading-block
+        layout="table"
+        [label]="t('Loading store requests', 'جارٍ تحميل طلبات المتاجر')"
+      />
     } @else {
       <p>{{ t('No store requests on this page.', 'لا توجد طلبات متاجر في هذه الصفحة.') }}</p>
     }

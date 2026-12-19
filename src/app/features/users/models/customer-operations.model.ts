@@ -1,11 +1,24 @@
 export const duplicateCustomerInventoryFields = [
-  'addresses', 'purchases', 'store_relationships', 'consents', 'group_memberships',
-  'reviews', 'wallet_balances', 'wallet_holds', 'loyalty_balances', 'open_orders',
-  'open_refunds', 'open_returns', 'open_support_cases', 'open_payments',
+  'addresses',
+  'purchases',
+  'store_relationships',
+  'consents',
+  'group_memberships',
+  'reviews',
+  'wallet_balances',
+  'wallet_holds',
+  'loyalty_balances',
+  'open_orders',
+  'open_refunds',
+  'open_returns',
+  'open_support_cases',
+  'open_payments',
 ] as const;
 
-type CustomerAccountInventory = { customer_id: number }
-  & Record<(typeof duplicateCustomerInventoryFields)[number], number>;
+type CustomerAccountInventory = { customer_id: number } & Record<
+  (typeof duplicateCustomerInventoryFields)[number],
+  number
+>;
 
 export interface DuplicateCustomerCase {
   id: number;

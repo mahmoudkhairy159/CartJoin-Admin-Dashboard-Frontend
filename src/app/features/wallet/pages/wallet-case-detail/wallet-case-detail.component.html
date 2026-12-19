@@ -215,8 +215,8 @@
           a raw JSON string (no model cast on `DB::table()`), which
           `walletCaseEvidence()` normalizes before it gets here.
         -->
-                <app-technical-details
-                  >@if (record()?.events; as events) {
+                <app-technical-details>
+                  @if (record()?.events; as events) {
                     <app-json-viewer [title]="'walletOps.history' | translate" [data]="events" />
                   }
                   <app-json-viewer
@@ -342,7 +342,8 @@
               </ng-container>
             </app-info-card>
           </aside>
-        </div> </ng-template
-    ></app-detail-tabs>
+        </div>
+      </ng-template></app-detail-tabs
+    >
   }
 </app-detail-page>

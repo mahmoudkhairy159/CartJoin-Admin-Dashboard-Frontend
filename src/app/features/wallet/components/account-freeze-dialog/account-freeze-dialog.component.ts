@@ -112,7 +112,6 @@ export class AccountFreezeDialogComponent {
     this.isFreeze() ? 'wallet.lifecycle.freeze.submit' : 'wallet.lifecycle.unfreeze.submit',
   );
 
-
   readonly form = this.fb.group({
     // `whereUuid('account')`: a non-UUID never reaches the controller, so the
     // pattern check keeps the failure on the field instead of in a 404 toast.

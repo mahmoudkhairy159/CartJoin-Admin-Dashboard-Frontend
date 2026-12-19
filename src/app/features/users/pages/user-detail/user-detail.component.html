@@ -66,7 +66,12 @@
         </app-action-button>
       </ng-container>
       <ng-container detailHeaderSecondaryActions>
-        @if (currentUser.setup_required && currentUser.is_active === 1 && currentUser.blocked === 0 && !currentUser.deleted_by_user_at) {
+        @if (
+          currentUser.setup_required &&
+          currentUser.is_active === 1 &&
+          currentUser.blocked === 0 &&
+          !currentUser.deleted_by_user_at
+        ) {
           <app-action-button
             *appHasPermission="createPermission"
             variant="secondary"

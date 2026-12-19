@@ -230,9 +230,12 @@ export class VendorDocumentListComponent implements OnInit {
 
   /** Create and edit share one dialog; `document` absent means create. */
   openFile(document: VendorDocument): void {
-    this.documentsApi.openFile(document.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      error: () => this.toast.error(this.i18n.instant('vendorDocuments.list.previewUnavailable')),
-    });
+    this.documentsApi
+      .openFile(document.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: () => this.toast.error(this.i18n.instant('vendorDocuments.list.previewUnavailable')),
+      });
   }
 
   openDialog(document?: VendorDocument): void {

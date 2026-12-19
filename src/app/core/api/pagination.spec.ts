@@ -19,7 +19,12 @@ describe('dashboard pagination normalization', () => {
     expect(
       normalizePaginationEnvelope({
         data: [{ id: 1 }],
-        pagination: { mode: 'cursor', per_page: 20, next_cursor: 'signed-token', prev_cursor: null },
+        pagination: {
+          mode: 'cursor',
+          per_page: 20,
+          next_cursor: 'signed-token',
+          prev_cursor: null,
+        },
       }),
     ).toEqual({
       items: [{ id: 1 }],

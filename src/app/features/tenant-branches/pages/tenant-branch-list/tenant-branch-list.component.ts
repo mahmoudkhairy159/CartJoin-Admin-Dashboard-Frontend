@@ -157,8 +157,7 @@ export class TenantBranchListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed<readonly FilterDefinition[]>(() =>
     this.isScoped()
       ? []
-      : buildTenantBranchFilterDefinitions(this.i18n, tenantPicker(this.tenantsApi),
-        ),
+      : buildTenantBranchFilterDefinitions(this.i18n, tenantPicker(this.tenantsApi)),
   );
   readonly columns = translatedComputed<readonly DataTableColumn<TenantBranchListItem>[]>(() =>
     buildTenantBranchColumns(this.i18n, { includeTenant: !this.isScoped() }),

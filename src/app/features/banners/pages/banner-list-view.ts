@@ -73,8 +73,11 @@ export function bannerPlacementOptions(i18n: I18nService): readonly FilterOption
 
 export function bannerTitle(row: Banner, language: 'en' | 'ar'): string | null {
   const fallback = language === 'ar' ? 'en' : 'ar';
-  return translationField(row.translations, language, 'title').trim() ||
-    translationField(row.translations, fallback, 'title').trim() || null;
+  return (
+    translationField(row.translations, language, 'title').trim() ||
+    translationField(row.translations, fallback, 'title').trim() ||
+    null
+  );
 }
 
 export function bannerColumns(

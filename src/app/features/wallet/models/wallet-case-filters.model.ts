@@ -6,9 +6,17 @@ import {
   WalletReconciliationStatus,
   WalletReconciliationStatusValues,
 } from '@domain/enums/wallet-reconciliation-status';
-import { FilterSpec, ListQuery, intEnumQueryValue, positiveIntegerQueryValue } from '@shared/utils/list-query';
+import {
+  FilterSpec,
+  ListQuery,
+  intEnumQueryValue,
+  positiveIntegerQueryValue,
+} from '@shared/utils/list-query';
 
-import { WalletReconciliationCaseType, WalletReconciliationCaseTypeValues } from '@domain/enums/wallet-reconciliation-case-type';
+import {
+  WalletReconciliationCaseType,
+  WalletReconciliationCaseTypeValues,
+} from '@domain/enums/wallet-reconciliation-case-type';
 
 export interface WalletCaseFilters {
   tenantId: number;

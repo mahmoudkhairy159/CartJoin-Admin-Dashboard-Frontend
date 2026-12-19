@@ -162,11 +162,14 @@ export class NotificationsApiService extends CrudApiService<AdminNotification> {
   listMine(
     query: { page?: number; per_page?: number } = {},
     options: { background?: boolean } = {},
-  ): Observable<Paginated<MyNotification> & Partial<NotificationUnreadCount> | undefined> {
-    return this.api.get<Paginated<MyNotification> & Partial<NotificationUnreadCount>>('me/notifications', {
-      params: toQueryParams(myNotificationParams(query)),
-      context: options.background ? backgroundContext() : undefined,
-    });
+  ): Observable<(Paginated<MyNotification> & Partial<NotificationUnreadCount>) | undefined> {
+    return this.api.get<Paginated<MyNotification> & Partial<NotificationUnreadCount>>(
+      'me/notifications',
+      {
+        params: toQueryParams(myNotificationParams(query)),
+        context: options.background ? backgroundContext() : undefined,
+      },
+    );
   }
 
   /** `POST /me/notifications/{id}/mark-as-read` — 404 when the row is not the caller's. */

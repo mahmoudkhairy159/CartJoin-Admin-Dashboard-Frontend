@@ -80,11 +80,14 @@ export class CommercialApiService {
   }
   editDraft(id: number, revision: number, draft: PlanDraft) {
     return this.api.put<BillingPlan>(`subscription-plans/${id}`, {
-      ...this.planPayload(draft, false), draft_revision: revision,
+      ...this.planPayload(draft, false),
+      draft_revision: revision,
     });
   }
   publishDraft(id: number, revision: number) {
-    return this.api.post<BillingPlan>(`subscription-plans/${id}/publish`, { draft_revision: revision });
+    return this.api.post<BillingPlan>(`subscription-plans/${id}/publish`, {
+      draft_revision: revision,
+    });
   }
   private planPayload(d: PlanDraft, publish: boolean) {
     return {
@@ -118,7 +121,13 @@ export class CommercialApiService {
       params: offsetPageParams(page, perPage),
     });
   }
-  approve(id: number, planId: number, notes: string, revision?: number, duplicateOverride?: string) {
+  approve(
+    id: number,
+    planId: number,
+    notes: string,
+    revision?: number,
+    duplicateOverride?: string,
+  ) {
     return this.api.post<MerchantApplication>(`merchant-applications/${id}/approve`, {
       plan_id: planId,
       review_notes: notes,
@@ -127,9 +136,26 @@ export class CommercialApiService {
     });
   }
   reviewHistory(id: number) {
-    return this.api.get<{ revision: number; status: number; actor_id: number | null; notes: string | null; created_at: string }[]>(`merchant-applications/${id}/reviews`);
+    return this.api.get<
+      {
+        revision: number;
+        status: number;
+        actor_id: number | null;
+        notes: string | null;
+        created_at: string;
+      }[]
+    >(`merchant-applications/${id}/reviews`);
   }
-  createCapacityPack(pack: { slug: string; version: number; resource: string; units: number; billing_cycle: number; currency_code: string; price: string; is_published: boolean }) {
+  createCapacityPack(pack: {
+    slug: string;
+    version: number;
+    resource: string;
+    units: number;
+    billing_cycle: number;
+    currency_code: string;
+    price: string;
+    is_published: boolean;
+  }) {
     return this.api.post('subscription-capacity-packs', pack);
   }
   claim(id: number, revision: number) {
@@ -142,16 +168,25 @@ export class CommercialApiService {
     return this.api.post<ApplicationDocument[]>(`merchant-applications/${id}/documents`, { type });
   }
   verifyDocument(id: number, reference: string) {
-    return this.api.post<ApplicationDocument[]>(`merchant-applications/${id}/documents/${reference}/verify`, {});
+    return this.api.post<ApplicationDocument[]>(
+      `merchant-applications/${id}/documents/${reference}/verify`,
+      {},
+    );
   }
   downloadDocument(id: number, reference: string) {
     return this.api.getBlob(`merchant-applications/${id}/documents/${reference}`);
   }
   linkDuplicate(id: number, revision: number, notes: string) {
-    return this.api.post<MerchantApplication>(`merchant-applications/${id}/link-duplicate`, { revision, review_notes: notes });
+    return this.api.post<MerchantApplication>(`merchant-applications/${id}/link-duplicate`, {
+      revision,
+      review_notes: notes,
+    });
   }
   requestChanges(id: number, revision: number, notes: string) {
-    return this.api.post<MerchantApplication>(`merchant-applications/${id}/request-changes`, { revision, review_notes: notes });
+    return this.api.post<MerchantApplication>(`merchant-applications/${id}/request-changes`, {
+      revision,
+      review_notes: notes,
+    });
   }
   reject(id: number, notes: string) {
     return this.api.post<MerchantApplication>(`merchant-applications/${id}/reject`, {

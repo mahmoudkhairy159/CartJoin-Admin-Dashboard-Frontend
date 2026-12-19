@@ -29,7 +29,12 @@ import { PageStatus } from '@shared/utils/page-status';
         @case ('loading') {
           <mat-card class="mb-25 tagus-card app-detail-page__state">
             <mat-card-content>
-              <app-loading-block [layout]="loadingLayout()" [columnCount]="2" [repeat]="3" [label]="loadingLabel()" />
+              <app-loading-block
+                [layout]="loadingLayout()"
+                [columnCount]="2"
+                [repeat]="3"
+                [label]="loadingLabel()"
+              />
             </mat-card-content>
           </mat-card>
         }

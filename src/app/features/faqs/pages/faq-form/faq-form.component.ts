@@ -103,15 +103,21 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly tenantSource = tenantPicker(this.tenantsApi, undefined, true);
   readonly categorySource = Object.assign(
-    (query: { search?: string; per_page: number }) => this.categoriesApi.dropdown({
-      search: query.search,
-      per_page: query.per_page,
-      tenantId: this.form.controls.tenant_id.value ?? undefined,
-      isActive: 1,
-    }),
-    { resolve: (id: number) => this.categoriesApi.show(id).pipe(
-      map((category) => category ? { id: category.id, name: category.name } : undefined),
-    ) },
+    (query: { search?: string; per_page: number }) =>
+      this.categoriesApi.dropdown({
+        search: query.search,
+        per_page: query.per_page,
+        tenantId: this.form.controls.tenant_id.value ?? undefined,
+        isActive: 1,
+      }),
+    {
+      resolve: (id: number) =>
+        this.categoriesApi
+          .show(id)
+          .pipe(
+            map((category) => (category ? { id: category.id, name: category.name } : undefined)),
+          ),
+    },
   );
 
   readonly form = this.fb.group({

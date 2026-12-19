@@ -1,5 +1,12 @@
 import { formatMoney } from '@shared/utils/money-format';
-import { Component, ChangeDetectionStrategy, computed, inject, signal, DestroyRef } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  computed,
+  inject,
+  signal,
+  DestroyRef,
+} from '@angular/core';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -65,9 +72,18 @@ export class BillingComponent {
   readonly adminMode = true;
   private readonly tenantsApi = inject(TenantsApiService);
   readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi);
-  readonly planSource: EntitySelectSource = (query) => this.api.plans(query).pipe(
-    map((page) => billingPlanOptions(page, (plan) => `${this.planName(plan)} · v${plan.version} · ${formatMoney(plan.price)} ${plan.currency_code}`)),
-  );
+  readonly planSource: EntitySelectSource = (query) =>
+    this.api
+      .plans(query)
+      .pipe(
+        map((page) =>
+          billingPlanOptions(
+            page,
+            (plan) =>
+              `${this.planName(plan)} · v${plan.version} · ${formatMoney(plan.price)} ${plan.currency_code}`,
+          ),
+        ),
+      );
   tenantId: number | undefined;
   readonly loading = signal(false);
   readonly busy = signal(false);
@@ -97,28 +113,54 @@ export class BillingComponent {
   constructor() {}
   loadFinance(): void {
     this.financeError.set(false);
-    this.api.financeQueue().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (queue) => this.financeQueue.set(queue ?? null), error: () => this.financeError.set(true),
-    });
+    this.api
+      .financeQueue()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (queue) => this.financeQueue.set(queue ?? null),
+        error: () => this.financeError.set(true),
+      });
   }
   submitRefund(): void {
     if (!this.tenantId || !this.refundInvoice || this.busy()) return;
     this.busy.set(true);
-    this.api.submitRefund(this.tenantId, this.refundInvoice, {
-      capture_reference: this.refundCapture.trim(), refund_reference: this.refundReference.trim(),
-      amount: this.refundAmount.trim(), reason: this.refundReason.trim(),
-    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.busy.set(false); this.refundInvoice = null; this.loadFinance(); },
-      error: () => { this.busy.set(false); this.financeError.set(true); },
-    });
+    this.api
+      .submitRefund(this.tenantId, this.refundInvoice, {
+        capture_reference: this.refundCapture.trim(),
+        refund_reference: this.refundReference.trim(),
+        amount: this.refundAmount.trim(),
+        reason: this.refundReason.trim(),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.refundInvoice = null;
+          this.loadFinance();
+        },
+        error: () => {
+          this.busy.set(false);
+          this.financeError.set(true);
+        },
+      });
   }
   approveRefund(tenantId: number, reviewId: number): void {
     if (this.busy()) return;
     this.busy.set(true);
-    this.api.approveRefund(tenantId, reviewId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.busy.set(false); this.loadFinance(); this.load(); },
-      error: () => { this.busy.set(false); this.financeError.set(true); },
-    });
+    this.api
+      .approveRefund(tenantId, reviewId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.loadFinance();
+          this.load();
+        },
+        error: () => {
+          this.busy.set(false);
+          this.financeError.set(true);
+        },
+      });
   }
   selectTenant(id: number | null): void {
     this.overviewRequest?.unsubscribe();
@@ -233,10 +275,14 @@ export class BillingComponent {
       this.api.cancel(!this.overview()?.subscription?.cancel_at_period_end, this.tenantId),
     );
   }
-  loadInvoices(page = this.invoiceResults()?.pagination.current_page ?? 1, perPage = this.invoiceResults()?.pagination.per_page): void {
+  loadInvoices(
+    page = this.invoiceResults()?.pagination.current_page ?? 1,
+    perPage = this.invoiceResults()?.pagination.per_page,
+  ): void {
     this.invoicesRequest?.unsubscribe();
     this.invoicesLoading.set(true);
-    this.invoicesRequest = this.api.invoices(this.tenantId, page, perPage)
+    this.invoicesRequest = this.api
+      .invoices(this.tenantId, page, perPage)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {

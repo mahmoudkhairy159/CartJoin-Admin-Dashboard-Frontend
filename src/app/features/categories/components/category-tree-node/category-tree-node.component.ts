@@ -3,8 +3,20 @@ import { DEFAULT_PAGE_SIZE } from '@cartjoin/dashboard-core/pagination';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subscription, finalize } from 'rxjs';
 import { Paginated } from '@core/models/paginated.model';
-import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import {
+  PaginatorComponent,
+  PaginatorPageEvent,
+} from '@shared/components/paginator/paginator.component';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -30,7 +42,14 @@ import { CATEGORY_PERMISSIONS } from '../../categories.permissions';
   selector: 'app-category-tree-node',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LoadingBlockComponent, RouterLink, TranslatePipe, HasPermissionDirective, StatusChipComponent, PaginatorComponent],
+  imports: [
+    LoadingBlockComponent,
+    RouterLink,
+    TranslatePipe,
+    HasPermissionDirective,
+    StatusChipComponent,
+    PaginatorComponent,
+  ],
   templateUrl: './category-tree-node.component.html',
   styleUrl: './category-tree-node.component.scss',
 })
@@ -44,9 +63,13 @@ export class CategoryTreeNodeComponent {
   readonly expandedIds = input.required<ReadonlySet<number>>();
   readonly expandedIdsChange = output<ReadonlySet<number>>();
 
-  readonly branchSource = input.required<(
-    parentId: number, query: PaginatorPageEvent,
-  ) => Observable<Paginated<CategoryTreeNode> | undefined>>();
+  readonly branchSource =
+    input.required<
+      (
+        parentId: number,
+        query: PaginatorPageEvent,
+      ) => Observable<Paginated<CategoryTreeNode> | undefined>
+    >();
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
   private query: PaginatorPageEvent = { page: 1, per_page: DEFAULT_PAGE_SIZE };
@@ -91,7 +114,10 @@ export class CategoryTreeNodeComponent {
     this.loading.set(true);
     this.failed.set(false);
     this.request = this.branchSource()(this.node().id, query)
-      .pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false)))
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loading.set(false)),
+      )
       .subscribe({
         next: (page) => this.page.set(page ?? null),
         error: () => this.failed.set(true),

@@ -66,11 +66,15 @@ describe('ProductDetailComponent', () => {
     const i18n = TestBed.inject(I18nService);
     i18n.use('en');
     productsApi.show.mockImplementation(() =>
-      of(i18n.language() === 'ar' ? {
-        ...productDetail(),
-        name: 'اسم المنتج بالعربية',
-        brand: { id: 9, name: 'سوني' },
-      } : productDetail()),
+      of(
+        i18n.language() === 'ar'
+          ? {
+              ...productDetail(),
+              name: 'اسم المنتج بالعربية',
+              brand: { id: 9, name: 'سوني' },
+            }
+          : productDetail(),
+      ),
     );
     create();
 

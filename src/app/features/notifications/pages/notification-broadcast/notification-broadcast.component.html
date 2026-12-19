@@ -208,7 +208,11 @@
 
   @if (preview(); as campaign) {
     <app-entity-card [title]="'notifications.campaign.preview' | translate">
-      <p>{{ 'notifications.campaign.recipients' | translate: { count: campaign.estimated_recipients } }}</p>
+      <p>
+        {{
+          'notifications.campaign.recipients' | translate: { count: campaign.estimated_recipients }
+        }}
+      </p>
       @for (locale of locales; track locale) {
         @if (campaign.translations[locale]; as copy) {
           <div [attr.lang]="locale" [dir]="locale === 'ar' ? 'rtl' : 'ltr'">
@@ -238,7 +242,13 @@
       </button>
     }
     @if (canSendNow()) {
-      <button type="submit" mat-flat-button color="primary" [disabled]="busy()" data-testid="broadcast-submit">
+      <button
+        type="submit"
+        mat-flat-button
+        color="primary"
+        [disabled]="busy()"
+        data-testid="broadcast-submit"
+      >
         <i class="ri-send-plane-line" aria-hidden="true"></i>
         {{ 'notifications.campaign.queue' | translate }}
       </button>

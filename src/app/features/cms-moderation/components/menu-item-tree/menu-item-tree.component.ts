@@ -77,7 +77,8 @@ function createsCycle(nodes: ReadonlyMap<number, MenuItemNode>, item: Navigation
 
 /** Detail payloads resolve shopper-visible links; a typed destination can be unavailable. */
 export function isBrokenMenuLink(item: NavigationMenuItem): boolean {
-  const internal = item.link_type === NavigationMenuItemLinkType.CMS_PAGE ||
+  const internal =
+    item.link_type === NavigationMenuItemLinkType.CMS_PAGE ||
     item.link_type === NavigationMenuItemLinkType.CATEGORY ||
     item.link_type === NavigationMenuItemLinkType.PRODUCT;
   return internal && (item.href === undefined ? item.link_target === null : item.href === null);

@@ -64,14 +64,24 @@ export class VendorRolesApiService extends CrudApiService<VendorRole, number, Ve
   }
 
   listAll(
-    vendorId: number, query: { page?: number; per_page?: number; search?: string } = {},
+    vendorId: number,
+    query: { page?: number; per_page?: number; search?: string } = {},
   ): Observable<Paginated<VendorRoleListItem> | undefined> {
-    return this.api.get<Paginated<VendorRoleListItem>>(`${this.resourcePath}/all`, {
-      params: toQueryParams({ vendorId, search: query.search, ...offsetPageParams(query.page, query.per_page) }),
-    })
-      .pipe(map((page) =>
-        page ? { ...page, items: page.items.filter((role) => role.vendor_id === vendorId) } : undefined,
-      ));
+    return this.api
+      .get<Paginated<VendorRoleListItem>>(`${this.resourcePath}/all`, {
+        params: toQueryParams({
+          vendorId,
+          search: query.search,
+          ...offsetPageParams(query.page, query.per_page),
+        }),
+      })
+      .pipe(
+        map((page) =>
+          page
+            ? { ...page, items: page.items.filter((role) => role.vendor_id === vendorId) }
+            : undefined,
+        ),
+      );
   }
 
   override create(

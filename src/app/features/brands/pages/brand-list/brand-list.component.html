@@ -38,7 +38,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'brands.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'brands.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'brands.list.error.title' | translate"
@@ -73,7 +77,12 @@
             />
           </ng-template>
 
-          <ng-template appDataTableCell="name" let-row let-reference="reference" [managesReference]="true">
+          <ng-template
+            appDataTableCell="name"
+            let-row
+            let-reference="reference"
+            [managesReference]="true"
+          >
             <app-media-cell layout="label" [name]="row.name" [nameReference]="reference" />
           </ng-template>
 

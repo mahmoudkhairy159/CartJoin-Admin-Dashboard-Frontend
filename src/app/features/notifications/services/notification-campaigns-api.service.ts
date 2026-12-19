@@ -2,7 +2,10 @@ import { Injectable, inject } from '@angular/core';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { Paginated } from '@core/models/paginated.model';
-import { NotificationTranslationsPayload, SendNotificationPayload } from '../models/notification.model';
+import {
+  NotificationTranslationsPayload,
+  SendNotificationPayload,
+} from '../models/notification.model';
 
 export interface NotificationCampaign {
   id: number;
@@ -47,12 +50,16 @@ export class NotificationCampaignsApiService {
 
   save(payload: SendNotificationPayload, key: string, id: number | null) {
     return id === null
-      ? this.api.post<NotificationCampaign>(this.path, payload, { headers: { 'Idempotency-Key': key } })
+      ? this.api.post<NotificationCampaign>(this.path, payload, {
+          headers: { 'Idempotency-Key': key },
+        })
       : this.api.put<NotificationCampaign>(this.path + '/' + id, payload);
   }
 
   schedule(id: number, scheduledAt: string) {
-    return this.api.post<NotificationCampaign>(this.path + '/' + id + '/schedule', { scheduled_at: scheduledAt });
+    return this.api.post<NotificationCampaign>(this.path + '/' + id + '/schedule', {
+      scheduled_at: scheduledAt,
+    });
   }
 
   send(id: number) {

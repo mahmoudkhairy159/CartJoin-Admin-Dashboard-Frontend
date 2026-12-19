@@ -26,7 +26,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'payments.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'payments.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'payments.list.error.title' | translate"
@@ -151,7 +155,9 @@
 
           <ng-template appDataTableCell="refunded_amount" let-row>
             @if ((row.order_payment?.invoice_amount ?? null) !== null) {
-              <span class="d-block muted-color">{{ 'payments.orderContext.invoiceRefunded' | translate }}</span>
+              <span class="d-block muted-color">{{
+                'payments.orderContext.invoiceRefunded' | translate
+              }}</span>
             }
             <bdi dir="ltr" class="app-money">{{
               money(row.refunded_amount, row.currency?.code)

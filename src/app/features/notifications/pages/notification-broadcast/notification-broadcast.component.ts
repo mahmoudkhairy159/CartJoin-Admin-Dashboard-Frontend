@@ -98,7 +98,9 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly requestKeys = new Map<string, string>();
-  private readonly editingId = this.route.snapshot.paramMap.has('id') ? Number(this.route.snapshot.paramMap.get('id')) : null;
+  private readonly editingId = this.route.snapshot.paramMap.has('id')
+    ? Number(this.route.snapshot.paramMap.get('id'))
+    : null;
   private readonly usersApi = inject(UsersApiService);
   private readonly adminsApi = inject(AdminsApiService);
   private readonly tenantAdminsApi = inject(TenantAdminsApiService);
@@ -119,16 +121,24 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
   readonly canBroadcastAll = computed(() => this.allowed('notifications.broadcast-all'));
   readonly canSave = computed(() => this.allowed('notification-campaigns.manage'));
   readonly canTest = computed(() => this.allowed('notification-campaigns.send'));
-  readonly canSendNow = computed(() => this.editingId === null && this.allowed('notifications.send'));
+  readonly canSendNow = computed(
+    () => this.editingId === null && this.allowed('notifications.send'),
+  );
   readonly userTypes = NotificationUserTypeValues;
-  readonly types = computed(() => this.isSpecific() ? NotificationTypeValues : [
-    NotificationType.SYSTEM_ANNOUNCEMENT,
-    NotificationType.SYSTEM_UPDATE,
-    NotificationType.NEW_POLICY_UPDATE,
-  ]);
-  readonly actionExample = computed(() => this.selectedUserType() === NotificationUserType.CUSTOMER
-    ? '/account/orders'
-    : '/notifications');
+  readonly types = computed(() =>
+    this.isSpecific()
+      ? NotificationTypeValues
+      : [
+          NotificationType.SYSTEM_ANNOUNCEMENT,
+          NotificationType.SYSTEM_UPDATE,
+          NotificationType.NEW_POLICY_UPDATE,
+        ],
+  );
+  readonly actionExample = computed(() =>
+    this.selectedUserType() === NotificationUserType.CUSTOMER
+      ? '/account/orders'
+      : '/notifications',
+  );
 
   /** Chosen recipient ids in "specific" mode, in pick order. */
   readonly recipients = signal<readonly DropdownOption[]>([]);
@@ -192,7 +202,9 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
   readonly recipientPick = this.fb.control<number | null>(null);
 
   constructor() {
-    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.preview.set(null));
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.preview.set(null));
     effect(() => {
       if (!this.canBroadcastAll() && this.form.controls.audience.value === 'all') {
         this.form.controls.audience.setValue('specific');
@@ -220,25 +232,28 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
       });
 
     if (this.editingId !== null) {
-      this.campaigns.show(this.editingId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: (campaign) => {
-          if (!campaign || campaign.status !== 'draft') {
-            void this.router.navigate(['/notifications/campaigns']);
-            return;
-          }
-          this.form.patchValue({
-            user_type: campaign.user_type as NotificationUserType,
-            audience: campaign.audience_mode === 'all' ? 'all' : 'specific',
-            type: campaign.type as NotificationType,
-            actionUrl: campaign.action_url ?? '',
-            translated: true,
-            translations: campaign.translations,
-          });
-          this.recipients.set(campaign.user_ids.map((id) => ({ id, name: '#' + id })));
-          this.form.markAsPristine();
-        },
-        error: () => this.submitState.setFormError('errors.generic'),
-      });
+      this.campaigns
+        .show(this.editingId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (campaign) => {
+            if (!campaign || campaign.status !== 'draft') {
+              void this.router.navigate(['/notifications/campaigns']);
+              return;
+            }
+            this.form.patchValue({
+              user_type: campaign.user_type as NotificationUserType,
+              audience: campaign.audience_mode === 'all' ? 'all' : 'specific',
+              type: campaign.type as NotificationType,
+              actionUrl: campaign.action_url ?? '',
+              translated: true,
+              translations: campaign.translations,
+            });
+            this.recipients.set(campaign.user_ids.map((id) => ({ id, name: '#' + id })));
+            this.form.markAsPristine();
+          },
+          error: () => this.submitState.setFormError('errors.generic'),
+        });
     }
   }
 
@@ -333,8 +348,12 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     this.submitState.setFormError(null);
     this.audienceError.set(null);
 
-    const allowed = operation === 'send' ? this.canSendNow()
-      : operation === 'test' ? this.canTest() : this.canSave();
+    const allowed =
+      operation === 'send'
+        ? this.canSendNow()
+        : operation === 'test'
+          ? this.canTest()
+          : this.canSave();
     if (this.busy() || !allowed) {
       return;
     }
@@ -342,7 +361,8 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     clearApiErrors(this.form);
     const source = this.form.getRawValue();
     const value: NotificationBroadcastFormValue = {
-      ...source, data: source.actionUrl ? { url: source.actionUrl } : null,
+      ...source,
+      data: source.actionUrl ? { url: source.actionUrl } : null,
     };
 
     if (this.form.invalid) {
@@ -398,25 +418,35 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     return this.permissions.hasAny(this.session.admin()?.role ?? null, permission);
   }
 
-  private perform(operation: 'send' | 'preview' | 'test' | 'save', value: NotificationBroadcastFormValue): void {
+  private perform(
+    operation: 'send' | 'preview' | 'test' | 'save',
+    value: NotificationBroadcastFormValue,
+  ): void {
     if (!this.submitState.beginRequest()) {
       return;
     }
 
-    const payload = toSendNotificationPayload(value, [...this.recipientIds()].sort((a, b) => a - b));
+    const payload = toSendNotificationPayload(
+      value,
+      [...this.recipientIds()].sort((a, b) => a - b),
+    );
     const request = JSON.stringify([operation, payload]);
     let requestKey = this.requestKeys.get(request);
     if (!requestKey && (operation === 'send' || operation === 'save')) {
       requestKey = crypto.randomUUID();
       this.requestKeys.set(request, requestKey);
     }
-    const stream = operation === 'preview' ? this.campaigns.preview(payload)
-      : operation === 'test' ? this.campaigns.test(payload)
-      : operation === 'save' ? this.campaigns.save(payload, requestKey!, this.editingId)
-      : this.api.send(payload, {
-          ...formWriteOptions(),
-          headers: { 'Idempotency-Key': requestKey! },
-        });
+    const stream =
+      operation === 'preview'
+        ? this.campaigns.preview(payload)
+        : operation === 'test'
+          ? this.campaigns.test(payload)
+          : operation === 'save'
+            ? this.campaigns.save(payload, requestKey!, this.editingId)
+            : this.api.send(payload, {
+                ...formWriteOptions(),
+                headers: { 'Idempotency-Key': requestKey! },
+              });
     stream.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => {
         this.submitState.finish();
@@ -438,10 +468,14 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
 
         this.form.markAsPristine();
         this.recipients.set([]);
-        this.toast.success(operation === 'save' ? 'notifications.campaign.saved' : 'notifications.campaign.queued');
+        this.toast.success(
+          operation === 'save' ? 'notifications.campaign.saved' : 'notifications.campaign.queued',
+        );
         const id = (result as { id?: number } | undefined)?.id;
         const canView = this.allowed('notification-campaigns.show');
-        void this.router.navigate(id && canView ? ['/notifications/campaigns', id] : ['/notifications']);
+        void this.router.navigate(
+          id && canView ? ['/notifications/campaigns', id] : ['/notifications'],
+        );
       },
       error: (error: ApiError) => {
         if (error.statusCode === 404) {

@@ -23,7 +23,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'orders.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'orders.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'orders.list.error.title' | translate"
@@ -131,7 +135,9 @@
 
           <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="grand_total" let-row>
-            <bdi dir="ltr" class="app-money order-list__total">{{ formatMoney(row.grand_total) }}</bdi>
+            <bdi dir="ltr" class="app-money order-list__total">{{
+              formatMoney(row.grand_total)
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

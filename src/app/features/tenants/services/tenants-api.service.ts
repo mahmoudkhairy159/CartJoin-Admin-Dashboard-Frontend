@@ -9,10 +9,19 @@ import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantOwnersPayload } from '@domain/models/tenant-admin.model';
-import { Tenant, TenantDeletionPreview, TenantLifecycle, TenantLifecycleAction, TenantListItem } from '@domain/models/tenant.model';
+import {
+  Tenant,
+  TenantDeletionPreview,
+  TenantLifecycle,
+  TenantLifecycleAction,
+  TenantListItem,
+} from '@domain/models/tenant.model';
 import { UpdateWorkingHoursPayload } from '@domain/models/working-hours.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
-import type { EntitySelectQuery, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import type {
+  EntitySelectQuery,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { validateTenantImportFile } from '@shared/validators/tenant.validators';
 import { TenantListQuery } from '../models/tenant-filters.model';
 import { TenantCreatePayload, TenantUpdatePayload } from '../models/tenant-payload.model';
@@ -46,7 +55,13 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
     });
   }
 
-  override listDropdown(search?: string, perPage = 100, page?: number, id?: number, isActive?: 1): Observable<Paginated<DropdownOption> | undefined> {
+  override listDropdown(
+    search?: string,
+    perPage = 100,
+    page?: number,
+    id?: number,
+    isActive?: 1,
+  ): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({ search, per_page: perPage, page, id, isActive }),
     });
@@ -119,9 +134,16 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
     return this.api.get<TenantLifecycle>(`${this.resourcePath}/${id}/lifecycle`);
   }
 
-  changeLifecycle(id: number, action: TenantLifecycleAction, reason: string, expectedVersion: number) {
+  changeLifecycle(
+    id: number,
+    action: TenantLifecycleAction,
+    reason: string,
+    expectedVersion: number,
+  ) {
     return this.api.post<TenantLifecycle>(`${this.resourcePath}/${id}/lifecycle`, {
-      action, reason, expected_version: expectedVersion,
+      action,
+      reason,
+      expected_version: expectedVersion,
     });
   }
 
@@ -197,10 +219,10 @@ export function tenantPicker(
       : api.listApprovedForVendorDropdown(vendor, search, per_page, page, id, isActive);
   };
 
-  return Object.assign(
-    (query: EntitySelectQuery) => request(query),
-    { resolve: (id: number) => request({ per_page: 1, page: 1 }, id).pipe(
-      map((result) => result?.items.find((option) => option.id === id)),
-    ) },
-  );
+  return Object.assign((query: EntitySelectQuery) => request(query), {
+    resolve: (id: number) =>
+      request({ per_page: 1, page: 1 }, id).pipe(
+        map((result) => result?.items.find((option) => option.id === id)),
+      ),
+  });
 }

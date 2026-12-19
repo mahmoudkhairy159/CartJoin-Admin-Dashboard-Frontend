@@ -20,7 +20,8 @@ describe('ReferenceCache', () => {
     const values: string[] = [];
 
     cache.read(request, load).subscribe((value) => values.push(value));
-    cache.read({ ...request, params: { countryId: 2, level: 'state' } }, load)
+    cache
+      .read({ ...request, params: { countryId: 2, level: 'state' } }, load)
       .subscribe((value) => values.push(value));
     response.next('ready');
     response.complete();
@@ -69,9 +70,11 @@ describe('ReferenceCache', () => {
     const cache = new ReferenceCache();
     const load = vi.fn(() => of('ready'));
 
-    cache.read(request, () => throwError(() => new Error('failed'))).subscribe({
-      error: () => undefined,
-    });
+    cache
+      .read(request, () => throwError(() => new Error('failed')))
+      .subscribe({
+        error: () => undefined,
+      });
     cache.read(request, load).subscribe();
     cache.read({ ...request, scope: null }, load).subscribe();
     cache.read({ ...request, scope: null }, load).subscribe();
@@ -79,4 +82,3 @@ describe('ReferenceCache', () => {
     expect(load).toHaveBeenCalledTimes(3);
   });
 });
-

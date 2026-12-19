@@ -4,7 +4,12 @@
   >
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'vendorAdmins.form.loading' | translate" />
+      <app-loading-block
+        layout="form"
+        [columnCount]="2"
+        [repeat]="3"
+        [label]="'vendorAdmins.form.loading' | translate"
+      />
     } @else if (status() === 'not-found') {
       <app-not-found-state
         [title]="'vendorAdmins.detail.notFound.title' | translate"

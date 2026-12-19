@@ -68,7 +68,6 @@ describe('CommissionReportsComponent', () => {
       expect(host().textContent).not.toContain('Specify a tenant_id');
       expect(host().textContent).not.toContain('cross-tenant aggregation');
     });
-
   });
 
   describe('with a tenant in the URL', () => {
@@ -220,24 +219,31 @@ function dropdown(options: readonly { id: number; name: string }[]) {
 
 function reportsPayload(): CommissionReportsResponse {
   return {
-    currency_rows: [{
-      currency_id: 1,
-      currency_code: 'USD',
-      net_commission: '2800.00',
-      manual_vendor_adjustments: '0.00',
-      unknown_automatic_adjustment_count: 0,
-      pending_refund_effect_count: 0,
-      complete: true,
-      by_vendor: [
-        { vendor_id: 42, commission_count: 118, gross_commission: '2950.00', gross_base: '29500.00' },
-      ],
-      by_category: [{ category_id: null, commission_count: 40, gross_commission: '900.00' }],
-      take_rate: { total_commission: '2950.00', total_gross: '29500.00', take_rate: '10.00' },
-      clawback_ratio: {
-        total_commission: '2950.00',
-        total_clawback: '150.00',
-        clawback_ratio: '5.08',
+    currency_rows: [
+      {
+        currency_id: 1,
+        currency_code: 'USD',
+        net_commission: '2800.00',
+        manual_vendor_adjustments: '0.00',
+        unknown_automatic_adjustment_count: 0,
+        pending_refund_effect_count: 0,
+        complete: true,
+        by_vendor: [
+          {
+            vendor_id: 42,
+            commission_count: 118,
+            gross_commission: '2950.00',
+            gross_base: '29500.00',
+          },
+        ],
+        by_category: [{ category_id: null, commission_count: 40, gross_commission: '900.00' }],
+        take_rate: { total_commission: '2950.00', total_gross: '29500.00', take_rate: '10.00' },
+        clawback_ratio: {
+          total_commission: '2950.00',
+          total_clawback: '150.00',
+          clawback_ratio: '5.08',
+        },
       },
-    }],
+    ],
   };
 }

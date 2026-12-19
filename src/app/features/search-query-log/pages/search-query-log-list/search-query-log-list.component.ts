@@ -45,7 +45,10 @@ import {
   SearchQueryLogFilters,
   SearchQueryLogListQuery,
 } from '../../models/search-query-log-filters.model';
-import { SearchAnalytics, SearchQueryLogApiService } from '../../services/search-query-log-api.service';
+import {
+  SearchAnalytics,
+  SearchQueryLogApiService,
+} from '../../services/search-query-log-api.service';
 import {
   SearchFilterChip,
   TopQueryRow,
@@ -98,13 +101,16 @@ export class SearchQueryLogListComponent implements OnInit {
     if (Number.isSafeInteger(tenant) && tenant > 0) {
       params['tenantId'] = tenant;
     }
-    this.api.exportAnalytics(params).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.analyticsLoading.set(false)),
-    ).subscribe({
-      next: (result) => this.analyticsExportQueued.set(Boolean(result?.job_id)),
-      error: () => this.analyticsError.set(true),
-    });
+    this.api
+      .exportAnalytics(params)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.analyticsLoading.set(false)),
+      )
+      .subscribe({
+        next: (result) => this.analyticsExportQueued.set(Boolean(result?.job_id)),
+        error: () => this.analyticsError.set(true),
+      });
   }
 
   loadAnalytics(from: string, to: string, source: string): void {
@@ -123,13 +129,16 @@ export class SearchQueryLogListComponent implements OnInit {
     if (Number.isSafeInteger(tenant) && tenant > 0) {
       params['tenantId'] = tenant;
     }
-    this.api.analytics(params).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.analyticsLoading.set(false)),
-    ).subscribe({
-      next: (report) => this.analytics.set(report),
-      error: () => this.analyticsError.set(true),
-    });
+    this.api
+      .analytics(params)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.analyticsLoading.set(false)),
+      )
+      .subscribe({
+        next: (report) => this.analytics.set(report),
+        error: () => this.analyticsError.set(true),
+      });
   }
 
   private readonly tenantsApi = inject(TenantsApiService);

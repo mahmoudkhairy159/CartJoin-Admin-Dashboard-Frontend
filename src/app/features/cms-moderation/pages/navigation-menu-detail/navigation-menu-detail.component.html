@@ -51,14 +51,18 @@
           </app-action-button>
         }
         @if (current.moderation_held_at) {
-          <span>{{ 'cms.hold.active' | translate }} <bdi dir="auto">{{ current.moderation_reason }}</bdi></span>
+          <span
+            >{{ 'cms.hold.active' | translate }}
+            <bdi dir="auto">{{ current.moderation_reason }}</bdi></span
+          >
           <app-action-button
             *appHasPermission="permissions.moderate"
             variant="secondary"
             icon="ri-lock-unlock-line"
             [disabled]="moderatingId() !== null"
             (clicked)="confirmRelease(current)"
-          >{{ 'cms.hold.release' | translate }}</app-action-button>
+            >{{ 'cms.hold.release' | translate }}</app-action-button
+          >
         }
       </ng-container>
     </app-detail-header>

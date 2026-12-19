@@ -510,9 +510,12 @@ export class DashboardComponent {
   private load(key: DashboardWidgetKey, options: { background?: boolean } = {}): void {
     this.widgetRequests.get(key)?.unsubscribe();
     const previous = this.state(key);
-    this.patch(key, previous.status === 'ready'
-      ? { ...previous, refreshing: true }
-      : { status: 'loading', widget: null, errorMessage: 'errors.generic' });
+    this.patch(
+      key,
+      previous.status === 'ready'
+        ? { ...previous, refreshing: true }
+        : { status: 'loading', widget: null, errorMessage: 'errors.generic' },
+    );
 
     const request = this.api
       .widget(key, this.period(), options)

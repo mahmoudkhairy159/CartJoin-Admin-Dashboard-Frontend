@@ -171,7 +171,8 @@
                   @if (current.payload_purged_at) {
                     <p>{{ 'webhooks.retention.payloadPurged' | translate }}</p>
                   } @else if (current.replay_until) {
-                    <p>{{ 'webhooks.retention.replayUntil' | translate }}
+                    <p>
+                      {{ 'webhooks.retention.replayUntil' | translate }}
                       <app-relative-date [value]="current.replay_until" [empty]="emptyValue()" />
                     </p>
                   }

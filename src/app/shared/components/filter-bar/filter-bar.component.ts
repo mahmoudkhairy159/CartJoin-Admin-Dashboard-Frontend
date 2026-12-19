@@ -251,7 +251,11 @@ const TENANT_FILTER_KEY = 'tenantId';
       </div>
 
       @if (activeChips().length > 0 || scopedTenantName() !== null) {
-        <div class="filter-bar__chips" role="group" [attr.aria-label]="'filters.active' | translate">
+        <div
+          class="filter-bar__chips"
+          role="group"
+          [attr.aria-label]="'filters.active' | translate"
+        >
           @if (scopedTenantName(); as tenant) {
             <!-- The header's global tenant scope stands in for this list's own
                  tenant filter; it is cleared from the header, not from here. -->

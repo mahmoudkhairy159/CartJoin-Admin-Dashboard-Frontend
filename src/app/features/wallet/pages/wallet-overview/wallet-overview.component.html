@@ -88,110 +88,109 @@
 </header>
 
 @if (currencyId() !== null) {
-<!-- ------------------------------------------------------------------ KPIs -->
-<div class="row wallet-overview__stagger">
-  <div class="col-xl-3 col-sm-6">
-    <app-dashboard-tile
-      widgetKey="wallet-posted-liability"
-      [status]="status('overview')"
-      [title]="'wallet.overview.tiles.postedLiability' | translate"
-      [divider]="false"
-      [skeletonRows]="2"
-      [errorMessage]="errorMessage('overview')"
-      (retry)="retrySource('overview')"
-    >
-      <!-- bcmath money strings, rendered verbatim — never parsed or summed. -->
-      <app-stat-card
-        money
-        class="wallet-overview__kpi"
-        data-testid="wallet-overview-posted"
-        icon="ri-scales-3-line"
-        [label]="''"
-        [value]="money('total_posted_liability')"
-        [hint]="
-          isMixedCurrency()
-            ? ('wallet.overview.tiles.mixedCurrency' | translate: { count: byCurrency().length })
-            : ('wallet.overview.tiles.postedLiabilityHint' | translate)
-        "
-      />
-    </app-dashboard-tile>
-  </div>
+  <!-- ------------------------------------------------------------------ KPIs -->
+  <div class="row wallet-overview__stagger">
+    <div class="col-xl-3 col-sm-6">
+      <app-dashboard-tile
+        widgetKey="wallet-posted-liability"
+        [status]="status('overview')"
+        [title]="'wallet.overview.tiles.postedLiability' | translate"
+        [divider]="false"
+        [skeletonRows]="2"
+        [errorMessage]="errorMessage('overview')"
+        (retry)="retrySource('overview')"
+      >
+        <!-- bcmath money strings, rendered verbatim — never parsed or summed. -->
+        <app-stat-card
+          money
+          class="wallet-overview__kpi"
+          data-testid="wallet-overview-posted"
+          icon="ri-scales-3-line"
+          [label]="''"
+          [value]="money('total_posted_liability')"
+          [hint]="
+            isMixedCurrency()
+              ? ('wallet.overview.tiles.mixedCurrency' | translate: { count: byCurrency().length })
+              : ('wallet.overview.tiles.postedLiabilityHint' | translate)
+          "
+        />
+      </app-dashboard-tile>
+    </div>
 
-  <div class="col-xl-3 col-sm-6">
-    <app-dashboard-tile
-      widgetKey="wallet-held"
-      [status]="status('overview')"
-      [title]="'wallet.overview.tiles.held' | translate"
-      [divider]="false"
-      [skeletonRows]="2"
-      [errorMessage]="errorMessage('overview')"
-      (retry)="retrySource('overview')"
-    >
-      <app-stat-card
-        money
-        class="wallet-overview__kpi"
-        data-testid="wallet-overview-held"
-        icon="ri-lock-2-line"
-        [label]="''"
-        [value]="money('total_held')"
-        [hint]="
-          'wallet.overview.tiles.heldHintWithHolds'
-            | translate: { count: figure(holdPressure().active_holds) }
-        "
-      />
-    </app-dashboard-tile>
-  </div>
+    <div class="col-xl-3 col-sm-6">
+      <app-dashboard-tile
+        widgetKey="wallet-held"
+        [status]="status('overview')"
+        [title]="'wallet.overview.tiles.held' | translate"
+        [divider]="false"
+        [skeletonRows]="2"
+        [errorMessage]="errorMessage('overview')"
+        (retry)="retrySource('overview')"
+      >
+        <app-stat-card
+          money
+          class="wallet-overview__kpi"
+          data-testid="wallet-overview-held"
+          icon="ri-lock-2-line"
+          [label]="''"
+          [value]="money('total_held')"
+          [hint]="
+            'wallet.overview.tiles.heldHintWithHolds'
+              | translate: { count: figure(holdPressure().active_holds) }
+          "
+        />
+      </app-dashboard-tile>
+    </div>
 
-  <div class="col-xl-3 col-sm-6">
-    <app-dashboard-tile
-      widgetKey="wallet-available"
-      [status]="status('overview')"
-      [title]="'wallet.overview.tiles.available' | translate"
-      [divider]="false"
-      [skeletonRows]="2"
-      [errorMessage]="errorMessage('overview')"
-      (retry)="retrySource('overview')"
-    >
-      <app-stat-card
-        money
-        class="wallet-overview__kpi"
-        data-testid="wallet-overview-available"
-        icon="ri-wallet-3-line"
-        [label]="''"
-        [value]="money('total_available')"
-        [tone]="availableTone()"
-        [hint]="
-          isMixedCurrency()
-            ? ('wallet.overview.tiles.mixedCurrency' | translate: { count: byCurrency().length })
-            : ('wallet.overview.tiles.availableHint' | translate)
-        "
-      />
-    </app-dashboard-tile>
-  </div>
+    <div class="col-xl-3 col-sm-6">
+      <app-dashboard-tile
+        widgetKey="wallet-available"
+        [status]="status('overview')"
+        [title]="'wallet.overview.tiles.available' | translate"
+        [divider]="false"
+        [skeletonRows]="2"
+        [errorMessage]="errorMessage('overview')"
+        (retry)="retrySource('overview')"
+      >
+        <app-stat-card
+          money
+          class="wallet-overview__kpi"
+          data-testid="wallet-overview-available"
+          icon="ri-wallet-3-line"
+          [label]="''"
+          [value]="money('total_available')"
+          [tone]="availableTone()"
+          [hint]="
+            isMixedCurrency()
+              ? ('wallet.overview.tiles.mixedCurrency' | translate: { count: byCurrency().length })
+              : ('wallet.overview.tiles.availableHint' | translate)
+          "
+        />
+      </app-dashboard-tile>
+    </div>
 
-  <div class="col-xl-3 col-sm-6">
-    <app-dashboard-tile
-      widgetKey="wallet-credited"
-      [status]="status('insights')"
-      [title]="'wallet.overview.tiles.credited' | translate"
-      [divider]="false"
-      [skeletonRows]="2"
-      [errorMessage]="errorMessage('insights')"
-      (retry)="retrySource('insights')"
-    >
-      <app-stat-card
-        class="wallet-overview__kpi"
-        data-testid="wallet-overview-credited"
-        icon="ri-arrow-up-circle-line"
-        [label]="''"
-        [value]="creditedThisPeriod()"
-        tone="success"
-        [hint]="'wallet.overview.tiles.creditedHint' | translate: { amount: debitedThisPeriod() }"
-      />
-    </app-dashboard-tile>
+    <div class="col-xl-3 col-sm-6">
+      <app-dashboard-tile
+        widgetKey="wallet-credited"
+        [status]="status('insights')"
+        [title]="'wallet.overview.tiles.credited' | translate"
+        [divider]="false"
+        [skeletonRows]="2"
+        [errorMessage]="errorMessage('insights')"
+        (retry)="retrySource('insights')"
+      >
+        <app-stat-card
+          class="wallet-overview__kpi"
+          data-testid="wallet-overview-credited"
+          icon="ri-arrow-up-circle-line"
+          [label]="''"
+          [value]="creditedThisPeriod()"
+          tone="success"
+          [hint]="'wallet.overview.tiles.creditedHint' | translate: { amount: debitedThisPeriod() }"
+        />
+      </app-dashboard-tile>
+    </div>
   </div>
-</div>
-
 } @else {
   <p>{{ 'walletOps.chooseCurrency' | translate }}</p>
 }
@@ -355,7 +354,9 @@
               {{ item.labelKey | translate }}
               @if (currencyId() !== null && item.amount) {
                 <!-- Money string, verbatim. -->
-                <bdi dir="ltr" class="app-money gray-color d-block">{{ formatMoney(item.amount) }}</bdi>
+                <bdi dir="ltr" class="app-money gray-color d-block">{{
+                  formatMoney(item.amount)
+                }}</bdi>
               }
             </span>
             <bdi dir="ltr" class="wallet-overview__attention-count">{{ figure(item.count) }}</bdi>
@@ -498,7 +499,8 @@
           tileActions
           class="wallet-overview__tile-action main-color"
           data-testid="wallet-overview-cases-link"
-          [routerLink]="casesLink" [queryParams]="{ tenantId: tenantId() }"
+          [routerLink]="casesLink"
+          [queryParams]="{ tenantId: tenantId() }"
         >
           {{ 'wallet.overview.recentCases.viewAll' | translate }}
           <i class="ri-arrow-right-line wallet-overview__arrow" aria-hidden="true"></i>

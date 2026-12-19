@@ -39,7 +39,9 @@ describe('SettlementDetailsDialogComponent', () => {
           useValue: {
             getSettlement: () => detailResponse,
             statementExportSource: () => ({
-              start: () => of(undefined), status: () => of(undefined), download: () => of(new Blob()),
+              start: () => of(undefined),
+              status: () => of(undefined),
+              download: () => of(new Blob()),
             }),
             listSettlementLines: () =>
               of({

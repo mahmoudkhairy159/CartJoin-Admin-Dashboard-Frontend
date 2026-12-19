@@ -86,7 +86,10 @@ export class VendorPayoutAccountDialogComponent {
       ? 'vendorPayoutAccounts.dialog.editTitle'
       : 'vendorPayoutAccounts.dialog.createTitle',
   );
-  readonly tenantSource: EntitySelectSource = tenantPicker(this.tenantsApi, () => this.data.vendorId);
+  readonly tenantSource: EntitySelectSource = tenantPicker(
+    this.tenantsApi,
+    () => this.data.vendorId,
+  );
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),

@@ -18,19 +18,39 @@ interface ActionReasonDialogData {
   imports: [DialogShellComponent, MatDialogModule, MatButtonModule, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-dialog-shell [title]="data.title | translate" closeLabel="dialog.close" size="sm"
-      [tone]="data.destructive ? 'danger' : 'default'" (closeRequested)="dialog.close()">
+    <app-dialog-shell
+      [title]="data.title | translate"
+      closeLabel="dialog.close"
+      size="sm"
+      [tone]="data.destructive ? 'danger' : 'default'"
+      (closeRequested)="dialog.close()"
+    >
       <div mat-dialog-content>
         @if (data.description) {
           <p>{{ data.description | translate: { name: data.name } }}</p>
         }
         <label class="d-block mb-8" for="action-reason">{{ data.reasonLabel | translate }}</label>
-        <textarea #note id="action-reason" class="input-control" rows="3" maxlength="500" required dir="auto"
-          (input)="reason.set(note.value.trim())"></textarea>
+        <textarea
+          #note
+          id="action-reason"
+          class="input-control"
+          rows="3"
+          maxlength="500"
+          required
+          dir="auto"
+          (input)="reason.set(note.value.trim())"
+        ></textarea>
       </div>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="dialog.close()">{{ 'dialog.cancel' | translate }}</button>
-        <button mat-flat-button type="button" [disabled]="!reason()" (click)="dialog.close(reason())">
+        <button mat-button type="button" (click)="dialog.close()">
+          {{ 'dialog.cancel' | translate }}
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="!reason()"
+          (click)="dialog.close(reason())"
+        >
           {{ data.title | translate }}
         </button>
       </mat-dialog-actions>

@@ -101,7 +101,9 @@ describe('PollingNotificationTransport', () => {
 
   it('uses the mailbox count across pages', () => {
     const transport = configure();
-    api.listMine.mockReturnValue(of({ ...page([row({ id: 1 }), row({ id: 2, is_read: true })]), unread_count: 31 }));
+    api.listMine.mockReturnValue(
+      of({ ...page([row({ id: 1 }), row({ id: 2, is_read: true })]), unread_count: 31 }),
+    );
 
     transport.start();
 

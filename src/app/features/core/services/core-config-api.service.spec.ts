@@ -16,7 +16,7 @@ describe('CoreConfigApiService', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: I18nService, useValue: { language: () => "en" } },
+        { provide: I18nService, useValue: { language: () => 'en' } },
       ],
     });
     TestBed.inject(SessionStore).setCredential({

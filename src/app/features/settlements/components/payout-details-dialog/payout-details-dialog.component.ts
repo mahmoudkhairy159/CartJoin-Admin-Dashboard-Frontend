@@ -4,10 +4,21 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { SETTLEMENT_PERMISSIONS } from '../../settlements.permissions';
 import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
-import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Paginated } from '@core/models/paginated.model';
-import { PaginatorComponent, PaginatorPageEvent } from '@shared/components/paginator/paginator.component';
+import {
+  PaginatorComponent,
+  PaginatorPageEvent,
+} from '@shared/components/paginator/paginator.component';
 import { PayoutHistoryEvent, PayoutsApiService } from '../../services/payouts-api.service';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -254,14 +265,19 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
             </ol>
             @if (historyPage(); as events) {
               @if (events.pagination.total > events.pagination.per_page) {
-                <app-paginator class="payout-history-paginator" [data]="events" (pageChange)="loadHistory($event)" />
+                <app-paginator
+                  class="payout-history-paginator"
+                  [data]="events"
+                  (pageChange)="loadHistory($event)"
+                />
               }
             }
             @if (historyUnavailable()) {
-              <button mat-button type="button" (click)="loadHistory()">{{ 'actions.retry' | translate }}</button>
+              <button mat-button type="button" (click)="loadHistory()">
+                {{ 'actions.retry' | translate }}
+              </button>
             }
-            </app-info-card
-          >
+          </app-info-card>
 
           @if (payout.note || noteRows().length > 0) {
             <app-info-card
@@ -494,7 +510,8 @@ export class PayoutDetailsDialogComponent {
 
   loadHistory({ page, per_page }: PaginatorPageEvent = { page: 1, per_page: 15 }): void {
     this.historyUnavailable.set(false);
-    this.historyApi.history(this.payout.id, page, per_page)
+    this.historyApi
+      .history(this.payout.id, page, per_page)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (events) => this.historyPage.set(events ?? null),

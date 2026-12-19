@@ -162,7 +162,8 @@ export class CommissionAdjustmentListComponent implements OnInit {
     return commissionAdjustmentFilters(this.i18n, {
       tenant: tenantPicker(this.tenantsApi),
       vendor: (query) => this.vendorsApi.listDropdown(query.search, query.per_page, query.page),
-      currency: (query) => this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
+      currency: (query) =>
+        this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
     }).filter((filter) => !(filter.key in scoped));
   });
 

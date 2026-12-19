@@ -123,17 +123,22 @@ export function webhookFilters(
         { label: no, value: 0 },
       ],
     },
-    sources.events?.length ? {
-      key: 'event',
-      label: i18n.instant('webhooks.filters.event'),
-      options: sources.events.map((event) => ({ label: webhookEventLabel(i18n, event), value: event })),
-    } : {
-      kind: 'text',
-      key: 'event',
-      label: i18n.instant('webhooks.filters.event'),
-      placeholder: i18n.instant('webhooks.filters.eventPlaceholder'),
-      dir: 'ltr',
-    },
+    sources.events?.length
+      ? {
+          key: 'event',
+          label: i18n.instant('webhooks.filters.event'),
+          options: sources.events.map((event) => ({
+            label: webhookEventLabel(i18n, event),
+            value: event,
+          })),
+        }
+      : {
+          kind: 'text',
+          key: 'event',
+          label: i18n.instant('webhooks.filters.event'),
+          placeholder: i18n.instant('webhooks.filters.eventPlaceholder'),
+          dir: 'ltr',
+        },
     {
       kind: 'text',
       key: 'dateRange',

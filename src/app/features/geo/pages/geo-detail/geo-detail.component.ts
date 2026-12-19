@@ -126,7 +126,12 @@ export class GeoDetailComponent {
 
     const tabs: DetailTabDescriptor[] = [overview];
     if (this.config.level === 'country') {
-      tabs.push({ id: 'states', labelKey: 'geo.tabs.states', icon: 'ri-map-2-line', permission: STATE_PERMISSIONS.show });
+      tabs.push({
+        id: 'states',
+        labelKey: 'geo.tabs.states',
+        icon: 'ri-map-2-line',
+        permission: STATE_PERMISSIONS.show,
+      });
     }
     if (this.config.level !== 'city' || this.stateId()) {
       tabs.push({

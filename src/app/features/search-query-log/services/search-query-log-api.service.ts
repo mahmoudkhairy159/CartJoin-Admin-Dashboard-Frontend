@@ -30,7 +30,9 @@ export class SearchQueryLogApiService extends CrudApiService<SearchQueryLog> {
     super(api, 'search/query-log');
   }
 
-  exportAnalytics(params: Record<string, string | number>): Observable<{ job_id: string } | undefined> {
+  exportAnalytics(
+    params: Record<string, string | number>,
+  ): Observable<{ job_id: string } | undefined> {
     return this.analyticsClient.post<{ job_id: string }>('search/analytics/export', params);
   }
 

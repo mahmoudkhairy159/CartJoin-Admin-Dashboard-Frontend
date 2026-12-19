@@ -47,7 +47,9 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
         >
           <h5 class="fw-semibold mb-0">{{ 'profile.devices.title' | translate }}</h5>
         </div>
-        <p class="muted-color devices__summary">{{ 'profile.devices.browserPushUnavailable' | translate }}</p>
+        <p class="muted-color devices__summary">
+          {{ 'profile.devices.browserPushUnavailable' | translate }}
+        </p>
 
         @if (status() === 'loading') {
           <app-loading-block layout="cards" [label]="'profile.devices.loading' | translate" />
@@ -83,7 +85,6 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
               </li>
             }
           </ul>
-
         }
       </mat-card-content>
     </mat-card>

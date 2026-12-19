@@ -438,15 +438,16 @@
                                     ? cell.active
                                     : cell.repeat_active
                               }}</span
-                              ><span class="cell-rate"><bdi dir="auto">{{
-                                (retentionMode() === 'activity'
-                                  ? cell.activity_share_pct
-                                  : cell.repeat_retention_pct) === null
-                                  ? ('merchantLifecycle.notAvailable' | translate)
-                                  : (retentionMode() === 'activity'
-                                      ? cell.activity_share_pct
-                                      : cell.repeat_retention_pct) + '%'
-                              }}</bdi></span
+                              ><span class="cell-rate"
+                                ><bdi dir="auto">{{
+                                  (retentionMode() === 'activity'
+                                    ? cell.activity_share_pct
+                                    : cell.repeat_retention_pct) === null
+                                    ? ('merchantLifecycle.notAvailable' | translate)
+                                    : (retentionMode() === 'activity'
+                                        ? cell.activity_share_pct
+                                        : cell.repeat_retention_pct) + '%'
+                                }}</bdi></span
                               ><span class="cell-status">{{
                                 'merchantLifecycle.observation.' + cell.observation | translate
                               }}</span>

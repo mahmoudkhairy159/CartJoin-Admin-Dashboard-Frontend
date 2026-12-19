@@ -23,9 +23,16 @@ import { ApplicationStatus } from '@domain/enums/application-status';
 import { BillingCycle } from '@domain/enums/billing-cycle';
 import { CommerceMode } from '@domain/enums/commerce-mode';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
-import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
-import { ApplicationDocument, CommercialApiService, MerchantApplication } from './commercial-api.service';
+import {
+  ApplicationDocument,
+  CommercialApiService,
+  MerchantApplication,
+} from './commercial-api.service';
 import { BillingPage, BillingPlan, billingPlanOptions } from './billing.models';
 @Component({
   selector: 'app-merchant-applications',
@@ -62,7 +69,15 @@ export class ApplicationsComponent {
   readonly catalogError = signal(false);
   duplicateOverride = '';
   documentType = '';
-  readonly history = signal<{ revision: number; status: number; actor_id: number | null; notes: string | null; created_at: string }[]>([]);
+  readonly history = signal<
+    {
+      revision: number;
+      status: number;
+      actor_id: number | null;
+      notes: string | null;
+      created_at: string;
+    }[]
+  >([]);
   readonly documents = signal<ApplicationDocument[]>([]);
   readonly reviewErrors = signal<string[]>([]);
   readonly busy = signal(false);
@@ -70,11 +85,14 @@ export class ApplicationsComponent {
   readonly statuses = ApplicationStatus;
   readonly modes = CommerceMode;
   readonly planSource: EntitySelectSource = (query) =>
-    this.api.applicationOffers({
-      ...query,
-      acquirable: true,
-      marketplace_enabled: this.selected()?.requested_mode === CommerceMode.STORE ? undefined : true,
-    }).pipe(map((page) => billingPlanOptions(page, (plan) => this.planLabel(plan))));
+    this.api
+      .applicationOffers({
+        ...query,
+        acquirable: true,
+        marketplace_enabled:
+          this.selected()?.requested_mode === CommerceMode.STORE ? undefined : true,
+      })
+      .pipe(map((page) => billingPlanOptions(page, (plan) => this.planLabel(plan))));
   planId: number | null = null;
   notes = '';
   constructor() {
@@ -84,8 +102,9 @@ export class ApplicationsComponent {
     this.catalogRequest?.unsubscribe();
     const application = this.selected();
     const requested = application ? this.requestedPlanId(application) : null;
-    const ids = [...new Set([requested, application?.plan_id ?? null])]
-      .filter((id): id is number => id !== null);
+    const ids = [...new Set([requested, application?.plan_id ?? null])].filter(
+      (id): id is number => id !== null,
+    );
     this.catalogLoading.set(ids.length > 0);
     this.catalogError.set(false);
     this.plans.set([]);
@@ -104,7 +123,10 @@ export class ApplicationsComponent {
         },
       });
   }
-  load(page = this.applicationsPage()?.pagination.current_page ?? 1, perPage = this.applicationsPage()?.pagination.per_page): void {
+  load(
+    page = this.applicationsPage()?.pagination.current_page ?? 1,
+    perPage = this.applicationsPage()?.pagination.per_page,
+  ): void {
     this.listRequest?.unsubscribe();
     this.error.set(false);
     this.loading.set(true);
@@ -130,7 +152,7 @@ export class ApplicationsComponent {
     this.planId = null;
     this.notes = '';
     this.error.set(false);
-    this.duplicateOverride = "";
+    this.duplicateOverride = '';
     this.reviewErrors.set([]);
     this.loadPlans(true);
   }
@@ -164,7 +186,7 @@ export class ApplicationsComponent {
     return plan ? { id: plan.id, name: this.planLabel(plan), plan } : null;
   }
   selectPlanOption(option: DropdownOption | null): void {
-    const plan = option && 'plan' in option ? option.plan as BillingPlan : null;
+    const plan = option && 'plan' in option ? (option.plan as BillingPlan) : null;
     if (plan && !this.findPlan(plan.id)) this.plans.update((plans) => [...plans, plan]);
     this.planId = plan?.id ?? null;
   }
@@ -174,20 +196,34 @@ export class ApplicationsComponent {
   loadHistory(): void {
     const application = this.selected();
     if (!application) return;
-    this.api.reviewHistory(application.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (events) => { if (this.selected()?.id === application.id) this.history.set(events ?? []); },
-      error: () => this.error.set(true),
-    });
+    this.api
+      .reviewHistory(application.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (events) => {
+          if (this.selected()?.id === application.id) this.history.set(events ?? []);
+        },
+        error: () => this.error.set(true),
+      });
   }
 
   claim(): void {
     const application = this.selected();
     if (!application?.revision || this.busy()) return;
     this.busy.set(true);
-    this.api.claim(application.id, application.revision)
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: (updated) => { this.selected.set(updated ?? null); this.busy.set(false); this.load(); },
-        error: (error: ApiError) => { this.busy.set(false); this.reviewErrors.set([error.message]); },
+    this.api
+      .claim(application.id, application.revision)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (updated) => {
+          this.selected.set(updated ?? null);
+          this.busy.set(false);
+          this.load();
+        },
+        error: (error: ApiError) => {
+          this.busy.set(false);
+          this.reviewErrors.set([error.message]);
+        },
       });
   }
 
@@ -196,32 +232,41 @@ export class ApplicationsComponent {
     if (!application || this.busy()) return;
     if (action === 'request' && !this.documentType.trim()) return;
     if (action === 'verify' && !reference) return;
-    const operation = action === 'list' ? this.api.documents(application.id)
-      : action === 'request' ? this.api.requestDocument(application.id, this.documentType.trim())
-      : this.api.verifyDocument(application.id, reference!);
+    const operation =
+      action === 'list'
+        ? this.api.documents(application.id)
+        : action === 'request'
+          ? this.api.requestDocument(application.id, this.documentType.trim())
+          : this.api.verifyDocument(application.id, reference!);
     this.busy.set(true);
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (documents) => {
         if (this.selected()?.id === application.id) this.documents.set(documents ?? []);
         this.busy.set(false);
       },
-      error: (error: ApiError) => { this.busy.set(false); this.reviewErrors.set([error.message]); },
+      error: (error: ApiError) => {
+        this.busy.set(false);
+        this.reviewErrors.set([error.message]);
+      },
     });
   }
 
   downloadDocument(reference: string): void {
     const application = this.selected();
     if (!application) return;
-    this.api.downloadDocument(application.id, reference).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (blob) => {
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'merchant-document';
-        link.click();
-        URL.revokeObjectURL(link.href);
-      },
-      error: () => this.error.set(true),
-    });
+    this.api
+      .downloadDocument(application.id, reference)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'merchant-document';
+          link.click();
+          URL.revokeObjectURL(link.href);
+        },
+        error: () => this.error.set(true),
+      });
   }
 
   requestChanges(linkDuplicate = false): void {
@@ -233,13 +278,16 @@ export class ApplicationsComponent {
       ? this.api.linkDuplicate(application.id, application.revision, this.notes.trim())
       : this.api.requestChanges(application.id, application.revision, this.notes.trim());
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: (updated) => {
-          this.selected.set(updated ?? null);
-          this.busy.set(false);
-          this.load();
-        },
-        error: (error: ApiError) => { this.busy.set(false); this.reviewErrors.set([error.message]); },
-      });
+      next: (updated) => {
+        this.selected.set(updated ?? null);
+        this.busy.set(false);
+        this.load();
+      },
+      error: (error: ApiError) => {
+        this.busy.set(false);
+        this.reviewErrors.set([error.message]);
+      },
+    });
   }
 
   review(approve: boolean): void {
@@ -260,7 +308,13 @@ export class ApplicationsComponent {
     this.reviewErrors.set([]);
     const operation =
       approve && planId !== null
-        ? this.api.approve(application.id, planId, notes, application.revision, this.duplicateOverride.trim())
+        ? this.api.approve(
+            application.id,
+            planId,
+            notes,
+            application.revision,
+            this.duplicateOverride.trim(),
+          )
         : this.api.reject(application.id, notes);
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (r) => {

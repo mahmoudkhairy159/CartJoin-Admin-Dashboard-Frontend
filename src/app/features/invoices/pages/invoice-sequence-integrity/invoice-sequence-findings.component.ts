@@ -214,9 +214,7 @@ export class InvoiceSequenceFindingsComponent {
     if (this.hasDocument(row) && this.data()?.items.includes(row)) this.selected.set(row);
   }
 
-  hasDocument(
-    row: InvoiceSequenceException,
-  ): row is InvoiceSequenceException & {
+  hasDocument(row: InvoiceSequenceException): row is InvoiceSequenceException & {
     document_type: InvoiceSequenceDocumentType;
     document_id: number;
   } {

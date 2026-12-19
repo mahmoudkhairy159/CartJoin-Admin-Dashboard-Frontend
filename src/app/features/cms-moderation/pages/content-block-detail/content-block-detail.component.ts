@@ -142,9 +142,13 @@ export class ContentBlockDetailComponent {
   }
 
   confirmRelease(record: ContentBlock): void {
-    this.moderation.confirmRelease('block', { id: record.id, label: record.key }, {
-      onSuccess: () => this.reload(),
-    });
+    this.moderation.confirmRelease(
+      'block',
+      { id: record.id, label: record.key },
+      {
+        onSuccess: () => this.reload(),
+      },
+    );
   }
 
   canModerate(record: ContentBlock): boolean {

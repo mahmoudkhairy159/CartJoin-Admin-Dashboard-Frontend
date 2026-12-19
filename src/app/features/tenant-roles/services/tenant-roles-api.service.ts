@@ -64,10 +64,15 @@ export class TenantRolesApiService extends CrudApiService<TenantRole, number, Te
   }
 
   listAll(
-    tenantId: number, query: { page?: number; per_page?: number; search?: string } = {},
+    tenantId: number,
+    query: { page?: number; per_page?: number; search?: string } = {},
   ): Observable<Paginated<TenantRoleListItem> | undefined> {
     return this.api.get<Paginated<TenantRoleListItem>>(`${this.resourcePath}/all`, {
-      params: toQueryParams({ tenantId, search: query.search, ...offsetPageParams(query.page, query.per_page) }),
+      params: toQueryParams({
+        tenantId,
+        search: query.search,
+        ...offsetPageParams(query.page, query.per_page),
+      }),
     });
   }
 

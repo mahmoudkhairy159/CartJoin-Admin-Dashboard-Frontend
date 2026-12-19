@@ -126,7 +126,9 @@
                       <dl class="entity-detail__facts">
                         @for (outcome of channel.value | keyvalue; track outcome.key) {
                           <div class="entity-detail__fact">
-                            <dt>{{ 'notifications.campaign.delivery.' + outcome.key | translate }}</dt>
+                            <dt>
+                              {{ 'notifications.campaign.delivery.' + outcome.key | translate }}
+                            </dt>
                             <dd>{{ outcome.value }}</dd>
                           </div>
                         }
@@ -135,7 +137,11 @@
                       <p>{{ 'notifications.campaign.noDeliverySummary' | translate }}</p>
                     }
                     @if (summary.overdue) {
-                      <p>{{ 'notifications.campaign.overdue' | translate: { count: summary.overdue } }}</p>
+                      <p>
+                        {{
+                          'notifications.campaign.overdue' | translate: { count: summary.overdue }
+                        }}
+                      </p>
                     }
                   </app-detail-section>
                 }

@@ -69,7 +69,11 @@ export abstract class CrudApiService<
    * `perPage` defaults to the backend's practical ceiling for dropdown feeds;
    * large reference tables (geo cities) pass a bigger page explicitly.
    */
-  listDropdown(search?: string, perPage = 100, page?: number): Observable<Paginated<DropdownOption> | undefined> {
+  listDropdown(
+    search?: string,
+    perPage = 100,
+    page?: number,
+  ): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({ search, per_page: perPage, page }),
     });

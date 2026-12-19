@@ -19,10 +19,7 @@
 
     <div class="coupon-list__actions-group d-flex align-items-center">
       @if (isAllTenants()) {
-        <span
-          class="coupon-list__all-tenants badge"
-          data-testid="coupons-all-tenants"
-        >
+        <span class="coupon-list__all-tenants badge" data-testid="coupons-all-tenants">
           <i class="ri-global-line" aria-hidden="true"></i>
           {{ 'coupons.list.allTenants' | translate }}
         </span>
@@ -46,7 +43,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'coupons.list.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'coupons.list.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'coupons.list.error.title' | translate"

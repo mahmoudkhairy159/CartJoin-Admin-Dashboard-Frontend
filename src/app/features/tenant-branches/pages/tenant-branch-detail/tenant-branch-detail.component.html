@@ -58,8 +58,12 @@
           @if (currentBranch.is_default) {
             <p>{{ 'tenantBranches.operations.defaultCurrent' | translate }}</p>
           }
-          <app-action-button *appHasPermission="branchesUpdatePermission" variant="secondary"
-            icon="ri-settings-3-line" (clicked)="openOperations(currentBranch)">
+          <app-action-button
+            *appHasPermission="branchesUpdatePermission"
+            variant="secondary"
+            icon="ri-settings-3-line"
+            (clicked)="openOperations(currentBranch)"
+          >
             {{ 'tenantBranches.operations.manage' | translate }}
           </app-action-button>
         </app-info-card>

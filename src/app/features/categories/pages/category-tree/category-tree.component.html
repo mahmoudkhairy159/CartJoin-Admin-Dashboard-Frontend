@@ -1,7 +1,4 @@
-<app-entity-card
-  [title]="'categories.tree.title' | translate"
-  [count]="nodeCount()"
->
+<app-entity-card [title]="'categories.tree.title' | translate" [count]="nodeCount()">
   <div class="category-tree__toolbar">
     <app-entity-select
       class="category-tree__tenant"
@@ -44,7 +41,11 @@
       [description]="'categories.tree.gate.description' | translate"
     />
   } @else if (status() === 'loading' && !treePage()) {
-    <app-loading-block layout="table" [columnCount]="4" [label]="'categories.tree.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="4"
+      [label]="'categories.tree.loading' | translate"
+    />
   } @else if (status() === 'error' && !treePage()) {
     <app-error-state
       [title]="'categories.tree.error.title' | translate"
@@ -70,7 +71,11 @@
           />
         }
       </div>
-      <app-paginator [data]="treePage()" [disabled]="status() === 'loading'" (pageChange)="onRootPage($event)" />
+      <app-paginator
+        [data]="treePage()"
+        [disabled]="status() === 'loading'"
+        (pageChange)="onRootPage($event)"
+      />
     } @else {
       <app-empty-state
         icon="ri-node-tree"

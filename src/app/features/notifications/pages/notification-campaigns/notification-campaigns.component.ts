@@ -1,5 +1,12 @@
 import { DatePipe, KeyValuePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -13,14 +20,26 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { NotificationCampaign, NotificationCampaignsApiService } from '../../services/notification-campaigns-api.service';
+import {
+  NotificationCampaign,
+  NotificationCampaignsApiService,
+} from '../../services/notification-campaigns-api.service';
 
 @Component({
   selector: 'app-notification-campaigns',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, KeyValuePipe, MatButtonModule, RouterLink, TranslatePipe, EntityCardComponent],
+  imports: [
+    DatePipe,
+    KeyValuePipe,
+    MatButtonModule,
+    RouterLink,
+    TranslatePipe,
+    EntityCardComponent,
+  ],
   templateUrl: './notification-campaigns.component.html',
-  styles: [':host { display: block; } .campaigns { display: grid; gap: 1rem; } .campaign-row, .actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; } .campaign-row { justify-content: space-between; padding-block: .75rem; border-block-end: 1px solid var(--mat-sys-outline-variant); }'],
+  styles: [
+    ':host { display: block; } .campaigns { display: grid; gap: 1rem; } .campaign-row, .actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; } .campaign-row { justify-content: space-between; padding-block: .75rem; border-block-end: 1px solid var(--mat-sys-outline-variant); }',
+  ],
 })
 export class NotificationCampaignsComponent {
   private readonly i18n = inject(I18nService);
@@ -56,31 +75,42 @@ export class NotificationCampaignsComponent {
     if (this.busy()) return;
     this.start();
     if (this.selected !== null) {
-      this.api.show(this.selected).pipe(
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => this.busy.set(false)),
-      ).subscribe({
-        next: (detail) => this.detail.set(detail ?? null),
-        error: (error: ApiError) => this.handle(error),
-      });
+      this.api
+        .show(this.selected)
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          finalize(() => this.busy.set(false)),
+        )
+        .subscribe({
+          next: (detail) => this.detail.set(detail ?? null),
+          error: (error: ApiError) => this.handle(error),
+        });
       return;
     }
 
-    this.api.list(page).pipe(
-      takeUntilDestroyed(this.destroyRef),
-      finalize(() => this.busy.set(false)),
-    ).subscribe({
-      next: (result) => {
-        this.rows.set(result?.items ?? []);
-        this.page.set(page);
-        this.lastPage.set(result?.pagination.last_page ?? 1);
-      },
-      error: (error: ApiError) => this.handle(error),
-    });
+    this.api
+      .list(page)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.busy.set(false)),
+      )
+      .subscribe({
+        next: (result) => {
+          this.rows.set(result?.items ?? []);
+          this.page.set(page);
+          this.lastPage.set(result?.pagination.last_page ?? 1);
+        },
+        error: (error: ApiError) => this.handle(error),
+      });
   }
 
   title(campaign: NotificationCampaign): string {
-    return campaign.translations[this.i18n.language()]?.title ?? campaign.translations['en']?.title ?? campaign.translations['ar']?.title ?? '#' + campaign.id;
+    return (
+      campaign.translations[this.i18n.language()]?.title ??
+      campaign.translations['en']?.title ??
+      campaign.translations['ar']?.title ??
+      '#' + campaign.id
+    );
   }
 
   schedule(): void {

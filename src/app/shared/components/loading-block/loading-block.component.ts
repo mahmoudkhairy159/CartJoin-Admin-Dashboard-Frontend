@@ -20,7 +20,12 @@ type LoadingLayout = 'text' | 'table' | 'form' | 'detail' | 'cards' | 'chart';
           />
         }
         @case ('form') {
-          <cj-skeleton kind="form" [label]="label()" [repeat]="repeat()" [columns]="columnCount()" />
+          <cj-skeleton
+            kind="form"
+            [label]="label()"
+            [repeat]="repeat()"
+            [columns]="columnCount()"
+          />
         }
         @case ('detail') {
           <div class="detail-heading">

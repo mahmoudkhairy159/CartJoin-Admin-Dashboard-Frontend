@@ -1,5 +1,12 @@
 import { formatMoney } from '@shared/utils/money-format';
-import { Component, ChangeDetectionStrategy, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +23,13 @@ import { PaginatorComponent } from '@shared/components/paginator/paginator.compo
 import { BillingCycle } from '@domain/enums/billing-cycle';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { CommercialApiService, PlanDraft } from './commercial-api.service';
-import { BillingPage, BillingPlan, FEATURE_AUDIENCES, FeatureAudience, PackageFeature } from './billing.models';
+import {
+  BillingPage,
+  BillingPlan,
+  FEATURE_AUDIENCES,
+  FeatureAudience,
+  PackageFeature,
+} from './billing.models';
 
 interface PublishPreview {
   draft: PlanDraft;
@@ -66,7 +79,16 @@ export class PlansComponent {
   readonly cycles = BillingCycle;
   draft: PlanDraft = this.empty();
   readonly packSaved = signal(false);
-  pack = { slug: '', version: 1, resource: 'staff', units: 1, billing_cycle: 1, currency_code: 'EGP', price: '', is_published: false };
+  pack = {
+    slug: '',
+    version: 1,
+    resource: 'staff',
+    units: 1,
+    billing_cycle: 1,
+    currency_code: 'EGP',
+    price: '',
+    is_published: false,
+  };
   constructor() {
     this.load();
     this.loadFeatures();
@@ -105,13 +127,25 @@ export class PlansComponent {
     this.busy.set(true);
     this.packSaved.set(false);
     this.error.set(false);
-    this.api.createCapacityPack(this.pack).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.busy.set(false); this.packSaved.set(true); },
-      error: () => { this.busy.set(false); this.error.set(true); },
-    });
+    this.api
+      .createCapacityPack(this.pack)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.packSaved.set(true);
+        },
+        error: () => {
+          this.busy.set(false);
+          this.error.set(true);
+        },
+      });
   }
 
-  load(page = this.planPage()?.pagination.current_page ?? 1, perPage = this.planPage()?.pagination.per_page ?? 20): void {
+  load(
+    page = this.planPage()?.pagination.current_page ?? 1,
+    perPage = this.planPage()?.pagination.per_page ?? 20,
+  ): void {
     this.plansLoading.set(true);
     this.plansError.set(false);
     this.api
@@ -159,13 +193,19 @@ export class PlansComponent {
       return;
     }
     this.busy.set(true);
-    this.api.plans({ slug: plan.slug, per_page: 1 }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (result) => {
-        this.busy.set(false);
-        this.editDraft(plan, Math.max(plan.version, result?.items[0]?.version ?? 0));
-      },
-      error: () => { this.busy.set(false); this.error.set(true); },
-    });
+    this.api
+      .plans({ slug: plan.slug, per_page: 1 })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.busy.set(false);
+          this.editDraft(plan, Math.max(plan.version, result?.items[0]?.version ?? 0));
+        },
+        error: () => {
+          this.busy.set(false);
+          this.error.set(true);
+        },
+      });
   }
 
   openExistingDraft(plan: BillingPlan): void {
@@ -217,23 +257,38 @@ export class PlansComponent {
       featureKeys,
     };
     this.busy.set(true);
-    this.api.plans({ slug: draft.slug, is_test: draft.isTest, is_active: true, is_published: true, per_page: 1 })
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (result) => {
-        this.busy.set(false);
-        const previous = result?.items[0];
-        const previousKeys = previous?.feature_keys ?? [];
-        const features = this.catalog() ?? [];
-        this.publishErrors.set([]);
-        this.preview.set({
-          draft,
-          previous,
-          added: features.filter(({ key }) => featureKeys.includes(key) && !previousKeys.includes(key)),
-          removed: features.filter(({ key }) => previousKeys.includes(key) && !featureKeys.includes(key)),
-        });
-      },
-      error: () => { this.busy.set(false); this.error.set(true); },
-    });
+    this.api
+      .plans({
+        slug: draft.slug,
+        is_test: draft.isTest,
+        is_active: true,
+        is_published: true,
+        per_page: 1,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (result) => {
+          this.busy.set(false);
+          const previous = result?.items[0];
+          const previousKeys = previous?.feature_keys ?? [];
+          const features = this.catalog() ?? [];
+          this.publishErrors.set([]);
+          this.preview.set({
+            draft,
+            previous,
+            added: features.filter(
+              ({ key }) => featureKeys.includes(key) && !previousKeys.includes(key),
+            ),
+            removed: features.filter(
+              ({ key }) => previousKeys.includes(key) && !featureKeys.includes(key),
+            ),
+          });
+        },
+        error: () => {
+          this.busy.set(false);
+          this.error.set(true);
+        },
+      });
   }
   saveDraft(): void {
     const review = this.preview();
@@ -250,17 +305,29 @@ export class PlansComponent {
         this.editing.set(false);
         this.load();
       },
-      error: () => { this.busy.set(false); this.error.set(true); },
+      error: () => {
+        this.busy.set(false);
+        this.error.set(true);
+      },
     });
   }
 
   publishDraft(plan: BillingPlan): void {
     if (!plan.draft_revision || this.busy()) return;
     this.busy.set(true);
-    this.api.publishDraft(plan.id, plan.draft_revision).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.busy.set(false); this.load(); },
-      error: () => { this.busy.set(false); this.error.set(true); },
-    });
+    this.api
+      .publishDraft(plan.id, plan.draft_revision)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.busy.set(false);
+          this.load();
+        },
+        error: () => {
+          this.busy.set(false);
+          this.error.set(true);
+        },
+      });
   }
 
   save(): void {

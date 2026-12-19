@@ -28,10 +28,12 @@ export function imageSrcset(sources: readonly ImageSource[] | null | undefined):
     if (/^[a-z][a-z\d+.-]*:/i.test(url) && !/^https?:\/\//i.test(url)) continue;
     if (!urlsByWidth.has(width)) urlsByWidth.set(width, url);
   }
-  return [...urlsByWidth]
-    .sort(([left], [right]) => left - right)
-    .map(([width, url]) => `${url} ${width}w`)
-    .join(', ') || null;
+  return (
+    [...urlsByWidth]
+      .sort(([left], [right]) => left - right)
+      .map(([width, url]) => `${url} ${width}w`)
+      .join(', ') || null
+  );
 }
 
 const TRANSPARENT_PLACEHOLDER =
@@ -106,8 +108,8 @@ export class AppImageComponent implements OnChanges {
       return;
     }
 
-    const fallback = this.appImageFallback() ??
-      (this.appImagePlaceholder() ? TRANSPARENT_PLACEHOLDER : undefined);
+    const fallback =
+      this.appImageFallback() ?? (this.appImagePlaceholder() ? TRANSPARENT_PLACEHOLDER : undefined);
     if (this.image.getAttribute('src') === TRANSPARENT_PLACEHOLDER) return;
     if (
       fallback &&

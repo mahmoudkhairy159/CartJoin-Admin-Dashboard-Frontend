@@ -43,7 +43,12 @@ import {
     },
   ],
   template: `
-    <fieldset class="entity-multi-picker" [disabled]="disabled()" [class.is-disabled]="disabled()" [attr.aria-label]="label()">
+    <fieldset
+      class="entity-multi-picker"
+      [disabled]="disabled()"
+      [class.is-disabled]="disabled()"
+      [attr.aria-label]="label()"
+    >
       <app-entity-select
         [label]="label()"
         [placeholder]="placeholder()"

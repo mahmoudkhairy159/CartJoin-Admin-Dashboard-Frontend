@@ -294,9 +294,7 @@ describe('WalletApiService', () => {
 
   describe('freeze / unfreeze', () => {
     it('POSTs the freeze path with a snake_case body', () => {
-      service
-        .freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW', note: 'Ticket 8891' })
-        .subscribe();
+      service.freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW', note: 'Ticket 8891' }).subscribe();
 
       const request = http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`));
       expect(request.request.method).toBe('POST');
@@ -311,11 +309,9 @@ describe('WalletApiService', () => {
 
     it('POSTs the unfreeze path and omits a blank note rather than sending null', () => {
       let result: WalletAccountLifecycleResult | undefined;
-      service
-        .unfreeze(ACCOUNT_UUID, { reason_code: 'CLEARED', note: '   ' })
-        .subscribe((value) => {
-          result = value;
-        });
+      service.unfreeze(ACCOUNT_UUID, { reason_code: 'CLEARED', note: '   ' }).subscribe((value) => {
+        result = value;
+      });
 
       const request = http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/unfreeze`));
       expect(request.request.method).toBe('POST');
@@ -329,11 +325,7 @@ describe('WalletApiService', () => {
 
     it('forwards the caller HttpContext so a dialog can suppress the global 403 toast', () => {
       service
-        .freeze(
-          ACCOUNT_UUID,
-          { reason_code: 'AML_REVIEW' },
-          { context: new HttpContext() },
-        )
+        .freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW' }, { context: new HttpContext() })
         .subscribe();
 
       const request = http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`));
@@ -351,9 +343,7 @@ describe('WalletApiService', () => {
      * swallowed into a success.
      */
     it('propagates a 409 wallet-state-conflict to the caller', async () => {
-      const result = firstValueFrom(
-        service.freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW' }),
-      );
+      const result = firstValueFrom(service.freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW' }));
 
       http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`)).flush(
         {
@@ -374,9 +364,7 @@ describe('WalletApiService', () => {
 
     /** A wrong (account, tenant) pair is deliberately a 404, never a 403. */
     it('propagates a 404 for an unknown account', async () => {
-      const result = firstValueFrom(
-        service.freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW' }),
-      );
+      const result = firstValueFrom(service.freeze(ACCOUNT_UUID, { reason_code: 'AML_REVIEW' }));
 
       http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`)).flush(
         {

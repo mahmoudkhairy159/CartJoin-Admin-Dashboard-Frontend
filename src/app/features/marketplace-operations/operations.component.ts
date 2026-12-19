@@ -82,8 +82,8 @@ export class OperationsComponent {
   private readonly permissions = inject(PermissionService);
   readonly scope = inject(TenantScopeService);
   readonly i18n = inject(I18nService);
-  readonly linkStatusLabels = translatedComputed<Readonly<Record<number, string>>>(
-    () => tenantVendorStatusLabels(this.i18n),
+  readonly linkStatusLabels = translatedComputed<Readonly<Record<number, string>>>(() =>
+    tenantVendorStatusLabels(this.i18n),
   );
   private readonly params = toSignal(this.route.queryParamMap, {
     initialValue: this.route.snapshot.queryParamMap,

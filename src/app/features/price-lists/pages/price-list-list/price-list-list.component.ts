@@ -167,7 +167,8 @@ export class PriceListListComponent implements OnInit {
     const scoped = this.relatedScope ?? {};
     return priceListFilters(this.i18n, {
       tenant: tenantPicker(this.tenantsApi),
-      currency: (query) => this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
+      currency: (query) =>
+        this.currenciesApi.listDropdown(query.search, query.per_page, query.page),
       userGroup: this.canPickUserGroup()
         ? (query) =>
             this.userGroupsApi.listOptions({ search: query.search, per_page: query.per_page })

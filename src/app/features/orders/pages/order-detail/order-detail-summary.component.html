@@ -16,7 +16,9 @@
     <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
     <dd>
       <!-- DECIMAL string, rendered verbatim — never parsed. -->
-      <bdi dir="ltr" class="app-money">{{ formatMoney(current.refunded_total ?? emptyValue()) }}</bdi>
+      <bdi dir="ltr" class="app-money">{{
+        formatMoney(current.refunded_total ?? emptyValue())
+      }}</bdi>
     </dd>
   </div>
 </app-summary-strip>

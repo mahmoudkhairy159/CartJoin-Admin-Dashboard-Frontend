@@ -94,20 +94,23 @@ describe('CouponFormComponent', () => {
   it.each([
     { id: 72, embedded: { id: 72, code: 'EUR', symbol: '€' }, code: 'EUR' },
     { id: 41, embedded: null, code: 'EGP' },
-  ])('shows the saved currency $code outside the active options', async ({ id, embedded, code }) => {
-    api.show.mockReturnValueOnce(
-      of({ ...coupon(), type: CouponType.FIXED, currency_id: id, currency: embedded }),
-    );
+  ])(
+    'shows the saved currency $code outside the active options',
+    async ({ id, embedded, code }) => {
+      api.show.mockReturnValueOnce(
+        of({ ...coupon(), type: CouponType.FIXED, currency_id: id, currency: embedded }),
+      );
 
-    await enterEditMode();
-    const host = fixture.nativeElement as HTMLElement;
-    const currencyField = host.querySelector<HTMLInputElement>(
-      'app-entity-select[formcontrolname="currency_id"] input',
-    );
-    expect(currencyField?.value).toBe(code);
-    expect(host.querySelector('[mattextsuffix]')?.textContent?.trim()).toBe(code);
-    expect(fixture.componentInstance.form.controls.currency_id.value).toBe(id);
-  });
+      await enterEditMode();
+      const host = fixture.nativeElement as HTMLElement;
+      const currencyField = host.querySelector<HTMLInputElement>(
+        'app-entity-select[formcontrolname="currency_id"] input',
+      );
+      expect(currencyField?.value).toBe(code);
+      expect(host.querySelector('[mattextsuffix]')?.textContent?.trim()).toBe(code);
+      expect(fixture.componentInstance.form.controls.currency_id.value).toBe(id);
+    },
+  );
 
   it('blocks a percentage over 100 client-side before any request', () => {
     const component = fixture.componentInstance;

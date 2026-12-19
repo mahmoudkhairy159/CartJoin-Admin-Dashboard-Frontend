@@ -1,5 +1,9 @@
 @if (couponStatus() === 'loading') {
-  <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'coupons.redemptions.loading' | translate" />
+  <app-loading-block
+    layout="table"
+    [columnCount]="columns().length"
+    [label]="'coupons.redemptions.loading' | translate"
+  />
 } @else if (couponStatus() === 'not-found') {
   <app-not-found-state
     [title]="'coupons.detail.notFound.title' | translate"
@@ -48,7 +52,11 @@
     </div>
 
     @if (status() === 'loading' && !page()) {
-      <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'coupons.redemptions.loading' | translate" />
+      <app-loading-block
+        layout="table"
+        [columnCount]="columns().length"
+        [label]="'coupons.redemptions.loading' | translate"
+      />
     } @else if (status() === 'error' && !page()) {
       <app-error-state
         [title]="'coupons.redemptions.error.title' | translate"
@@ -103,7 +111,9 @@
               @if (row.shipping_discount_amount && row.shipping_discount_amount !== '0.00') {
                 <div class="coupon-redemptions__sub">
                   {{ 'coupons.redemptions.includesShipping' | translate }}
-                  <bdi dir="ltr">{{ formatMoney(row.shipping_discount_amount) }} {{ row.currency_code }}</bdi>
+                  <bdi dir="ltr"
+                    >{{ formatMoney(row.shipping_discount_amount) }} {{ row.currency_code }}</bdi
+                  >
                 </div>
               }
             </ng-template>

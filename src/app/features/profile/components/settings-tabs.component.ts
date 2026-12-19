@@ -27,7 +27,11 @@ import { TranslatePipe } from '@ngx-translate/core';
           </a>
         </li>
         <li>
-          <a routerLink="/profile/change-password" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <a
+            routerLink="/profile/change-password"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
             {{ 'profile.changePassword.title' | translate }}
           </a>
         </li>

@@ -121,7 +121,9 @@ export class DialogShellComponent {
     const captured = inject(MenuDialogFocusService).takeOpener();
 
     // Material remembers the focused menu item, which is removed when the menu closes.
-    const trigger = captured ?? (menuId ? document.querySelector<HTMLElement>(`[aria-controls="${menuId}"]`) : null);
+    const trigger =
+      captured ??
+      (menuId ? document.querySelector<HTMLElement>(`[aria-controls="${menuId}"]`) : null);
     if (!trigger) return;
 
     this.ref?.afterClosed?.().subscribe(() => {

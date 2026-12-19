@@ -47,7 +47,11 @@
   </div>
 
   @if (status() === 'loading' && !page()) {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'loyalty.riskAlerts.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'loyalty.riskAlerts.loading' | translate"
+    />
   } @else if (status() === 'error' && !page()) {
     <app-error-state
       [title]="'loyalty.riskAlerts.error.title' | translate"
@@ -274,12 +278,25 @@
             @if (alert.status === 1 || alert.status === 2) {
               <div *appHasPermission="permissions.reconcile" class="loyalty-alerts__triage-note">
                 <label for="loyalty-triage-reason">{{ 'loyalty.triageReason' | translate }}</label>
-                <textarea #reason id="loyalty-triage-reason" maxlength="255" class="form-control"></textarea>
+                <textarea
+                  #reason
+                  id="loyalty-triage-reason"
+                  maxlength="255"
+                  class="form-control"
+                ></textarea>
                 @for (target of triageStatuses; track target) {
-                  <button type="button" class="btn btn-outline-secondary me-2 mt-2" [disabled]="triageBusy()"
-                    (click)="triage(alert, target, reason.value)">{{ statusLabels()[target] }}</button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary me-2 mt-2"
+                    [disabled]="triageBusy()"
+                    (click)="triage(alert, target, reason.value)"
+                  >
+                    {{ statusLabels()[target] }}
+                  </button>
                 }
-                @if (triageFailed()) { <p role="alert">{{ 'errors.generic' | translate }}</p> }
+                @if (triageFailed()) {
+                  <p role="alert">{{ 'errors.generic' | translate }}</p>
+                }
               </div>
             }
 

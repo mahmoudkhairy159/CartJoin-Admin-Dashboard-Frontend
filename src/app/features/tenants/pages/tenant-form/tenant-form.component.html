@@ -1,11 +1,18 @@
 <mat-card class="mb-25 tagus-card">
   <mat-card-header>
-    <h5 class="mb-0">{{ (provisionedTenant() ? 'tenants.provisioning.created' : titleKey()) | translate }}</h5>
+    <h5 class="mb-0">
+      {{ (provisionedTenant() ? 'tenants.provisioning.created' : titleKey()) | translate }}
+    </h5>
   </mat-card-header>
 
   <mat-card-content>
     @if (status() === 'loading') {
-      <app-loading-block layout="form" [columnCount]="2" [repeat]="3" [label]="'tenants.form.loading' | translate" />
+      <app-loading-block
+        layout="form"
+        [columnCount]="2"
+        [repeat]="3"
+        [label]="'tenants.form.loading' | translate"
+      />
     } @else if (status() === 'not-found') {
       <app-not-found-state
         [title]="'tenants.detail.notFound.title' | translate"
@@ -25,10 +32,15 @@
       <dl>
         @if (tenant.code) {
           <dt>{{ 'tenants.form.fields.code' | translate }}</dt>
-          <dd><bdi>{{ tenant.code }}</bdi> <app-copy-button [value]="tenant.code" /></dd>
+          <dd>
+            <bdi>{{ tenant.code }}</bdi> <app-copy-button [value]="tenant.code" />
+          </dd>
         }
         <dt>{{ 'tenants.provisioning.reference' | translate }}</dt>
-        <dd><bdi>{{ tenant.owner_setup_reference }}</bdi> <app-copy-button [value]="tenant.owner_setup_reference" /></dd>
+        <dd>
+          <bdi>{{ tenant.owner_setup_reference }}</bdi>
+          <app-copy-button [value]="tenant.owner_setup_reference" />
+        </dd>
       </dl>
       <div class="d-flex flex-wrap tenant-form__actions">
         <a mat-flat-button class="tagus" [routerLink]="['/tenants', tenant.id]">
@@ -153,7 +165,9 @@
 
         @if (isCreateMode() && canProvision()) {
           <div class="mb-3">
-            <mat-checkbox formControlName="initial_setup">{{ 'tenants.provisioning.enable' | translate }}</mat-checkbox>
+            <mat-checkbox formControlName="initial_setup">{{
+              'tenants.provisioning.enable' | translate
+            }}</mat-checkbox>
           </div>
           @if (showProvisioning()) {
             <div class="mb-3" formGroupName="provisioning">
@@ -163,8 +177,12 @@
                   <mat-form-field appearance="fill">
                     <mat-label>{{ 'tenants.provisioning.mode' | translate }}</mat-label>
                     <mat-select formControlName="commerce_mode">
-                      <mat-option [value]="modes.STORE">{{ 'tenants.provisioning.store' | translate }}</mat-option>
-                      <mat-option [value]="modes.MARKETPLACE">{{ 'tenants.provisioning.marketplace' | translate }}</mat-option>
+                      <mat-option [value]="modes.STORE">{{
+                        'tenants.provisioning.store' | translate
+                      }}</mat-option>
+                      <mat-option [value]="modes.MARKETPLACE">{{
+                        'tenants.provisioning.marketplace' | translate
+                      }}</mat-option>
                     </mat-select>
                     @if (provisioningError('commerce_mode'); as error) {
                       <mat-error>{{ error | translate }}</mat-error>
@@ -172,8 +190,13 @@
                   </mat-form-field>
                 </div>
                 <div class="col-lg-6 col-md-6">
-                  <app-entity-select formControlName="plan_id" [source]="planSource" [reloadToken]="mode()"
-                    [label]="'tenants.provisioning.package' | translate" [required]="true" />
+                  <app-entity-select
+                    formControlName="plan_id"
+                    [source]="planSource"
+                    [reloadToken]="mode()"
+                    [label]="'tenants.provisioning.package' | translate"
+                    [required]="true"
+                  />
                 </div>
               </div>
               <div class="row" formGroupName="owner">
@@ -189,7 +212,14 @@
                 <div class="col-lg-6 col-md-6">
                   <mat-form-field appearance="fill">
                     <mat-label>{{ 'tenants.provisioning.ownerPhone' | translate }}</mat-label>
-                    <input matInput formControlName="phone" type="tel" autocomplete="off" dir="ltr" required />
+                    <input
+                      matInput
+                      formControlName="phone"
+                      type="tel"
+                      autocomplete="off"
+                      dir="ltr"
+                      required
+                    />
                     @if (provisioningError('owner.phone'); as error) {
                       <mat-error>{{ error | translate }}</mat-error>
                     }
@@ -198,7 +228,13 @@
                 <div class="col-lg-6 col-md-6">
                   <mat-form-field appearance="fill">
                     <mat-label>{{ 'tenants.provisioning.ownerEmail' | translate }}</mat-label>
-                    <input matInput formControlName="email" type="email" autocomplete="off" dir="ltr" />
+                    <input
+                      matInput
+                      formControlName="email"
+                      type="email"
+                      autocomplete="off"
+                      dir="ltr"
+                    />
                     @if (provisioningError('owner.email'); as error) {
                       <mat-error>{{ error | translate }}</mat-error>
                     }

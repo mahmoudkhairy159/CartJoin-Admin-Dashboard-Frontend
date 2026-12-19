@@ -258,7 +258,9 @@ describe('DashboardComponent', () => {
         widget(key, {
           overview: { revenue: '98765432.10', orders: 42 },
           recent_orders: { items: [recentOrder({ grand_total: '99999.99' })] },
-          top_tenants: { items: [{ tenant_id: 4, name: 'Acme', revenue: '1234567.80', orders: 3 }] },
+          top_tenants: {
+            items: [{ tenant_id: 4, name: 'Acme', revenue: '1234567.80', orders: 3 }],
+          },
         }),
       ),
     );

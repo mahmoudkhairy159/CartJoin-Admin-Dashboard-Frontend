@@ -94,7 +94,9 @@ describe('VendorAdminFormComponent', () => {
   it('uses the filtered roles returned by the server', async () => {
     create();
     fixture.componentInstance.form.controls.vendor_id.setValue(7);
-    rolesApi.listAll.mockReturnValueOnce(of(rolePage(roleCollection().filter((role) => role.name === 'Owner'))));
+    rolesApi.listAll.mockReturnValueOnce(
+      of(rolePage(roleCollection().filter((role) => role.name === 'Owner'))),
+    );
     const page = await firstValueFrom(
       fixture.componentInstance.roleSource({ search: 'Owner', per_page: 100 }),
     );
@@ -393,6 +395,13 @@ function adminDetail(): VendorAdmin {
 function rolePage<T>(items: T[]) {
   return {
     items,
-    pagination: { total: items.length, per_page: 20, current_page: 1, last_page: 1, from: null, to: null },
+    pagination: {
+      total: items.length,
+      per_page: 20,
+      current_page: 1,
+      last_page: 1,
+      from: null,
+      to: null,
+    },
   };
 }

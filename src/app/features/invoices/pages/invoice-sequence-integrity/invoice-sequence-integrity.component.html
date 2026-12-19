@@ -18,7 +18,11 @@
   </p>
 
   @if (status() === 'loading') {
-    <app-loading-block layout="table" [columnCount]="(columns()).length" [label]="'invoices.sequences.loading' | translate" />
+    <app-loading-block
+      layout="table"
+      [columnCount]="columns().length"
+      [label]="'invoices.sequences.loading' | translate"
+    />
   } @else if (status() === 'error') {
     <app-error-state
       [title]="'invoices.sequences.error.title' | translate"
@@ -62,21 +66,27 @@
         <bdi dir="ltr">{{ row.counter_exists === false ? emptyValue() : row.last_number }}</bdi>
       </ng-template>
       <ng-template appDataTableCell="audited_at" let-row>
-        <bdi dir="auto">{{ (row.audited_at | date: 'medium': 'UTC') ?? '—' }}</bdi>
+        <bdi dir="auto">{{ (row.audited_at | date: 'medium' : 'UTC') ?? '—' }}</bdi>
       </ng-template>
       <ng-template appDataTableCell="policy_version" let-row>
         @if (row.numbering_reset) {
           {{ 'invoices.sequences.reset.' + row.numbering_reset | translate }}
         }
         @if (row.policy_version) {
-          <bdi dir="ltr">{{ 'invoices.sequences.policyVersion' | translate: { version: row.policy_version } }}</bdi>
+          <bdi dir="ltr">{{
+            'invoices.sequences.policyVersion' | translate: { version: row.policy_version }
+          }}</bdi>
         } @else {
           <bdi dir="ltr">—</bdi>
         }
       </ng-template>
       <ng-template appDataTableCell="findings" let-row>
         @if (row.exception_count) {
-          <button type="button" class="action-button action-button--secondary" (click)="showFindings(row)">
+          <button
+            type="button"
+            class="action-button action-button--secondary"
+            (click)="showFindings(row)"
+          >
             {{ 'invoices.sequences.findings.view' | translate: { count: row.exception_count } }}
           </button>
         } @else {
@@ -113,8 +123,14 @@
 @if (selectedCohort(); as cohort) {
   <p class="d-flex align-items-center gap-2 flex-wrap">
     {{ 'invoices.sequences.findings.filtered' | translate }}
-    <bdi dir="auto">{{ tenantName(cohort) }} · {{ seriesLabel(cohort) }} · {{ periodLabel(cohort.period) }}</bdi>
-    <button type="button" class="action-button action-button--secondary" (click)="selectedCohort.set(null)">
+    <bdi dir="auto"
+      >{{ tenantName(cohort) }} · {{ seriesLabel(cohort) }} · {{ periodLabel(cohort.period) }}</bdi
+    >
+    <button
+      type="button"
+      class="action-button action-button--secondary"
+      (click)="selectedCohort.set(null)"
+    >
       {{ 'invoices.sequences.findings.all' | translate }}
     </button>
   </p>
