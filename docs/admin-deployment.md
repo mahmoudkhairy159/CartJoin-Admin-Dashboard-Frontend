@@ -21,7 +21,7 @@ systemctl status caddy --no-pager
 sudo grep -RInE 'admin-cart-join|CartJoin-Admin-Dashboard|^[[:space:]]*root[[:space:]]' /etc/caddy
 ```
 
-Identify the directory Caddy serves for **admin-cart-join.mahmoud-khairy.com**. Keep the dedicated `cartjoin-deploy` account outside the `sudo` and `docker` groups. The following block compares the current live dashboard bundle with the selected directory before granting access. Copy the verified absolute path printed at the end.
+Identify the directory Caddy serves for **admin.cartjoin.com**. Keep the dedicated `cartjoin-deploy` account outside the `sudo` and `docker` groups. The following block compares the current live dashboard bundle with the selected directory before granting access. Copy the verified absolute path printed at the end.
 
 ```bash
 (
@@ -30,7 +30,7 @@ Identify the directory Caddy serves for **admin-cart-join.mahmoud-khairy.com**. 
   [[ "$selected" == /* ]]
   root=$(sudo realpath -e -- "$selected")
   [[ "$root" != / && -n "$root" ]]
-  url=https://admin-cart-join.mahmoud-khairy.com
+  url=https://admin.cartjoin.com
   main=$(curl -fsS "$url/subscription-plans?deploy-check=$(date +%s)" |
     grep -oE 'src="(\./)?main-[[:alnum:]_-]+\.js"' | cut -d'"' -f2)
   if [[ -z "$main" ]] || ! sudo grep -Fq "src=\"$main\"" "$root/index.html" ||
@@ -89,6 +89,6 @@ read -r -p 'Absolute runner directory: ' runner_dir
 
 1. In **Settings → Secrets and variables → Actions → Variables**, create the repository variable `ADMIN_WEB_ROOT` with the verified absolute path. An empty or missing variable skips deployment.
 2. For the first release, choose **Actions → CI → Run workflow**, select **master** and run it. Later pushes trigger CI automatically. Open the run's deployment job to see the artifact and publication checks.
-3. Sign in with an administrator who has `subscriptions.manage`. Open **Create a package → Package mode → Commercial package**. Switch to Arabic to check **نوع الباقة → باقة تجارية**. Cancel the draft. [Live admin packages](https://admin-cart-join.mahmoud-khairy.com/subscription-plans)
+3. Sign in with an administrator who has `subscriptions.manage`. Open **Create a package → Package mode → Commercial package**. Switch to Arabic to check **نوع الباقة → باقة تجارية**. Cancel the draft. [Live admin packages](https://admin.cartjoin.com/subscription-plans)
 
 To pause publishing or move the site, remove `ADMIN_WEB_ROOT` and let any active deployment finish. Verify the new root and restore the variable when ready.
