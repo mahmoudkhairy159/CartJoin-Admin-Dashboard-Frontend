@@ -20,23 +20,21 @@ After an operator closes a row action with Escape, keyboard focus needs to retur
 
 ![CartJoin admin in dark mode with platform metrics and shortcuts](https://raw.githubusercontent.com/mahmoudkhairy159/CartJoin-Platform-Frontend/fa359d47885c6f9ac085aa5cff8fad8e390212f2/public/guided-screens/admin-dashboard-960w.webp)
 
-
 ## Try it live — demo accounts
 
 Every surface is deployed and bilingual (English / Arabic). Log in with these demo accounts:
 
-| Surface | Link | Login (identity) | Password |
-| --- | --- | --- | --- |
-| Storefront — shop as a customer | [cartjoin.com](https://cartjoin.com) | `demo.user@cartjoin.test` | `Cartjoin@12345` |
-| Admin dashboard | [admin.cartjoin.com](https://admin.cartjoin.com) | `demo.admin@cartjoin.test` | `Cartjoin@12345` |
-| Tenant dashboard | [tenant.cartjoin.com](https://tenant.cartjoin.com) | `demo.tenant@cartjoin.test` | `Cartjoin@12345` |
-| Vendor dashboard | [vendor.cartjoin.com](https://vendor.cartjoin.com) | `demo.vendor@cartjoin.test` | `Cartjoin@12345` |
-| API | [app.cartjoin.com](https://app.cartjoin.com) | — | — |
-| Merchant onboarding | [platform.cartjoin.com/en](https://platform.cartjoin.com/en) | — | — |
-| Client guides | [docs.cartjoin.com/docs/en](https://docs.cartjoin.com/docs/en) | — | — |
+| Surface                         | Link                                                           | Login (identity)            | Password         |
+| ------------------------------- | -------------------------------------------------------------- | --------------------------- | ---------------- |
+| Storefront — shop as a customer | [cartjoin.com](https://cartjoin.com)                           | `demo.user@cartjoin.test`   | `Cartjoin@12345` |
+| Admin dashboard                 | [admin.cartjoin.com](https://admin.cartjoin.com)               | `demo.admin@cartjoin.test`  | `Cartjoin@12345` |
+| Tenant dashboard                | [tenant.cartjoin.com](https://tenant.cartjoin.com)             | `demo.tenant@cartjoin.test` | `Cartjoin@12345` |
+| Vendor dashboard                | [vendor.cartjoin.com](https://vendor.cartjoin.com)             | `demo.vendor@cartjoin.test` | `Cartjoin@12345` |
+| API                             | [app.cartjoin.com](https://app.cartjoin.com)                   | —                           | —                |
+| Merchant onboarding             | [platform.cartjoin.com/en](https://platform.cartjoin.com/en)   | —                           | —                |
+| Client guides                   | [docs.cartjoin.com/docs/en](https://docs.cartjoin.com/docs/en) | —                           | —                |
 
 The storefront login accepts the demo email or any registered mobile. Data resets with each deployment — create your own test orders freely.
-
 
 ## Coverage
 
