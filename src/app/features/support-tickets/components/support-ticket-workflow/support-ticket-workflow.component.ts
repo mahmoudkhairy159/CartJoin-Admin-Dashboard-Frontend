@@ -27,10 +27,7 @@ import {
   SupportTicketPriority,
   SupportTicketPriorityValues,
 } from '@domain/enums/support-ticket-priority';
-import {
-  SupportTicket,
-  SupportTicketAttachment,
-} from '@domain/models/support-ticket.model';
+import { SupportTicket, SupportTicketAttachment } from '@domain/models/support-ticket.model';
 import { AdminsApiService } from '@features/admins/services/admins-api.service';
 import { TenantAdminsApiService } from '@features/tenant-admins/services/tenant-admins-api.service';
 import { TenantsApiService, tenantPicker } from '@features/tenants/services/tenants-api.service';

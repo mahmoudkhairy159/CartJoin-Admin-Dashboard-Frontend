@@ -107,10 +107,8 @@
   <div class="ticket-action-buttons">
     <app-action-button type="submit" variant="primary" [disabled]="locked() || !draft().trim()">
       {{
-        (composingNote()
-          ? 'supportTickets.workflow.saveNote'
-          : 'supportTickets.workflow.sendReply'
-        ) | translate
+        (composingNote() ? 'supportTickets.workflow.saveNote' : 'supportTickets.workflow.sendReply')
+          | translate
       }}
     </app-action-button>
   </div>

@@ -61,7 +61,9 @@ describe('SupportTicketWorkflowComponent attachment validation', () => {
     expect(host.querySelector('select')).toBeNull();
     const textarea = host.querySelector('textarea')!;
     const audience = textarea.getAttribute('aria-describedby');
-    expect(host.querySelector('#' + audience)?.textContent).toContain('supportTickets.workflow.noteAudience');
+    expect(host.querySelector('#' + audience)?.textContent).toContain(
+      'supportTickets.workflow.noteAudience',
+    );
     textarea.value = 'For staff only';
     textarea.dispatchEvent(new Event('input'));
     expect(update).toHaveBeenCalledWith('For staff only');

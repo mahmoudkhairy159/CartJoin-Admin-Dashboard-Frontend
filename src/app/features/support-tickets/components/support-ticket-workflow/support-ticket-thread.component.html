@@ -1,9 +1,6 @@
 <ol class="ticket-thread" role="list" data-testid="ticket-thread">
   <ng-container [ngTemplateOutlet]="openingEntries()" />
-  @for (
-    entry of timeline();
-    track entry.kind === 'legacy-reply' ? entry.kind : entry.message.id
-  ) {
+  @for (entry of timeline(); track entry.kind === 'legacy-reply' ? entry.kind : entry.message.id) {
     @if (entry.kind === 'legacy-reply') {
       <ng-container [ngTemplateOutlet]="entry.template" />
     } @else {
@@ -21,10 +18,8 @@
           <header class="ticket-thread-header">
             <div class="ticket-thread-identity">
               <strong>{{
-                (internal
-                  ? 'supportTickets.workflow.internal'
-                  : 'supportTickets.workflow.public'
-                ) | translate
+                (internal ? 'supportTickets.workflow.internal' : 'supportTickets.workflow.public')
+                  | translate
               }}</strong>
               @if (message.author; as author) {
                 <app-actor-reference [actor]="author" />
