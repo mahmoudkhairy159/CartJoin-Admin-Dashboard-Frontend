@@ -78,14 +78,8 @@ export interface ImportDialogData {
    * Registration is a side effect only — the validation flow is unchanged.
    */
   resourceKey?: string;
-  /**
-   * `GET /import-templates/{key}` key for the starter spreadsheet, when the
-   * backend ships one. `ImportTemplateController::TEMPLATES` covers `users`,
-   * `admins`, `tenants` and `tenant-admins` only — a resource without a template
-   * omits this and the dialog renders no download affordance, rather than
-   * offering a link that would 404.
-   */
-  templateKey?: string;
+  /** Omit this when the Admin catalog has no workbook for the resource. */
+  templateKey?: 'users' | 'admins' | 'tenants' | 'tenant-admins';
 }
 
 const IMPORT_CHUNK_SIZE_DEFAULT = 500;
