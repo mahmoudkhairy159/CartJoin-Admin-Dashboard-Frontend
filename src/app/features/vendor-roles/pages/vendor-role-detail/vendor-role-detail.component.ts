@@ -1,6 +1,5 @@
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
@@ -50,7 +49,6 @@ import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-roles.permissions';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     EntityLinkComponent,
     DetailTabsComponent,

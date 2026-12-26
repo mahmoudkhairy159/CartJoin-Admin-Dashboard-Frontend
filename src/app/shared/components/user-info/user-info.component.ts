@@ -10,9 +10,9 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { EntityReference } from '@shared/utils/entity-destinations';
 
 /** Media slot outline: circles for people/organisations, rounded squares for catalog media. */
-export type MediaCellShape = 'circle' | 'rounded';
+type MediaCellShape = 'circle' | 'rounded';
 /** `md` is the Tagus products-customers identity cell; `sm` fits dense catalog rows. */
-export type MediaCellSize = 'md' | 'sm';
+type MediaCellSize = 'md' | 'sm';
 type MediaCellLayout = 'identity' | 'thumbnail' | 'label';
 
 /**

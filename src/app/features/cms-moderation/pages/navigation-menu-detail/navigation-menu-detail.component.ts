@@ -3,7 +3,6 @@ import { CmsHistoryComponent } from '../../components/cms-history/cms-history.co
 import { CmsPublicationStateComponent } from '../../components/cms-publication-state/cms-publication-state.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
@@ -68,7 +67,6 @@ import { activeStatusLabels, navigationLinkTypeLabels } from '../cms-list-view';
     CmsPublicationStateComponent,
     BidiTranslateComponent,
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     NgTemplateOutlet,
     TranslatePipe,

@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 
 /** Card-header / toolbar action look: primary = Create, secondary = Export/Import, danger = Delete and other destructive actions. */
-export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
+type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
 
 /**
  * Shared Tagus toolbar action control. Primary matches products-list Create

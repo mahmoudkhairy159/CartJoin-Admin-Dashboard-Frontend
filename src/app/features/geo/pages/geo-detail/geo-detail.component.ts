@@ -1,5 +1,4 @@
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -61,7 +60,6 @@ import { GeoTaxesTabComponent } from './tabs/geo-taxes-tab/geo-taxes-tab.compone
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     EntityLinkComponent,
     RouterLink,

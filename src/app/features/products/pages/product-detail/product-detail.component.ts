@@ -1,7 +1,6 @@
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   DetailTabsComponent,
@@ -49,7 +48,6 @@ import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-a
     ImagePreviewComponent,
     RelativeDateComponent,
     DetailSectionComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     DetailTabsComponent,
     DetailTabContentDirective,

@@ -1,6 +1,5 @@
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { ShipmentDetailSummaryComponent } from './shipment-detail-summary.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
@@ -95,7 +94,6 @@ import {
   imports: [
     BidiTranslateComponent,
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     ShipmentDetailSummaryComponent,
     NgTemplateOutlet,
     TranslatePipe,

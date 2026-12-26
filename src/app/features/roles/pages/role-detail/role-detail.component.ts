@@ -1,7 +1,6 @@
 import { withEnumColors } from '@shared/components/status-chip/enum-chip-colors';
 import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
 import { BidiTranslateComponent } from '@shared/components/bidi-translate/bidi-translate.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import {
   ChangeDetectionStrategy,
@@ -58,7 +57,6 @@ const SUPER_ADMIN_ROLE_ID = 1;
   imports: [
     PermissionMatrixComponent,
     BidiTranslateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     TranslatePipe,
     ActionButtonComponent,
