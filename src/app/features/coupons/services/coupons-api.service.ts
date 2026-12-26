@@ -64,11 +64,7 @@ export class CouponsApiService extends CrudApiService<Coupon, number, Coupon> {
     });
   }
 
-  /**
-   * Synchronous export (C4): one GET with the CURRENT list filters minus
-   * paging — exactly the eight keys `exportFilters()` whitelists, so the
-   * exported set matches the screen.
-   */
+  /** One synchronous GET exports every page matching the current list filters. */
   exportFile(query: CouponListQuery = {}): Observable<Blob> {
     return this.downloadSyncExport(couponExportParams(query));
   }

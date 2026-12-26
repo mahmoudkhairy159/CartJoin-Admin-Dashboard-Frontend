@@ -19,33 +19,24 @@ function rangeParams(
   return range ? { [`${key}[0]`]: range[0], [`${key}[1]`]: range[1] } : {};
 }
 
-/**
- * Only the filter keys the controller whitelists — `expired`/`isStackable`
- * are not index filters and must never reach the wire.
- */
+/** The list adds pagination and sorting to the filters shared with the export. */
 export function couponListParams(query: CouponListQuery): Record<string, QueryParamValue> {
   return {
     page: query.page ?? 1,
     per_page: query.per_page ?? 10,
-    search: query.search,
-    tenantId: query.tenantId,
-    isActive: query.isActive,
-    active: query.active,
-    firstOrderOnly: query.firstOrderOnly,
-    type: query.type,
-    ...rangeParams('valueRange', query.valueRange),
-    ...rangeParams('dateRange', query.dateRange),
+    ...couponExportParams(query),
     ...couponSortParams(query.sort),
   };
 }
 
-/** Export mirrors only the eight index-visible filters — never paging, sort, or `expired`. */
+/** Both endpoints allow expiry filtering. Stackability is a coupon write setting. */
 export function couponExportParams(query: CouponListQuery): Record<string, QueryParamValue> {
   return {
     search: query.search,
     tenantId: query.tenantId,
     isActive: query.isActive,
     active: query.active,
+    expired: query.expired,
     firstOrderOnly: query.firstOrderOnly,
     type: query.type,
     ...rangeParams('valueRange', query.valueRange),
