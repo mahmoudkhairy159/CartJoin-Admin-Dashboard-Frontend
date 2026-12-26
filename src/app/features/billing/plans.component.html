@@ -527,8 +527,11 @@
               planForm.invalid || busy() || plansLoading() || plansError() || catalog() === null
             "
           >
-            {{ 'billingOps.reviewPublication' | translate }}</button
-          ><button mat-button type="button" (click)="editing.set(false)">
+            {{ 'billingOps.reviewPublication' | translate }}</button><button
+            mat-button
+            type="button"
+            (click)="editing.set(false)"
+          >
             {{ 'actions.cancel' | translate }}
           </button>
         </div>

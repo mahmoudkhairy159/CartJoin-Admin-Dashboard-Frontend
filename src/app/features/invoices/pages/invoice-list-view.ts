@@ -9,12 +9,6 @@ import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { invoiceSeriesLabels, invoiceStatusLabels } from '../invoice-display.util';
 
-export {
-  invoiceSeriesLabels,
-  invoiceStatusLabels,
-  invoiceStatusVariant,
-} from '../invoice-display.util';
-
 export function invoiceColumns(
   i18n: I18nService,
   locale: string,

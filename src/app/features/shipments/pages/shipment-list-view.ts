@@ -11,8 +11,6 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { shipmentStatusLabels } from '../shipment-display.util';
 
-export { shipmentStatusLabels, shipmentStatusVariant } from '../shipment-display.util';
-
 /**
  * `tenant` is embedded on every list row; the session-cached dropdown lookup
  * covers a `whenLoaded` elision before the raw `#id` is shown.

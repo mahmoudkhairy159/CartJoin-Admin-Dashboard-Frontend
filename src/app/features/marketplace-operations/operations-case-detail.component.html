@@ -222,8 +222,9 @@
             @for (event of history(); track event.id) {
               <article class="operations-event">
                 <header>
-                  <strong>{{ 'operations.event.' + event.event_kind | translate }}</strong
-                  ><app-actor-reference
+                  <strong>{{
+                    'operations.event.' + event.event_kind | translate
+                  }}</strong><app-actor-reference
                     [actor]="actor(event)"
                     [emptyLabel]="'operations.actor.' + event.actor_type | translate"
                   /><time>{{ event.occurred_at | localDateTime }}</time

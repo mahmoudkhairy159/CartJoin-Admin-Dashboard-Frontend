@@ -126,10 +126,12 @@
                   <div infoCardRow>
                     <dt>{{ 'tenantBranches.detail.coordinates' | translate }}</dt>
                     <dd data-testid="branch-coordinates">
-                      <bdi dir="ltr" class="app-detail-reference">{{ position.label }}</bdi
-                      ><br /><a [href]="position.url" target="_blank" rel="noopener">{{
-                        'detailPresentation.openMaps' | translate
-                      }}</a>
+                      <bdi dir="ltr" class="app-detail-reference">{{ position.label }}</bdi><br /><a
+                        [href]="position.url"
+                        target="_blank"
+                        rel="noopener"
+                        >{{ 'detailPresentation.openMaps' | translate }}</a
+                      >
                     </dd>
                   </div>
                   <app-location-map

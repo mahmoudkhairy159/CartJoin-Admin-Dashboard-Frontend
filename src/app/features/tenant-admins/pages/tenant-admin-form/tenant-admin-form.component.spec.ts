@@ -10,10 +10,7 @@ import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 import { TenantAdmin } from '@domain/models/tenant-admin.model';
 import { TenantRolesApiService } from '@features/tenant-roles/services/tenant-roles-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
-import {
-  TENANT_ADMIN_AVATAR_MAX_BYTES,
-  validateTenantAdminAvatar,
-} from '@shared/validators/tenant.validators';
+import { validateTenantAdminAvatar } from '@shared/validators/tenant.validators';
 import { provideGeoLookupStub } from '../../../../../testing/reference-data.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { TenantAdminsApiService } from '../../services/tenant-admins-api.service';
@@ -133,8 +130,8 @@ describe('TenantAdminFormComponent', () => {
   });
 
   it('enforces the exact 15,360,000-byte avatar boundary', () => {
-    const accepted = { size: TENANT_ADMIN_AVATAR_MAX_BYTES, type: 'image/png' } as File;
-    const rejected = { size: TENANT_ADMIN_AVATAR_MAX_BYTES + 1, type: 'image/png' } as File;
+    const accepted = { size: 15_360_000, type: 'image/png' } as File;
+    const rejected = { size: 15_360_001, type: 'image/png' } as File;
     expect(validateTenantAdminAvatar(accepted)).toBeNull();
     expect(validateTenantAdminAvatar(rejected)).toBe('tenantAdmins.form.avatarTooLarge');
   });

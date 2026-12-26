@@ -13,17 +13,6 @@ import {
 } from '../notification-display.util';
 import { AdminNotification } from '../models/notification.model';
 
-export {
-  isBroadcast,
-  isResendable,
-  notificationChannelLabels,
-  notificationStatusLabels,
-  notificationStatusVariant,
-  notificationTargetLabels,
-  notificationTypeLabels,
-  notificationUserTypeLabels,
-} from '../notification-display.util';
-
 /**
  * Columns for the platform inbox.
  *

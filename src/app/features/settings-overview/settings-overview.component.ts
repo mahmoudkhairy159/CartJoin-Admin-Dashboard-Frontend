@@ -67,10 +67,6 @@ import { SETTINGS_OVERVIEW_LINKS } from './settings-overview-links';
         }
       }
     }
-
-    :host-context([dir='rtl']) .settings-overview__links i {
-      transform: scaleX(-1);
-    }
   `,
 })
 export class SettingsOverviewComponent {

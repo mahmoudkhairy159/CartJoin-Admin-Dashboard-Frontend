@@ -1,15 +1,15 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "src/main.ts",
-    "src/testing/setup.ts",
+    "src/styles/_{card-list,entity-detail,form,header,list-toolbar,motion,overlays,remixicon-subset,sidebar,tables,ui-kit,utilities}.scss",
+    "src/app/shared/components/related-ids-table/related-ids-table.component.ts",
     "e2e/**/*.spec.ts",
     "e2e/support/**/*.ts",
     "scripts/*.cjs",
     "scripts/*.mjs"
   ],
-  "project": ["src/**/*.{ts,html}"],
-  "ignore": ["src/app/domain/enums/**", "src/app/core/authorization/permission-keys.ts"],
-  "ignoreDependencies": ["quill"],
+  "project": ["src/**/*.{ts,scss,sass}"],
+  "ignore": ["src/app/core/authorization/permission-keys.ts"],
+  "ignoreExportsUsedInFile": true,
   "angular": true
 }

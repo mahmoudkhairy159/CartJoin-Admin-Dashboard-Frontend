@@ -393,11 +393,7 @@ a.wallet-overview__case-ref:focus-visible {
   animation-delay: 150ms;
 }
 
-/* ---- RTL and responsive -------------------------------------------- */
-/* The chevron points along the reading direction in both scripts. */
-:host-context([dir='rtl']) .wallet-overview__arrow {
-  transform: scaleX(-1);
-}
+/* ---- Responsive ---------------------------------------------------- */
 
 @include cj.cj-down(lg) {
   .wallet-overview__controls {

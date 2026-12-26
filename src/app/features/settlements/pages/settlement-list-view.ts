@@ -15,7 +15,6 @@ import {
 } from '../settlement-display.util';
 
 export {
-  settlementPeriodText,
   settlementStatusIsKnown,
   settlementStatusLabels,
   settlementStatusText,

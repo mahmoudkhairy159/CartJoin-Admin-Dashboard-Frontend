@@ -317,8 +317,7 @@
                 <ng-template [appDataTableCell]="key" let-row>
                   @for (line of row[key]; track line.key) {
                     <span class="d-block">
-                      <bdi>{{ line.label ? (line.label | translate) : line.fallback }}</bdi
-                      >&nbsp;
+                      <bdi>{{ line.label ? (line.label | translate) : line.fallback }}</bdi>&nbsp;
                       <bdi dir="ltr">{{ line.amount }}</bdi>
                     </span>
                   } @empty {

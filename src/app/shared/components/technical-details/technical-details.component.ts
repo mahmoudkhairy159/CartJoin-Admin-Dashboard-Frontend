@@ -19,8 +19,7 @@ import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.
           <div>
             <dt>{{ 'table.columns.id' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ recordId() }}</bdi
-              ><app-copy-button [value]="recordId()" />
+              <bdi dir="ltr">{{ recordId() }}</bdi><app-copy-button [value]="recordId()" />
             </dd>
           </div>
         </dl>

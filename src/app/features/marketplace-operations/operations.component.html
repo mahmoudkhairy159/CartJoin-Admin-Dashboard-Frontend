@@ -49,8 +49,7 @@
     [attr.aria-current]="section() === 'cases' ? 'page' : null"
     (click)="selectSection('cases')"
   >
-    {{ 'operations.cases' | translate }}</button
-  ><button
+    {{ 'operations.cases' | translate }}</button><button
     mat-button
     [attr.aria-current]="section() === 'queues' ? 'page' : null"
     (click)="selectSection('queues')"
@@ -203,8 +202,7 @@
           [disabled]="queuePage() <= 1 || queueLoading()"
           (click)="changeQueuePage(queuePage() - 1)"
         >
-          {{ 'operations.previous' | translate }}</button
-        ><span
+          {{ 'operations.previous' | translate }}</button><span
           >{{ count(result.pagination.current_page) }} /
           {{ count(result.pagination.last_page) }}</span
         ><button

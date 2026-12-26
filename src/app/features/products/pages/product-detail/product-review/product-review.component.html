@@ -112,8 +112,9 @@
       @for (event of review.events; track event.id) {
         <li>
           <header>
-            <strong>{{ actionKey(event.action) | translate }}</strong
-            ><time>{{ event.occurred_at | localDateTime }}</time>
+            <strong>{{ actionKey(event.action) | translate }}</strong><time>{{
+              event.occurred_at | localDateTime
+            }}</time>
           </header>
           <p>
             {{ event.actor_name || (actorKey(event.actor_type) | translate) }} ·

@@ -112,16 +112,6 @@
     transform var(--app-motion-duration) var(--app-motion-ease);
 }
 
-/* The glyph is directional; mirror it rather than swapping the icon name. */
-[dir='rtl'] .report-index__chevron {
-  transform: scaleX(-1);
-
-  .report-index__tile:hover &,
-  .report-index__tile:focus-visible & {
-    transform: scaleX(-1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .report-index__tile {
     transition: none;

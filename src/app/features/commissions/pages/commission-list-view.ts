@@ -17,7 +17,6 @@ import {
 
 export {
   commissionResolutionSourceLabel,
-  commissionResolutionSourceLabels,
   commissionStatusLabels,
   commissionStatusVariant,
 } from '../commission-display.util';

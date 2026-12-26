@@ -78,14 +78,22 @@ Run these checks in a separate terminal.
 ```sh
 npm run format:check
 npm run lint
+npm run knip
+npm run audit:duplicates
 npm test -- --watch=false
 ```
+
+Knip follows Angular's entry point, TypeScript and Sass. A same-file reference counts as a use. The named style entries cover Sass `meta.load-css` calls in `src/styles.scss` and `src/dashboard-chrome.scss`. The four Fontsource packages are CSS inputs in `angular.json`. Keep their exact names in sync. The related IDs table is the shared component for complete embedded lists described in [AGENTS.md](AGENTS.md). Angular compilation checks HTML bindings.
+
+The optional duplicate scan prints matches of at least 60 tokens under `src/app`, excluding specs, generated enums and permission keys.
 
 ## Generated files
 
 CI runs `npm run gen:types:check` and `npm run gen:icons:check`. Both commands leave the working tree unchanged.
 
 The type generator reads the [Laravel backend](https://github.com/mahmoudkhairy159/CartJoin-Backend) from `./Laravel-Multitenancy-Ecommerce-Single-DB` inside this repository. Use the backend revision pinned in [CI](.github/workflows/ci.yml) to reproduce the check. Run `npm run gen:types` after changing enums or admin permissions in `config/acl.php`.
+
+The Admin return resource sends `refund_progress` as lowercase PHP case names. The generator derives `ReturnRefundProgress` from those names and checks it for drift alongside the backed enums.
 
 After changing icon references in the app or updating dashboard-core, run `npm run gen:icons` and review `src/styles/_remixicon-subset.scss`.
 

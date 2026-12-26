@@ -98,16 +98,18 @@
           <app-detail-section [title]="'commissions.detail.calculation' | translate">
             <div class="commission-calculation">
               <div>
-                <span>{{ 'commissions.columns.grossAmount' | translate }}</span
-                ><bdi dir="ltr" class="app-money"
+                <span>{{ 'commissions.columns.grossAmount' | translate }}</span><bdi
+                  dir="ltr"
+                  class="app-money"
                   >{{ formatMoney(current.gross_amount) }}
                   <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
                 >
               </div>
               <span class="commission-calculation__operator" aria-hidden="true">→</span>
               <div>
-                <span>{{ 'commissions.columns.commissionBaseAmount' | translate }}</span
-                ><bdi dir="ltr" class="app-money"
+                <span>{{ 'commissions.columns.commissionBaseAmount' | translate }}</span><bdi
+                  dir="ltr"
+                  class="app-money"
                   >{{ formatMoney(current.commission_base_amount) }}
                   <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
                 >
@@ -119,13 +121,13 @@
                     ? 'commissions.percentageRate'
                     : 'commissions.fixedRate'
                   ) | translate
-                }}</span
-                ><bdi dir="ltr" class="app-money">{{ rateLabel(current) }}</bdi>
+                }}</span><bdi dir="ltr" class="app-money">{{ rateLabel(current) }}</bdi>
               </div>
               <span class="commission-calculation__operator" aria-hidden="true">=</span>
               <div class="commission-calculation__result">
-                <span>{{ 'commissions.columns.commissionAmount' | translate }}</span
-                ><bdi dir="ltr" class="app-money"
+                <span>{{ 'commissions.columns.commissionAmount' | translate }}</span><bdi
+                  dir="ltr"
+                  class="app-money"
                   >{{ formatMoney(current.commission_amount) }}
                   <span class="app-money__currency">{{ currencyCode(current) }}</span></bdi
                 >

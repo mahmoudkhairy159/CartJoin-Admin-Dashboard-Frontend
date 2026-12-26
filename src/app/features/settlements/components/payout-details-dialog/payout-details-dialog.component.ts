@@ -255,8 +255,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
             ><ol class="payout-timeline">
               @for (event of timelineRows(); track event.key) {
                 <li>
-                  <span>{{ event.label }}</span
-                  ><app-relative-date [value]="event.date" />
+                  <span>{{ event.label }}</span><app-relative-date [value]="event.date" />
                   @if (event.reason) {
                     <p>{{ event.reason }}</p>
                   }

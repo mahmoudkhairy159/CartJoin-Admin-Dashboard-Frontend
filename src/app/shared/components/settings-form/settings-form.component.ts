@@ -73,7 +73,6 @@ const RICH_TEXT_FORMATS = [
   'blockquote',
   'list',
   'link',
-  'clean',
 ] as const;
 
 const RICH_TEXT_MODULES: QuillModules = {

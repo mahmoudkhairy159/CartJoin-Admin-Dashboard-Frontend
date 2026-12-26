@@ -4,6 +4,11 @@ import { TestBed } from '@angular/core/testing';
 
 import { Paginated } from '@core/models/paginated.model';
 import { ReturnRefundMethod } from '@domain/enums/return-refund-method';
+import {
+  isReturnRefundProgress,
+  ReturnRefundProgress,
+  ReturnRefundProgressLabels,
+} from '@domain/enums/return-refund-progress';
 import { ReturnStatus } from '@domain/enums/return-status';
 import { ReturnRequest } from '@domain/models/return.model';
 import { apiUrl } from '../../../../testing/api-url';
@@ -23,6 +28,19 @@ describe('ReturnsApiService', () => {
   });
 
   afterEach(() => http.verify());
+
+  it('uses the lowercase refund progress names serialized by ReturnRequestResource', () => {
+    expect(ReturnRefundProgress).toEqual({
+      PENDING: 'pending',
+      PARTIAL: 'partial',
+      ATTENTION: 'attention',
+      SETTLED: 'settled',
+    });
+    expect(ReturnRefundProgressLabels.attention).toBe('Attention');
+    expect(isReturnRefundProgress('partial')).toBe(true);
+    expect(isReturnRefundProgress('PARTIAL')).toBe(false);
+    expect(isReturnRefundProgress(2)).toBe(false);
+  });
 
   it('lists on /returns defaulting to page 1 and per_page 15', () => {
     service.listRecords().subscribe();

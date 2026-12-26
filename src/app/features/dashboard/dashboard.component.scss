@@ -406,10 +406,7 @@
   font-weight: 500;
 }
 
-/* ---- RTL, responsive, motion --------------------------------------- */
-:host-context([dir='rtl']) .dashboard-arrow {
-  transform: scaleX(-1);
-}
+/* ---- Responsive and motion ------------------------------------------ */
 
 @include cj.cj-down(md) {
   .dashboard-header__controls,

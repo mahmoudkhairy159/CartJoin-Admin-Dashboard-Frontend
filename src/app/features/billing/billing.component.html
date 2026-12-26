@@ -287,8 +287,9 @@
                   [class.complete]="step.complete"
                   [class.incomplete]="!step.complete"
                   aria-hidden="true"
-                  >{{ step.complete ? '✓' : '○' }}</span
-                ><span>{{ 'billing.steps.' + step.key | translate }}</span
+                  >{{ step.complete ? '✓' : '○' }}</span><span>{{
+                  'billing.steps.' + step.key | translate
+                }}</span
                 ><span class="billing-caption">{{
                   (step.complete ? 'billing.done' : 'billing.todo') | translate
                 }}</span>
@@ -420,8 +421,11 @@
                     (invoice.status === 1 || invoice.status === 4)
                   ) {
                     <button mat-stroked-button [disabled]="busy()" (click)="testPay(invoice, true)">
-                      {{ 'billing.testSuccess' | translate }}</button
-                    ><button mat-button [disabled]="busy()" (click)="testPay(invoice, false)">
+                      {{ 'billing.testSuccess' | translate }}</button><button
+                      mat-button
+                      [disabled]="busy()"
+                      (click)="testPay(invoice, false)"
+                    >
                       {{ 'billing.testDecline' | translate }}
                     </button>
                   }
@@ -476,8 +480,12 @@
         [disabled]="busy() || voidReason.trim().length < 10"
         (click)="voidInvoice()"
       >
-        {{ 'billing.confirmVoid' | translate }}</button
-      ><button mat-button (click)="voidTarget.set(null)">{{ 'actions.cancel' | translate }}</button>
+        {{ 'billing.confirmVoid' | translate }}</button><button
+        mat-button
+        (click)="voidTarget.set(null)"
+      >
+        {{ 'actions.cancel' | translate }}
+      </button>
     </div>
   </section>
 }

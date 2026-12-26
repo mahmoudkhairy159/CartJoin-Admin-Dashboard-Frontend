@@ -26,28 +26,25 @@
   <app-entity-card [title]="record.order_number">
     <div class="packing-summary">
       <div>
-        <span>{{ 'packing.store' | translate }}</span
-        ><strong>#{{ record.tenant_id }}</strong>
+        <span>{{ 'packing.store' | translate }}</span><strong>#{{ record.tenant_id }}</strong>
       </div>
       <div>
-        <span>{{ 'packing.seller' | translate }}</span
-        ><strong>{{
+        <span>{{ 'packing.seller' | translate }}</span><strong>{{
           record.vendor_id === null ? ('packing.storeOwned' | translate) : '#' + record.vendor_id
         }}</strong>
       </div>
       <div>
-        <span>{{ 'packing.state' | translate }}</span
-        ><strong>{{
+        <span>{{ 'packing.state' | translate }}</span><strong>{{
           (record.status === manifestState.SEALED ? 'packing.sealed' : 'packing.draft') | translate
         }}</strong>
       </div>
       <div>
-        <span>{{ 'packing.revision' | translate }}</span
-        ><strong>{{ record.revision }}</strong>
+        <span>{{ 'packing.revision' | translate }}</span><strong>{{ record.revision }}</strong>
       </div>
       <div>
-        <span>{{ 'packing.sealedRevision' | translate }}</span
-        ><strong>{{ record.sealed_revision ?? '—' }}</strong>
+        <span>{{ 'packing.sealedRevision' | translate }}</span><strong>{{
+          record.sealed_revision ?? '—'
+        }}</strong>
       </div>
     </div>
     @if (record.order_blocked_reason) {
@@ -63,18 +60,17 @@
       <p>{{ physicalCopy().hint }}</p>
       <div class="packing-summary" aria-live="polite">
         <div>
-          <span>{{ physicalCopy().required }}</span
-          ><strong>{{ progress.required_quantity }}</strong>
+          <span>{{ physicalCopy().required }}</span><strong>{{
+            progress.required_quantity
+          }}</strong>
         </div>
         <div>
-          <span>{{ physicalCopy().dispatched }}</span
-          ><strong dir="ltr"
+          <span>{{ physicalCopy().dispatched }}</span><strong dir="ltr"
             >{{ progress.dispatched_quantity }} / {{ progress.required_quantity }}</strong
           >
         </div>
         <div>
-          <span>{{ physicalCopy().delivered }}</span
-          ><strong dir="ltr"
+          <span>{{ physicalCopy().delivered }}</span><strong dir="ltr"
             >{{ progress.delivered_quantity }} / {{ progress.required_quantity }}</strong
           >
         </div>
@@ -148,8 +144,9 @@
           @for (item of record.items; track item.id) {
             <tr>
               <th scope="row">
-                <span dir="auto">{{ item.product_name }}</span
-                ><small dir="auto">{{ item.sku }}</small>
+                <span dir="auto">{{ item.product_name }}</span><small dir="auto">{{
+                  item.sku
+                }}</small>
               </th>
               <td>{{ item.quantity }}</td>
               <td>{{ item.refunded_quantity }}</td>

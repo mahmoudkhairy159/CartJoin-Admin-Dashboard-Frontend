@@ -6,15 +6,6 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { auditEventLabel, auditDescriptionText, auditTypeWithId } from '../audit-log-display.util';
 
-export {
-  auditEventLabel,
-  auditDescriptionText,
-  auditEventVariant,
-  auditTypeDestination,
-  auditTypeLabel,
-  auditTypeWithId,
-} from '../audit-log-display.util';
-
 /**
  * Columns for the cross-tenant audit trail.
  *

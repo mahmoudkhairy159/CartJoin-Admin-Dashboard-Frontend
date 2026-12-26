@@ -21,16 +21,6 @@ import {
   supportTicketTenantLabel,
 } from '../support-ticket-display.util';
 
-export {
-  supportTicketAssigneeLabel,
-  supportTicketCreatorLabel,
-  supportTicketPriorityLabels,
-  supportTicketPriorityVariant,
-  supportTicketStatusLabels,
-  supportTicketStatusVariant,
-  supportTicketTenantLabel,
-} from '../support-ticket-display.util';
-
 export interface SupportTicketColumnContext {
   i18n: I18nService;
   locale: string;

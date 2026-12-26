@@ -90,8 +90,10 @@
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
               <mat-form-field appearance="fill">
-                <mat-label>{{ 'tenantAdmins.form.fields.name' | translate }}</mat-label
-                ><i class="ri-user-3-line" aria-hidden="true"></i>
+                <mat-label>{{ 'tenantAdmins.form.fields.name' | translate }}</mat-label><i
+                  class="ri-user-3-line"
+                  aria-hidden="true"
+                ></i>
                 <input id="tenant-admin-name" matInput formControlName="name" autocomplete="name" />
                 @if (controlError('name'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
@@ -102,8 +104,10 @@
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
               <mat-form-field appearance="fill">
-                <mat-label>{{ 'tenantAdmins.form.fields.email' | translate }}</mat-label
-                ><i class="ri-mail-line" aria-hidden="true"></i>
+                <mat-label>{{ 'tenantAdmins.form.fields.email' | translate }}</mat-label><i
+                  class="ri-mail-line"
+                  aria-hidden="true"
+                ></i>
                 <input
                   id="tenant-admin-email"
                   matInput
@@ -120,8 +124,10 @@
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
               <mat-form-field appearance="fill">
-                <mat-label>{{ 'tenantAdmins.form.fields.phone' | translate }}</mat-label
-                ><i class="ri-phone-line" aria-hidden="true"></i>
+                <mat-label>{{ 'tenantAdmins.form.fields.phone' | translate }}</mat-label><i
+                  class="ri-phone-line"
+                  aria-hidden="true"
+                ></i>
                 <input
                   id="tenant-admin-phone"
                   matInput
@@ -138,8 +144,10 @@
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
               <mat-form-field appearance="fill">
-                <mat-label>{{ 'tenantAdmins.form.fields.username' | translate }}</mat-label
-                ><i class="ri-at-line" aria-hidden="true"></i>
+                <mat-label>{{ 'tenantAdmins.form.fields.username' | translate }}</mat-label><i
+                  class="ri-at-line"
+                  aria-hidden="true"
+                ></i>
                 <input
                   id="tenant-admin-username"
                   matInput
@@ -250,8 +258,11 @@
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
                 <mat-form-field appearance="fill">
-                  <mat-label>{{ 'tenantAdmins.form.fields.address' | translate }}</mat-label
-                  ><input id="tenant-admin-address" matInput formControlName="address" />
+                  <mat-label>{{ 'tenantAdmins.form.fields.address' | translate }}</mat-label><input
+                    id="tenant-admin-address"
+                    matInput
+                    formControlName="address"
+                  />
                   @if (addressError('address'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
                   }
@@ -261,8 +272,9 @@
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
                 <mat-form-field appearance="fill">
-                  <mat-label>{{ 'tenantAdmins.form.fields.addressPhone' | translate }}</mat-label
-                  ><input
+                  <mat-label>{{
+                    'tenantAdmins.form.fields.addressPhone' | translate
+                  }}</mat-label><input
                     id="tenant-admin-address-phone"
                     matInput
                     type="tel"
@@ -277,8 +289,13 @@
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
                 <mat-form-field appearance="fill">
-                  <mat-label>{{ 'tenantAdmins.form.fields.postalCode' | translate }}</mat-label
-                  ><input id="tenant-admin-postal-code" matInput formControlName="postal_code" />
+                  <mat-label>{{
+                    'tenantAdmins.form.fields.postalCode' | translate
+                  }}</mat-label><input
+                    id="tenant-admin-postal-code"
+                    matInput
+                    formControlName="postal_code"
+                  />
                   @if (addressError('postal_code'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
                   }

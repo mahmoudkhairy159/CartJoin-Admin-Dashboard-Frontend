@@ -9,12 +9,6 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { returnRefundMethodLabels, returnStatusLabels } from '../return-display.util';
 
-export {
-  returnRefundMethodLabels,
-  returnStatusLabels,
-  returnStatusVariant,
-} from '../return-display.util';
-
 /**
  * `ReturnRequestRepository::listGlobal()` still eager-loads no `items`,
  * `shipments` or `status_history` (Constraint 1) — but it now carries the

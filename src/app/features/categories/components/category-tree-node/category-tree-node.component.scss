@@ -68,8 +68,8 @@
   transform: rotate(90deg);
 }
 
-:host-context([dir='rtl']) .category-tree-node__chevron:not(.category-tree-node__chevron--open) {
-  transform: scaleX(-1);
+:host-context([dir='rtl']) .category-tree-node__chevron--open {
+  transform: rotate(-90deg);
 }
 
 .category-tree-node__label {

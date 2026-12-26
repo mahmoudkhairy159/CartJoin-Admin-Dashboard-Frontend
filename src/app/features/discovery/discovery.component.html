@@ -85,8 +85,12 @@
           type="submit"
           [disabled]="busy() || reviewForm.invalid || (approved && !verified)"
         >
-          {{ t('Save decision', 'حفظ القرار') }}</button
-        ><button mat-button type="button" [disabled]="busy()" (click)="selected.set(null)">
+          {{ t('Save decision', 'حفظ القرار') }}</button><button
+          mat-button
+          type="button"
+          [disabled]="busy()"
+          (click)="selected.set(null)"
+        >
           {{ t('Cancel', 'إلغاء') }}
         </button>
       </div>

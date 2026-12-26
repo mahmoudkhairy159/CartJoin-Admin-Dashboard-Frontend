@@ -179,6 +179,8 @@ describe('SettingsFormComponent', () => {
     expect(component.richTextControl(entry('privacy_policy_en', 'string', ''))).toBe(true);
     expect(component.richTextControl(entry('summary_en', 'string', ''))).toBe(false);
     expect(fixture.nativeElement.querySelectorAll('quill-editor').length).toBe(2);
+    expect(component.richTextFormats).not.toContain('clean');
+    expect(component.richTextModules.toolbar).toContainEqual(['clean']);
   });
 });
 

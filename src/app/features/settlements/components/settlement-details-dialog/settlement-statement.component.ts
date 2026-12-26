@@ -98,8 +98,7 @@ import { SettlementsApiService } from '../../services/settlements-api.service';
       <div class="tagus-form-group statement-filter">
         <label class="app-field-label" for="statement-type">{{
           'settlements.statement.type' | translate
-        }}</label
-        ><mat-form-field appearance="fill" subscriptSizing="dynamic">
+        }}</label><mat-form-field appearance="fill" subscriptSizing="dynamic">
           <mat-select
             id="statement-type"
             [value]="lineType() ?? ''"
