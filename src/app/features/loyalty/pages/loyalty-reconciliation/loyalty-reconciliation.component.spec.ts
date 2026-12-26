@@ -6,7 +6,10 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { ApiError } from '@core/models/api-error.model';
-import { LoyaltyReconciliationQueued } from '@domain/models/loyalty.model';
+import {
+  LoyaltyReconciliationJob,
+  LoyaltyReconciliationQueued,
+} from '@domain/models/loyalty.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { signInWith } from '../../../../../testing/session.stub';
@@ -16,15 +19,15 @@ import { LoyaltyApiService } from '../../services/loyalty-api.service';
 import { LoyaltyReconciliationComponent } from './loyalty-reconciliation.component';
 
 /**
- * `GET /loyalty/reconciliation` is a heavy, side-effecting write disguised as
- * a GET (loyalty.md Constraint 4): it recomputes every loyalty account in
- * scope, opens or rewrites `loyalty_risk_alerts` rows, and flips existing
- * OPEN/INVESTIGATING alerts to RESOLVED. Most of this suite exists to prove
- * the screen cannot issue it by accident.
+ * POST queues a write for each tenant in scope. Checking the status of a
+ * queued job is a separate GET and must never resubmit the operation.
  */
 describe('LoyaltyReconciliationComponent', () => {
   let fixture: ComponentFixture<LoyaltyReconciliationComponent>;
-  let api: { queueReconciliation: ReturnType<typeof vi.fn> };
+  let api: {
+    queueReconciliation: ReturnType<typeof vi.fn>;
+    reconciliationRun: ReturnType<typeof vi.fn>;
+  };
   let dialog: { open: ReturnType<typeof vi.fn> };
   let navigate: ReturnType<typeof vi.fn>;
 
@@ -46,7 +49,10 @@ describe('LoyaltyReconciliationComponent', () => {
   }
 
   function configure(options: ConfigureOptions = {}) {
-    api = { queueReconciliation: vi.fn(() => options.response ?? of(runResult())) };
+    api = {
+      queueReconciliation: vi.fn(() => options.response ?? of(runResult())),
+      reconciliationRun: vi.fn(),
+    };
     dialog = { open: vi.fn() };
     dialog.open.mockReturnValue({ afterClosed: () => of(true) });
     navigate = vi.fn(() => Promise.resolve(true));
@@ -411,6 +417,111 @@ describe('LoyaltyReconciliationComponent', () => {
 
       expect(fixture.componentInstance.runStatus()).toBe('done');
       expect(fixture.componentInstance.result()).toEqual({ tenants_queued: 0, jobs: [] });
+    });
+  });
+
+  describe('job status refreshes', () => {
+    const first = runResult().jobs[0]!;
+    const second = {
+      tenant_id: 5,
+      tenant_name: 'Elm',
+      job_id: '6f1c0a2e-0000-4000-8000-000000000002',
+    };
+    let page: LoyaltyReconciliationComponent;
+
+    beforeEach(() => {
+      configure({ response: of({ tenants_queued: 2, jobs: [first, second] }) });
+      acknowledgeAllTenants();
+      page = fixture.componentInstance;
+      page.run();
+      fixture.detectChanges();
+    });
+
+    it('keeps the newer submission locked when an earlier status request fails', () => {
+      const previous = new Subject<LoyaltyReconciliationJob>();
+      api.reconciliationRun.mockReturnValue(previous);
+      page.refreshRun(first);
+      api.queueReconciliation.mockReturnValueOnce(new Subject<LoyaltyReconciliationQueued>());
+      page.run();
+      previous.error({ message: 'Late error' });
+      fixture.detectChanges();
+
+      expect(page.runStatus()).toBe('running');
+      expect(page.canRun()).toBe(false);
+      expect(host().textContent).not.toContain('Late error');
+      page.run();
+      expect(api.queueReconciliation).toHaveBeenCalledTimes(2);
+    });
+
+    it('discards stale status updates even when the next submission returns the same job', () => {
+      const previous = new Subject<LoyaltyReconciliationJob>();
+      api.reconciliationRun.mockReturnValue(previous);
+      page.refreshRun(first);
+      page.run();
+      previous.next({ ...first, status: 2 });
+      expect(page.result()?.jobs).toEqual([first, second]);
+    });
+
+    it('keeps the latest refresh for each job when responses arrive out of order', () => {
+      const older = new Subject<LoyaltyReconciliationJob>();
+      const staleFailure = new Subject<LoyaltyReconciliationJob>();
+      const other = new Subject<LoyaltyReconciliationJob>();
+      const fresh = { ...first, status: 3, mismatches: 0 };
+      api.reconciliationRun
+        .mockReturnValueOnce(older)
+        .mockReturnValueOnce(other)
+        .mockReturnValueOnce(staleFailure)
+        .mockReturnValueOnce(of(fresh));
+      page.refreshRun(first);
+      page.refreshRun(second);
+      page.refreshRun(first);
+      page.refreshRun(first);
+      other.next({ ...second, status: 3, mismatches: 2 });
+      older.next({ ...first, status: 2 });
+      staleFailure.error({ message: 'Late error' });
+      fixture.detectChanges();
+
+      expect(page.result()?.jobs).toEqual([fresh, { ...second, status: 3, mismatches: 2 }]);
+      expect(page.runStatus()).toBe('done');
+      expect(host().textContent).not.toContain('Late error');
+    });
+
+    it('keeps job identity and tenant scope when a different job or tenant is returned', () => {
+      api.reconciliationRun
+        .mockReturnValueOnce(of({ ...first, job_id: second.job_id, status: 3 }))
+        .mockReturnValueOnce(of({ ...second, tenant_id: first.tenant_id, status: 3 }));
+      page.refreshRun(first);
+      page.refreshRun(second);
+      expect(page.result()?.jobs).toEqual([first, second]);
+    });
+
+    it('announces errors only on the affected job and clears them on a successful retry', () => {
+      api.reconciliationRun
+        .mockReturnValueOnce(throwError(() => ({ message: 'Status unavailable' })))
+        .mockReturnValueOnce(throwError(() => ({ message: '' })))
+        .mockReturnValueOnce(of({ ...first, status: 3 }));
+      page.refreshRun(first);
+      page.refreshRun(second);
+      fixture.detectChanges();
+
+      expect(page.runStatus()).toBe('done');
+      expect(host().querySelector('[data-testid="loyalty-reconciliation-summary"]')).not.toBeNull();
+      const alerts = () => host().querySelectorAll('tbody [role="alert"]');
+      expect(alerts()).toHaveLength(2);
+      expect(alerts()[0]?.textContent).toContain('Status unavailable');
+      expect(alerts()[1]?.textContent).toContain('errors.generic');
+      expect(host().textContent).toContain(first.job_id);
+      expect(host().textContent).toContain(second.job_id);
+
+      host().querySelector<HTMLButtonElement>('td.mat-column-job_id button')!.click();
+      fixture.detectChanges();
+      expect(api.reconciliationRun).toHaveBeenLastCalledWith(first.job_id);
+      expect(alerts()).toHaveLength(1);
+      expect(alerts()[0]?.textContent).toContain('errors.generic');
+      expect(api.queueReconciliation).toHaveBeenCalledTimes(1);
+      page.run();
+      fixture.detectChanges();
+      expect(alerts()).toHaveLength(0);
     });
   });
 

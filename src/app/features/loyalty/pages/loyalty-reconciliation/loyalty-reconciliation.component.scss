@@ -99,6 +99,13 @@
   color: var(--appMutedTextColor);
   margin-block-end: 12px;
 }
+.reconciliation-run__refresh-error {
+  display: block;
+  margin-block-start: var(--appSpace1);
+  color: var(--appNegativeColor);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 @include cj.cj-down(md) {
   .reconciliation-run__action {
     margin-inline-start: 0;
