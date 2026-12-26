@@ -51,7 +51,7 @@
     <app-action-button
       *appHasPermission="generatePermission"
       variant="secondary"
-      [disabled]="dirty() || commandBusy() || generating() || !applied()"
+      [disabled]="dirty() || loading() || commandBusy() || generating() || !applied()"
       (clicked)="requestGeneration()"
       >{{ 'merchantLifecycle.generate' | translate }}</app-action-button
     >
@@ -86,9 +86,11 @@
       >
     }
   }
-  @if (exportWaiting()) {
-    <p>
-      {{ 'merchantLifecycle.waiting' | translate }}
+  @if (exportWaiting() || (exportError() && exporting())) {
+    <p *appHasPermission="exportPermission">
+      @if (exportWaiting()) {
+        {{ 'merchantLifecycle.waiting' | translate }}
+      }
       <button type="button" (click)="recheckExport()">
         {{ 'merchantLifecycle.recheckExport' | translate }}
       </button>
