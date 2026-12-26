@@ -157,31 +157,27 @@ export class ProductListComponent implements OnInit {
     return this.list.isFiltered;
   }
 
+  private readonly filterTenantId = computed(() => this.query().tenantId);
+  private readonly tenantSource = translatedComputed(() => tenantPicker(this.tenantsApi));
+
   /** "All tenants" badge whenever no tenantId filter is set (plan §5.2). */
-  readonly isAllTenants = computed(() => this.query().tenantId === undefined);
+  readonly isAllTenants = computed(() => this.filterTenantId() === undefined);
 
   readonly statusLabels = translatedComputed(() => productStatusLabels(this.i18n));
   readonly statusVariant = productStatusVariant;
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => productSortDefinition(this.i18n));
   readonly columns = translatedComputed(() => productColumns(this.i18n, this.locale));
-  readonly filterDefinitions = translatedComputed(() =>
-    productFilters(this.i18n, {
-      tenant: tenantPicker(this.tenantsApi),
-      brand: (query) =>
-        this.brandsApi.dropdown({
-          search: query.search,
-          per_page: query.per_page,
-          tenantId: this.query().tenantId,
-        }),
-      category: (query) =>
-        this.categoriesApi.dropdown({
-          search: query.search,
-          per_page: query.per_page,
-          tenantId: this.query().tenantId,
-        }),
-    }),
-  );
+  readonly filterDefinitions = translatedComputed(() => {
+    // Labels are cached by source and ID. Bind the tenant before the picker issues a lookup.
+    const tenantId = this.filterTenantId();
+    return productFilters(this.i18n, {
+      tenant: this.tenantSource(),
+      brand: ({ search, per_page }) => this.brandsApi.dropdown({ search, per_page, tenantId }),
+      category: ({ search, per_page }) =>
+        this.categoriesApi.dropdown({ search, per_page, tenantId }),
+    });
+  });
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, PRODUCT_PERMISSIONS.create)
       ? this.i18n.instant('products.actions.create')

@@ -48,6 +48,8 @@ Changing the dashboard language refreshes the open catalog list or detail and se
 
 On **Products**, **Saved views** keeps the current search text, filters, and sort for your admin account and selected store in this browser. You can save immediately after typing a search. Opening a saved view replaces any search still waiting to apply and returns to the first page.
 
+The [shared filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) uses [dashboard core](packages/dashboard-core/README.md#entity-filter-labels) to resolve chips for restored filters, including the tenant, brand and category on Products. The menu loads its controls on open. Until the current name is available, the chip shows the selected ID. Changing views, switching language or clearing a filter discards its previous lookup. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) cover delayed responses and independent filters.
+
 In a store's **Settings** tab, choose **Import snapshot file** to review and edit the settings in an exported `.json` file before confirming the overwrite. A plain settings object is also accepted. The dashboard reads the file locally and sends the reviewed settings to the import endpoint. **Clone another store** uses the store picker.
 
 Support ticket details bring the original request, replies, and notes into one conversation. The reply and note composer accepts files by drag and drop or through the file picker. [Support ticket detail guide](docs/support-tickets.md)
@@ -78,6 +80,14 @@ npm run format:check
 npm run lint
 npm test -- --watch=false
 ```
+
+## Generated files
+
+CI runs `npm run gen:types:check` and `npm run gen:icons:check`. Both commands leave the working tree unchanged.
+
+The type generator reads the [Laravel backend](https://github.com/mahmoudkhairy159/CartJoin-Backend) from `./Laravel-Multitenancy-Ecommerce-Single-DB` inside this repository. Use the backend revision pinned in [CI](.github/workflows/ci.yml) to reproduce the check. Run `npm run gen:types` after changing enums or admin permissions in `config/acl.php`.
+
+After changing icon references in the app or updating dashboard-core, run `npm run gen:icons` and review `src/styles/_remixicon-subset.scss`.
 
 ## Deploy to the Dell
 

@@ -163,6 +163,37 @@ describe('ProductListComponent', () => {
     expect(fixture.componentInstance.isAllTenants()).toBe(false);
   });
 
+  it('refreshes brand and category chips only when navigation changes their tenant scope', async () => {
+    const brand = vi
+      .spyOn(TestBed.inject(BrandsApiService), 'dropdown')
+      .mockReturnValueOnce(of(page([{ id: 3, name: 'Old brand', image_url: null }])))
+      .mockReturnValue(of(page([{ id: 3, name: 'Current brand', image_url: null }])));
+    const category = vi
+      .spyOn(TestBed.inject(CategoriesApiService), 'dropdown')
+      .mockReturnValueOnce(of(page([{ id: 4, name: 'Old category', image_url: null }])))
+      .mockReturnValue(of(page([])));
+    const filters = { tenantId: '7', brandId: '3', categoryId: '4' };
+    query$.next(convertToParamMap(filters));
+    fixture = TestBed.createComponent(ProductListComponent);
+    await fixture.whenStable();
+    expect(text()).toContain('Old brand');
+    expect(text()).toContain('Old category');
+
+    query$.next(convertToParamMap({ ...filters, page: '2' }));
+    await fixture.whenStable();
+    expect(brand).toHaveBeenCalledOnce();
+    expect(category).toHaveBeenCalledOnce();
+
+    query$.next(convertToParamMap({ ...filters, tenantId: '8' }));
+    await fixture.whenStable();
+    expect(brand).toHaveBeenLastCalledWith(expect.objectContaining({ tenantId: 8 }));
+    expect(category).toHaveBeenLastCalledWith(expect.objectContaining({ tenantId: 8 }));
+    expect(text()).toContain('Current brand');
+    expect(text()).toContain('#4');
+    expect(text()).not.toContain('Old brand');
+    expect(text()).not.toContain('Old category');
+  });
+
   it('round-trips the working filters through the URL and resets the page', () => {
     query$.next(convertToParamMap({ tenantId: '7', status: '2', type: '1', page: '4' }));
     fixture = TestBed.createComponent(ProductListComponent);

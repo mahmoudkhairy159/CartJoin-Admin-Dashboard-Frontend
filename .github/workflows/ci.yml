@@ -35,6 +35,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Generated icon drift check
+        run: npm run gen:icons:check
+
       - name: Check out the matching public Laravel enums and admin permissions
         uses: actions/checkout@v6
         with:
