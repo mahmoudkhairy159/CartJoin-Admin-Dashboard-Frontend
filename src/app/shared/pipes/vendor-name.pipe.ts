@@ -9,8 +9,7 @@ import { VendorLookup } from '@shared/utils/vendor-lookup';
  * resolves (and as its permanent fallback when a vendor is invisible to the
  * current admin).
  *
- * Deliberately `pure: false` for the same reason as {@link TenantNamePipe}:
- * the lookup resolves asynchronously after the first render pass and the
+ * The pipe is impure because the lookup resolves asynchronously after the first render pass and the
  * revision bump must re-run already-rendered cells.
  */
 @Pipe({

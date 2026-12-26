@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
-import { DeviceIdentityService } from '@core/preferences/device-identity.service';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { DevicesComponent } from './devices.component';
@@ -17,12 +16,7 @@ describe('DevicesComponent', () => {
           provide: ProfileApiService,
           useValue: {
             devices: vi.fn(() => of(['abcdefghij1234567890xyz'])),
-            registerDevice: vi.fn(() => of(undefined)),
           },
-        },
-        {
-          provide: DeviceIdentityService,
-          useValue: { deviceId: 'other-browser' },
         },
         provideTranslateStub(),
       ],
