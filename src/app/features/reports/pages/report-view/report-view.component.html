@@ -303,7 +303,7 @@
         </app-entity-card>
       }
 
-      @for (table of couponTables(); track table.key) {
+      @for (table of tables(); track table.key) {
         <app-entity-card [title]="table.label" [count]="table.rows.length">
           <app-data-table
             [attr.data-testid]="'report-table-' + table.key"
@@ -311,7 +311,28 @@
             [columns]="table.columns"
             [compact]="true"
             [tableLabel]="table.label"
-          />
+          >
+            @if (table.key === 'by_currency') {
+              @for (key of revenueDetails; track key) {
+                <ng-template [appDataTableCell]="key" let-row>
+                  @for (line of row[key]; track line.key) {
+                    <span class="d-block">
+                      <bdi>{{ line.label ? (line.label | translate) : line.fallback }}</bdi
+                      >&nbsp;
+                      <bdi dir="ltr">{{ line.amount }}</bdi>
+                    </span>
+                  } @empty {
+                    <span>—</span>
+                  }
+                </ng-template>
+              }
+              @for (key of signedRevenue; track key) {
+                <ng-template [appDataTableCell]="key" let-row>
+                  <bdi dir="ltr">{{ row[key] ?? '—' }}</bdi>
+                </ng-template>
+              }
+            }
+          </app-data-table>
         </app-entity-card>
       }
 

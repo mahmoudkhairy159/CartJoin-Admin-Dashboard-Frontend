@@ -28,6 +28,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { stringQueryValue } from '@shared/utils/list-query';
+import { revenueSnapshot } from '../../revenue-snapshot';
 import { REPORT_PERMISSIONS } from '../../reports.permissions';
 import {
   DEFAULT_REPORT_PERIOD,
@@ -63,11 +64,8 @@ type ViewStatus =
 /**
  * One report snapshot — `GET /reports/{type}`.
  *
- * The payload is a **flat aggregate object**, so this is a KPI/snapshot screen
- * built from Tagus `single-stats-box` tiles (via `app-stat-card`), not a data
- * table. The one exception is `products.top_products`: at most ten rows, no
- * pagination, so it is rendered as a plain Tagus table with no pager — the same
- * treatment `commission-reports` gives its `by_vendor` array.
+ * Scalar metrics use shared stat cards. Revenue, product, campaign and profit
+ * details use snapshot tables without pagination.
  *
  * Three contract facts shape the whole component:
  *
@@ -107,6 +105,9 @@ type ViewStatus =
   styleUrl: './report-view.component.scss',
 })
 export class ReportViewComponent {
+  readonly signedRevenue = ['net_revenue', 'net_external'] as const;
+  readonly revenueDetails = ['gross_by_provider', 'refunded_by_rail'] as const;
+
   private readonly api = inject(ReportsApiService);
   private readonly exports = inject(ReportExportAdapter);
   private readonly route = inject(ActivatedRoute);
@@ -152,8 +153,8 @@ export class ReportViewComponent {
   readonly topProducts = computed<readonly TopProductRow[]>(
     () => this.sections()?.topProducts ?? [],
   );
-  readonly couponTables = translatedComputed(() =>
-    (this.sections()?.couponTables ?? []).map(({ key, rows }) => ({
+  readonly tables = translatedComputed(() =>
+    (this.sections()?.tables ?? []).map(({ key, rows }) => ({
       key,
       rows,
       label: this.metricLabel(key),
@@ -196,7 +197,7 @@ export class ReportViewComponent {
       this.metrics().length === 0 &&
       this.breakdowns().length === 0 &&
       this.topProducts().length === 0 &&
-      this.couponTables().length === 0,
+      this.tables().length === 0,
   );
 
   constructor() {
@@ -440,7 +441,8 @@ export class ReportViewComponent {
         this.periodStart.set(response.period_start ?? null);
         this.periodEnd.set(response.period_end ?? null);
         this.generatedAt.set(response.generated_at ?? null);
-        this.sections.set(toReportSections(response.data));
+        const aggregate = type === 'revenue' ? revenueSnapshot(response.data) : response.data;
+        this.sections.set(toReportSections(aggregate));
         this.status.set('ready');
       }),
       catchError((error: ApiError) => {

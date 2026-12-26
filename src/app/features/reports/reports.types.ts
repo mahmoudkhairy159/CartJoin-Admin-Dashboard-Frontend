@@ -203,17 +203,18 @@ export interface ReportSections {
   metrics: readonly ReportMetric[];
   breakdowns: readonly ReportBreakdown[];
   topProducts: readonly TopProductRow[];
-  couponTables: readonly { key: string; rows: readonly Record<string, unknown>[] }[];
+  tables: readonly { key: string; rows: readonly Record<string, unknown>[] }[];
 }
 
 export function toReportSections(aggregate: ReportAggregate): ReportSections {
   const metrics: ReportMetric[] = [];
   const breakdowns: ReportBreakdown[] = [];
   let topProducts: readonly TopProductRow[] = [];
-  const couponTables: { key: string; rows: readonly Record<string, unknown>[] }[] = [];
+  const tables: { key: string; rows: readonly Record<string, unknown>[] }[] = [];
 
   for (const [key, value] of Object.entries(aggregate)) {
     if (
+      key === 'by_currency' ||
       key === 'campaigns' ||
       key === 'campaign_vendors' ||
       key === 'currency_totals' ||
@@ -223,7 +224,7 @@ export function toReportSections(aggregate: ReportAggregate): ReportSections {
     ) {
       const rows = Array.isArray(value) ? value.filter(isRecord) : [];
       if (rows.length > 0) {
-        couponTables.push({ key, rows });
+        tables.push({ key, rows });
       }
       continue;
     }
@@ -258,7 +259,7 @@ export function toReportSections(aggregate: ReportAggregate): ReportSections {
     });
   }
 
-  return { metrics, breakdowns, topProducts, couponTables };
+  return { metrics, breakdowns, topProducts, tables };
 }
 
 function toTopProductRow(value: unknown): TopProductRow {
