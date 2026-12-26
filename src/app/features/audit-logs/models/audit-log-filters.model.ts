@@ -7,28 +7,8 @@ import {
 } from '@shared/utils/list-query';
 
 /**
- * `Modules/AuditLog/App/Filters/AuditLogFilter.php` — the complete set of
- * filter methods **minus one**.
- *
- * `AuditLogFilter::tenantId()` exists, but `Admin\AuditLogController::index`
- * (and `::export`) call `listForAdmin($request->except(['tenant_id']))`, so a
- * tenant narrowing param is stripped before the filter ever runs. The platform
- * audit view is deliberately tenant-blind: rows still carry `tenant_id` for
- * display, and this screen renders it as a column, but declaring a `tenantId`
- * filter here would advertise a control the endpoint discards.
- *
- * (Note the mismatch the backend leaves behind: the controller strips the
- * snake_case `tenant_id`, while the filter method is the camelCase `tenantId`.
- * The frontend does not exploit that — see AUDIT-OPEN-2 in the feature doc.)
- *
- * The base `search` key is implemented too (`AuditLogFilter::search()` — a
- * LIKE across `description`, `log_name`, `event` and `subject_type`), so the
- * filter bar's search box is honest; it rides on `BaseListQuery` rather than
- * being re-declared here.
- *
- * Everything below is matched with `where(...)` on a **free string**:
- * `log_name`, `event` and `description` are Spatie strings with no backing
- * enum, and `subjectType`/`causerType` are raw PHP FQCNs.
+ * Local filters use exact event names and fully qualified subject and
+ * causer types. Search and workspace scope come from the shared controls.
  */
 export interface AuditLogFilters {
   /** `where('event', $event)` — an exact match on a free string. */

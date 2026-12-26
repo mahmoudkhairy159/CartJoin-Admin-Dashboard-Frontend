@@ -47,7 +47,12 @@
         <label>{{ 'auditLogs.queuedExport.to' | translate }} <input #auditTo type="date" /></label>
         <label
           >{{ 'auditLogs.queuedExport.tenant' | translate }}
-          <input #auditTenant type="number" min="1"
+          <input
+            #auditTenant
+            type="number"
+            min="1"
+            [value]="tenantScope.tenantId() ?? ''"
+            [readOnly]="tenantScope.isScoped()"
         /></label>
         <button
           type="button"

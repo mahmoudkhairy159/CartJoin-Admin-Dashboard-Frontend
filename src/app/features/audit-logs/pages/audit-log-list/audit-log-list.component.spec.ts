@@ -12,13 +12,18 @@ import { AuditLogListComponent } from './audit-log-list.component';
 
 describe('AuditLogListComponent', () => {
   let fixture: ComponentFixture<AuditLogListComponent>;
-  let api: { listRecords: ReturnType<typeof vi.fn>; exportFile: ReturnType<typeof vi.fn> };
+  let api: {
+    listRecords: ReturnType<typeof vi.fn>;
+    exportFile: ReturnType<typeof vi.fn>;
+    queueExport: ReturnType<typeof vi.fn>;
+  };
 
   function configure(providers: unknown[] = []) {
     const queryParamMap = convertToParamMap({ page: '1' });
     api = {
       listRecords: vi.fn(() => of(page([auditRow()]))),
       exportFile: vi.fn(() => of(new Blob())),
+      queueExport: vi.fn(() => of({ job_id: 'test' })),
     };
 
     return TestBed.configureTestingModule({
@@ -72,14 +77,37 @@ describe('AuditLogListComponent', () => {
     expect(host.querySelector('th[aria-sort="ascending"], th[aria-sort="descending"]')).toBeNull();
   });
 
-  /** Read-only module: three GETs, no FormRequests, so no mutation control anywhere. */
+  it('uses the header tenant for queued exports even with a conflicting field', () => {
+    const component = fixture.componentInstance;
+    vi.spyOn(component.tenantScope, 'tenantId').mockReturnValue(4);
+    component.queueAuditExport('2026-01-01', '2026-01-02', '9');
+    expect(api.queueExport).toHaveBeenCalledWith({
+      from: '2026-01-01',
+      to: '2026-01-02',
+      tenantId: 4,
+    });
+    expect(component.auditQueueStatus()).toBe('queued');
+  });
+
+  it('allows an explicit store or all stores in the global workspace', () => {
+    const component = fixture.componentInstance;
+    component.queueAuditExport('2026-01-01', '2026-01-02', '9');
+    component.queueAuditExport('2026-01-01', '2026-01-02');
+    expect(api.queueExport).toHaveBeenNthCalledWith(1, {
+      from: '2026-01-01',
+      to: '2026-01-02',
+      tenantId: '9',
+    });
+    expect(api.queueExport).toHaveBeenNthCalledWith(2, { from: '2026-01-01', to: '2026-01-02' });
+  });
+
   it('renders no create or mutation control', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('[data-testid="create-audit-log"]')).toBeNull();
     expect(host.textContent).not.toContain('auditLogs.actions.create');
   });
 
-  it('renders every backend-supported filter and no tenant filter', () => {
+  it('leaves store selection to the workspace header', () => {
     const keys = fixture.componentInstance.filterDefinitions().map((filter) => filter.key);
     expect(keys).toEqual([
       'event',
@@ -89,7 +117,6 @@ describe('AuditLogListComponent', () => {
       'causerId',
       'dateRange',
     ]);
-    // `Admin\AuditLogController` strips `tenant_id`; a control would be dead.
     expect(keys).not.toContain('tenantId');
   });
 
