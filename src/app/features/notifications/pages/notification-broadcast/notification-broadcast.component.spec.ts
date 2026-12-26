@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { PermissionService } from '@core/authorization/permission.service';
@@ -34,14 +34,15 @@ describe('NotificationBroadcastComponent', () => {
     });
 
   async function configure() {
-    api = { send: vi.fn(() => of({ recipients_count: 3 })) };
+    api = { send: vi.fn(() => of({ id: 71, status: 'scheduled', recipients_count: 0 })) };
 
     await TestBed.configureTestingModule({
       imports: [NotificationBroadcastComponent],
       providers: [
-        // A successful send navigates to `/notifications`, so the route has to
-        // exist or the router rejects with NG04002.
-        provideRouter([{ path: 'notifications', children: [] }]),
+        provideRouter([
+          { path: 'notifications/campaigns/:id', children: [] },
+          { path: 'notifications', children: [] },
+        ]),
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: NotificationsApiService, useValue: api },
@@ -101,6 +102,13 @@ describe('NotificationBroadcastComponent', () => {
     const targetedBody = api.send.mock.calls[0]![0];
     expect(targetedBody.user_type).toBe(NotificationUserType.CUSTOMER);
     expect(targetedBody.user_ids).toEqual([5]);
+  });
+
+  it('opens the scheduled campaign before any recipients have been counted', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fillDeliverableCopy();
+    component.submit();
+    expect(navigate).toHaveBeenCalledWith(['/notifications/campaigns', 71]);
   });
 
   it('refuses to submit specific mode with no recipients chosen', () => {

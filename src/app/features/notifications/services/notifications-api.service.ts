@@ -16,9 +16,9 @@ import {
   NotificationStatistics,
   ResendNotificationResult,
   SendNotificationPayload,
-  SendNotificationResult,
   UpdateNotificationPayload,
 } from '../models/notification.model';
+import type { NotificationCampaign } from './notification-campaigns-api.service';
 import { NotificationListQuery } from '../models/notification-filters.model';
 import { myNotificationParams, notificationListParams } from './notification-query.util';
 
@@ -136,9 +136,9 @@ export class NotificationsApiService extends CrudApiService<AdminNotification> {
 
   send(
     payload: SendNotificationPayload,
-    options: { context?: HttpContext; headers?: Record<string, string> } = {},
-  ): Observable<SendNotificationResult | undefined> {
-    return this.api.post<SendNotificationResult>(
+    options: { context?: HttpContext; headers: { 'Idempotency-Key': string } },
+  ): Observable<NotificationCampaign | undefined> {
+    return this.api.post<NotificationCampaign>(
       this.resourcePath + '/send-notification',
       payload,
       options,

@@ -123,29 +123,36 @@ describe('NotificationsApiService', () => {
     expect(result?.unread).toBe(28);
   });
 
-  it('sends a broadcast with POST /notifications/send-notification', () => {
-    service
-      .send({
-        user_type: NotificationUserType.CUSTOMER,
-        channels: ['database', 'fcm'],
-        title: 'Maintenance',
-        message: 'Tonight at 22:00 UTC',
-      })
-      .subscribe();
+  it('posts an operational campaign with the retry key and reads the queued receipt', async () => {
+    const payload = {
+      user_type: NotificationUserType.CUSTOMER,
+      audience_mode: 'all',
+      purpose: 'operational',
+      type: NotificationType.SYSTEM_ANNOUNCEMENT,
+      channels: ['database'],
+      title: 'Maintenance',
+      message: 'Tonight at 22:00 UTC',
+    } as const;
+    const result = firstValueFrom(
+      service.send(payload, { headers: { 'Idempotency-Key': 'announcement-101' } }),
+    );
 
     const request = http.expectOne(apiUrl('/notifications/send-notification'));
     expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({
-      user_type: 1,
-      channels: ['database', 'fcm'],
-      title: 'Maintenance',
-      message: 'Tonight at 22:00 UTC',
-    });
-    request.flush({
-      success: true,
-      statusCode: 200,
-      data: { recipients_count: 3, channels: ['database', 'fcm'] },
-    });
+    expect(request.request.headers.get('Idempotency-Key')).toBe('announcement-101');
+    expect(request.request.body).toEqual(payload);
+    const queued = {
+      ...payload,
+      id: 101,
+      status: 'scheduled',
+      recipients_count: 0,
+      notification_id: null,
+    };
+    request.flush(
+      { success: true, statusCode: 202, data: queued },
+      { status: 202, statusText: 'Accepted' },
+    );
+    expect(await result).toEqual(queued);
   });
 
   it('resends with POST /notifications/{id}/resend, carrying locale only when given', () => {
@@ -285,10 +292,27 @@ describe('NotificationsApiService', () => {
     expect(mine.request.headers.has('X-Tenant-ID')).toBe(false);
     mine.flush(myPageEnvelope([]));
 
-    service.send({ user_type: NotificationUserType.ADMIN, channels: ['database'] }).subscribe();
+    service
+      .send(
+        {
+          user_type: NotificationUserType.ADMIN,
+          audience_mode: 'selected',
+          user_ids: [11],
+          purpose: 'operational',
+          title: 'Maintenance',
+          message: 'Tonight',
+          channels: ['database'],
+        },
+        { headers: { 'Idempotency-Key': 'maintenance-11' } },
+      )
+      .subscribe();
     const send = http.expectOne(apiUrl('/notifications/send-notification'));
     expect(send.request.headers.has('X-Tenant-ID')).toBe(false);
-    send.flush({ success: true, statusCode: 200, data: { recipients_count: 0 } });
+    send.flush({
+      success: true,
+      statusCode: 202,
+      data: { id: 3, status: 'scheduled', recipients_count: 0 },
+    });
   });
 
   /**

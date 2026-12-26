@@ -249,7 +249,7 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
               translated: true,
               translations: campaign.translations,
             });
-            this.recipients.set(campaign.user_ids.map((id) => ({ id, name: '#' + id })));
+            this.recipients.set((campaign.user_ids ?? []).map((id) => ({ id, name: '#' + id })));
             this.form.markAsPristine();
           },
           error: () => this.submitState.setFormError('errors.generic'),

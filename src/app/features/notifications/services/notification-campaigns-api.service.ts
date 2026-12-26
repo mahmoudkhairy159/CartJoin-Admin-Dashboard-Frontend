@@ -12,7 +12,10 @@ export interface NotificationCampaign {
   status: 'draft' | 'scheduled' | 'processing' | 'completed' | 'partial' | 'failed' | 'cancelled';
   audience_mode: 'all' | 'selected';
   user_type: number;
-  user_ids: number[];
+  user_ids: number[] | null;
+  channels: readonly string[];
+  purpose: 'operational';
+  notification_id: number | null;
   type: string;
   translations: NotificationTranslationsPayload;
   action_url: string | null;

@@ -203,40 +203,19 @@ export interface NotificationStatistics {
 export type NotificationTranslationsPayload = Record<string, { title: string; message: string }>;
 
 /**
- * `SendNotificationRequest`.
- *
- * `user_type` is `required|integer|in:1,2,3,4` — it is **always** sent, and
- * `user_ids[]` narrows that audience to specific members. (The feature doc's
- * "user_type XOR user_ids" phrasing is looser than the rules: omitting
- * `user_type` is a 422, never a valid "specific users" call.)
- *
- * `title`/`message` are `nullable` at the request level because the controller
- * can resolve them out of `translations` — but one of the two sources must
- * produce copy or the recipients get an empty notification.
+ * Immediate and saved platform campaigns share the same request shape.
+ * Selected audiences need user IDs. Localized copy can supply both text fields.
  */
 export interface SendNotificationPayload {
-  audience_mode?: 'all' | 'selected';
-  purpose?: 'operational';
+  audience_mode: 'all' | 'selected';
+  purpose: 'operational';
   user_type: NotificationUserType;
   user_ids?: readonly number[];
   title?: string;
   message?: string;
-  channels?: readonly NotificationChannel[];
+  channels: readonly NotificationChannel[];
   type?: NotificationType;
   data?: JsonObject;
-  translations?: NotificationTranslationsPayload;
-}
-
-/** The `sendNotificationByUserType` service result echoed back by the controller. */
-export interface SendNotificationResult {
-  id?: number;
-  status?: string;
-  user_type?: number;
-  user_ids?: readonly number[];
-  recipients_count: number;
-  channels?: readonly string[];
-  title?: string;
-  message?: string;
   translations?: NotificationTranslationsPayload;
 }
 
