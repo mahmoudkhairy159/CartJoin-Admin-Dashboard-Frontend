@@ -61,14 +61,30 @@ describe('CouponsApiService', () => {
     expect(result?.items[0]?.code).toBe('SAVE10');
   });
 
-  it('never sends expired or isStackable — not whitelisted for index', () => {
-    service.listRecords({ expired: 1, isStackable: 0 } as never).subscribe();
+  it.each([0, 1] as const)(
+    'sends expired=%i to both list and export and omits isStackable',
+    (expired) => {
+      const query = {
+        expired,
+        isStackable: 1,
+        page: 2,
+        sort: { field: 'id', direction: 'asc' },
+      } as const;
+      service.listRecords(query).subscribe();
+      const list = http.expectOne((request) => request.url === apiUrl('/coupons'));
+      expect(list.request.params.get('expired')).toBe(String(expired));
+      expect(list.request.params.has('isStackable')).toBe(false);
+      list.flush(pageEnvelope([]));
 
-    const request = http.expectOne((candidate) => candidate.url.startsWith(apiUrl('/coupons')));
-    expect(request.request.params.has('expired')).toBe(false);
-    expect(request.request.params.has('isStackable')).toBe(false);
-    request.flush(pageEnvelope([]));
-  });
+      service.exportFile(query).subscribe();
+      const file = http.expectOne((request) => request.url === apiUrl('/coupons/export'));
+      expect(file.request.params.get('expired')).toBe(String(expired));
+      expect(file.request.params.has('isStackable')).toBe(false);
+      expect(file.request.params.has('page')).toBe(false);
+      expect(file.request.params.has('sortBy')).toBe(false);
+      file.flush(new Blob(['xlsx']));
+    },
+  );
 
   it('drops a sort field outside the id/created_at/updated_at allowlist', () => {
     service.listRecords({ sort: { field: 'code', direction: 'asc' } }).subscribe();

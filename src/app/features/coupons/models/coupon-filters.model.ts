@@ -7,12 +7,9 @@ import {
 import { CouponType, CouponTypeValues } from '@domain/enums/coupon-type';
 
 /**
- * The scalar keys `CouponController::indexFilters()` whitelists: `search`
- * (base), `tenantId`, `type`, `isActive`, `active`, `firstOrderOnly`,
- * `expired`. `valueRange`/`dateRange` are accepted by the backend but
- * deliberately not exposed (same shared-control decision as every earlier
- * feature — the URL pipeline carries scalars only). `isStackable` is NOT
- * whitelisted for index and must never be sent.
+ * Admin coupon lists and exports share these filters. The URL accepts
+ * comma-separated ranges and the API receives indexed pairs. Expiry
+ * checks the end date independently of the enabled and active flags.
  */
 export interface CouponFilters {
   tenantId: number;
