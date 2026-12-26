@@ -1,7 +1,6 @@
 import { formatMoney } from '@shared/utils/money-format';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { CouponDetailSummaryComponent } from './coupon-detail-summary.component';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
@@ -60,7 +59,6 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
   imports: [
     RelativeDateComponent,
     DetailSectionComponent,
-    TechnicalDetailsComponent,
     CouponDetailSummaryComponent,
     NgTemplateOutlet,
     EntityLabelComponent,

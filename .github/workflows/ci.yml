@@ -35,11 +35,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Generated icon drift check
+        run: npm run gen:icons:check
+
       - name: Check out the matching public Laravel enums and admin permissions
         uses: actions/checkout@v6
         with:
           repository: mahmoudkhairy159/CartJoin-Backend
-          ref: 762ee29a9685357c5cf7075f84a54e2ef14e2827
+          ref: 3a754d6aaf660894915ae7254d6cda88a2286470
           persist-credentials: false
           path: Laravel-Multitenancy-Ecommerce-Single-DB
           sparse-checkout-cone-mode: false

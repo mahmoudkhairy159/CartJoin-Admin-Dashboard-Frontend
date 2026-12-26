@@ -1,0 +1,115 @@
+<form
+  class="ticket-composer"
+  [class.ticket-composer--internal]="composingNote()"
+  data-testid="ticket-note-composer"
+  (ngSubmit)="send.emit()"
+>
+  <div class="ticket-composer-header">
+    <div class="ticket-composer-mode">
+      <span class="ticket-composer-marker" aria-hidden="true">
+        <i [class]="composingNote() ? 'ri-lock-2-line' : 'ri-chat-1-line'"></i>
+      </span>
+      <div>
+        <h3>
+          {{
+            (composingNote()
+              ? 'supportTickets.workflow.internal'
+              : 'supportTickets.workflow.public'
+            ) | translate
+          }}
+        </h3>
+        <p id="ticket-message-audience">
+          {{
+            (composingNote()
+              ? 'supportTickets.workflow.noteAudience'
+              : 'supportTickets.workflow.replyAudience'
+            ) | translate
+          }}
+        </p>
+      </div>
+    </div>
+    @if (isOpen()) {
+      <label class="ticket-field ticket-visibility">
+        <span>{{ 'supportTickets.workflow.visibility' | translate }}</span>
+        <span class="ticket-select">
+          <select
+            name="visibility"
+            [ngModel]="visibility()"
+            (ngModelChange)="visibility.set($event)"
+            [disabled]="locked()"
+          >
+            <option [ngValue]="visibilities.PUBLIC">
+              {{ 'supportTickets.workflow.public' | translate }}
+            </option>
+            <option [ngValue]="visibilities.INTERNAL">
+              {{ 'supportTickets.workflow.internal' | translate }}
+            </option>
+          </select>
+          <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+        </span>
+      </label>
+    }
+  </div>
+
+  <label class="ticket-field">
+    <span class="cdk-visually-hidden">{{ 'supportTickets.workflow.message' | translate }}</span>
+    <textarea
+      name="body"
+      rows="3"
+      maxlength="5000"
+      dir="auto"
+      aria-describedby="ticket-message-audience"
+      [placeholder]="
+        (composingNote()
+          ? 'supportTickets.workflow.notePlaceholder'
+          : 'supportTickets.workflow.replyPlaceholder'
+        ) | translate
+      "
+      [ngModel]="draft()"
+      (ngModelChange)="draft.set($event)"
+      [disabled]="locked()"
+    ></textarea>
+  </label>
+
+  <app-file-dropzone
+    [accept]="accept()"
+    [disabled]="locked()"
+    [label]="'supportTickets.workflow.dropFiles' | translate"
+    [hint]="'supportTickets.workflow.attachmentLimits' | translate"
+    (filesAdded)="filesAdded.emit($event)"
+  />
+  @if (attachmentError(); as message) {
+    <p class="ticket-attachment-error" role="alert" data-testid="ticket-attachment-error">
+      {{ message | translate }}
+    </p>
+  }
+  @if (files().length) {
+    <ul class="ticket-selected-files" role="list" data-testid="ticket-selected-files">
+      @for (file of files(); track $index; let index = $index) {
+        <li class="ticket-selected-file">
+          <i class="ri-attachment-line" aria-hidden="true"></i>
+          <bdi class="ticket-file-name" dir="auto">{{ file.name }}</bdi>
+          <button
+            type="button"
+            class="ticket-remove-file"
+            [attr.aria-label]="
+              'supportTickets.workflow.removeFile' | translate: { name: file.name }
+            "
+            [disabled]="locked()"
+            (click)="fileRemoved.emit(index)"
+          >
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+  <div class="ticket-action-buttons">
+    <app-action-button type="submit" variant="primary" [disabled]="locked() || !draft().trim()">
+      {{
+        (composingNote() ? 'supportTickets.workflow.saveNote' : 'supportTickets.workflow.sendReply')
+          | translate
+      }}
+    </app-action-button>
+  </div>
+</form>

@@ -1,4 +1,3 @@
-import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
 import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
@@ -95,7 +94,6 @@ interface WalletCaseActorLike {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    CopyButtonComponent,
     DetailSectionComponent,
     TechnicalDetailsComponent,
     SummaryStripComponent,

@@ -18,10 +18,7 @@ export {
 /**
  * Columns for the cross-tenant audit trail.
  *
- * `tenant_id` is a **display** column with no matching filter: the admin
- * controller strips `tenant_id` from the filter payload, so the owning-tenant
- * information the plan §5.2 requires on a cross-tenant list is present, but
- * narrowing by it is a capability this endpoint does not have.
+ * The tenant column identifies the owner. The header sets the list scope.
  *
  * `subject` and `causer` never render their raw FQCN — both cells go through
  * `auditTypeWithId()` and link only when the basename maps to an implemented,
@@ -96,15 +93,8 @@ export function auditTenantLabel(
 }
 
 /**
- * Every audit filter is a **free-text** control.
- *
- * There is no enum to build a select from — `event` is whatever the Spatie
- * logger wrote — and no `list-dropdown` companion for the morph types, so a
- * static option list would be a guess that goes stale the moment a new model
- * starts logging. Typing is honest; a wrong value simply returns no rows.
- *
- * **No tenant filter is offered at all**: `Admin\AuditLogController` discards
- * it (`$request->except(['tenant_id'])`).
+ * Event names and model types are open-ended strings. The workspace
+ * header supplies the tenant independently of these local controls.
  */
 export function auditLogFilters(i18n: I18nService): readonly FilterDefinition[] {
   return [

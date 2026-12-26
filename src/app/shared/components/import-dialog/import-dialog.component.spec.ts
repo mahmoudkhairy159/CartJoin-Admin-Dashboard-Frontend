@@ -286,11 +286,6 @@ describe('ImportDialogComponent', () => {
   });
 
   describe('starter-spreadsheet link', () => {
-    /**
-     * Only four resources have a template on the backend
-     * (`ImportTemplateController::TEMPLATES`). A caller without one must render
-     * no affordance at all rather than a link that is guaranteed to 404.
-     */
     const mount = async (
       data: Partial<ImportDialogData>,
       permissions: readonly PermissionKey[] = [IMPORT_TEMPLATE_PERMISSIONS.show],

@@ -6,7 +6,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
@@ -295,7 +295,7 @@ describe('FilterBarComponent', () => {
     expect(fixture.nativeElement.querySelector('.filter-bar__pill--view-options')).toBeNull();
   });
 
-  it('syncs the toolbar when the URL-backed initial query changes', () => {
+  it('syncs the toolbar when the URL-backed initial query changes', async () => {
     fixture.componentRef.setInput('initialQuery', { search: 'ops', isActive: 1 });
     fixture.detectChanges();
 
@@ -305,6 +305,9 @@ describe('FilterBarComponent', () => {
     expect(searchInput.value).toBe('ops');
 
     openFiltersPopover();
+    // The lazy menu creates its select on open. Let Material settle the initial value.
+    await vi.runAllTimersAsync();
+    await fixture.whenStable();
     const selected = document.querySelector('mat-select .mat-mdc-select-value-text');
     expect(selected?.textContent?.trim()).toBe('Active');
   });
@@ -424,6 +427,26 @@ describe('FilterBarComponent entity filters', () => {
     vi.useRealTimers();
   });
 
+  it('defers the option list until the filters menu opens', async () => {
+    await settleChips();
+    expect(sourceRequests).toHaveLength(0);
+    openFiltersPopover();
+    await settleChips();
+    expect(sourceRequests).toHaveLength(1);
+  });
+
+  it('resolves an off-page saved ID through the picker without opening the menu', async () => {
+    const source: EntitySelectSource = () => of(tenantPage([acmeOption]));
+    source.resolve = (id) => of(id === 9 ? globexOption : undefined);
+    fixture.componentRef.setInput('filters', [
+      { key: 'brandId', label: 'Brand', kind: 'entity', source },
+    ] satisfies readonly FilterDefinition[]);
+    fixture.componentRef.setInput('initialQuery', { brandId: 9 });
+    await settleChips();
+    expect(component.activeChips()).toEqual([{ key: 'brandId', label: 'Brand: Globex Market' }]);
+    expect(emitted).toEqual([]);
+  });
+
   it('renders a remote picker for entity filters beside a plain select for explicit select filters', () => {
     openFiltersPopover();
 
@@ -497,6 +520,137 @@ describe('FilterBarComponent entity filters', () => {
     ) as HTMLElement | null;
     expect(chip?.textContent).toContain('Acme Storefront');
   });
+
+  it('replaces the previous saved view’s chip and falls back to the current ID on a miss', async () => {
+    fixture.componentRef.setInput('filters', [
+      {
+        key: 'brandId',
+        label: 'Brand',
+        kind: 'entity',
+        source: () => of(tenantPage(tenantOptions)),
+      },
+    ] satisfies readonly FilterDefinition[]);
+    const chip = () => (fixture.nativeElement as HTMLElement).querySelector('.filter-bar__chip');
+
+    fixture.componentRef.setInput('initialQuery', { brandId: 7 });
+    await settleChips();
+    expect(chip()?.textContent).toContain('Acme Storefront');
+
+    fixture.componentRef.setInput('initialQuery', { brandId: 9 });
+    await settleChips();
+    expect(chip()?.textContent).toContain('Globex Market');
+
+    fixture.componentRef.setInput('initialQuery', { brandId: 12 });
+    await settleChips();
+    expect(chip()?.textContent).toContain('#12');
+    expect(emitted).toEqual([]);
+  });
+
+  it('cancels only superseded lookups and ignores late results after a filter change', async () => {
+    const oldBrand = new Subject<Paginated<DropdownOption>>();
+    const newBrand = new Subject<Paginated<DropdownOption>>();
+    const category = new Subject<Paginated<DropdownOption>>();
+    let brandRequests = 0;
+    let categoryRequests = 0;
+    fixture.componentRef.setInput('filters', [
+      {
+        key: 'brandId',
+        label: 'Brand',
+        kind: 'entity',
+        source: () => (++brandRequests === 1 ? oldBrand : newBrand),
+      },
+      {
+        key: 'categoryId',
+        label: 'Category',
+        kind: 'entity',
+        source: () => {
+          categoryRequests++;
+          return category;
+        },
+      },
+    ] satisfies readonly FilterDefinition[]);
+
+    fixture.componentRef.setInput('initialQuery', { brandId: 7, categoryId: 12 });
+    await settleChips();
+    expect(oldBrand.observed).toBe(true);
+
+    fixture.componentRef.setInput('initialQuery', { brandId: 9, categoryId: 12 });
+    await settleChips();
+    expect(oldBrand.observed).toBe(false);
+    expect(categoryRequests).toBe(1);
+    expect(category.observed).toBe(true);
+
+    newBrand.next(tenantPage([globexOption]));
+    oldBrand.next(tenantPage([acmeOption]));
+    await settleChips();
+    expect(component.activeChips()).toEqual([
+      { key: 'brandId', label: 'Brand: Globex Market' },
+      { key: 'categoryId', label: 'Category: #12' },
+    ]);
+
+    component.clearAll();
+    await settleChips();
+    expect(category.observed).toBe(false);
+    expect(component.activeChips()).toEqual([]);
+  });
+
+  it('refreshes a selected ID when its source changes and lets the picker supersede a lookup', async () => {
+    const pending = new Subject<Paginated<DropdownOption>>();
+    fixture.componentRef.setInput('filters', [
+      {
+        key: 'brandId',
+        label: 'Brand',
+        kind: 'entity',
+        source: () => of(tenantPage(tenantOptions)),
+      },
+    ] satisfies readonly FilterDefinition[]);
+    fixture.componentRef.setInput('initialQuery', { brandId: 7 });
+    await settleChips();
+
+    fixture.componentRef.setInput('filters', [
+      { key: 'brandId', label: 'Brand', kind: 'entity', source: () => pending },
+    ] satisfies readonly FilterDefinition[]);
+    await settleChips();
+    expect(component.activeChips()).toEqual([{ key: 'brandId', label: 'Brand: #7' }]);
+    expect(pending.observed).toBe(true);
+
+    component.onEntityOptionChange('brandId', { id: 7, name: 'Current name' });
+    await settleChips();
+    expect(pending.observed).toBe(false);
+    pending.next(tenantPage([acmeOption]));
+    expect(component.activeChips()).toEqual([{ key: 'brandId', label: 'Brand: Current name' }]);
+  });
+
+  it('drops outstanding picker requests when a new source supplies the same ID in an open menu', async () => {
+    const previous = new Subject<Paginated<DropdownOption>>();
+    const current = { ...acmeOption, name: 'Current brand' };
+    fixture.componentRef.setInput('filters', [
+      { key: 'brandId', label: 'Brand', kind: 'entity', source: () => previous },
+    ] satisfies readonly FilterDefinition[]);
+    fixture.componentRef.setInput('initialQuery', { brandId: 7 });
+    await settleChips();
+    openFiltersPopover();
+    await settleChips();
+    expect(previous.observed).toBe(true);
+
+    fixture.componentRef.setInput('filters', [
+      { key: 'brandId', label: 'Brand', kind: 'entity', source: () => of(tenantPage([current])) },
+    ] satisfies readonly FilterDefinition[]);
+    await settleChips();
+    previous.next(tenantPage([acmeOption]));
+    await settleChips();
+
+    const input = document.querySelector<HTMLInputElement>('app-entity-select input[matInput]');
+    expect(input?.value).toBe('Current brand');
+    expect(component.activeChips()).toEqual([{ key: 'brandId', label: 'Brand: Current brand' }]);
+    expect(previous.observed).toBe(false);
+    expect(emitted).toEqual([]);
+  });
+
+  async function settleChips(): Promise<void> {
+    await vi.runAllTimersAsync();
+    await fixture.whenStable();
+  }
 
   it('treats a definition without a kind as a select and renders no entity picker', () => {
     fixture.componentRef.setInput('filters', [

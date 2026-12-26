@@ -1,7 +1,6 @@
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import {
@@ -58,7 +57,6 @@ import { flashSaleStatusLabels, flashSaleStatusVariant } from '../flash-sale-lis
     ImagePreviewComponent,
     RelativeDateComponent,
     DetailSectionComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     DataTableComponent,
     EmptyStateComponent,

@@ -1,6 +1,6 @@
 {
   "name": "@cartjoin/dashboard-core",
-  "version": "1.8.4",
+  "version": "1.9.1",
   "private": true,
   "type": "module",
   "exports": {
@@ -19,6 +19,10 @@
     "./list-page": {
       "types": "./dist/list-page.d.ts",
       "default": "./dist/list-page.js"
+    },
+    "./entity-filter-labels": {
+      "types": "./dist/entity-filter-labels.d.ts",
+      "default": "./dist/entity-filter-labels.js"
     },
     "./reference-cache": {
       "types": "./dist/reference-cache.d.ts",

@@ -10,6 +10,10 @@ Pass the current list filters and sort to `SavedViewsComponent`. Lists with debo
 
 Views from earlier releases remain available. Open tabs in the same browser profile and account/store scope update their menus when a view is saved or deleted. Each named view is written independently, so saving a different name in another tab preserves both views.
 
+### Entity filter labels
+
+In the filter bar, call `createEntityFilterLabels(this.visibleFilters, this.query)` from `@cartjoin/dashboard-core/entity-filter-labels`. Read the returned `names()` by field key, use `#ID` for unresolved values and pass the picker's selected option to `select(key, option)`. The helper keeps the ID in the query. It uses the picker's `resolve(id)` when available and otherwise searches the first dropdown page. It cancels superseded requests independently, refreshes localized labels on a language change and keeps each lookup scoped to one filter bar. The filter menu loads its controls on open.
+
 The popover uses the dashboard controls and overlay tokens in light and dark mode. Long lists scroll within the panel. Enter submits the name field, and Escape closes the panel and returns focus to the trigger.
 
 ## JSON-backed forms

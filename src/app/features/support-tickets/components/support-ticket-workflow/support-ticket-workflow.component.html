@@ -7,303 +7,41 @@
     class="ticket-panel ticket-panel--conversation"
     [title]="'supportTickets.detail.conversation' | translate"
   >
-    <ol class="ticket-thread" role="list" data-testid="ticket-thread">
-      <ng-container [ngTemplateOutlet]="openingEntries()" />
-      @for (
-        entry of timeline();
-        track entry.kind === 'legacy-reply' ? entry.kind : entry.message.id
-      ) {
-        @if (entry.kind === 'legacy-reply') {
-          <ng-container [ngTemplateOutlet]="entry.template" />
-        } @else {
-          @let message = entry.message;
-          @let internal = message.visibility === visibilities.INTERNAL;
-          <li class="ticket-thread-entry" [class.ticket-thread-entry--internal]="internal">
-            <span
-              class="ticket-thread-marker"
-              [class.ticket-thread-marker--internal]="internal"
-              aria-hidden="true"
-            >
-              <i [class]="internal ? 'ri-lock-2-line' : 'ri-chat-1-line'"></i>
-            </span>
-            <article class="ticket-thread-message">
-              <header class="ticket-thread-header">
-                <div class="ticket-thread-identity">
-                  <strong>{{
-                    (internal
-                      ? 'supportTickets.workflow.internal'
-                      : 'supportTickets.workflow.public'
-                    ) | translate
-                  }}</strong>
-                  @if (message.author; as author) {
-                    <app-actor-reference [actor]="author" />
-                  }
-                </div>
-                @if (message.created_at) {
-                  <app-relative-date [value]="message.created_at" />
-                }
-              </header>
-              <p class="ticket-thread-body" dir="auto">{{ message.body }}</p>
-              @if (message.attachments?.length) {
-                <div class="ticket-attachments">
-                  @for (file of message.attachments; track file.id) {
-                    <app-action-button
-                      icon="ri-download-2-line"
-                      [disabled]="locked()"
-                      (clicked)="download(file)"
-                    >
-                      <bdi class="ticket-file-name" dir="auto">{{ file.file_name }}</bdi>
-                    </app-action-button>
-                  }
-                </div>
-              }
-            </article>
-          </li>
-        }
-      }
-    </ol>
-
-    <form
+    <app-support-ticket-thread
+      [ticket]="ticket()"
+      [openingEntries]="openingEntries()"
+      [legacyReply]="legacyReply()"
+      [locked]="locked()"
+      (downloadRequested)="download($event)"
+    />
+    <app-support-ticket-composer
       *appHasPermission="[permissions.reply, permissions.update]"
-      class="ticket-composer"
-      [class.ticket-composer--internal]="composingNote()"
-      data-testid="ticket-note-composer"
-      (ngSubmit)="reply()"
-    >
-      <div class="ticket-composer-header">
-        <div class="ticket-composer-mode">
-          <span class="ticket-composer-marker" aria-hidden="true">
-            <i [class]="composingNote() ? 'ri-lock-2-line' : 'ri-chat-1-line'"></i>
-          </span>
-          <div>
-            <h3>
-              {{
-                (composingNote()
-                  ? 'supportTickets.workflow.internal'
-                  : 'supportTickets.workflow.public'
-                ) | translate
-              }}
-            </h3>
-            <p id="ticket-message-audience">
-              {{
-                (composingNote()
-                  ? 'supportTickets.workflow.noteAudience'
-                  : 'supportTickets.workflow.replyAudience'
-                ) | translate
-              }}
-            </p>
-          </div>
-        </div>
-        @if (isOpen()) {
-          <label class="ticket-field ticket-visibility">
-            <span>{{ 'supportTickets.workflow.visibility' | translate }}</span>
-            <span class="ticket-select">
-              <select
-                name="visibility"
-                [ngModel]="composeVisibility()"
-                (ngModelChange)="visibility.set($event)"
-                [disabled]="locked()"
-              >
-                <option [ngValue]="visibilities.PUBLIC">
-                  {{ 'supportTickets.workflow.public' | translate }}
-                </option>
-                <option [ngValue]="visibilities.INTERNAL">
-                  {{ 'supportTickets.workflow.internal' | translate }}
-                </option>
-              </select>
-              <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
-            </span>
-          </label>
-        }
-      </div>
-
-      <label class="ticket-field">
-        <span class="cdk-visually-hidden">{{ 'supportTickets.workflow.message' | translate }}</span>
-        <textarea
-          name="body"
-          rows="3"
-          maxlength="5000"
-          dir="auto"
-          aria-describedby="ticket-message-audience"
-          [placeholder]="
-            (composingNote()
-              ? 'supportTickets.workflow.notePlaceholder'
-              : 'supportTickets.workflow.replyPlaceholder'
-            ) | translate
-          "
-          [ngModel]="draft()"
-          (ngModelChange)="draft.set($event)"
-          [disabled]="locked()"
-        ></textarea>
-      </label>
-
-      <app-file-dropzone
-        [accept]="attachmentAccept"
-        [disabled]="locked()"
-        [label]="'supportTickets.workflow.dropFiles' | translate"
-        [hint]="'supportTickets.workflow.attachmentLimits' | translate"
-        (filesAdded)="attach($event)"
-      />
-      @if (attachmentError(); as message) {
-        <p class="ticket-attachment-error" role="alert" data-testid="ticket-attachment-error">
-          {{ message | translate }}
-        </p>
-      }
-      @if (files().length) {
-        <ul class="ticket-selected-files" role="list" data-testid="ticket-selected-files">
-          @for (file of files(); track $index; let index = $index) {
-            <li class="ticket-selected-file">
-              <i class="ri-attachment-line" aria-hidden="true"></i>
-              <bdi class="ticket-file-name" dir="auto">{{ file.name }}</bdi>
-              <button
-                type="button"
-                class="ticket-remove-file"
-                [attr.aria-label]="
-                  'supportTickets.workflow.removeFile' | translate: { name: file.name }
-                "
-                [disabled]="locked()"
-                (click)="removeFile(index)"
-              >
-                <i class="ri-close-line" aria-hidden="true"></i>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-      <div class="ticket-action-buttons">
-        <app-action-button type="submit" variant="primary" [disabled]="locked() || !draft().trim()">
-          {{
-            (composingNote()
-              ? 'supportTickets.workflow.saveNote'
-              : 'supportTickets.workflow.sendReply'
-            ) | translate
-          }}
-        </app-action-button>
-      </div>
-    </form>
+      [locked]="locked()"
+      [isOpen]="isOpen()"
+      [visibility]="composeVisibility()"
+      (visibilityChange)="visibility.set($event)"
+      [(draft)]="draft"
+      [accept]="attachmentAccept"
+      [files]="files()"
+      [attachmentError]="attachmentError()"
+      (filesAdded)="attach($event)"
+      (fileRemoved)="removeFile($event)"
+      (send)="reply()"
+    />
   </app-entity-card>
 
   <aside
     class="ticket-workflow-rail"
     [attr.aria-label]="'supportTickets.workflow.caseDetails' | translate"
   >
-    <app-entity-card
-      class="ticket-panel"
-      [title]="'supportTickets.workflow.caseDetails' | translate"
-    >
-      <dl class="ticket-case-facts">
-        <div data-testid="record-id">
-          <dt>{{ 'table.columns.id' | translate }}</dt>
-          <dd class="ticket-fact-id">
-            <bdi dir="ltr">#{{ ticket().id }}</bdi>
-            <app-copy-button [value]="ticket().id" />
-          </dd>
-        </div>
-        @if (ticket().topic; as topic) {
-          <div>
-            <dt>{{ 'supportTickets.workflow.topic' | translate }}</dt>
-            <dd>{{ topicLabel(topic) }}</dd>
-          </div>
-        }
-        <div>
-          <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
-          <dd>
-            @if (caseAssignee(); as assignee) {
-              <ng-container [ngTemplateOutlet]="assignee" />
-            } @else {
-              @let assigned = ticket().assigned;
-              @if (assigned?.id; as id) {
-                <app-actor-reference [actor]="{ id, type: assigned?.type, name: assigned?.name }" />
-              } @else {
-                {{ 'supportTickets.workflow.unassigned' | translate }}
-              }
-            }
-          </dd>
-        </div>
-        @if (caseReviewed(); as reviewed) {
-          <div>
-            <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
-            <dd><ng-container [ngTemplateOutlet]="reviewed" /></dd>
-          </div>
-        }
-        @if (
-          ticket().updated_at &&
-          ticket().updated_at !== ticket().reviewed_at &&
-          ticket().updated_at !== ticket().created_at
-        ) {
-          <div>
-            <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
-            <dd><app-relative-date [value]="ticket().updated_at" /></dd>
-          </div>
-        }
-        @if (ticket().first_response_due_at; as target) {
-          <div>
-            <dt>{{ 'supportTickets.workflow.firstResponseDue' | translate }}</dt>
-            <dd><app-relative-date [value]="target" /></dd>
-          </div>
-        }
-        @if (ticket().resolution_due_at; as target) {
-          <div>
-            <dt>{{ 'supportTickets.workflow.resolutionDue' | translate }}</dt>
-            <dd><app-relative-date [value]="target" /></dd>
-          </div>
-        }
-        @if (ticket().sla_overdue) {
-          <div>
-            <dt>{{ 'supportTickets.workflow.sla' | translate }}</dt>
-            <dd class="ticket-case-warning">{{ 'supportTickets.workflow.overdue' | translate }}</dd>
-          </div>
-        }
-        @if (ticket().escalated_at; as escalated) {
-          <div>
-            <dt>{{ 'supportTickets.workflow.escalated' | translate }}</dt>
-            <dd><app-relative-date [value]="escalated" /></dd>
-          </div>
-        }
-      </dl>
-
-      @if (
-        ticket().order_id ||
-        ticket().parent_ticket_id ||
-        ticket().image_url ||
-        ticket().attachments?.length
-      ) {
-        <div class="ticket-case-links">
-          @if (ticket().order_id; as orderId) {
-            <app-entity-link type="order" [id]="orderId">
-              {{ 'supportTickets.workflow.order' | translate: { id: orderId } }}
-            </app-entity-link>
-          }
-          @if (ticket().parent_ticket_id; as previous) {
-            <app-entity-link type="support-ticket" [id]="previous">
-              {{ 'supportTickets.workflow.previous' | translate: { id: previous } }}
-            </app-entity-link>
-          }
-          @if (ticket().image_url || ticket().attachments?.length) {
-            <div class="ticket-attachments">
-              @if (ticket().image_url) {
-                <app-action-button
-                  icon="ri-download-2-line"
-                  [disabled]="locked()"
-                  (clicked)="downloadLegacyImage()"
-                >
-                  {{ 'supportTickets.workflow.legacyFile' | translate }}
-                </app-action-button>
-              }
-              @for (file of ticket().attachments ?? []; track file.id) {
-                <app-action-button
-                  icon="ri-download-2-line"
-                  [disabled]="locked()"
-                  (clicked)="download(file)"
-                >
-                  <bdi class="ticket-file-name" dir="auto">{{ file.file_name }}</bdi>
-                </app-action-button>
-              }
-            </div>
-          }
-        </div>
-      }
-    </app-entity-card>
+    <app-support-ticket-case-details
+      [ticket]="ticket()"
+      [locked]="locked()"
+      [caseAssignee]="caseAssignee()"
+      [caseReviewed]="caseReviewed()"
+      (downloadRequested)="download($event)"
+      (legacyDownloadRequested)="downloadLegacyImage()"
+    />
 
     @if (!terminal()) {
       <app-entity-card

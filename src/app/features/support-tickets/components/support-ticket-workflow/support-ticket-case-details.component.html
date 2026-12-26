@@ -1,0 +1,109 @@
+<app-entity-card class="ticket-panel" [title]="'supportTickets.workflow.caseDetails' | translate">
+  <dl class="ticket-case-facts">
+    <div data-testid="record-id">
+      <dt>{{ 'table.columns.id' | translate }}</dt>
+      <dd class="ticket-fact-id">
+        <bdi dir="ltr">#{{ ticket().id }}</bdi>
+        <app-copy-button [value]="ticket().id" />
+      </dd>
+    </div>
+    @if (ticket().topic; as topic) {
+      <div>
+        <dt>{{ 'supportTickets.workflow.topic' | translate }}</dt>
+        <dd>{{ topicLabel(topic) }}</dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
+      <dd>
+        @if (caseAssignee(); as assignee) {
+          <ng-container [ngTemplateOutlet]="assignee" />
+        } @else {
+          @let assigned = ticket().assigned;
+          @if (assigned?.id; as id) {
+            <app-actor-reference [actor]="{ id, type: assigned?.type, name: assigned?.name }" />
+          } @else {
+            {{ 'supportTickets.workflow.unassigned' | translate }}
+          }
+        }
+      </dd>
+    </div>
+    @if (caseReviewed(); as reviewed) {
+      <div>
+        <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
+        <dd><ng-container [ngTemplateOutlet]="reviewed" /></dd>
+      </div>
+    }
+    @if (
+      ticket().updated_at &&
+      ticket().updated_at !== ticket().reviewed_at &&
+      ticket().updated_at !== ticket().created_at
+    ) {
+      <div>
+        <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
+        <dd><app-relative-date [value]="ticket().updated_at" /></dd>
+      </div>
+    }
+    @if (ticket().first_response_due_at; as target) {
+      <div>
+        <dt>{{ 'supportTickets.workflow.firstResponseDue' | translate }}</dt>
+        <dd><app-relative-date [value]="target" /></dd>
+      </div>
+    }
+    @if (ticket().resolution_due_at; as target) {
+      <div>
+        <dt>{{ 'supportTickets.workflow.resolutionDue' | translate }}</dt>
+        <dd><app-relative-date [value]="target" /></dd>
+      </div>
+    }
+    @if (ticket().sla_overdue) {
+      <div>
+        <dt>{{ 'supportTickets.workflow.sla' | translate }}</dt>
+        <dd class="ticket-case-warning">{{ 'supportTickets.workflow.overdue' | translate }}</dd>
+      </div>
+    }
+    @if (ticket().escalated_at; as escalated) {
+      <div>
+        <dt>{{ 'supportTickets.workflow.escalated' | translate }}</dt>
+        <dd><app-relative-date [value]="escalated" /></dd>
+      </div>
+    }
+  </dl>
+
+  @if (
+    ticket().order_id ||
+    ticket().parent_ticket_id ||
+    ticket().image_url ||
+    ticket().attachments?.length
+  ) {
+    <div class="ticket-case-links">
+      @if (ticket().order_id; as orderId) {
+        <app-entity-link type="order" [id]="orderId">
+          {{ 'supportTickets.workflow.order' | translate: { id: orderId } }}
+        </app-entity-link>
+      }
+      @if (ticket().parent_ticket_id; as previous) {
+        <app-entity-link type="support-ticket" [id]="previous">
+          {{ 'supportTickets.workflow.previous' | translate: { id: previous } }}
+        </app-entity-link>
+      }
+      @if (ticket().image_url || ticket().attachments?.length) {
+        <app-support-ticket-attachments
+          [attachments]="ticket().attachments ?? []"
+          [locked]="locked()"
+          (downloadRequested)="downloadRequested.emit($event)"
+        >
+          @if (ticket().image_url) {
+            <app-action-button
+              icon="ri-download-2-line"
+              [disabled]="locked()"
+              (clicked)="legacyDownloadRequested.emit()"
+            >
+              {{ 'supportTickets.workflow.legacyFile' | translate }}
+            </app-action-button>
+          }
+        </app-support-ticket-attachments>
+      }
+    </div>
+  }
+</app-entity-card>

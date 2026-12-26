@@ -34,7 +34,7 @@ After an operator closes a row action with Escape, keyboard focus needs to retur
 ## Engineering notes
 
 - **Permission-filtered UI** — nav, routes and buttons all render from a generated permission catalogue; nothing hand-written
-- **Generated backend types** — `npm run gen:types:check` checks enums and admin permissions against the [Laravel version used by CI](https://github.com/mahmoudkhairy159/CartJoin-Backend/tree/762ee29a9685357c5cf7075f84a54e2ef14e2827). For local checks, place that checkout at `Laravel-Multitenancy-Ecommerce-Single-DB/` inside this repository.
+- **Generated backend types** — `npm run gen:types:check` checks enums and admin permissions against the [Laravel version used by CI](https://github.com/mahmoudkhairy159/CartJoin-Backend/tree/3a754d6aaf660894915ae7254d6cda88a2286470). For local checks, place that checkout at `Laravel-Multitenancy-Ecommerce-Single-DB/` inside this repository.
 - **Shared-component discipline** — detail pages, data tables, filter bars, dialogs and status chips are one component each; pages compose them instead of re-styling
 - **Detail-page pattern** — every entity gets the same fact-card overview + related-tabs anatomy (orders under a product, statement lines under a settlement)
 
@@ -47,6 +47,8 @@ The shared CMS preview adopts the report view's Tagus segmented-control pattern 
 Changing the dashboard language refreshes the open catalog list or detail and sends the selected language on new API requests. Lists with images show a dedicated **Image** column immediately after **ID** in English and Arabic reading order. The same field appears in mobile cards. A missing or broken image uses a same-size placeholder. Hover over a thumbnail for a quick look, or click, tap, or press Enter to open the full image. Close the full preview with Escape or the Close button. The full preview is also available on content images in record details, galleries, and upload fields.
 
 On **Products**, **Saved views** keeps the current search text, filters, and sort for your admin account and selected store in this browser. You can save immediately after typing a search. Opening a saved view replaces any search still waiting to apply and returns to the first page.
+
+The [shared filter bar](src/app/shared/components/filter-bar/filter-bar.component.ts) uses [dashboard core](packages/dashboard-core/README.md#entity-filter-labels) to resolve chips for restored filters, including the tenant, brand and category on Products. The menu loads its controls on open. Until the current name is available, the chip shows the selected ID. Changing views, switching language or clearing a filter discards its previous lookup. The [component tests](src/app/shared/components/filter-bar/filter-bar.component.spec.ts) cover delayed responses and independent filters.
 
 In a store's **Settings** tab, choose **Import snapshot file** to review and edit the settings in an exported `.json` file before confirming the overwrite. A plain settings object is also accepted. The dashboard reads the file locally and sends the reviewed settings to the import endpoint. **Clone another store** uses the store picker.
 
@@ -78,6 +80,14 @@ npm run format:check
 npm run lint
 npm test -- --watch=false
 ```
+
+## Generated files
+
+CI runs `npm run gen:types:check` and `npm run gen:icons:check`. Both commands leave the working tree unchanged.
+
+The type generator reads the [Laravel backend](https://github.com/mahmoudkhairy159/CartJoin-Backend) from `./Laravel-Multitenancy-Ecommerce-Single-DB` inside this repository. Use the backend revision pinned in [CI](.github/workflows/ci.yml) to reproduce the check. Run `npm run gen:types` after changing enums or admin permissions in `config/acl.php`.
+
+After changing icon references in the app or updating dashboard-core, run `npm run gen:icons` and review `src/styles/_remixicon-subset.scss`.
 
 ## Deploy to the Dell
 

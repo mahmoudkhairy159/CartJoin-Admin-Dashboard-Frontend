@@ -1,0 +1,65 @@
+app-support-ticket-thread {
+  display: block;
+  min-inline-size: 0;
+
+  .ticket-thread {
+    padding: var(--appSpace2) var(--ticket-panel-gutter) 0;
+  }
+
+  .ticket-thread-entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--ticket-timeline-marker-size) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--appSpace3);
+    padding-block-start: var(--ticket-timeline-inset);
+
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      inset-block-start: calc(var(--ticket-timeline-inset) + var(--ticket-timeline-marker-size));
+      inset-block-end: calc(var(--ticket-timeline-inset) * -1);
+      inset-inline-start: calc((var(--ticket-timeline-marker-size) - var(--appHairlineWidth)) / 2);
+      inline-size: var(--appHairlineWidth);
+      background: var(--appBorderColor);
+    }
+
+    &:not(:last-child) .ticket-thread-message {
+      border-block-end: var(--appHairlineWidth) solid var(--appHairlineColor);
+    }
+  }
+
+  .ticket-thread-message {
+    min-inline-size: 0;
+    padding-block: var(--appSpace1) var(--ticket-timeline-inset);
+  }
+
+  .ticket-thread-header {
+    justify-content: space-between;
+    gap: var(--appSpace1) var(--appSpace3);
+
+    strong {
+      color: var(--appHeadingColor);
+      font-weight: var(--cj-weight-semibold);
+    }
+
+    app-actor-reference {
+      color: var(--appMutedTextColor);
+      font-size: var(--appTextSmall);
+    }
+  }
+
+  .ticket-thread-entry--internal .ticket-thread-identity > strong {
+    color: var(--heraBlueColor);
+  }
+
+  @container (max-width: 480px) {
+    .ticket-thread-entry {
+      gap: var(--appSpace2);
+    }
+
+    .ticket-thread-header {
+      flex-direction: column;
+    }
+  }
+}

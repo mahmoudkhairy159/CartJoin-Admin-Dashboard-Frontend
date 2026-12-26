@@ -1,23 +1,7 @@
 import { Pagination } from '@core/models/paginated.model';
 import { LoyaltyRiskAlertStatus } from '@domain/enums/loyalty-risk-alert-status';
 
-/**
- * `Modules/Loyalty` — the **platform-admin** surface only: three GETs, no
- * writes, no show route, no export.
- *
- * `Admin\LoyaltyController` returns raw service arrays through
- * `successResponse()`; there is no API Resource anywhere on this guard, so the
- * shapes below are transcribed from `LoyaltyReportingService`,
- * `LoyaltyReconciliationService` and the `loyalty_risk_alerts` migration
- * rather than from a Resource class.
- *
- * **There is no money here.** Every figure on this surface is an integer point
- * count — `liability()` casts every sum with `(int)` and `reconcileTenant()`
- * compares integers throughout. None of these fields is a `DECIMAL(10,2)`
- * string, so CLAUDE.md hard rule 6 does not apply and they are plain `number`s
- * formatted with the locale **integer** formatter, never a currency one.
- */
-
+/** Platform reporting uses integer points. Monetary values are outside this report. */
 /** One row of `GET /loyalty/overview` — `LoyaltyReportingService::liability()`. */
 export interface LoyaltyTenantLiability {
   tenant_id: number;
@@ -47,23 +31,18 @@ export interface LoyaltyPlatformOverview {
   summary: Omit<LoyaltyTenantLiability, 'tenant_id' | 'currency_id'> & { negative_tenants: number };
 }
 
-/** One entry of `results[]` — `LoyaltyReconciliationService::reconcileTenant()`. */
+/** An eligible tenant in the read-only reconciliation preview. */
 interface LoyaltyReconciliationResult {
   tenant_id: number;
   /** Display-only: resolved by the preview endpoint's bounded tenant lookup. */
   tenant_name?: string | null;
-  mismatches: number;
+  mismatches: number | null;
 }
 
-/**
- * `GET /loyalty/reconciliation` — a flat aggregate, and the **entire** payload.
- * There is no per-account breakdown, no account ids, no drift amounts and no
- * link to the alerts the run just created; `/loyalty/risk-alerts` is the only
- * place to see what actually drifted.
- */
+/** Preview counts eligible tenants. Mismatches remain null until a job runs. */
 export interface LoyaltyPlatformReconciliation {
   tenants_checked: number;
-  mismatches: number;
+  mismatches: number | null;
   results: LoyaltyReconciliationResult[];
 }
 

@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.ticket-case-facts {
+  margin: 0;
+  padding-inline: var(--ticket-panel-gutter);
+
+  > div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: var(--appSpace2);
+    min-block-size: var(--appTouchTarget);
+    padding-block: var(--appSpace2);
+    font-size: var(--appTextBody);
+  }
+
+  > div + div {
+    border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+  }
+
+  dt,
+  dd {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  dt {
+    color: var(--appMutedTextColor);
+    font-weight: var(--cj-weight-regular);
+  }
+
+  dd {
+    color: var(--appHeadingColor);
+    text-align: end;
+  }
+
+  dd.ticket-fact-id {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    font-family: var(--appFontMono);
+  }
+
+  dd.ticket-case-warning {
+    color: var(--appWarningColor);
+    font-weight: var(--cj-weight-medium);
+  }
+
+  app-copy-button {
+    margin-block: calc(-1 * var(--appSpace2));
+  }
+}
+
+.ticket-case-links {
+  display: grid;
+  justify-items: start;
+  gap: var(--appSpace2);
+  min-inline-size: 0;
+  padding: var(--appSpace3) var(--ticket-panel-gutter);
+  border-block-start: var(--appHairlineWidth) solid var(--appHairlineColor);
+
+  .ticket-attachments {
+    margin-block-start: 0;
+  }
+}
+
+@container (max-width: 480px) {
+  .ticket-case-facts > div {
+    min-block-size: 48px;
+  }
+}

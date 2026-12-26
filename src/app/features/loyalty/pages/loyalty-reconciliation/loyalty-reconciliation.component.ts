@@ -17,7 +17,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { filter, switchMap } from 'rxjs';
+import { Subject, filter, switchMap, takeUntil } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -106,6 +106,9 @@ export class LoyaltyReconciliationComponent {
   readonly runStatus = signal<ReconciliationRunStatus>('idle');
   readonly errorMessage = signal('errors.generic');
   readonly result = signal<LoyaltyReconciliationQueued | null>(null);
+  readonly refreshErrors = signal<ReadonlyMap<string, string>>(new Map());
+  /** A job ID supersedes that row's status lookup. A new queue submission cancels all lookups. */
+  private readonly cancelRefresh = new Subject<string | null>();
   /** The scope the completed result actually describes, not the current picker. */
   readonly ranForTenantId = signal<number | null>(null);
 
@@ -223,6 +226,8 @@ export class LoyaltyReconciliationComponent {
       .pipe(
         filter((confirmed) => confirmed === true),
         switchMap(() => {
+          this.cancelRefresh.next(null);
+          this.refreshErrors.set(new Map());
           this.runStatus.set('running');
           this.result.set(null);
           this.ranForTenantId.set(tenantId);
@@ -263,25 +268,41 @@ export class LoyaltyReconciliationComponent {
   }
 
   refreshRun(job: LoyaltyReconciliationJob): void {
+    const { job_id: jobId, tenant_id: tenantId } = job;
+    const matches = (entry: LoyaltyReconciliationJob) =>
+      entry.job_id === jobId && entry.tenant_id === tenantId;
+    if (!this.result()?.jobs.some(matches)) return;
+
+    this.cancelRefresh.next(jobId);
+    if (this.refreshErrors().has(jobId)) {
+      const errors = new Map(this.refreshErrors());
+      errors.delete(jobId);
+      this.refreshErrors.set(errors);
+    }
     this.api
-      .reconciliationRun(job.job_id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .reconciliationRun(jobId)
+      .pipe(
+        takeUntil(this.cancelRefresh.pipe(filter((id) => id === null || id === jobId))),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (run) => {
-          if (!run) return;
+          if (!run || !matches(run)) return;
+          const { status, mismatches, completed_at } = run;
           this.result.update(
             (result) =>
               result && {
                 ...result,
                 jobs: result.jobs.map((entry) =>
-                  entry.job_id === job.job_id ? { ...entry, ...run } : entry,
+                  matches(entry) ? { ...entry, status, mismatches, completed_at } : entry,
                 ),
               },
           );
         },
         error: (error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
-          this.runStatus.set('error');
+          this.refreshErrors.update((errors) =>
+            new Map(errors).set(jobId, error?.message || 'errors.generic'),
+          );
         },
       });
   }

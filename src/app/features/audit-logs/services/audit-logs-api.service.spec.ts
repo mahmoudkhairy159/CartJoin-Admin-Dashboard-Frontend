@@ -81,10 +81,7 @@ describe('AuditLogsApiService', () => {
     expect(result?.items[0]?.id).toBe(4001);
   });
 
-  /**
-   * `Admin\AuditLogController` calls `listForAdmin($request->except(['tenant_id']))`
-   * — the platform audit view is deliberately tenant-blind.
-   */
+  // The scope interceptor adds the trusted selection after serialization.
   it('never sends a tenantId param, even when one rides on the query object', () => {
     service
       .listRecords({ tenantId: 4 } as unknown as Parameters<typeof service.listRecords>[0])

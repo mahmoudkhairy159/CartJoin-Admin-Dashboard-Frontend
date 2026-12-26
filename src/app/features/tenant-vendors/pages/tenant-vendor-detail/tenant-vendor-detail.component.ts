@@ -1,6 +1,5 @@
 import { normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { SummaryStripComponent } from '@shared/components/summary-strip/summary-strip.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
@@ -32,7 +31,6 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { TenantVendor } from '@domain/models/tenant-vendor.model';
-import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -59,7 +57,6 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RelativeDateComponent,
-    TechnicalDetailsComponent,
     SummaryStripComponent,
     AlertComponent,
     EntityLinkComponent,
@@ -72,7 +69,6 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
     MatFormFieldModule,
     MatInputModule,
     HasPermissionDirective,
-    ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     InfoCardComponent,

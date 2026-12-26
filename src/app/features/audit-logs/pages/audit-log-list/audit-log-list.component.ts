@@ -61,18 +61,9 @@ import {
 import { auditLogColumns, auditLogFilters, auditTenantLabel } from '../audit-log-list-view';
 
 /**
- * Cross-tenant audit trail. **Read-only by contract** — the module has three
- * GET routes, no write routes and no FormRequests at all — so there is no
- * create button, no row menu and no destructive action anywhere.
- *
- * Three things this screen deliberately does **not** have:
- *
- * 1. **A tenant filter.** `Admin\AuditLogController` strips `tenant_id` before
- *    filtering. The owning tenant is a column, never a control.
- * 2. **Sort affordances.** `getAllForAdmin()` pins `orderByDesc('created_at')`,
- *    so `sortableColumns` stays empty and the component exposes no `applySort`.
- * 3. **A file-download export.** `GET /audit-logs/export` streams an `.xlsx`
- *    for the current filters (C4 pattern B) — `<app-export-button mode="sync">`.
+ * Audit rows are read-only. The header scope applies to list requests and
+ * both export modes. Server ordering is fixed. Queued CSV exports require
+ * report export permission in addition to audit export permission.
  */
 @Component({
   selector: 'app-audit-log-list',
@@ -106,9 +97,11 @@ export class AuditLogListComponent implements OnInit {
   readonly auditQueueStatus = signal<'queued' | 'error' | null>(null);
 
   queueAuditExport(from: string, to: string, tenantId?: string): void {
+    if (this.auditQueueBusy()) return;
     const query = this.filterQuery();
     const params: Record<string, string | number> = { from, to };
-    if (tenantId) params['tenantId'] = tenantId;
+    const selected = this.tenantScope.tenantId() ?? tenantId;
+    if (selected) params['tenantId'] = selected;
     for (const key of ['event', 'subjectType', 'subjectId', 'causerType', 'causerId']) {
       const value = query[key];
       if (typeof value === 'string' || typeof value === 'number') params[key] = value;

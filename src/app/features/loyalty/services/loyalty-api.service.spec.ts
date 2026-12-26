@@ -112,8 +112,8 @@ describe('LoyaltyApiService', () => {
       request.flush({ success: true, statusCode: 202, data: { tenants_queued: 1, jobs: [] } });
     });
 
-    it('POSTs an empty body for a platform-wide run and drops an invalid id', () => {
-      service.queueReconciliation('abc' as unknown as number).subscribe();
+    it('POSTs an empty body only for an explicit platform-wide run', () => {
+      service.queueReconciliation().subscribe();
       const request = http.expectOne(apiUrl('/loyalty/reconciliation'));
       expect(request.request.method).toBe('POST');
       expect(request.request.body).toEqual({});
@@ -139,17 +139,15 @@ describe('LoyaltyApiService', () => {
       request.flush(envelope(emptyReconciliation()));
     });
 
-    /**
-     * No validation exists on this endpoint: `(int) 'abc'` is `0`, which
-     * matches no tenant and returns an empty `results` with a 200 —
-     * indistinguishable from a clean platform. So an invalid value is dropped
-     * client-side rather than sent.
-     */
-    it('drops an invalid tenant_id rather than sending a value that silently matches nothing', () => {
-      service.reconciliation('abc' as unknown as number).subscribe();
-      const request = http.expectOne(apiUrl('/loyalty/reconciliation'));
-      expect(request.request.params.has('tenant_id')).toBe(false);
-      request.flush(envelope(emptyReconciliation()));
+    it('never broadens a malformed tenant scope to all tenants', () => {
+      for (const id of [0, -1, 1.5, NaN, Number.MAX_SAFE_INTEGER + 1, 'abc' as unknown as number]) {
+        const failures: unknown[] = [];
+        const error = (failure: unknown) => failures.push(failure);
+        service.reconciliation(id).subscribe({ error });
+        service.queueReconciliation(id).subscribe({ error });
+        expect(failures).toEqual([expect.any(RangeError), expect.any(RangeError)]);
+      }
+      http.expectNone((request) => request.url === apiUrl('/loyalty/reconciliation'));
     });
 
     it('returns the flat aggregate with no pagination envelope', () => {
@@ -160,8 +158,8 @@ describe('LoyaltyApiService', () => {
 
       const run: LoyaltyPlatformReconciliation = {
         tenants_checked: 1,
-        mismatches: 3,
-        results: [{ tenant_id: 4, mismatches: 3 }],
+        mismatches: null,
+        results: [{ tenant_id: 4, mismatches: null }],
       };
       http
         .expectOne((candidate) => candidate.url === apiUrl('/loyalty/reconciliation'))
@@ -171,15 +169,6 @@ describe('LoyaltyApiService', () => {
       expect(result).not.toHaveProperty('pagination');
     });
 
-    /**
-     * Constraint 4 — the load-bearing assertions of this suite.
-     *
-     * `GET /loyalty/reconciliation` is a heavy write disguised as a GET. Any
-     * caching, replay, prefetch or auto-retry around it would re-run the whole
-     * job: it rewrites `evidence` on open alerts and can flip alerts a human is
-     * mid-investigation on to RESOLVED. The three tests below pin the
-     * observable's shape rather than trusting a comment.
-     */
     it('issues exactly one request per call — no speculative second fire', () => {
       service.reconciliation(4).subscribe();
       const requests = http.match(
@@ -189,21 +178,15 @@ describe('LoyaltyApiService', () => {
       requests[0]!.flush(envelope(emptyReconciliation()));
     });
 
-    /**
-     * The observable must stay **cold**. A `shareReplay`, a memoised cache
-     * entry or a reference-data registration would hand a later subscriber the
-     * previous run's numbers — reporting a stale result as a fresh one — and is
-     * exactly what this asserts is absent.
-     */
-    it('never replays a completed run to a later subscriber', () => {
+    it('never replays a completed preview to a later subscriber', () => {
       let first: LoyaltyPlatformReconciliation | undefined;
       service.reconciliation(4).subscribe((value) => {
         first = value;
       });
       http
         .expectOne((candidate) => candidate.url === apiUrl('/loyalty/reconciliation'))
-        .flush(envelope({ tenants_checked: 1, mismatches: 3, results: [] }));
-      expect(first?.mismatches).toBe(3);
+        .flush(envelope({ tenants_checked: 1, mismatches: null, results: [] }));
+      expect(first?.mismatches).toBeNull();
 
       let second: LoyaltyPlatformReconciliation | undefined;
       service.reconciliation(4).subscribe((value) => {
@@ -214,18 +197,10 @@ describe('LoyaltyApiService', () => {
       expect(second).toBeUndefined();
       http
         .expectOne((candidate) => candidate.url === apiUrl('/loyalty/reconciliation'))
-        .flush(envelope({ tenants_checked: 1, mismatches: 0, results: [] }));
-      expect(second?.mismatches).toBe(0);
+        .flush(envelope({ tenants_checked: 1, mismatches: null, results: [] }));
+      expect(second?.mismatches).toBeNull();
     });
 
-    /**
-     * The complement of the test above, and the one that would catch a
-     * `shareReplay` bolted on "to avoid a duplicate request": the returned
-     * observable is plain-cold, so it holds no buffered value to hand out and
-     * is registered in no cache or prefetch path. Two subscriptions therefore
-     * mean two runs — which is exactly why the component subscribes once, from
-     * behind a ConfirmDialog, and never re-subscribes to a stored observable.
-     */
     it('returns a cold observable holding no replayable buffer', () => {
       const run$ = service.reconciliation(4);
       run$.subscribe();
@@ -238,13 +213,7 @@ describe('LoyaltyApiService', () => {
       requests.forEach((request) => request.flush(envelope(emptyReconciliation())));
     });
 
-    /**
-     * A 5xx here may mean the run exhausted time or memory **after** writing
-     * some alerts. Re-issuing it automatically would repeat the whole job, so
-     * recovery is a deliberate re-run through the confirm dialog — never a
-     * `retry` operator.
-     */
-    it('does not auto-retry a failed run', () => {
+    it('does not auto-retry a failed preview', () => {
       let failed = false;
       service.reconciliation(4).subscribe({ error: () => (failed = true) });
 
@@ -429,7 +398,7 @@ function emptyOverview(): LoyaltyPlatformOverview {
 }
 
 function emptyReconciliation(): LoyaltyPlatformReconciliation {
-  return { tenants_checked: 0, mismatches: 0, results: [] };
+  return { tenants_checked: 0, mismatches: null, results: [] };
 }
 
 function alertPage(items: readonly LoyaltyRiskAlert[]) {

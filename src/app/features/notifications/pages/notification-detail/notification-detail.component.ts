@@ -1,7 +1,6 @@
 import { KeyValuePipe } from '@angular/common';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
 import { DetailSectionComponent } from '@shared/components/detail-section/detail-section.component';
-import { TechnicalDetailsComponent } from '@shared/components/technical-details/technical-details.component';
 import { NotificationDetailSummaryComponent } from './notification-detail-summary.component';
 import {
   ChangeDetectionStrategy,
@@ -82,7 +81,6 @@ import {
     KeyValuePipe,
     RelativeDateComponent,
     DetailSectionComponent,
-    TechnicalDetailsComponent,
     NotificationDetailSummaryComponent,
     TranslatePipe,
     ActionButtonComponent,

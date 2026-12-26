@@ -70,6 +70,7 @@ export * from './gift-card-type';
 export * from './gift-card-work-status';
 export * from './hosted-payment-session-status';
 export * from './import-job-status';
+export * from './import-template-scope';
 export * from './inventory-adjustment-status';
 export * from './inventory-location-type';
 export * from './inventory-movement-type';
