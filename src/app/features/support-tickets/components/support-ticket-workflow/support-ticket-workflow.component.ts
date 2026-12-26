@@ -22,7 +22,6 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ToastService } from '@core/notifications/toast.service';
 import { SupportTicketStatus } from '@domain/enums/support-ticket-status';
-import { SupportTicketTopic } from '@domain/enums/support-ticket-topic';
 import { SupportTicketVisibility } from '@domain/enums/support-ticket-visibility';
 import {
   SupportTicketPriority,
@@ -31,7 +30,6 @@ import {
 import {
   SupportTicket,
   SupportTicketAttachment,
-  SupportTicketMessage,
 } from '@domain/models/support-ticket.model';
 import { AdminsApiService } from '@features/admins/services/admins-api.service';
 import { TenantAdminsApiService } from '@features/tenant-admins/services/tenant-admins-api.service';
@@ -42,34 +40,24 @@ import {
 } from '@shared/components/entity-select/entity-select.component';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
-import { CopyButtonComponent } from '@shared/components/copy-button/copy-button.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { FileDropzoneComponent } from '@shared/components/file-dropzone/file-dropzone.component';
 import { RelativeDateComponent } from '@shared/components/relative-date/relative-date.component';
-import { normalizeBackendUtc } from '@shared/pipes/local-date-time.pipe';
 import { downloadBlob } from '@shared/utils/download-blob';
 import { SupportTicketsApiService } from '../../services/support-tickets-api.service';
 import { SUPPORT_TICKET_PERMISSIONS } from '../../support-tickets.permissions';
 import {
   supportTicketPriorityLabels,
   supportTicketStatusLabels,
-  supportTicketTopicLabel,
 } from '../../support-ticket-display.util';
+import { SupportTicketCaseDetailsComponent } from './support-ticket-case-details.component';
+import { SupportTicketComposerComponent } from './support-ticket-composer.component';
+import { SupportTicketThreadComponent } from './support-ticket-thread.component';
 
 type AssigneeType = 'admin' | 'tenant_admin';
-type TicketTimelineEntry =
-  | { kind: 'message'; at: number; message: SupportTicketMessage }
-  | { kind: 'legacy-reply'; at: number; template: TemplateRef<unknown> };
 
 const ATTACHMENT_LIMIT = 5;
 const ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;
 const ATTACHMENT_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.pdf'];
-
-function ticketTimestamp(value: string | null): number {
-  const timestamp = value ? new Date(normalizeBackendUtc(value)).getTime() : Number.NaN;
-  return Number.isFinite(timestamp) ? timestamp : Number.MAX_SAFE_INTEGER;
-}
 
 function hasAttachmentExtension(file: File): boolean {
   const name = file.name.toLowerCase();
@@ -81,19 +69,19 @@ function hasAttachmentExtension(file: File): boolean {
   imports: [
     ActionButtonComponent,
     ActorReferenceComponent,
-    CopyButtonComponent,
     EntityCardComponent,
-    EntityLinkComponent,
     EntitySelectComponent,
-    FileDropzoneComponent,
     FormsModule,
     HasPermissionDirective,
     NgTemplateOutlet,
     RelativeDateComponent,
+    SupportTicketCaseDetailsComponent,
+    SupportTicketComposerComponent,
+    SupportTicketThreadComponent,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  // The opening report shares the thread layout with rows stamped by this component.
+  // These shared selectors cover projected detail templates and the nested Tagus cards.
   encapsulation: ViewEncapsulation.None,
   templateUrl: './support-ticket-workflow.component.html',
   styleUrl: './support-ticket-workflow.component.scss',
@@ -124,7 +112,6 @@ export class SupportTicketWorkflowComponent {
   readonly locked = computed(() => this.busy() || this.refreshing());
   readonly failed = signal<string | null>(null);
   readonly draft = signal('');
-  readonly visibilities = SupportTicketVisibility;
   readonly visibility = signal<SupportTicketVisibility>(SupportTicketVisibility.PUBLIC);
   readonly files = signal<readonly File[]>([]);
   readonly attachmentAccept = ATTACHMENT_EXTENSIONS.join(',');
@@ -156,27 +143,6 @@ export class SupportTicketWorkflowComponent {
   readonly composeVisibility = computed(() =>
     this.isOpen() ? this.visibility() : SupportTicketVisibility.INTERNAL,
   );
-  readonly composingNote = computed(
-    () => this.composeVisibility() === SupportTicketVisibility.INTERNAL,
-  );
-  readonly timeline = computed(() => {
-    const ticket = this.ticket();
-    const messages = ticket.messages ?? [];
-    const entries = messages.map<TicketTimelineEntry>((message) => ({
-      kind: 'message',
-      at: ticketTimestamp(message.created_at),
-      message,
-    }));
-    const template = this.legacyReply();
-    if (
-      template &&
-      ticket.response &&
-      !messages.some(({ visibility }) => visibility === SupportTicketVisibility.PUBLIC)
-    ) {
-      entries.push({ kind: 'legacy-reply', at: ticketTimestamp(ticket.reviewed_at), template });
-    }
-    return entries.sort((left, right) => left.at - right.at);
-  });
   readonly assigneeSource: EntitySelectSource = ({ search, per_page, page }) => {
     const query = { search, per_page, page, isActive: 1 as const, blocked: 0 as const };
     if (this.assigneeType() === 'admin') {
@@ -200,10 +166,6 @@ export class SupportTicketWorkflowComponent {
       this.escalationReason().trim() ||
       this.routingReason().trim()
     );
-  }
-
-  topicLabel(topic: SupportTicketTopic): string {
-    return supportTicketTopicLabel(topic, this.i18n);
   }
 
   attach(files: readonly File[]): void {
