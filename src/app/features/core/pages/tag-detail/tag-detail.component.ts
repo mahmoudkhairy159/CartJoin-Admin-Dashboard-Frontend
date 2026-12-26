@@ -4,7 +4,7 @@ import {
   DetailTabsComponent,
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
-import { ChangeDetectionStrategy, Component, LOCALE_ID, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -51,7 +51,6 @@ export class TagDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
-  private readonly locale = inject(LOCALE_ID);
   private readonly actions = createTagActions({ destroy: (id) => this.api.destroy(id) });
 
   readonly permissions = TAG_PERMISSIONS;

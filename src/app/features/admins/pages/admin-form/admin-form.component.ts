@@ -19,7 +19,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
-import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Administrator } from '@domain/models/admin.model';
@@ -93,7 +92,6 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
-  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly submitState = createAsyncFormSubmit();
 

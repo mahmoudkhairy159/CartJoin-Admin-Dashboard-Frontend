@@ -44,7 +44,6 @@ import {
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
-import { MatDialog } from '@angular/material/dialog';
 import { ListPageController } from '@shared/utils/list-page';
 import { PRODUCT_PERMISSIONS } from '../../products.permissions';
 import {
@@ -97,7 +96,6 @@ export class ProductListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
-  private readonly dialog = inject(MatDialog);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);

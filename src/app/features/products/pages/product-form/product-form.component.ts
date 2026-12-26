@@ -193,10 +193,6 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     });
   }
 
-  private hasPendingFiles(): boolean {
-    return this.selectedImageFile !== null || this.galleryPreviews().length > 0;
-  }
-
   private clearCoverPreview(): void {
     if (this.selectedImagePreview()) {
       URL.revokeObjectURL(this.selectedImagePreview() as string);
