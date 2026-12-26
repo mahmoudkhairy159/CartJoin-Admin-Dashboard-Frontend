@@ -22,6 +22,7 @@ import {
  * States: ready | empty | error | loading | forbidden | validation.
  * Screenshots are captured with reduced motion and after fonts settle so
  * before/after pairs stay deterministic. Only mocked data ever renders.
+ * Ready includes sample revenue and wallet totals. Other lists start empty.
  */
 
 const ROUTES = [
@@ -136,6 +137,15 @@ async function installStateMocks(page: Page, admin: MockAdmin): Promise<void> {
       }),
     ),
   );
+  const totals =
+    STATE === 'empty'
+      ? { paid_total: '0.00', refunded_total: '0.00', net_revenue: '0.00', payment_count: 0 }
+      : {
+          paid_total: '12500.00',
+          refunded_total: '300.00',
+          net_revenue: '12200.00',
+          payment_count: 210,
+        };
   await page.route('**/api/admin/v1/reports/revenue*', (route) =>
     route.fulfill(
       envelope({
@@ -144,10 +154,24 @@ async function installStateMocks(page: Page, admin: MockAdmin): Promise<void> {
         period_start: '2026-10-01',
         period_end: '2026-10-28',
         data: {
-          gross_revenue: '12500.00',
-          refunded: '300.00',
-          net_revenue: '12200.00',
-          orders_count: 210,
+          ...totals,
+          by_currency:
+            STATE === 'empty'
+              ? []
+              : [
+                  {
+                    ...totals,
+                    currency_id: 1,
+                    currency_code: 'EGP',
+                    gross_by_provider: { bank_transfer: totals.paid_total },
+                    refunded_by_rail: {
+                      external: totals.refunded_total,
+                      wallet: '0.00',
+                      gift_card: '0.00',
+                    },
+                    net_external: totals.net_revenue,
+                  },
+                ],
         },
       }),
     ),
@@ -157,13 +181,13 @@ async function installStateMocks(page: Page, admin: MockAdmin): Promise<void> {
   await page.route('**/api/admin/v1/wallet/overview', (route) =>
     route.fulfill(
       envelope({
-        total_posted_liability: '18420.50',
-        total_held: '310.00',
-        total_available: '18110.50',
-        total_accounts: 128,
-        frozen_accounts: 2,
-        closed_accounts: 9,
-        open_cases: 3,
+        total_posted_liability: STATE === 'empty' ? '0.00' : '18420.50',
+        total_held: STATE === 'empty' ? '0.00' : '310.00',
+        total_available: STATE === 'empty' ? '0.00' : '18110.50',
+        total_accounts: STATE === 'empty' ? 0 : 128,
+        frozen_accounts: STATE === 'empty' ? 0 : 2,
+        closed_accounts: STATE === 'empty' ? 0 : 9,
+        open_cases: STATE === 'empty' ? 0 : 3,
         as_of: '2026-10-28T12:00:00+00:00',
       }),
     ),
@@ -226,12 +250,20 @@ test(`design capture — ${STATE}/${THEME}/${DIR}/${WIDTH}px`, async ({ page }) 
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(STATE === 'loading' ? 900 : 600);
 
-    if (STATE === 'validation' && /\/(new|edit)/.test(route)) {
-      const submit = page.getByRole('button', { name: /save|update|create/i }).first();
-      if (await submit.isVisible().catch(() => false)) {
-        await submit.click();
-        await page.waitForTimeout(400);
+    if (route === '/reports/revenue' && STATE === 'ready') {
+      const currency = page
+        .locator('main table:visible, main article:visible')
+        .filter({ hasText: 'EGP' });
+      await expect(currency.first()).toContainText('12200.00');
+    }
+    if (STATE === 'validation' && /\/(new|edit)$/.test(route)) {
+      const form = page.locator('main form').filter({ has: page.locator('button[type="submit"]') });
+      if (route.endsWith('/edit')) {
+        await form.locator('app-translatable-input input[required]:visible').first().fill('');
       }
+      await expect(form).toHaveClass(/ng-invalid/);
+      await form.locator('button[type="submit"]').click();
+      await expect(form.locator('mat-error:visible, [role="alert"]:visible').first()).toBeVisible();
     }
     await page.screenshot({
       path: `design-audit/${OUT}/${name}__${WIDTH}__${THEME}__${DIR}__${STATE}.png`,
@@ -261,6 +293,7 @@ test(`design capture — ${STATE}/${THEME}/${DIR}/${WIDTH}px — login (signed o
   await page.evaluate(() => document.fonts.ready);
   if (STATE === 'validation') {
     await page.locator('form button[type="submit"]').click();
+    await expect(page.locator('mat-error:visible').first()).toBeVisible();
   }
   await page.waitForTimeout(500);
   await page.screenshot({
