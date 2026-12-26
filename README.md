@@ -76,6 +76,14 @@ The shared Tagus-derived detail header keeps record actions at the trailing edge
 
 Use `.app-form-actions` for save and cancel groups and `mat-dialog-actions` inside the shared dialog shell. These groups wrap at the trailing edge in both English and Arabic. Shared text buttons use a 44px minimum height, and table overflow controls use a compact square on desktop that expands for touch and mobile.
 
+### Sidebar and mobile navigation
+
+On desktop, use the header button to collapse the sidebar. Hover over the rail or focus a link to read its labels. Below 1280px, the same button opens a drawer. Switching layouts keeps the desktop rail preference and starts the drawer closed.
+
+Escape, **Close** and a tap outside the drawer return focus to the header button. Opening a different page moves focus to its main content. The dashboard behind the drawer stays still while you scroll the navigation.
+
+The [Tagus sidebar](src/app/layout/sidebar/sidebar.component.ts) and header use the same [layout state](src/app/layout/sidebar/sidebar-collapse.service.ts). Bind `[attr.inert]="collapse.drawerOpen() ? '' : null"` to background controls outside the main column. The [sidebar styles](src/styles/_sidebar.scss) mirror the entrance in Arabic and skip it with reduced motion. The [sidebar tests](src/app/layout/sidebar/sidebar.spec.ts) cover navigation, dismissal and switching between layouts.
+
 ## Run locally
 
 Start a [locally seeded CartJoin API](https://github.com/mahmoudkhairy159/CartJoin-Backend) first. Use Node.js 24.15+ (24.x) and npm with the checked-in lockfile.

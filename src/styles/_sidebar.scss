@@ -65,12 +65,13 @@
     background: transparent;
     font-size: var(--cj-text-xl);
     cursor: pointer;
+    transition: background-color var(--cj-duration-fast) var(--cj-ease-out);
 
     &[hidden] {
       display: none;
     }
 
-    &:hover {
+    &:is(:hover, :focus-visible) {
       background: var(--appMutedSurfaceColor);
     }
   }
@@ -201,6 +202,7 @@
       margin: 0;
       fill: currentColor;
       transform: rotate(-90deg);
+      transition: transform var(--cj-duration-fast) var(--cj-ease-out);
     }
 
     &.mat-expanded .mat-expansion-indicator {
@@ -280,15 +282,31 @@
   @include cj.cj-down(xl) {
     --sidebar-row-size: var(--appNavRowHeight);
 
-    inline-size: min(var(--appDrawerWidth), calc(100% - var(--appSpace8)));
+    --sidebar-away: -100%;
+    inline-size: min(var(--appDrawerWidth), calc(100% - var(--appTouchTarget)));
+    box-shadow: var(--appOverlayShadow);
 
-    &:not(.active) {
-      // Open Material groups can override inherited visibility.
-      display: none;
+    [dir='rtl'] & {
+      --sidebar-away: 100%;
     }
 
-    &.active {
-      box-shadow: var(--appOverlayShadow);
+    &:not(.active) {
+      // The host becomes inert immediately, even when a close reverses an entrance.
+      opacity: 0;
+      transform: translateX(var(--sidebar-away));
+      visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform var(--cj-duration-base) var(--cj-ease-out),
+        opacity var(--cj-duration-base) var(--cj-ease-out);
+
+      &:not(.active) {
+        transition-property: transform, opacity, visibility;
+        transition-delay: 0s, 0s, var(--cj-duration-base);
+        transition-duration: var(--cj-duration-base), var(--cj-duration-base), 0s;
+      }
     }
   }
 
@@ -305,15 +323,28 @@
   transform: rotate(90deg);
 }
 
+// Inert blocks focus, but a wheel over a fixed backdrop can still scroll the document.
+html:has(app-sidebar .sidebar-area[aria-modal='true']) {
+  overflow: hidden;
+}
+
 .sidebar-scrim {
   position: fixed;
   inset: 0;
   z-index: 221;
-  display: none;
   background: var(--appScrimColor);
   touch-action: none;
+  visibility: hidden;
+  opacity: 0;
 
   &.visible {
-    display: block;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--cj-duration-base) var(--cj-ease-out),
+      visibility var(--cj-duration-base);
   }
 }

@@ -64,7 +64,7 @@ for (const layout of layouts) {
         await page.locator('app-header').getByRole('button', { name: layout.toggle }).tap();
       }
 
-      const sidebar = page.locator('app-sidebar aside');
+      const sidebar = page.locator('#app-sidebar-panel');
       const orders = sidebar.getByRole('button', { name: layout.orders, exact: true });
       const finance = sidebar.getByRole('button', { name: layout.finance, exact: true });
       const shipments = sidebar.locator('a.sidemenu-link[href="/shipments"]');
@@ -96,3 +96,34 @@ for (const layout of layouts) {
     });
   });
 }
+
+test('keeps the rail preference separate and restores focus after an interrupted drawer entrance', async ({
+  page,
+}) => {
+  seedCredential(page);
+  installApiMocks(page);
+  await page.route('**/api/admin/v1/shipments?*', (route) => route.fulfill(paginated([])));
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('/shipments');
+  const toggle = page.locator('#header-sidebar-toggle');
+  const panel = page.locator('#app-sidebar-panel');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.setViewportSize({ width: 375, height: 667 });
+  await expect(toggle).toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
+
+  await toggle.press('Enter');
+  await expect(panel.locator('.sidebar-close')).toBeFocused();
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('html')).not.toHaveCSS('overflow-y', 'hidden');
+
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await expect(toggle).not.toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeVisible();
+});

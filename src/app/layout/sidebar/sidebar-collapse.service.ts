@@ -1,38 +1,39 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
-/** The same toggle opens the off-canvas drawer or collapses the desktop rail. */
+/** Desktop rail preference survives a visit to the mobile layout. Drawers always start closed. */
 @Injectable({ providedIn: 'root' })
 export class SidebarCollapseService {
   private readonly view = inject(DOCUMENT).defaultView;
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly collapsedSignal = signal(false);
-  // Keep in sync with cj-down(xl) in _sidebar.scss.
+  // Keep in sync with the off-canvas breakpoint in _sidebar.scss.
   private readonly drawerQuery = this.view?.matchMedia?.('(max-width: 1279.98px)');
-  private readonly drawerViewportSignal = signal(
+  private readonly mobile = signal(
     this.drawerQuery?.matches ?? (this.view?.innerWidth ?? 1280) < 1280,
   );
+  private readonly rail = signal(false);
+  private readonly drawer = signal(false);
 
-  readonly collapsed = this.collapsedSignal.asReadonly();
-  readonly drawerViewport = this.drawerViewportSignal.asReadonly();
-  readonly drawerOpen = computed(() => this.drawerViewport() && this.collapsed());
+  readonly drawerViewport = this.mobile.asReadonly();
+  readonly drawerOpen = this.drawer.asReadonly();
+  readonly collapsed = computed(() => (this.mobile() ? this.drawer() : this.rail()));
 
   constructor() {
     const query = this.drawerQuery;
-    if (query) {
-      const onChange = (event: MediaQueryListEvent): void => {
-        this.drawerViewportSignal.set(event.matches);
-      };
-      query.addEventListener('change', onChange);
-      this.destroyRef.onDestroy(() => query.removeEventListener('change', onChange));
-    }
+    if (!query) return;
+
+    const onChange = (event: MediaQueryListEvent): void => {
+      this.drawer.set(false);
+      this.mobile.set(event.matches);
+    };
+    query.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', onChange));
   }
 
   toggle(): void {
-    this.collapsedSignal.update((value) => !value);
+    (this.mobile() ? this.drawer : this.rail).update((value) => !value);
   }
 
   close(): void {
-    this.collapsedSignal.set(false);
+    (this.mobile() ? this.drawer : this.rail).set(false);
   }
 }

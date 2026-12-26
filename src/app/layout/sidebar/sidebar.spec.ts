@@ -282,6 +282,31 @@ describe('SidebarComponent', () => {
 
   // ── mobile drawer ───────────────────────────────────────────────────────
 
+  it('keeps a collapsed desktop rail separate from an open drawer across resizes', () => {
+    const media = Object.assign(new EventTarget(), { matches: false });
+    const original = window.matchMedia;
+    window.matchMedia = () => media as MediaQueryList;
+    const resize = (matches: boolean): void => {
+      media.matches = matches;
+      media.dispatchEvent(Object.assign(new Event('change'), { matches }));
+    };
+    try {
+      const collapse = TestBed.inject(SidebarCollapseService);
+      collapse.toggle();
+      resize(true);
+      expect(collapse.drawerOpen()).toBe(false);
+      collapse.toggle();
+      expect(collapse.drawerOpen()).toBe(true);
+      resize(false);
+      expect(collapse.drawerOpen()).toBe(false);
+      expect(collapse.collapsed()).toBe(true);
+      resize(true);
+      expect(collapse.drawerOpen()).toBe(false);
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it.each([375, 960])('closes the drawer after a navigation at %ipx', async (width) => {
     const original = window.innerWidth;
     Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });

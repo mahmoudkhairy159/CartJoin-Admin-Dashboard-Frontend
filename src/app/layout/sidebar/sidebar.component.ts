@@ -60,7 +60,7 @@ interface NavSection {
       (click)="closeDrawer()"
     ></div>
 
-    <aside
+    <div
       id="app-sidebar-panel"
       class="sidebar-area"
       tabindex="-1"
@@ -147,7 +147,7 @@ interface NavSection {
           </section>
         }
       </nav>
-    </aside>
+    </div>
 
     <!--
       Levels 2 and 3. Recursive: a nested group re-enters this same template,
