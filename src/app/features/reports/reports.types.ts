@@ -186,13 +186,6 @@ export const REPORT_MONEY_FIELDS: ReadonlySet<string> = new Set([
   'credit_note_total',
 ]);
 
-/** Keys whose value is a breakdown map of `lowercased_enum_name → count`. */
-export const REPORT_BREAKDOWN_FIELDS: ReadonlySet<string> = new Set([
-  'by_status',
-  'by_provider',
-  'by_destination',
-]);
-
 export interface ReportBreakdown {
   key: string;
   entries: readonly { key: string; count: number }[];

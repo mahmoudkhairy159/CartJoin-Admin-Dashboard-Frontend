@@ -34,13 +34,6 @@ export const REFUND_FILTER_SPEC: FilterSpec<RefundFilters> = {
 export type RefundListQuery = ListQuery<RefundFilters>;
 
 /**
- * **Nothing is sortable.** `Admin\RefundController::index` calls `listGlobal`,
- * whose repository path applies `filter()` + `latest()` and never reads
- * `sortBy`/`sortDirection`.
- */
-export const REFUND_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * The controller reads `per_page` explicitly
  * (`(int) $request->get('per_page', 15)`), so a page-size selector is honest.
  */

@@ -45,13 +45,6 @@ export const WEBHOOK_FILTER_SPEC: FilterSpec<WebhookFilters> = {
 export type WebhookListQuery = ListQuery<WebhookFilters>;
 
 /**
- * **Nothing is sortable.** `TenantWebhookRepository::queryForAdmin()` applies
- * `filter($filters)` + `latest()` and never reads `sortBy`/`sortDirection`, so
- * sending sort params would put a sorted header over unsorted data.
- */
-export const WEBHOOK_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * The controller reads `per_page` explicitly
  * (`(int) $request->integer('per_page', 15)`), so a page-size selector is
  * honest here.

@@ -60,6 +60,3 @@ export function clampLoyaltyPageSize(perPage: number | undefined): number {
     ? perPage
     : LOYALTY_RISK_ALERT_PAGE_SIZE;
 }
-
-/** Nothing is sortable: the query ends in a fixed `latest()`. */
-export const LOYALTY_RISK_ALERT_SORTABLE_COLUMNS: readonly string[] = [];

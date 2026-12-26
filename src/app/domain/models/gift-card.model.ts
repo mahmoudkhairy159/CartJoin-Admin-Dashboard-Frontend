@@ -40,19 +40,6 @@ export interface GiftCardLiabilityRow {
 }
 
 /**
- * The four machine codes `GiftCardReconciliationService::describe()` can push
- * into `differences`. Kept as a const tuple so the label map is exhaustive, but
- * `GiftCardReconciliationRow.differences` is deliberately typed `string[]`: an
- * unrecognised code must degrade to a readable fallback, not break the screen.
- */
-export const GIFT_CARD_DIFFERENCE_CODES = [
-  'cached_balance_diverges_from_ledger',
-  'active_reservations_exceed_balance',
-  'redemption_ledger_diverges_from_order_allocation',
-  'restoration_ledger_diverges_from_order_allocation',
-] as const;
-
-/**
  * One row of `GET /gift-card-reconciliation`
  * (`GiftCardService::platformReconciliation()` → per tenant
  * `GiftCardReconciliationService::forTenant()`), hand-built per card.
@@ -76,8 +63,7 @@ export interface GiftCardReconciliationRow {
   restored_ledger: string;
   restored_allocated: string;
   /**
-   * Machine codes; see {@link GIFT_CARD_DIFFERENCE_CODES}. Typed wide on
-   * purpose so a code added backend-side renders as itself instead of throwing.
+   * The API may add new difference codes without a dashboard release.
    * An empty array means the card reconciles cleanly.
    */
   differences: string[];

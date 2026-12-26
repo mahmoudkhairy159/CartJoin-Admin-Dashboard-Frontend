@@ -4,7 +4,6 @@ import { optionalEmailValidators } from './optional-email.validator';
 import { phoneE164Validator } from './phone-e164.validator';
 import {
   SPREADSHEET_IMPORT_EXTENSIONS,
-  SPREADSHEET_IMPORT_MAX_BYTES,
   validateSpreadsheetImportFile,
 } from './spreadsheet-import.validator';
 
@@ -34,8 +33,6 @@ export function validateTenantAdminAvatar(file: File): string | null {
   }
   return null;
 }
-
-export const TENANT_IMPORT_MAX_BYTES = SPREADSHEET_IMPORT_MAX_BYTES;
 export const TENANT_IMPORT_EXTENSIONS = SPREADSHEET_IMPORT_EXTENSIONS;
 
 export function tenantNameValidators(): ValidatorFn[] {

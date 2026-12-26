@@ -38,14 +38,6 @@ export const SEARCH_QUERY_LOG_FILTER_SPEC: FilterSpec<SearchQueryLogFilters> = {
 export type SearchQueryLogListQuery = ListQuery<SearchQueryLogFilters>;
 
 /**
- * **Nothing is sortable.** `SearchQueryLogRepository` inherits
- * `CustomBaseRepository::getAll()`, and `SearchService::getQueryLog()` paginates
- * that builder with its fixed `latest()` ordering — `sortBy`/`sortDirection`
- * are never read on this path.
- */
-export const SEARCH_QUERY_LOG_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * The controller reads `(int) $request->get('per_page', 15)` explicitly and
  * applies no cap, so a page-size selector is honest here.
  */

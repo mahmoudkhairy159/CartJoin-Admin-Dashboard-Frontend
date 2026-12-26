@@ -30,6 +30,5 @@ export type ShippingProviderListQuery = ListQuery<ShippingProviderFilters>;
 /** `BaseController::indexSortableColumns()` default — never overridden here. */
 export const SHIPPING_PROVIDER_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
 
-/** `BaseController::handleIndex` default `per_page` — 10. */
+/** Default page size for the shipping provider registry. */
 export const SHIPPING_PROVIDER_PAGE_SIZE = 10;
-export const SHIPPING_PROVIDER_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50];

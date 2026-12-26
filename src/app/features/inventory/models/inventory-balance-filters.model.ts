@@ -42,12 +42,6 @@ export const INVENTORY_BALANCE_FILTER_SPEC: FilterSpec<InventoryBalanceFilters> 
 export type InventoryBalanceListQuery = ListQuery<InventoryBalanceFilters>;
 
 /**
- * **Nothing is sortable.** `InventoryBalance::filter($filters)->paginate(...)`
- * never reads `sortBy`/`sortDirection` — fixed insertion order only.
- */
-export const INVENTORY_BALANCE_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * The controller reads `perPage` (camelCase, `$request->input('perPage', 15)`)
  * with **no max/min clamp** — the page-size selector is honest but must stay
  * a fixed allow-list; never forward a user-typed value.

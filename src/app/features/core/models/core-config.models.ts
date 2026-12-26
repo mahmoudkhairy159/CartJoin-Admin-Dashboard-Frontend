@@ -22,16 +22,6 @@ export interface TermsDocument {
   cancellation_policy: string;
 }
 
-export const CONFIG_SECTION_ORDER: readonly CoreConfigSection[] = [
-  'general',
-  'contacts',
-  'mobile',
-  'client_mobile',
-  'credentials',
-  'terms',
-  'client_terms',
-] as const;
-
 export function normalizeConfigEntry(entry: CoreConfigEntry): CoreConfigEntry {
   return {
     ...entry,

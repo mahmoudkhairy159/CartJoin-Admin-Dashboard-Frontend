@@ -5,7 +5,6 @@ import { settingsWriteOptions } from '@core/api/settings-revision';
 
 const RELEASES_PATH = 'settings/feature-releases';
 export const FLASH_SALE_RELEASE_KEY = 'flash-sales.buyer';
-export const FLASH_SALE_RELEASE_PATH = featureReleasePath(FLASH_SALE_RELEASE_KEY);
 
 export function featureReleasePath(key: string): string {
   return `${RELEASES_PATH}/${encodeURIComponent(key)}`;

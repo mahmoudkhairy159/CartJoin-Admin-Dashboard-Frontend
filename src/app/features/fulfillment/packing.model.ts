@@ -95,38 +95,6 @@ export interface PackingState {
   events: PackingEvent[];
   history_before_id: number | null;
 }
-export type PackingAction = 'save' | 'seal' | 'reopen' | 'void-parcel';
-export interface PackingCommand {
-  idempotency_key: string;
-  expected_revision: number;
-  content_fingerprint: string;
-  message: string;
-  allocations?: PackingAllocation[];
-  shipment_id?: number;
-}
-
-/** Validate editable quantities without changing or guessing the operator's intent. */
-export function allocationProblem(state: PackingState, rows: PackingAllocation[]): string | null {
-  const seen = new Set<string>();
-  const totals = new Map<number, number>();
-  for (const row of rows) {
-    const key = `${row.shipment_id}:${row.order_item_id}`;
-    if (
-      !Number.isSafeInteger(row.quantity) ||
-      row.quantity < 1 ||
-      seen.has(key) ||
-      !state.items.some((item) => item.id === row.order_item_id) ||
-      !state.parcels.some((parcel) => parcel.id === row.shipment_id && !parcel.voided_at)
-    ) {
-      return 'packing.invalidRows';
-    }
-    seen.add(key);
-    totals.set(row.order_item_id, (totals.get(row.order_item_id) ?? 0) + row.quantity);
-  }
-  return state.items.some((item) => (totals.get(item.id) ?? 0) > item.required_quantity)
-    ? 'packing.overAllocated'
-    : null;
-}
 
 /** Machine codes keep server explanations translatable without replacing an unsaved draft. */
 export function packingReadinessMessages(state: PackingState): string[] {

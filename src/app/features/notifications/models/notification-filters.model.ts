@@ -61,14 +61,6 @@ export const NOTIFICATION_FILTER_SPEC: FilterSpec<NotificationFilters> = {
 export type NotificationListQuery = ListQuery<NotificationFilters>;
 
 /**
- * **Nothing is sortable.** `NotificationService::listNotifications` reaches the
- * repository's `filter()` path; no `sortBy`/`sortDirection` is read anywhere in
- * the module, so the table declares no sortable columns and the list query
- * never emits sort params.
- */
-export const NOTIFICATION_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * The controller reads `per_page` explicitly
  * (`(int) $request->get('per_page', 15)`) on both `index` and `myIndex`, so a
  * page-size selector is honest here.

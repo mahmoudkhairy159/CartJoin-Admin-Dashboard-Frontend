@@ -10146,8 +10146,6 @@
     "remove": "Remove",
     "noAllocations": "No items have been assigned yet.",
     "add": "Add allocation",
-    "invalidRows": "Choose a current item and active parcel, enter a positive whole quantity and remove duplicate parcel/item pairs.",
-    "overAllocated": "Assigned quantities exceed the remaining quantity of an item.",
     "review": "Review and record",
     "sealHint": "Confirmation freezes this packing revision. Reopen it to change quantities before handoff. Voiding retains the parcel record and does not cancel a carrier booking.",
     "reason": "Explanation",

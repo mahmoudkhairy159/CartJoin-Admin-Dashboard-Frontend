@@ -9,7 +9,7 @@ import {
   isSupportTicketUserCreator,
 } from '@domain/models/support-ticket.model';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
-import { MorphActorKind, morphActorKind } from '@shared/utils/morph-actor';
+import { morphActorKind } from '@shared/utils/morph-actor';
 
 /**
  * Chip labels built from the **generated** int-backed enums.
@@ -107,23 +107,6 @@ export function supportTicketCreatorLabel(
     : i18n.instant('supportTickets.actors.unknown');
 
   return creator.id ? `${kindLabel} #${creator.id}` : kindLabel;
-}
-
-/** The morph kind of a creator, for an `app-entity-link` destination. */
-export function supportTicketCreatorKind(
-  creator: SupportTicketCreator | null | undefined,
-): MorphActorKind | null {
-  if (!creator) {
-    return null;
-  }
-  return isSupportTicketUserCreator(creator) ? 'user' : morphActorKind(creator.type);
-}
-
-/** The creator's id, whichever branch of the union it came from. */
-export function supportTicketCreatorId(
-  creator: SupportTicketCreator | null | undefined,
-): number | null {
-  return creator?.id ?? null;
 }
 
 /**

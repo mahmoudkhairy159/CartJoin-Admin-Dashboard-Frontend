@@ -44,14 +44,6 @@ export const SETTLEMENT_FILTER_SPEC: FilterSpec<SettlementFilters> = {
 export type SettlementListQuery = ListQuery<SettlementFilters>;
 
 /**
- * **Nothing is sortable.** `SettlementRepository::listAll()` applies
- * `filter($filters)->with($with)->orderByDesc('period_end')->paginate()` and
- * never reads `sortBy`/`sortDirection`, so a sortable header would sit over
- * server-fixed ordering.
- */
-export const SETTLEMENT_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * `Admin\SettlementController::index` reads `(int) $request->get('per_page', 15)`
  * explicitly and applies no cap, so a page-size selector is honest here.
  */

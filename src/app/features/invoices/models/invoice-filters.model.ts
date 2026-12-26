@@ -45,13 +45,6 @@ export const INVOICE_FILTER_SPEC: FilterSpec<InvoiceFilters> = {
 export type InvoiceListQuery = ListQuery<InvoiceFilters>;
 
 /**
- * **Nothing is sortable.** `InvoiceRepository::listGlobal` applies
- * `filter($filters)` + `latest()` and never reads `sortBy`/`sortDirection`, so
- * sending sort params would show a sorted header over unsorted data.
- */
-export const INVOICE_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * The controller reads `per_page` explicitly
  * (`(int) $request->get('per_page', 15)`), so — unlike Orders — a page-size
  * selector is honest here. 15 remains the default.

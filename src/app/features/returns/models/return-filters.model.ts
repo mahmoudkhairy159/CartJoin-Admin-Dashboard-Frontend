@@ -44,13 +44,6 @@ export const RETURN_FILTER_SPEC: FilterSpec<ReturnFilters> = {
 export type ReturnListQuery = ListQuery<ReturnFilters>;
 
 /**
- * **Nothing is sortable.** The repository path is
- * `ReturnRequest::filter($filters)->latest()->paginate($perPage)` and never
- * reads `sortBy`/`sortDirection`.
- */
-export const RETURN_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * The controller reads `per_page` explicitly
  * (`(int) $request->get('per_page', 15)`) but applies **no max/min clamp**
  * (Constraint 4) — the page-size selector is honest but must stay a fixed

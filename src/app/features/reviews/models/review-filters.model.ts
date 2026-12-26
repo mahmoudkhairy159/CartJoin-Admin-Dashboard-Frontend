@@ -75,17 +75,6 @@ export const REVIEW_FILTER_SPEC: FilterSpec<ReviewFilters> = {
 export type ReviewListQuery = ListQuery<ReviewFilters>;
 
 /**
- * **Nothing is sortable.** `ReviewRepository::listGlobal()`
- * (`ReviewRepository.php:157-163`) is `Review::filter($filters)->latest()
- * ->paginate($perPage)` — a hard-coded newest-first ordering with no branch
- * that reads `sortBy`/`sortDirection`. Every header therefore renders as a
- * disabled `mat-sort-header` and no sort state ever reaches the URL or the
- * query string; a sortable header here would be a sorted-looking control over
- * unsorted data.
- */
-export const REVIEW_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * `Admin\ReviewController::index` reads `(int) $request->get('per_page', 15)`
  * explicitly (`ReviewController.php:42`) and applies no cap, so a page-size
  * selector is honest here.

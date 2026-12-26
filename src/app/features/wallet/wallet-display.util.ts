@@ -5,8 +5,6 @@ import { WalletReconciliationSeverity } from '@domain/enums/wallet-reconciliatio
 import { WalletReconciliationStatus } from '@domain/enums/wallet-reconciliation-status';
 import { WalletReconciliationCaseRow } from '@domain/models/wallet.model';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
-import { EntityType } from '@shared/utils/entity-destinations';
-import { actorLabelKey, resolveActorEntityType } from '@shared/utils/actor-label';
 
 /**
  * Display helpers for the reconciliation queue.
@@ -123,34 +121,6 @@ export function walletCaseSeverityVariant(raw: unknown): StatusChipVariant {
     default:
       return 'neutral';
   }
-}
-
-/**
- * `assigned_to_type` is a `nullableMorphs` column and the Wallet module never
- * calls `enforceMorphMap`, so the wire value is the raw PHP FQCN
- * (`Modules\Admin\App\Models\Admin`). Echoing it would leak the backend's
- * namespace layout, so it is reduced to a known actor kind through the shared
- * `actor-label` helpers — the same treatment `orders.md` specifies.
- *
- * Returns `null` when there is no assignee or the class is unrecognised; the
- * caller then renders the neutral "unassigned"/"unknown actor" copy.
- */
-export function walletCaseAssigneeLabel(
-  row: WalletReconciliationCaseRow,
-  i18n: I18nService,
-): string | null {
-  if (typeof row.assigned_to_id !== 'number') {
-    return null;
-  }
-
-  const key = actorLabelKey(row.assigned_to_type, 'wallet.actors');
-  const kind = key ? i18n.instant(key) : i18n.instant('wallet.actors.unknown');
-  return `${kind} #${row.assigned_to_id}`;
-}
-
-/** The assignee's detail destination, or `null` for an unmapped actor class. */
-export function walletCaseAssigneeEntity(row: WalletReconciliationCaseRow): EntityType | null {
-  return resolveActorEntityType(row.assigned_to_type);
 }
 
 /**

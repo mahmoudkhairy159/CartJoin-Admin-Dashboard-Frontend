@@ -1,6 +1,7 @@
 import { QueryParamValue } from '@core/api/query-params.util';
 import { ListQuerySort, rangeQueryParams } from '@shared/utils/list-query';
 import {
+  SHIPPING_PROVIDER_PAGE_SIZE,
   SHIPPING_PROVIDER_SORTABLE_COLUMNS,
   ShippingProviderListQuery,
 } from '../models/shipping-provider-filters.model';
@@ -25,7 +26,7 @@ export function shippingProviderListParams(
 ): Record<string, QueryParamValue> {
   return {
     page: query.page ?? 1,
-    per_page: query.per_page ?? 10,
+    per_page: query.per_page ?? SHIPPING_PROVIDER_PAGE_SIZE,
     search: query.search,
     supportsLabels: query.supportsLabels,
     supportsTracking: query.supportsTracking,

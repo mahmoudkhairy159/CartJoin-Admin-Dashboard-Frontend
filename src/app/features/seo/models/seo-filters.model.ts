@@ -72,20 +72,6 @@ export const SEO_META_FILTER_SPEC: FilterSpec<SeoMetaFilters> = {
 export type SeoMetaListQuery = ListQuery<SeoMetaFilters>;
 
 /**
- * **Nothing is sortable on either list.** Both repositories call `->latest()`
- * before `->paginate()` (`SeoRedirectRepository.php:81-86`,
- * `SeoMetaOverrideRepository.php:201-206`), the controller never reads
- * `sortBy`/`sortDirection` (`SeoController.php:35-73`), and because
- * `SeoController` does not extend `BaseController` the `indexSortBy()`
- * machinery is not in play either.
- *
- * Exported as an explicit empty list so the intent survives a future reader:
- * `hit_count DESC` — the single most useful oversight query on the redirects
- * screen — is genuinely unreachable, not merely unimplemented here.
- */
-export const SEO_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * `(int) $request->get('per_page', 15)` on both indexes
  * (`SeoController.php:39`, `:66`) — **15**, not the `BaseController` default of
  * 10 used everywhere else. No cap is applied, so a size selector is honest.

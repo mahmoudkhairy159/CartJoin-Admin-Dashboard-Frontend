@@ -62,12 +62,6 @@ export const WEBHOOK_DELIVERY_FILTER_SPEC: FilterSpec<WebhookDeliveryFilters> = 
 
 export type WebhookDeliveryListQuery = ListQuery<WebhookDeliveryFilters>;
 
-/**
- * **Nothing is sortable.** `TenantWebhookDeliveryRepository::queryForAdmin()`
- * applies `filter($filters)` + `latest()` and never reads sort params.
- */
-export const WEBHOOK_DELIVERY_SORTABLE_COLUMNS: readonly string[] = [];
-
 /** `(int) $request->integer('per_page', 15)` — the selector is honest. */
 export const WEBHOOK_DELIVERY_PAGE_SIZE = 15;
 export const WEBHOOK_DELIVERY_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

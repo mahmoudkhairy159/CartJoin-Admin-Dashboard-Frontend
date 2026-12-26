@@ -3,15 +3,7 @@ import { Routes } from '@angular/router';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { AUDIT_LOG_PERMISSIONS } from './audit-logs.permissions';
 
-/**
- * Two routes for the two *navigable* endpoints. `createCrudRoutes` is
- * deliberately **not** used: the AuditLog module declares no write routes and
- * no FormRequests, so there is nothing for a create/edit route to point at.
- *
- * `GET /audit-logs/export` gets no route of its own — it returns JSON rather
- * than a page or a file, and is invoked from the list toolbar behind
- * `audit-logs.export`.
- */
+/** The list toolbar handles both exports. Only the list and detail need routes. */
 export const auditLogsRoutes: Routes = [
   {
     path: '',

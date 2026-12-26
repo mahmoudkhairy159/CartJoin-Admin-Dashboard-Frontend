@@ -11,7 +11,6 @@ import {
 
 export const ADMIN_NAME_MIN_LENGTH = 6;
 export const ADMIN_TEXT_MAX_LENGTH = 256;
-export const ADMIN_PASSWORD_MIN_LENGTH = 8;
 export const ADMIN_PASSWORD_MAX_LENGTH = 256;
 /**
  * Laravel's `max:5000` on `image` is measured in kilobytes, not megabytes, so

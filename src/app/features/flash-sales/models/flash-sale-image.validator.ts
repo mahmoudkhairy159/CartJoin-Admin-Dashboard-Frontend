@@ -21,5 +21,3 @@ export function validateFlashSaleImage(file: File): string | null {
   }
   return null;
 }
-
-export const FLASH_SALE_IMAGE_ACCEPT = [...FLASH_SALE_IMAGE_TYPES].join(',');

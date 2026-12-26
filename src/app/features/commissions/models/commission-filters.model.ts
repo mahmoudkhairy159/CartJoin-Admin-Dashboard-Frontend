@@ -53,13 +53,6 @@ export const COMMISSION_FILTER_SPEC: FilterSpec<CommissionFilters> = {
 export type CommissionListQuery = ListQuery<CommissionFilters>;
 
 /**
- * **Nothing is sortable.** `CommissionController::index` hardcodes
- * `orderByDesc('created_at')` and never reads `sortBy`/`sortDirection`, so
- * sending them would show a sorted header over unsorted data.
- */
-export const COMMISSION_SORTABLE_COLUMNS: readonly string[] = [];
-
-/**
  * `per_page` is read explicitly (`(int) $request->get('per_page', 15)`), so a
  * page-size selector is honest. The ceiling stays modest on purpose:
  * `OrderItemCommissionResource` ships the full `resolution_trace` and
@@ -105,9 +98,6 @@ export const COMMISSION_ADJUSTMENT_FILTER_SPEC: FilterSpec<CommissionAdjustmentF
 };
 
 export type CommissionAdjustmentListQuery = ListQuery<CommissionAdjustmentFilters>;
-
-/** Same story as commissions: `orderByDesc('created_at')`, no sort params read. */
-export const COMMISSION_ADJUSTMENT_SORTABLE_COLUMNS: readonly string[] = [];
 
 export const COMMISSION_ADJUSTMENT_PAGE_SIZE = 15;
 export const COMMISSION_ADJUSTMENT_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

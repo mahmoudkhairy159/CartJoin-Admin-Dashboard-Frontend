@@ -18,9 +18,3 @@ export const COLOR_PERMISSIONS = {
   update: 'colors.update',
   destroy: 'colors.destroy',
 } as const satisfies Readonly<Record<'show' | 'create' | 'update' | 'destroy', PermissionKey>>;
-
-export const CORE_SHOW_PERMISSIONS = [
-  CONFIG_PERMISSIONS.show,
-  TAG_PERMISSIONS.show,
-  COLOR_PERMISSIONS.show,
-] as const satisfies readonly PermissionKey[];

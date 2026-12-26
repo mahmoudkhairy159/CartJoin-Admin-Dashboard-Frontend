@@ -63,12 +63,6 @@ export type PayoutListQuery = ListQuery<PayoutFilters>;
 /** Default threshold for the "stuck in processing" preset, in hours. */
 export const PAYOUT_STALE_PROCESSING_HOURS = 24;
 
-/**
- * **Nothing is sortable.** `PayoutRepository::listAll()` is
- * `filter()->with()->orderByDesc('created_at')->paginate()`.
- */
-export const PAYOUT_SORTABLE_COLUMNS: readonly string[] = [];
-
 /** `Admin\PayoutController::index` reads `per_page` explicitly; default 15. */
 export const PAYOUT_PAGE_SIZE = 15;
 export const PAYOUT_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];
