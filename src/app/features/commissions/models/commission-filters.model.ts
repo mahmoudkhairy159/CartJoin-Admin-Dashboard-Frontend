@@ -18,14 +18,10 @@ import {
 } from '@shared/utils/list-query';
 
 /**
- * `Modules/Commission/App/Filters/OrderItemCommissionFilter.php:13-90` — the
- * complete set of filter methods, and therefore the complete set of legal keys.
- * `CommissionController::index` forwards `$request->query()` wholesale, so an
- * unknown key is silently ignored rather than rejected.
- *
- * `orderId`/`orderItemId` have no honest picker on this surface (no order
- * `list-dropdown`), so they stay relationship-scope-only keys: an order detail
- * page injects them through `RELATED_LIST_SCOPE`.
+ * Ledger requests validate camelCase filters before they reach the repository.
+ * The service applies the guard's workspace first. The fixed ordering is newest
+ * first, with the record ID breaking timestamp ties.
+ * Order detail links supply orderId and orderItemId through RELATED_LIST_SCOPE.
  */
 export interface CommissionFilters {
   tenantId: number;
