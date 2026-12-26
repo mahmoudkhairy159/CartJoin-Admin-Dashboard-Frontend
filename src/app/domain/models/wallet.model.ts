@@ -4,28 +4,14 @@ import { WalletReconciliationSeverity } from '@domain/enums/wallet-reconciliatio
 import { WalletReconciliationStatus } from '@domain/enums/wallet-reconciliation-status';
 
 /**
- * `Modules/Wallet` — the **platform-admin compliance** surface only: five
- * routes (`routes/admin-api.php`), three GETs and two POSTs. There is no
- * account list, no ledger browser, no hold list and no export on this guard;
- * those live on the tenant/vendor surfaces.
- *
- * **The module ships no admin API Resources.** `Admin\WalletController` hands
- * `WalletReportingService`'s raw arrays straight to `successResponse()`, so
- * every shape below is transcribed from the service, the model casts and the
- * `wallet_reconciliation_cases` migration rather than from a Resource class.
- * The types are therefore deliberately **defensive**: every nullable column is
- * optional, unknown keys are tolerated through an index signature, and no
- * consumer may `Object.keys()` a row to build a table.
+ * Admin Wallet covers oversight, reconciliation runs and cases, and compliance actions.
+ * Customer account and ledger browsing belong to the tenant dashboard.
+ * Historical records can have missing account references, so the UI checks IDs before linking.
  */
 
 /**
- * `GET /wallet/overview` — `WalletReportingService::platformOverview()`.
- *
- * A **flat, non-paginated aggregate**: one object, no `data`/`items`, no
- * `pagination` and no `meta`. Narrowed by the snake_case `tenant_id` and
- * `currency_id` request params, which are read straight off the request rather
- * than through `EloquentFilter` — unlike the camelCase `tenantId` every list
- * filter in this dashboard uses.
+ * GET /wallet/overview returns a flat aggregate from WalletOverviewService.
+ * The client sends tenant_id and currency_id. The request also accepts dashboard aliases.
  */
 export interface WalletPlatformOverview {
   /**

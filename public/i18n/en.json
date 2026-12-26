@@ -2762,6 +2762,14 @@
     }
   },
   "vendors": {
+    "sellerApplications": {
+      "title": "Seller applications",
+      "load": "Load pending applications",
+      "approve": "Approve",
+      "reject": "Reject",
+      "previous": "Previous",
+      "next": "Next"
+    },
     "actions": {
       "backToList": "Back to vendors",
       "cancel": "Cancel",

@@ -1,3 +1,5 @@
+import { signal } from '@angular/core';
+import { I18nService } from '@core/i18n/i18n.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -25,6 +27,8 @@ describe('VendorListComponent', () => {
   let fixture: ComponentFixture<VendorListComponent>;
   let vendorsApi: {
     list: ReturnType<typeof vi.fn>;
+    sellerApplications: ReturnType<typeof vi.fn>;
+    reviewSeller: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
     toggleActive: ReturnType<typeof vi.fn>;
     startExport: ReturnType<typeof vi.fn>;
@@ -41,6 +45,8 @@ describe('VendorListComponent', () => {
     queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
     vendorsApi = {
       list: vi.fn(() => of(page([]))),
+      sellerApplications: vi.fn(() => of({ records: [], last_page: 1 })),
+      reviewSeller: vi.fn(() => of(undefined)),
       destroy: vi.fn(() => of(undefined)),
       toggleActive: vi.fn(() => of(undefined)),
       startExport: vi.fn(() => new Subject()),
@@ -71,6 +77,69 @@ describe('VendorListComponent', () => {
     }).compileComponents();
 
     signInWith(ALL_GRANTS);
+  });
+
+  it('recovers the seller queue, switches language and refreshes vendors on approval', () => {
+    const language = signal<'en' | 'ar'>('en');
+    vi.spyOn(TestBed.inject(I18nService), 'language').mockImplementation(() => language());
+    vendorsApi.sellerApplications
+      .mockReturnValueOnce(throwError(() => new Error('Retry')))
+      .mockReturnValueOnce(
+        of({ records: [{ reference: 'abc', name_ar: 'بائع', name_en: 'Seller A' }], last_page: 1 }),
+      );
+    create();
+    const component = fixture.componentInstance;
+    component.loadSellerApplications();
+    expect(component.sellerStatus()).toBe('Retry');
+    component.loadSellerApplications();
+    fixture.detectChanges();
+    expect(component.sellerStatus()).toBe('');
+    expect(text()).toContain('Seller A');
+    language.set('ar');
+    fixture.detectChanges();
+    expect(text()).toContain('بائع');
+    const result = new Subject<void>();
+    vendorsApi.reviewSeller.mockReturnValueOnce(result);
+    const before = vendorsApi.list.mock.calls.length;
+    component.reviewSeller('abc', true);
+    component.reviewSeller('abc', true);
+    expect(vendorsApi.reviewSeller).toHaveBeenCalledTimes(1);
+    result.next();
+    result.complete();
+    fixture.detectChanges();
+    expect(component.sellerApplications()).toEqual([]);
+    expect(vendorsApi.list.mock.calls.length).toBe(before + 1);
+    expect(component.sellerBusy()).toBe(false);
+  });
+
+  it('translates offline errors again when the catalogue changes', () => {
+    const language = signal(0);
+    const i18n = TestBed.inject(I18nService);
+    vi.spyOn(i18n, 'catalogueVersion').mockImplementation(() => language());
+    vi.spyOn(i18n, 'instant').mockImplementation((key) =>
+      key === 'errors.offline' ? (language() ? 'دون اتصال' : 'Offline') : key,
+    );
+    vendorsApi.sellerApplications.mockReturnValueOnce(
+      throwError(() => new Error('errors.offline')),
+    );
+    create();
+    fixture.componentInstance.loadSellerApplications();
+    fixture.detectChanges();
+    expect(text()).toContain('Offline');
+    language.set(1);
+    fixture.detectChanges();
+    expect(text()).toContain('دون اتصال');
+    expect(text()).not.toContain('errors.offline');
+  });
+
+  it('stops pending seller reads when the vendor screen is destroyed', () => {
+    const result = new Subject();
+    vendorsApi.sellerApplications.mockReturnValueOnce(result);
+    create();
+    fixture.componentInstance.loadSellerApplications();
+    expect(result.observed).toBe(true);
+    fixture.destroy();
+    expect(result.observed).toBe(false);
   });
 
   it('renders loading, error, empty, filtered-empty and ready states', () => {

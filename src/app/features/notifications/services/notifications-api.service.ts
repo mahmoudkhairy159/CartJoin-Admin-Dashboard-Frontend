@@ -114,13 +114,9 @@ export class NotificationsApiService extends CrudApiService<AdminNotification> {
   /**
    * `POST /notifications/{id}/resend`.
    *
-   * Only `failed` / `pending` rows are resendable. A wrong status raises inside
-   * the service and the controller answers **422 with `$e->getMessage()`
-   * verbatim** — a raw, already-actionable English sentence with no `errors`
-   * map and no translation key. Render it as-is; never parse it, never try to
-   * map it onto a form control.
-   *
-   * `locale` is the sole optional body key (no FormRequest exists).
+   * NotificationDetailRequest accepts an optional English or Arabic locale.
+   * An unavailable retry returns a localized 422. Missing and inaccessible
+   * notifications share the same 404 response.
    */
   resend(id: number, locale?: string): Observable<ResendNotificationResult | undefined> {
     return this.api.post<ResendNotificationResult>(

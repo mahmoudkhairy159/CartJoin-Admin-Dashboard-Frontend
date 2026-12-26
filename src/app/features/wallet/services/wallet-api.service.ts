@@ -74,14 +74,8 @@ export class WalletApiService {
   /**
    * `GET /wallet/overview` — `wallet.overview.show`.
    *
-   * Params are **snake_case** (`tenant_id`, `currency_id`): the controller
-   * reads them with `$request->only([...])` and `platformOverview()` consumes
-   * them directly, so the camelCase convention every `EloquentFilter` list uses
-   * does not apply. Callers keep the dashboard-wide camelCase in the URL and
-   * translate here, at the wire edge — the same split
-   * `InvoicesApiService.sequenceIntegrity()` uses.
-   *
-   * Returns a flat object; there is nothing to paginate.
+   * Send the canonical tenant_id and currency_id filters. The overview request
+   * validates scope before WalletOverviewService builds the aggregate.
    */
   overview(query: WalletOverviewQuery = {}): Observable<WalletPlatformOverview | undefined> {
     return this.api.get<WalletPlatformOverview>('wallet/overview', {
@@ -119,12 +113,8 @@ export class WalletApiService {
   /**
    * `GET /wallet/reconciliation-cases` — `wallet.reconciliation.show`.
    *
-   * The endpoint answers `{ items: [...], pagination: { current_page,
-   * last_page, total } }` — an `items` envelope with **no `per_page`**, no
-   * `from` and no `to`. `ApiClient` normalizes that (falling back to the row
-   * count for `per_page`), and `withRequestedPageSize` then restores the size
-   * actually requested so the pager's page-size selector does not jump to `7`
-   * on a short last page.
+   * Current responses include page size and bounds in pagination. Keep the
+   * requested size on short pages for older servers that omit per_page.
    */
   listCases(
     query: WalletCaseListQuery = {},

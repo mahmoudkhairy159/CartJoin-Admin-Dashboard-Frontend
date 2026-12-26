@@ -21,6 +21,18 @@ describe('VendorsApiService', () => {
 
   afterEach(() => http.verify());
 
+  it('reads the pending seller page and submits an explicit review', () => {
+    service.sellerApplications(2).subscribe();
+    const list = http.expectOne(apiUrl('/seller-applications?page=2'));
+    expect(list.request.method).toBe('GET');
+    list.flush({ success: true, statusCode: 200, data: { records: [], last_page: 2 } });
+    service.reviewSeller('example', false).subscribe();
+    const review = http.expectOne(apiUrl('/seller-applications/example/review'));
+    expect(review.request.method).toBe('POST');
+    expect(review.request.body).toEqual({ approve: false });
+    review.flush({ success: true, statusCode: 200 });
+  });
+
   it('lists vendors with only the supported filters', () => {
     service.list({ page: 2, per_page: 25, search: 'acme', isActive: 1 }).subscribe();
 

@@ -1,8 +1,10 @@
-import { ApiClient } from '@core/api/api-client.service';
-import { signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  signal,
   LOCALE_ID,
   Signal,
   computed,
@@ -54,19 +56,10 @@ import { VENDOR_PERMISSIONS } from '../../vendors.permissions';
 import { VENDOR_FILTER_SPEC, VendorFilters } from '../../models/vendor-filters.model';
 import { createVendorActions } from '../../vendor-actions';
 import { buildVendorColumns, buildVendorFilterDefinitions } from './vendor-list-view';
-import { VendorsApiService } from '../../services/vendors-api.service';
+import { SellerApplication, VendorsApiService } from '../../services/vendors-api.service';
 import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
 
 /** The vendors index has no sort parameter (A-001). */
-interface SellerApplication {
-  reference: string;
-  name_en: string;
-  name_ar: string;
-  owner_name: string;
-  email: string;
-  phone: string;
-}
-
 const SORTABLE_COLUMNS: readonly string[] = [];
 
 @Component({
@@ -97,29 +90,53 @@ const SORTABLE_COLUMNS: readonly string[] = [];
   styleUrl: './vendor-list.component.scss',
 })
 export class VendorListComponent {
-  private readonly sellerApi = inject(ApiClient);
+  private readonly destroyRef = inject(DestroyRef);
   readonly sellerApplications = signal<SellerApplication[]>([]);
   readonly sellerPage = signal(1);
   readonly sellerLastPage = signal(1);
   readonly sellerStatus = signal('');
   readonly sellerBusy = signal(false);
-  readonly sellerArabic = this.localeIsArabic();
-  private localeIsArabic(): boolean {
-    return inject(LOCALE_ID).startsWith('ar');
-  }
+  readonly sellerMessage = translatedComputed(() => {
+    const message = this.sellerStatus();
+    return message.startsWith('errors.') ? this.i18n.instant(message) : message;
+  });
+  readonly sellerArabic = computed(() => this.i18n.language() === 'ar');
 
   loadSellerApplications(page = 1): void {
+    if (this.sellerBusy()) return;
     this.sellerBusy.set(true);
-    this.sellerApi
-      .get<{ records: SellerApplication[]; last_page: number }>('seller-applications', {
-        params: { page },
-      })
+    this.sellerStatus.set('');
+    this.vendorsApi
+      .sellerApplications(page)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.sellerBusy.set(false)),
+      )
       .subscribe({
         next: (result) => {
           this.sellerApplications.set(result?.records ?? []);
           this.sellerPage.set(page);
           this.sellerLastPage.set(result?.last_page ?? 1);
+        },
+        error: (error: Error) => this.sellerStatus.set(error.message),
+      });
+  }
+
+  reviewSeller(reference: string, approve: boolean): void {
+    if (this.sellerBusy()) return;
+    this.sellerBusy.set(true);
+    this.sellerStatus.set('');
+    this.vendorsApi
+      .reviewSeller(reference, approve)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
           this.sellerBusy.set(false);
+          this.sellerApplications.update((rows) =>
+            rows.filter((row) => row.reference !== reference),
+          );
+          if (approve) this.list.reload();
+          this.loadSellerApplications();
         },
         error: (error: Error) => {
           this.sellerStatus.set(error.message);
@@ -128,18 +145,6 @@ export class VendorListComponent {
       });
   }
 
-  reviewSeller(reference: string, approve: boolean): void {
-    if (this.sellerBusy()) return;
-    this.sellerBusy.set(true);
-    this.sellerStatus.set('');
-    this.sellerApi.post(`seller-applications/${reference}/review`, { approve }).subscribe({
-      next: () => this.loadSellerApplications(),
-      error: (error: Error) => {
-        this.sellerStatus.set(error.message);
-        this.sellerBusy.set(false);
-      },
-    });
-  }
   private readonly vendorsApi = inject(VendorsApiService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);

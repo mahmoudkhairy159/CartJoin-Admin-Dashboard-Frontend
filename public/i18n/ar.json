@@ -2762,6 +2762,14 @@
     }
   },
   "vendors": {
+    "sellerApplications": {
+      "title": "طلبات البائعين",
+      "load": "تحميل الطلبات",
+      "approve": "موافقة",
+      "reject": "رفض",
+      "previous": "السابق",
+      "next": "التالي"
+    },
     "actions": {
       "backToList": "العودة إلى البائعين",
       "cancel": "إلغاء",

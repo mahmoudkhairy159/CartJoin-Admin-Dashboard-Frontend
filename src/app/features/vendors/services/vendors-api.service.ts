@@ -15,6 +15,15 @@ import type { EntitySelectSource } from '@shared/components/entity-select/entity
 import { VendorListQuery } from '../models/vendor-filters.model';
 import { VendorCreatePayload, VendorUpdatePayload } from '../models/vendor-payload.model';
 
+export interface SellerApplication {
+  reference: string;
+  name_en: string;
+  name_ar: string;
+  owner_name: string;
+  email: string;
+  phone: string;
+}
+
 export interface VendorWriteOptions {
   context?: HttpContext;
 }
@@ -46,6 +55,19 @@ export class VendorsApiService extends CrudApiService<Vendor, number, VendorList
       toggleActiveVerb: 'PUT',
       importFileValidator: validateVendorImportFile,
     });
+  }
+
+  sellerApplications(page: number) {
+    return this.api.get<{ records: SellerApplication[]; last_page: number }>(
+      'seller-applications',
+      {
+        params: { page },
+      },
+    );
+  }
+
+  reviewSeller(reference: string, approve: boolean) {
+    return this.api.post<void>(`seller-applications/${reference}/review`, { approve });
   }
 
   override list(query: VendorListQuery = {}): Observable<Paginated<VendorListItem> | undefined> {

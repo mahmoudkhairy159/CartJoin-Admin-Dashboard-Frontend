@@ -1,19 +1,24 @@
 <details *appHasPermission="vendorsCreatePermission">
-  <summary>{{ sellerArabic ? 'طلبات البائعين' : 'Seller applications' }}</summary>
+  <summary>{{ 'vendors.sellerApplications.title' | translate }}</summary>
   <button mat-button type="button" [disabled]="sellerBusy()" (click)="loadSellerApplications()">
-    {{ sellerArabic ? 'تحميل الطلبات' : 'Load pending applications' }}
+    {{ 'vendors.sellerApplications.load' | translate }}
   </button>
   @for (application of sellerApplications(); track application.reference) {
     <article>
-      <strong>{{ sellerArabic ? application.name_ar : application.name_en }}</strong>
-      <p>{{ application.owner_name }} · {{ application.email }} · {{ application.phone }}</p>
+      <strong
+        ><bdi>{{ sellerArabic() ? application.name_ar : application.name_en }}</bdi></strong
+      >
+      <p>
+        <bdi>{{ application.owner_name }}</bdi> · <bdi>{{ application.email }}</bdi> ·
+        <bdi>{{ application.phone }}</bdi>
+      </p>
       <button
         mat-button
         type="button"
         [disabled]="sellerBusy()"
         (click)="reviewSeller(application.reference, true)"
       >
-        {{ sellerArabic ? 'موافقة' : 'Approve' }}
+        {{ 'vendors.sellerApplications.approve' | translate }}
       </button>
       <button
         mat-button
@@ -21,7 +26,7 @@
         [disabled]="sellerBusy()"
         (click)="reviewSeller(application.reference, false)"
       >
-        {{ sellerArabic ? 'رفض' : 'Reject' }}
+        {{ 'vendors.sellerApplications.reject' | translate }}
       </button>
     </article>
   }
@@ -32,7 +37,7 @@
       [disabled]="sellerBusy()"
       (click)="loadSellerApplications(sellerPage() - 1)"
     >
-      {{ sellerArabic ? 'السابق' : 'Previous' }}
+      {{ 'vendors.sellerApplications.previous' | translate }}
     </button>
   }
   @if (sellerPage() < sellerLastPage()) {
@@ -42,11 +47,11 @@
       [disabled]="sellerBusy()"
       (click)="loadSellerApplications(sellerPage() + 1)"
     >
-      {{ sellerArabic ? 'التالي' : 'Next' }}
+      {{ 'vendors.sellerApplications.next' | translate }}
     </button>
   }
   @if (sellerStatus()) {
-    <p role="alert">{{ sellerStatus() }}</p>
+    <p role="alert">{{ sellerMessage() }}</p>
   }
 </details>
 <app-entity-card
