@@ -34,7 +34,7 @@ After an operator closes a row action with Escape, keyboard focus needs to retur
 ## Engineering notes
 
 - **Permission-filtered UI** — nav, routes and buttons all render from a generated permission catalogue; nothing hand-written
-- **Generated backend types** — `npm run gen:types:check` checks enums and admin permissions against the [Laravel version used by CI](https://github.com/mahmoudkhairy159/CartJoin-Backend/tree/762ee29a9685357c5cf7075f84a54e2ef14e2827). For local checks, place that checkout at `Laravel-Multitenancy-Ecommerce-Single-DB/` inside this repository.
+- **Generated backend types** — `npm run gen:types:check` checks enums and admin permissions against the [Laravel version used by CI](https://github.com/mahmoudkhairy159/CartJoin-Backend/tree/3a754d6aaf660894915ae7254d6cda88a2286470). For local checks, place that checkout at `Laravel-Multitenancy-Ecommerce-Single-DB/` inside this repository.
 - **Shared-component discipline** — detail pages, data tables, filter bars, dialogs and status chips are one component each; pages compose them instead of re-styling
 - **Detail-page pattern** — every entity gets the same fact-card overview + related-tabs anatomy (orders under a product, statement lines under a settlement)
 
