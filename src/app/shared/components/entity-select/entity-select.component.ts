@@ -95,7 +95,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [attr.aria-invalid]="errorMessage() ? 'true' : null"
           (input)="onSearchInput($event)"
           (pointerdown)="interacted = true"
-          (keydown)="interacted = true"
+          (keydown)="onSearchKeydown($event)"
           (blur)="onBlur()"
         />
         @if (loading()) {
@@ -362,6 +362,16 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
   setDisabledState(isDisabled: boolean): void {
     this.disabled.set(isDisabled);
+  }
+
+  onSearchKeydown(event: KeyboardEvent): void {
+    this.interacted = true;
+    if (event.key !== 'Enter' || event.isComposing) return;
+
+    // Material only prevents implicit submission when an option is active.
+    if (this.loadingOptions() || this.autocompleteTrigger().panelOpen) {
+      event.preventDefault();
+    }
   }
 
   onSearchInput(event: Event): void {

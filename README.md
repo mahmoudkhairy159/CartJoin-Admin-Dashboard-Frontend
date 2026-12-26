@@ -72,7 +72,7 @@ Support ticket details bring the original request, replies, and notes into one c
 
 ### Search and address fields
 
-The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears old options as soon as you type. It waits 300 ms before searching and keeps the input busy while the options or saved label load. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover overlapping requests.
+The [entity picker](src/app/shared/components/entity-select/entity-select.component.ts) clears old options as soon as you type. It waits 300 ms before searching and keeps the input busy while the options or saved label load. The [picker tests](src/app/shared/components/entity-select/entity-select.component.spec.ts) cover overlapping requests. While the list is open or loading, Enter selects the highlighted option if one is available. It cannot submit the surrounding form.
 
 On staff, branch and vendor address forms, changing the country clears both the state and city, including saved values and unfinished searches. The [location fields](src/app/features/geo/components/geo-cascade/geo-cascade.component.ts) wait for the parent selection before fetching options. Paging keeps the parent and active-region filters. The [location tests](src/app/features/geo/components/geo-cascade/geo-cascade.component.spec.ts) check form values and query parameters. The [tenant settings tests](src/app/features/tenant-settings/pages/tenant-settings-editor/tenant-settings-editor.component.spec.ts) also check that reloading the shipping origin keeps fields disabled until their parents are selected.
 
