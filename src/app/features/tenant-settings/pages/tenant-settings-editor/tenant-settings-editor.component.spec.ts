@@ -100,6 +100,27 @@ describe('TenantSettingsEditorComponent', () => {
     expect(settingsApi.update.mock.calls[0]?.[1]).not.toHaveProperty('tenant_id');
   });
 
+  it('keeps unscoped shipping region controls disabled after reloading editable settings', () => {
+    createComponent();
+    const component = fixture.componentInstance;
+    const form = component.form.controls;
+    expect(form.shipping_origin_city_id.enabled).toBe(true);
+    settingsApi.show.mockReturnValueOnce(
+      of({
+        ...settingsDetail(),
+        shipping_origin_country_id: null,
+        shipping_origin_state_id: null,
+        shipping_origin_city_id: null,
+      }),
+    );
+    component.reload();
+    TestBed.tick();
+
+    expect(form.shipping_origin_country_id.enabled).toBe(true);
+    expect(form.shipping_origin_state_id.disabled).toBe(true);
+    expect(form.shipping_origin_city_id.disabled).toBe(true);
+  });
+
   it('disables editing when the actor only has show permission', () => {
     permissions.has.mockReturnValue(false);
     createComponent();

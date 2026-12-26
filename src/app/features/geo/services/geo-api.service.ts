@@ -17,6 +17,7 @@ export interface GeoWriteOptions {
 /** What a picker asks for; structurally `EntitySelectQuery` plus the parent ids. */
 export interface GeoDropdownQuery {
   search?: string;
+  page?: number;
   per_page?: number;
   countryId?: number;
   stateId?: number;
@@ -113,6 +114,7 @@ export abstract class GeoApiService<
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({
         search: query.search,
+        page: query.page,
         per_page: query.per_page ?? GEO_DROPDOWN_PAGE_SIZE,
         countryId: query.countryId,
         stateId: query.stateId,

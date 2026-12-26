@@ -507,6 +507,13 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   }
 
   private patchForm(settings: TenantSettingDetail): void {
+    // Set access first so the mounted address controls can apply their parent
+    // dependencies during reset, including on a refresh with no country.
+    if (this.canManage()) {
+      this.form.enable({ emitEvent: false });
+    } else {
+      this.form.disable({ emitEvent: false });
+    }
     this.form.reset({
       default_locale: settings.default_locale ?? null,
       currency_id: settings.currency_id,
@@ -518,13 +525,6 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
       return_window_days: settings.return_window_days,
       vendor_product_auto_publish: settings.vendor_product_auto_publish,
     });
-
-    if (this.canManage()) {
-      this.form.enable({ emitEvent: false });
-    } else {
-      this.form.disable({ emitEvent: false });
-    }
-    this.form.markAsPristine();
   }
 
   private toUpdatePayload(): TenantSettingUpdatePayload {

@@ -11,6 +11,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
+import { of } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -88,7 +89,7 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
             [label]="labels().city"
             [placeholder]="labels().cityPlaceholder"
             [source]="citySource"
-            [reloadToken]="cityReloadToken()"
+            [reloadToken]="cityParentId()"
             [required]="required()"
           />
           @if (cityParentId() === null) {
@@ -153,34 +154,29 @@ export class GeoCascadeComponent implements OnInit {
   readonly cityParentId = computed(() =>
     this.stateControl() ? this.stateValue() : this.countryValue(),
   );
-  readonly cityReloadToken = computed(() => this.cityParentId());
 
   readonly countrySource: EntitySelectSource = Object.assign(
-    (query: EntitySelectQuery) =>
-      this.lookup.countries({ search: query.search, per_page: query.per_page, isActive: 1 }),
+    (query: EntitySelectQuery) => this.lookup.countries({ ...query, isActive: 1 }),
     { resolve: (id: number) => this.lookup.countryOption(id) },
   );
 
   readonly stateSource: EntitySelectSource = Object.assign(
-    (query: EntitySelectQuery) =>
-      this.lookup.states({
-        search: query.search,
-        per_page: query.per_page,
-        countryId: this.countryValue() ?? undefined,
-        isActive: 1,
-      }),
+    (query: EntitySelectQuery) => {
+      const countryId = this.countryId();
+      return countryId == null
+        ? of(undefined)
+        : this.lookup.states({ ...query, countryId, isActive: 1 });
+    },
     { resolve: (id: number) => this.lookup.stateOption(id) },
   );
 
   readonly citySource: EntitySelectSource = Object.assign(
-    (query: EntitySelectQuery) =>
-      this.lookup.cities({
-        search: query.search,
-        per_page: query.per_page,
-        stateId: this.stateControl() ? (this.stateValue() ?? undefined) : undefined,
-        countryId: this.stateControl() ? undefined : (this.countryValue() ?? undefined),
-        isActive: 1,
-      }),
+    (query: EntitySelectQuery) => {
+      const parentId = this.cityParentId();
+      if (parentId == null) return of(undefined);
+      const parent = this.stateControl() ? { stateId: parentId } : { countryId: parentId };
+      return this.lookup.cities({ ...query, ...parent, isActive: 1 });
+    },
     { resolve: (id: number) => this.lookup.cityOption(id) },
   );
 
@@ -206,9 +202,9 @@ export class GeoCascadeComponent implements OnInit {
       // cascade.
       if (country.dirty) {
         state?.setValue(null);
-        if (!state) {
-          city?.setValue(null);
-        }
+        // A saved, untouched state stays pristine when cleared. Its own change
+        // handler therefore leaves the saved city in getRawValue().
+        if (city?.value != null) city.setValue(null);
       }
 
       this.syncEnabled();

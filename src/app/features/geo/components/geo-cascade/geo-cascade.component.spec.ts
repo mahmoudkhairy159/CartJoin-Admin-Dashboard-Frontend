@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { By } from '@angular/platform-browser';
 
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { GeoLookupService } from '../../services/geo-lookup.service';
@@ -85,6 +86,40 @@ describe('GeoCascadeComponent', () => {
 
     expect(host.state.value).toBeNull();
     expect(host.city.value).toBeNull();
+  });
+
+  it('drops the saved city when the operator changes country before touching the state', () => {
+    host.country.reset(12);
+    host.state.reset(34);
+    host.city.reset(77);
+    fixture.detectChanges();
+    flushDropdowns();
+    host.country.markAsDirty();
+    pickCountry(13);
+
+    expect(host.state.value).toBeNull();
+    expect(host.city.disabled).toBe(true);
+    expect(host.city.getRawValue()).toBeNull();
+  });
+
+  it('waits for a parent before requesting each dependent list', () => {
+    pickCountry(12);
+    const requests = flushDropdowns();
+    expect(requests.some((url) => url.includes('countryId=12'))).toBe(true);
+    host.country.setValue(null);
+    fixture.detectChanges();
+    expect(flushDropdowns()).toEqual([]);
+  });
+
+  it('forwards page changes and the parent filter together', () => {
+    pickCountry(12);
+    flushDropdowns();
+    const cascade = fixture.debugElement.query(By.directive(GeoCascadeComponent))
+      .componentInstance as GeoCascadeComponent;
+    cascade.stateSource({ per_page: 20, page: 2 }).subscribe();
+    const urls = flushDropdowns();
+    const params = urls.map((url) => new URL(url, 'http://localhost').searchParams);
+    expect(params.some((q) => q.get('countryId') === '12' && q.get('page') === '2')).toBe(true);
   });
 
   it('does not clear anything when the form is seeded programmatically', () => {
