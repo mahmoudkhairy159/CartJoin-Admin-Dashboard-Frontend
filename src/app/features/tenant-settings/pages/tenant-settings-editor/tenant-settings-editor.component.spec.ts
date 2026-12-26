@@ -128,6 +128,19 @@ describe('TenantSettingsEditorComponent', () => {
     expect(fixture.componentInstance.canManage()).toBe(false);
     expect(fixture.componentInstance.form.disabled).toBe(true);
     expect(text()).toContain('tenantSettings.form.readOnly');
+
+    const form = fixture.nativeElement.querySelector(
+      'form.tenant-settings__form',
+    ) as HTMLFormElement;
+    form.requestSubmit();
+    expect(settingsApi.update).not.toHaveBeenCalled();
+  });
+
+  it('ignores submission while the settings form is disabled even for a manager', () => {
+    createComponent();
+    fixture.componentInstance.form.disable();
+    fixture.componentInstance.save();
+    expect(settingsApi.update).not.toHaveBeenCalled();
   });
 
   it('imports by cloning another tenant after confirmation', () => {

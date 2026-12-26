@@ -151,6 +151,12 @@
   width: 100%;
   max-width: 480px;
 }
+.billing-review-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-block-start: 16px;
+}
 .billing-tenant-select {
   max-width: 480px;
   margin-block-end: 24px;

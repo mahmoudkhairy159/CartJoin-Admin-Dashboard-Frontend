@@ -76,6 +76,14 @@ The [entity picker](src/app/shared/components/entity-select/entity-select.compon
 
 On staff, branch and vendor address forms, changing the country clears both the state and city, including saved values and unfinished searches. The [location fields](src/app/features/geo/components/geo-cascade/geo-cascade.component.ts) wait for the parent selection before fetching options. Paging keeps the parent and active-region filters. The [location tests](src/app/features/geo/components/geo-cascade/geo-cascade.component.spec.ts) check form values and query parameters. The [tenant settings tests](src/app/features/tenant-settings/pages/tenant-settings-editor/tenant-settings-editor.component.spec.ts) also check that reloading the shipping origin keeps fields disabled until their parents are selected.
 
+### Merchant reviews and store settings
+
+The [merchant review screen](src/app/features/billing/applications.component.ts) checks permissions, assignment and application status before showing or performing an action. Only the assigned reviewer with document access can request a document, while the application is under review or awaiting changes.
+
+Each decision sends the revision the reviewer saw. If the server reports a conflict, the dashboard closes the old selection and reloads the list. Select the refreshed application to review it again. Approval notes allow 10 to 1,400 characters. Other review notes allow 10 to 2,000. An optional reason for approving a duplicate needs 10 to 500 characters.
+
+The [review tests](src/app/features/billing/applications.component.spec.ts) cover assignment, allowed actions and stale decisions. The [store settings tests](src/app/features/tenant-settings/pages/tenant-settings-editor/tenant-settings-editor.component.spec.ts) verify that submitting a disabled or read-only form sends no update.
+
 ### Action placement
 
 The shared Tagus-derived detail header keeps record actions at the trailing edge and lets them move below the title when space is tight. Use `app-action-button` in the `detailHeaderActions` slot for visible actions and `detailHeaderSecondaryActions` for the **More** menu. For lists, project filter and action controls into `entityCardActions` or `appDataTableActions` to use the responsive toolbar layout.

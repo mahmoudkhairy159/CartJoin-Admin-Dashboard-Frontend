@@ -69,10 +69,34 @@ describe('Commercial operations contract', () => {
       statusCode: 200,
     });
   });
-  it('requires an explicit package and retained reviewer notes for assisted activation', () => {
-    api.approve(5, 3, 'Business review complete').subscribe();
+  it('omits unset plan filters while preserving explicit false', () => {
+    api.applicationOffers({ marketplace_enabled: undefined, acquirable: true }).subscribe();
+    const offers = http.expectOne(
+      (request) => request.url === apiUrl('/merchant-applications/offers'),
+    );
+    expect(offers.request.params.has('marketplace_enabled')).toBe(false);
+    expect(offers.request.params.get('acquirable')).toBe('true');
+    offers.flush({ data: null, success: true, statusCode: 200 });
+    api.plans({ marketplace_enabled: false, search: undefined }).subscribe();
+    const plans = http.expectOne((request) => request.url === apiUrl('/subscription-plans'));
+    expect(plans.request.params.get('marketplace_enabled')).toBe('false');
+    expect(plans.request.params.has('search')).toBe(false);
+    plans.flush({ data: null, success: true, statusCode: 200 });
+  });
+  it('sends the reviewed revision with rejection', () => {
+    api.reject(5, 'Application declined', 11).subscribe();
+    const r = http.expectOne(apiUrl('/merchant-applications/5/reject'));
+    expect(r.request.body).toEqual({ revision: 11, review_notes: 'Application declined' });
+    r.flush({ data: null, success: true, statusCode: 200 });
+  });
+  it('requires an explicit package, reviewed revision and retained notes for activation', () => {
+    api.approve(5, 3, 'Business review complete', 14).subscribe();
     const r = http.expectOne(apiUrl('/merchant-applications/5/approve'));
-    expect(r.request.body).toEqual({ plan_id: 3, review_notes: 'Business review complete' });
+    expect(r.request.body).toEqual({
+      plan_id: 3,
+      revision: 14,
+      review_notes: 'Business review complete',
+    });
     r.flush({ data: null, success: true, statusCode: 200 });
   });
 });

@@ -243,7 +243,13 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
 
   save(): void {
     const id = this.tenantId();
-    if (id === null || this.importBusy() || this.revisionConflict()) {
+    if (
+      id === null ||
+      !this.canManage() ||
+      this.form.disabled ||
+      this.importBusy() ||
+      this.revisionConflict()
+    ) {
       return;
     }
 

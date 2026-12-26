@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiClient } from '@core/api/api-client.service';
+import { toQueryParams } from '@core/api/query-params.util';
 import { offsetPageParams } from '@cartjoin/dashboard-core/pagination';
 import { BillingPage, BillingPlan, PackageFeature } from './billing.models';
 export interface MerchantApplication {
@@ -16,7 +17,8 @@ export interface MerchantApplication {
   status_label: string;
   tenant_id: number | null;
   review_notes: string | null;
-  revision?: number;
+  reviewer_id: number | null;
+  revision: number;
   created_at: string;
 }
 export interface ApplicationDocument {
@@ -59,17 +61,21 @@ export interface BillingPlanQuery {
   is_published?: boolean;
   is_test?: boolean;
 }
+function planParams(query: BillingPlanQuery) {
+  return toQueryParams({ ...query, ...offsetPageParams(query.page, query.per_page) });
+}
+
 @Injectable({ providedIn: 'root' })
 export class CommercialApiService {
   private readonly api = inject(ApiClient);
   plans(query: BillingPlanQuery = {}) {
     return this.api.get<BillingPage<BillingPlan>>('subscription-plans', {
-      params: { ...query, ...offsetPageParams(query.page, query.per_page) },
+      params: planParams(query),
     });
   }
   applicationOffers(query: BillingPlanQuery) {
     return this.api.get<BillingPage<BillingPlan>>('merchant-applications/offers', {
-      params: { ...query, ...offsetPageParams(query.page, query.per_page) },
+      params: planParams(query),
     });
   }
   features() {
@@ -121,17 +127,11 @@ export class CommercialApiService {
       params: offsetPageParams(page, perPage),
     });
   }
-  approve(
-    id: number,
-    planId: number,
-    notes: string,
-    revision?: number,
-    duplicateOverride?: string,
-  ) {
+  approve(id: number, planId: number, notes: string, revision: number, duplicateOverride?: string) {
     return this.api.post<MerchantApplication>(`merchant-applications/${id}/approve`, {
       plan_id: planId,
       review_notes: notes,
-      ...(revision && { revision }),
+      revision,
       ...(duplicateOverride && { duplicate_override: duplicateOverride }),
     });
   }
@@ -188,9 +188,10 @@ export class CommercialApiService {
       review_notes: notes,
     });
   }
-  reject(id: number, notes: string) {
+  reject(id: number, notes: string, revision: number) {
     return this.api.post<MerchantApplication>(`merchant-applications/${id}/reject`, {
       review_notes: notes,
+      revision,
     });
   }
 }

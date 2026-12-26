@@ -8,6 +8,13 @@
     <button mat-button type="button" (click)="load()">{{ 'actions.retry' | translate }}</button>
   </div>
 }
+@if (reviewErrors().length) {
+  <ul class="billing-error" role="alert">
+    @for (message of reviewErrors(); track $index) {
+      <li>{{ message }}</li>
+    }
+  </ul>
+}
 @if (selected(); as application) {
   <mat-card class="billing-card"
     ><h2>{{ application.business_name }}</h2>
@@ -68,24 +75,32 @@
       }}</a>
       <p class="billing-caption">{{ 'billingOps.ownerSetup' | translate }}</p>
     }
-    @if (canReview(application)) {
-      <button mat-button type="button" (click)="loadHistory()">
-        {{ 'billingOps.reviewHistory' | translate }}
-      </button>
-      @for (event of history(); track event.revision) {
-        <p>v{{ event.revision }} · {{ event.created_at }} · {{ event.notes }}</p>
-      }
-      <div *appHasPermission="'merchant-applications.documents'">
+    <button mat-button type="button" (click)="loadHistory()">
+      {{ 'billingOps.reviewHistory' | translate }}
+    </button>
+    @for (event of history(); track event.revision) {
+      <p>v{{ event.revision }} · {{ event.created_at }} · {{ event.notes }}</p>
+    }
+    @if (actions().documents) {
+      <div>
         <button mat-button [disabled]="busy()" type="button" (click)="documentAction('list')">
           {{ 'billingOps.reviewDocuments' | translate }}
         </button>
-        <mat-form-field class="billing-plan-select">
-          <mat-label>{{ 'billingOps.documentType' | translate }}</mat-label>
-          <input matInput [(ngModel)]="documentType" maxlength="64" />
-        </mat-form-field>
-        <button mat-button [disabled]="busy()" type="button" (click)="documentAction('request')">
-          {{ 'billingOps.requestDocument' | translate }}
-        </button>
+        @if (actions().requestDocument) {
+          <mat-form-field class="billing-plan-select" subscriptSizing="dynamic">
+            <mat-label>{{ 'billingOps.documentType' | translate }}</mat-label>
+            <input matInput [(ngModel)]="documentType" maxlength="64" [disabled]="busy()" />
+            <mat-hint>{{ 'billingOps.documentTypeHint' | translate }}</mat-hint>
+          </mat-form-field>
+          <button
+            mat-button
+            [disabled]="busy() || !validDocumentType()"
+            type="button"
+            (click)="documentAction('request')"
+          >
+            {{ 'billingOps.requestDocument' | translate }}
+          </button>
+        }
         @for (document of documents(); track document.reference) {
           <p>
             {{ document.type }}
@@ -107,89 +122,95 @@
           </p>
         }
       </div>
-      <div *appHasPermission="'merchant-applications.manage'">
-        @if (application.status === statuses.SUBMITTED && application.revision) {
+    }
+    @if (actions().decide || actions().linkDuplicate) {
+      <div>
+        @if (actions().claim) {
           <button mat-button [disabled]="busy()" type="button" (click)="claim()">
             {{ 'billingOps.claimApplication' | translate }}
           </button>
         }
-        @if (catalogLoading()) {
-          <cj-skeleton kind="text" [label]="'billingOps.loadingOffers' | translate" />
-        } @else if (catalogError()) {
-          <p class="billing-error" role="alert">
-            {{ 'billingOps.offerLoadError' | translate }}
-            <button mat-button type="button" (click)="loadPlans()">
-              {{ 'actions.retry' | translate }}
-            </button>
-          </p>
-        } @else {
-          @if (requestedPlanId(application); as requestedId) {
-            @if (!requestIsEligible(requestedId)) {
-              <p class="billing-warning">{{ 'billingOps.replacementRequired' | translate }}</p>
+        @if (actions().decide) {
+          @if (catalogLoading()) {
+            <cj-skeleton kind="text" [label]="'billingOps.loadingOffers' | translate" />
+          } @else if (catalogError()) {
+            <p class="billing-error" role="alert">
+              {{ 'billingOps.offerLoadError' | translate }}
+              <button mat-button type="button" (click)="loadPlans()">
+                {{ 'actions.retry' | translate }}
+              </button>
+            </p>
+          } @else {
+            @if (requestedPlanId(application); as requestedId) {
+              @if (!requestIsEligible(requestedId)) {
+                <p class="billing-warning">{{ 'billingOps.replacementRequired' | translate }}</p>
+              }
             }
           }
+          <app-entity-select
+            class="billing-plan-select"
+            [source]="planSource"
+            [label]="'billing.plan' | translate"
+            [ngModel]="planId"
+            [reloadToken]="application.id"
+            [selectedOptionHint]="selectedPlanOption()"
+            [disabled]="busy() || catalogLoading() || catalogError()"
+            (selectedOptionChange)="selectPlanOption($event)"
+          />
         }
-        @if (reviewErrors().length) {
-          <ul class="billing-error" role="alert">
-            @for (message of reviewErrors(); track $index) {
-              <li>{{ message }}</li>
-            }
-          </ul>
+        <div class="billing-review-fields">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'billingOps.reviewNotes' | translate }}</mat-label>
+            <textarea
+              matInput
+              [(ngModel)]="notes"
+              minlength="10"
+              maxlength="2000"
+              [disabled]="busy()"
+            ></textarea>
+            <mat-hint>{{
+              (actions().decide ? 'billingOps.reviewNotesHint' : 'billingOps.linkNotesHint')
+                | translate
+            }}</mat-hint>
+          </mat-form-field>
+          @if (actions().decide) {
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'billingOps.duplicateOverride' | translate }}</mat-label>
+              <textarea
+                matInput
+                [(ngModel)]="duplicateOverride"
+                maxlength="500"
+                [disabled]="busy()"
+              ></textarea>
+              <mat-hint>{{ 'billingOps.duplicateOverrideHint' | translate }}</mat-hint>
+            </mat-form-field>
+          }
+        </div>
+        @if (actions().decide) {
+          <p class="billing-warning">{{ 'billingOps.approvalHelp' | translate }}</p>
         }
-        <app-entity-select
-          class="billing-plan-select"
-          [source]="planSource"
-          [label]="'billing.plan' | translate"
-          [ngModel]="planId"
-          [reloadToken]="application.id"
-          [selectedOptionHint]="selectedPlanOption()"
-          [disabled]="busy() || catalogLoading() || catalogError()"
-          (selectedOptionChange)="selectPlanOption($event)"
-        />
-        <mat-form-field class="billing-plan-select"
-          ><mat-label>{{ 'billingOps.reviewNotes' | translate }}</mat-label
-          ><textarea
-            matInput
-            [(ngModel)]="notes"
-            minlength="10"
-            maxlength="2000"
-            [disabled]="busy()"
-          ></textarea>
-        </mat-form-field>
-        <mat-form-field class="billing-plan-select">
-          <mat-label>{{ 'billingOps.duplicateOverride' | translate }}</mat-label>
-          <textarea
-            matInput
-            [(ngModel)]="duplicateOverride"
-            maxlength="500"
-            [disabled]="busy()"
-          ></textarea>
-        </mat-form-field>
-        <p class="billing-warning">{{ 'billingOps.approvalHelp' | translate }}</p>
         <div class="billing-actions">
-          <button
-            mat-flat-button
-            [disabled]="busy() || !canApprove() || notes.trim().length < 10"
-            (click)="review(true)"
-          >
-            {{ 'billingOps.approve' | translate }}</button><button
-            mat-stroked-button
-            [disabled]="busy() || notes.trim().length < 10"
-            (click)="review(false)"
-          >
-            {{ 'billingOps.reject' | translate }}
-          </button>
-          @if (application.revision) {
+          @if (actions().decide) {
+            <button mat-flat-button [disabled]="busy() || !canApprove()" (click)="review(true)">
+              {{ 'billingOps.approve' | translate }}
+            </button>
+            <button mat-stroked-button [disabled]="busy() || !validNotes()" (click)="review(false)">
+              {{ 'billingOps.reject' | translate }}
+            </button>
+          }
+          @if (actions().correct) {
             <button
               mat-stroked-button
-              [disabled]="busy() || notes.trim().length < 10"
+              [disabled]="busy() || !validNotes()"
               (click)="requestChanges()"
             >
               {{ 'billingOps.requestChanges' | translate }}
             </button>
+          }
+          @if (actions().linkDuplicate) {
             <button
               mat-stroked-button
-              [disabled]="busy() || notes.trim().length < 10"
+              [disabled]="busy() || !validNotes()"
               (click)="requestChanges(true)"
             >
               {{ 'billingOps.linkDuplicate' | translate }}
@@ -239,7 +260,7 @@
             </td>
             <td>{{ application.status_label }}</td>
             <td>
-              <button mat-button [disabled]="busy()" (click)="select(application)">
+              <button mat-button [disabled]="busy() || loading()" (click)="select(application)">
                 {{ 'billingOps.review' | translate }}
               </button>
             </td>

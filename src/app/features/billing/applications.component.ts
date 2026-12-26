@@ -16,8 +16,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { forkJoin, map, Subscription } from 'rxjs';
-import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { forkJoin, map, Observable, Subscription } from 'rxjs';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ApplicationStatus } from '@domain/enums/application-status';
 import { BillingCycle } from '@domain/enums/billing-cycle';
@@ -49,7 +50,6 @@ import { BillingPage, BillingPlan, billingPlanOptions } from './billing.models';
     PaginatorComponent,
     SkeletonComponent,
     TranslatePipe,
-    HasPermissionDirective,
   ],
   templateUrl: './applications.component.html',
   styleUrl: './billing.component.scss',
@@ -58,6 +58,10 @@ export class ApplicationsComponent {
   private readonly api = inject(CommercialApiService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly translate = inject(TranslateService);
+  private readonly session = inject(SessionStore);
+  private readonly permissions = inject(PermissionService);
+  private historyRequest?: Subscription;
+  private downloadRequest?: Subscription;
   private catalogRequest?: Subscription;
   private listRequest?: Subscription;
   readonly applicationsPage = signal<BillingPage<MerchantApplication> | null>(null);
@@ -82,6 +86,33 @@ export class ApplicationsComponent {
   readonly reviewErrors = signal<string[]>([]);
   readonly busy = signal(false);
   readonly selected = signal<MerchantApplication | null>(null);
+  readonly actions = computed(() => {
+    const application = this.selected();
+    const admin = this.session.admin();
+    const status = application?.status;
+    const assigned = admin?.id != null && application?.reviewer_id === admin.id;
+    const documents =
+      assigned && this.permissions.has(admin.role, 'merchant-applications.documents');
+    const manage =
+      !!application &&
+      Number.isSafeInteger(application.revision) &&
+      application.revision > 0 &&
+      this.permissions.has(admin?.role, 'merchant-applications.manage') &&
+      (status !== ApplicationStatus.UNDER_REVIEW || assigned);
+    const claim = manage && status === ApplicationStatus.SUBMITTED;
+    const correct = claim || (manage && status === ApplicationStatus.UNDER_REVIEW);
+    return {
+      claim,
+      correct,
+      decide: correct || (manage && status === ApplicationStatus.APPROVED),
+      linkDuplicate: correct || (manage && status === ApplicationStatus.CHANGES_REQUESTED),
+      documents,
+      requestDocument:
+        documents &&
+        (status === ApplicationStatus.UNDER_REVIEW ||
+          status === ApplicationStatus.CHANGES_REQUESTED),
+    };
+  });
   readonly statuses = ApplicationStatus;
   readonly modes = CommerceMode;
   readonly planSource: EntitySelectSource = (query) =>
@@ -144,8 +175,11 @@ export class ApplicationsComponent {
         },
       });
   }
-  select(application: MerchantApplication): void {
+  select(application: MerchantApplication | null): void {
     if (this.busy()) return;
+    this.historyRequest?.unsubscribe();
+    this.downloadRequest?.unsubscribe();
+    this.documentType = '';
     this.selected.set(application);
     this.documents.set([]);
     this.history.set([]);
@@ -166,12 +200,16 @@ export class ApplicationsComponent {
       ? application.plan_id
       : null;
   }
-  canReview(application: MerchantApplication): boolean {
-    return (
-      application.status === ApplicationStatus.SUBMITTED ||
-      application.status === ApplicationStatus.UNDER_REVIEW ||
-      application.status === ApplicationStatus.APPROVED
-    );
+  validNotes(max = 2000): boolean {
+    const length = Array.from(this.notes.trim()).length;
+    return length >= 10 && length <= max;
+  }
+  validOverride(): boolean {
+    const length = Array.from(this.duplicateOverride.trim()).length;
+    return length === 0 || (length >= 10 && length <= 500);
+  }
+  validDocumentType(): boolean {
+    return /^[a-z0-9-]{1,64}$/.test(this.documentType.trim());
   }
   findPlan(id: number | null): BillingPlan | undefined {
     return this.plans().find((plan) => plan.id === id);
@@ -191,12 +229,20 @@ export class ApplicationsComponent {
     this.planId = plan?.id ?? null;
   }
   canApprove(): boolean {
-    return !this.catalogLoading() && !this.catalogError() && this.requestIsEligible(this.planId);
+    return (
+      this.actions().decide &&
+      this.validNotes(1400) &&
+      this.validOverride() &&
+      !this.catalogLoading() &&
+      !this.catalogError() &&
+      this.requestIsEligible(this.planId)
+    );
   }
   loadHistory(): void {
     const application = this.selected();
     if (!application) return;
-    this.api
+    this.historyRequest?.unsubscribe();
+    this.historyRequest = this.api
       .reviewHistory(application.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -209,28 +255,15 @@ export class ApplicationsComponent {
 
   claim(): void {
     const application = this.selected();
-    if (!application?.revision || this.busy()) return;
-    this.busy.set(true);
-    this.api
-      .claim(application.id, application.revision)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (updated) => {
-          this.selected.set(updated ?? null);
-          this.busy.set(false);
-          this.load();
-        },
-        error: (error: ApiError) => {
-          this.busy.set(false);
-          this.reviewErrors.set([error.message]);
-        },
-      });
+    if (!application || !this.actions().claim || this.busy()) return;
+    this.performReview(this.api.claim(application.id, application.revision));
   }
 
   documentAction(action: 'list' | 'request' | 'verify', reference?: string): void {
     const application = this.selected();
-    if (!application || this.busy()) return;
-    if (action === 'request' && !this.documentType.trim()) return;
+    if (!application || this.busy() || !this.actions().documents) return;
+    if (action === 'request' && (!this.actions().requestDocument || !this.validDocumentType()))
+      return;
     if (action === 'verify' && !reference) return;
     const operation =
       action === 'list'
@@ -239,22 +272,25 @@ export class ApplicationsComponent {
           ? this.api.requestDocument(application.id, this.documentType.trim())
           : this.api.verifyDocument(application.id, reference!);
     this.busy.set(true);
+    this.reviewErrors.set([]);
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (documents) => {
-        if (this.selected()?.id === application.id) this.documents.set(documents ?? []);
+        this.documents.set(documents ?? []);
+        if (action === 'request') this.documentType = '';
         this.busy.set(false);
       },
       error: (error: ApiError) => {
         this.busy.set(false);
-        this.reviewErrors.set([error.message]);
+        this.showReviewErrors(error);
       },
     });
   }
 
   downloadDocument(reference: string): void {
     const application = this.selected();
-    if (!application) return;
-    this.api
+    if (!application || !this.actions().documents) return;
+    this.downloadRequest?.unsubscribe();
+    this.downloadRequest = this.api
       .downloadDocument(application.id, reference)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -271,75 +307,77 @@ export class ApplicationsComponent {
 
   requestChanges(linkDuplicate = false): void {
     const application = this.selected();
-    if (!application?.revision || this.busy() || this.notes.trim().length < 10) return;
-    this.busy.set(true);
-    this.reviewErrors.set([]);
-    const operation = linkDuplicate
-      ? this.api.linkDuplicate(application.id, application.revision, this.notes.trim())
-      : this.api.requestChanges(application.id, application.revision, this.notes.trim());
-    operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (updated) => {
-        this.selected.set(updated ?? null);
-        this.busy.set(false);
-        this.load();
-      },
-      error: (error: ApiError) => {
-        this.busy.set(false);
-        this.reviewErrors.set([error.message]);
-      },
-    });
+    const allowed = linkDuplicate ? this.actions().linkDuplicate : this.actions().correct;
+    if (!application || !allowed || this.busy() || !this.validNotes()) return;
+    const notes = this.notes.trim();
+    this.performReview(
+      linkDuplicate
+        ? this.api.linkDuplicate(application.id, application.revision, notes)
+        : this.api.requestChanges(application.id, application.revision, notes),
+    );
   }
 
   review(approve: boolean): void {
     const application = this.selected();
-    const planId = this.planId;
+    if (!application || !this.actions().decide || this.busy() || !this.validNotes()) return;
+    const { id, revision } = application;
     const notes = this.notes.trim();
-    if (
-      !application ||
-      !this.canReview(application) ||
-      this.busy() ||
-      notes.length < 10 ||
-      notes.length > 2000 ||
-      (approve && (planId === null || !this.canApprove()))
-    )
+    if (!approve) {
+      this.performReview(this.api.reject(id, notes, revision));
       return;
+    }
+    if (this.planId === null || !this.canApprove()) return;
+    this.performReview(
+      this.api.approve(id, this.planId, notes, revision, this.duplicateOverride.trim()),
+      true,
+    );
+  }
+
+  private performReview(
+    operation: Observable<MerchantApplication | undefined>,
+    approving = false,
+  ): void {
     this.busy.set(true);
     this.error.set(false);
     this.reviewErrors.set([]);
-    const operation =
-      approve && planId !== null
-        ? this.api.approve(
-            application.id,
-            planId,
-            notes,
-            application.revision,
-            this.duplicateOverride.trim(),
-          )
-        : this.api.reject(application.id, notes);
     operation.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (r) => {
+      next: (updated) => {
         this.busy.set(false);
-        this.selected.set(r ?? null);
-        this.planId = null;
-        this.loadPlans();
-        this.load();
+        this.refreshSelection(updated ?? null);
       },
       error: (error: ApiError) => {
         this.busy.set(false);
-        const { code, ...fields } = error.errors ?? {};
-        const messages = Object.values(fields).flat();
-        this.reviewErrors.set(messages);
-        if (messages.length === 0) this.error.set(true);
-        if (
-          approve &&
-          (code?.includes('offer_unavailable') || fields['plan_id'] || error.statusCode === 404)
+        const fields = error.errors ?? {};
+        if (fields['revision']) {
+          this.refreshSelection(null);
+        } else if (
+          approving &&
+          (fields['code']?.includes('offer_unavailable') ||
+            fields['plan_id'] ||
+            error.statusCode === 404)
         ) {
           this.planId = null;
           this.loadPlans();
         }
+        this.showReviewErrors(error);
       },
     });
   }
+
+  private refreshSelection(application: MerchantApplication | null): void {
+    const pagination = this.applicationsPage()?.pagination;
+    this.select(application);
+    // Do not offer the old revision for reselection if the refresh fails.
+    this.applicationsPage.set(null);
+    this.load(pagination?.current_page, pagination?.per_page);
+  }
+
+  private showReviewErrors(error: ApiError): void {
+    const { code: _code, ...fields } = error.errors ?? {};
+    const messages = Object.values(fields).flat();
+    this.reviewErrors.set(messages.length ? messages : [error.message]);
+  }
+
   private planLabel(plan: BillingPlan): string {
     const cycle = this.translate.instant(
       plan.billing_cycle === BillingCycle.ANNUAL ? 'billingOps.annual' : 'billingOps.monthly',
