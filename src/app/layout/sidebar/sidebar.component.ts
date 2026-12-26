@@ -12,12 +12,13 @@ import {
   computed,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { MAIN_CONTENT_ID } from '@core/a11y/route-focus.service';
@@ -30,6 +31,11 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
 interface NavSection {
   readonly section: string;
   readonly items: readonly NavItem[];
+}
+
+interface ActiveRoute {
+  readonly id: string | null;
+  readonly groups: readonly string[];
 }
 
 /**
@@ -46,7 +52,6 @@ interface NavSection {
     MatExpansionModule,
     NgTemplateOutlet,
     RouterLink,
-    RouterLinkActive,
     TranslatePipe,
   ],
   host: {
@@ -111,10 +116,8 @@ interface NavSection {
                     class="sidebar-menu-link"
                     [attr.aria-label]="item.label | translate"
                     [routerLink]="item.route"
-                    routerLinkActive="active"
-                    [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-                    #leafActive="routerLinkActive"
-                    [attr.aria-current]="leafActive.isActive ? 'page' : null"
+                    [class.active]="activeRoute().id === item.id"
+                    [attr.aria-current]="activeRoute().id === item.id ? 'page' : null"
                   >
                     <i [class]="item.icon" aria-hidden="true"></i>
                     <span class="title">{{ item.label | translate }}</span>
@@ -126,7 +129,7 @@ interface NavSection {
                     (closed)="setOpen(item, false)"
                   >
                     <mat-expansion-panel-header
-                      [class.is-active-trail]="activeTrail().has(item.id)"
+                      [class.is-active-trail]="activeRoute().groups.includes(item.id)"
                       [attr.aria-label]="item.label | translate"
                     >
                       <mat-panel-title>
@@ -160,10 +163,8 @@ interface NavSection {
             <a
               class="sidemenu-link"
               [routerLink]="child.route"
-              routerLinkActive="active"
-              [routerLinkActiveOptions]="{ exact: child.exact ?? false }"
-              #childActive="routerLinkActive"
-              [attr.aria-current]="childActive.isActive ? 'page' : null"
+              [class.active]="activeRoute().id === child.id"
+              [attr.aria-current]="activeRoute().id === child.id ? 'page' : null"
             >
               <span class="title">{{ child.label | translate }}</span>
             </a>
@@ -174,7 +175,9 @@ interface NavSection {
                 (opened)="setOpen(child, true)"
                 (closed)="setOpen(child, false)"
               >
-                <mat-expansion-panel-header [class.is-active-trail]="activeTrail().has(child.id)">
+                <mat-expansion-panel-header
+                  [class.is-active-trail]="activeRoute().groups.includes(child.id)"
+                >
                   <mat-panel-title>
                     <span class="title">{{ child.label | translate }}</span>
                   </mat-panel-title>
@@ -206,9 +209,6 @@ export class SidebarComponent {
   private readonly drawerToggle = viewChild<ElementRef<HTMLButtonElement>>('drawerToggle');
   private readonly url = signal(this.router.url);
 
-  /** Open panels, keyed by `NavItem.id` — labels repeat across the tree. */
-  private readonly expandedSignal = signal<ReadonlySet<string>>(new Set());
-
   readonly visibleItems = computed(() => this.items().flatMap((item) => this.filterItem(item)));
 
   /** Consecutive permission-filtered items grouped under their Tagus `.sub-title`. */
@@ -229,9 +229,12 @@ export class SidebarComponent {
     return sections.filter((section) => section.section !== '' || sections.length === 1);
   });
 
-  readonly activeTrail = computed<ReadonlySet<string>>(() => {
-    const url = this.url();
-    const activeTrail = new Set<string>();
+  /** The most specific permitted link supplies both the current page and its ancestor groups. */
+  readonly activeRoute = computed<ActiveRoute>(() => {
+    const path = (this.url().split(/[?#]/, 1)[0] ?? '').replace(/;[^/]*/g, '');
+    let longest = 0;
+    let id: string | null = null;
+    let groups: readonly string[] = [];
 
     const walk = (items: readonly NavItem[], ancestors: readonly string[]): void => {
       for (const item of items) {
@@ -239,21 +242,27 @@ export class SidebarComponent {
           walk(item.children, [...ancestors, item.id]);
           continue;
         }
-        if (item.route !== undefined && matchesUrl(url, item.route)) {
-          for (const id of ancestors) {
-            activeTrail.add(id);
-          }
+        const route = item.route;
+        if (!route || route.length <= longest) continue;
+        if (path === route || (!item.exact && path.startsWith(route + '/'))) {
+          longest = route.length;
+          id = item.id;
+          groups = ancestors;
         }
       }
     };
 
     walk(this.visibleItems(), []);
-    return activeTrail;
+    return { id, groups };
+  });
+
+  /** Reveal deep links after navigation or role hydration, preserving other open panels. */
+  private readonly expandedSignal = linkedSignal<readonly string[], ReadonlySet<string>>({
+    source: () => this.activeRoute().groups,
+    computation: (groups, previous) => new Set([...(previous?.value ?? []), ...groups]),
   });
 
   constructor() {
-    this.expandActiveGroup();
-
     afterRenderEffect(() => {
       if (this.collapse.drawerOpen()) {
         this.drawerToggle()?.nativeElement.focus({ preventScroll: true });
@@ -263,7 +272,6 @@ export class SidebarComponent {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.url.set(event.urlAfterRedirects);
-        this.expandActiveGroup();
         if (this.collapse.drawerOpen()) {
           // The route focus service runs while the main content is still inert.
           this.collapse.close();
@@ -301,13 +309,6 @@ export class SidebarComponent {
     this.focusAfterRender('header-sidebar-toggle');
   }
 
-  private expandActiveGroup(): void {
-    const activeTrail = this.activeTrail();
-    if (activeTrail.size > 0) {
-      this.expandedSignal.update((current) => new Set([...current, ...activeTrail]));
-    }
-  }
-
   private focusAfterRender(id: string): void {
     afterNextRender(() => this.document.getElementById(id)?.focus({ preventScroll: true }), {
       injector: this.injector,
@@ -340,10 +341,4 @@ export class SidebarComponent {
 
     return this.permissions.hasAny(role, item.permission) ? [item] : [];
   }
-}
-
-/** Segment-aware prefix match, mirroring `routerLinkActive` with `exact: false`. */
-function matchesUrl(url: string, route: string): boolean {
-  const path = url.split(/[?#]/)[0] ?? url;
-  return path === route || path.startsWith(`${route}/`);
 }

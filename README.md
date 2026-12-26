@@ -82,6 +82,8 @@ On desktop, use the header button to collapse the sidebar. Hover over the rail o
 
 Escape, **Close** and a tap outside the drawer return focus to the header button. Opening a different page moves focus to its main content. The dashboard behind the drawer stays still while you scroll the navigation.
 
+The sidebar highlights the most specific link your role can access. For example, **Customer purchase cohorts** has its own link beside **Reports**. Filters and pagination keep the same link highlighted. Detail pages such as `/admins/42` keep the list link current unless the [navigation configuration](src/app/layout/navigation/nav.config.ts) requires an exact path.
+
 The [Tagus sidebar](src/app/layout/sidebar/sidebar.component.ts) and header use the same [layout state](src/app/layout/sidebar/sidebar-collapse.service.ts). Bind `[attr.inert]="collapse.drawerOpen() ? '' : null"` to background controls outside the main column. The [sidebar styles](src/styles/_sidebar.scss) mirror the entrance in Arabic and skip it with reduced motion. The [sidebar tests](src/app/layout/sidebar/sidebar.spec.ts) cover navigation, dismissal and switching between layouts.
 
 ## Run locally

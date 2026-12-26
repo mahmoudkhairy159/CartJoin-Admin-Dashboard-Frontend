@@ -70,6 +70,10 @@ describe('SidebarComponent', () => {
           { path: 'roles', component: SidebarRouteStubComponent },
           { path: 'admins', component: SidebarRouteStubComponent },
           { path: 'admins/:id', component: SidebarRouteStubComponent },
+          { path: 'admins-archive', component: SidebarRouteStubComponent },
+          { path: 'reports/:type', component: SidebarRouteStubComponent },
+          { path: 'categories', component: SidebarRouteStubComponent },
+          { path: 'categories/:id', component: SidebarRouteStubComponent },
           { path: 'shipments', component: SidebarRouteStubComponent },
         ]),
         {
@@ -232,6 +236,68 @@ describe('SidebarComponent', () => {
   });
 
   // ── active state and expansion ──────────────────────────────────────────
+
+  it.each([
+    { url: '/reports/customer-cohorts', current: ['/reports/customer-cohorts'], groups: 0 },
+    { url: '/reports/revenue', current: ['/reports'], groups: 0 },
+    { url: '/categories?page=2#filters', current: ['/categories'], groups: 1 },
+    { url: '/categories;view=compact', current: ['/categories'], groups: 1 },
+    { url: '/categories/tree', current: ['/categories/tree'], groups: 1 },
+    { url: '/categories/42', current: [], groups: 0 },
+    { url: '/admins/42', current: ['/admins'], groups: 1 },
+    { url: '/admins-archive', current: [], groups: 0 },
+  ])(
+    'matches the most specific permitted link and its parents on $url',
+    async ({ url, current, groups }) => {
+      const fixture = render(null, RolePermissionType.ALL);
+      await TestBed.inject(Router).navigateByUrl(url);
+      fixture.detectChanges();
+
+      const host: HTMLElement = fixture.nativeElement;
+      const links = (selector: string) =>
+        Array.from(host.querySelectorAll(selector), (link) => link.getAttribute('href'));
+      expect(links('a[aria-current="page"]')).toEqual(current);
+      expect(links('a.active')).toEqual(current);
+      expect(host.querySelectorAll('.is-active-trail[aria-expanded="true"]')).toHaveLength(groups);
+    },
+  );
+
+  it('falls back to the visible parent route if the more specific link is unavailable', async () => {
+    const fixture = render([ADMINS_SHOW_PERMISSION], RolePermissionType.CUSTOM, [
+      {
+        id: 'admins',
+        label: 'Admins',
+        icon: '',
+        route: '/admins',
+        permission: ADMINS_SHOW_PERMISSION,
+      },
+      {
+        id: 'other',
+        label: 'Other',
+        icon: '',
+        route: '/admins/42',
+        permission: DASHBOARD_SHOW_PERMISSION,
+      },
+    ]);
+    await TestBed.inject(Router).navigateByUrl('/admins/42');
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('a[href="/admins/42"]')).toBeNull();
+    expect(host.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('/admins');
+  });
+
+  it('opens the active groups when the session arrives after a deep link', async () => {
+    const fixture = TestBed.createComponent(SidebarComponent);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/shipments');
+    TestBed.inject(SessionStore).setAdmin(admin(null, RolePermissionType.ALL));
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelectorAll('.is-active-trail[aria-expanded="true"]')).toHaveLength(2);
+    expect(host.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('/shipments');
+  });
 
   it('marks the active nav item as current', async () => {
     const fixture = render([ADMINS_SHOW_PERMISSION]);

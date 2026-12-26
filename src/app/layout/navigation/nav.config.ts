@@ -96,11 +96,10 @@ const SYSTEM_SECTION = 'nav.sections.system';
  * - **Depth 3 is spent only where the data model earns it** — the order
  *   post-purchase chain, the finance liability ledgers, notifications and the
  *   lookup registries. Each extra level costs SCSS in the dark and RTL blocks.
- * - **`exact: true` appears only where a sibling route would be swallowed**
- *   (`/categories` vs `/categories/tree`, `/commissions` vs
- *   `/commissions/reports`, `/notifications` vs its `broadcast`/`inbox`
- *   siblings, `/webhooks` vs `/webhooks/deliveries`). Everywhere else the
- *   default non-exact match lets `/orders/42` highlight Orders.
+ * - **The most specific permitted link wins.** For example, customer cohorts
+ *   has its own link while `/reports/revenue` highlights Reports. Use
+ *   `exact: true` to restrict a link to its list path even when a role
+ *   cannot see a more specific link. Query strings and fragments are ignored.
  * - **Tenant Roles is deliberately absent** — `/tenant-roles` is reached only
  *   through the permission-gated Roles tab in tenant detail
  *   (`features/tenant-roles.md:22-25`).

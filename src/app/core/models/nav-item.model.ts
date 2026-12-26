@@ -21,10 +21,9 @@ export interface NavItem {
   icon: string;
   route?: string;
   /**
-   * `routerLinkActive` matching. Defaults to `false` so a detail route
-   * (`/orders/42`) highlights its list entry; set `true` only where a sibling
-   * route would otherwise be swallowed (e.g. `/categories` vs
-   * `/categories/tree`).
+   * Require an exact path. By default a list can match detail pages such as
+   * `/orders/42`. The most specific visible link wins. Filters, fragments and
+   * matrix parameters never affect selection.
    */
   exact?: boolean;
   permission?: PermissionKey | readonly PermissionKey[];
