@@ -4,8 +4,8 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import { STOREFRONT_SETTINGS_PERMISSIONS } from './storefront-settings.permissions';
 
 /**
- * **One** route, because the module exposes one endpoint
- * (`Modules/Storefront/routes/admin-api.php:21`).
+ * This viewer uses the read-only settings endpoint in
+ * `Modules/Storefront/routes/admin-api.php`.
  *
  * There is deliberately no `:id` route: the tenant is not a path segment on
  * this surface, it is the `?tenant_id=` **query** the controller reads
@@ -13,8 +13,7 @@ import { STOREFRONT_SETTINGS_PERMISSIONS } from './storefront-settings.permissio
  * the URL query (`?tenant=`) for the same reason — a shareable, reload-proof
  * view without inventing a path shape the backend does not have.
  *
- * No form route and no export route: the guard has no write endpoint and no
- * export endpoint at all.
+ * Storefront settings writes belong to the tenant dashboard.
  */
 export const storefrontSettingsRoutes: Routes = [
   {

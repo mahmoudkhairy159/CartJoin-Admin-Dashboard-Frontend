@@ -7,33 +7,9 @@ import { ApiError } from '@core/models/api-error.model';
 import { StorefrontSettings } from '@domain/models/storefront-settings.model';
 
 /**
- * `Modules/Storefront/routes/admin-api.php:19-23` — the **entire** platform-admin
- * surface of the Storefront module is one route:
- *
- * ```php
- * Route::prefix('storefront')->group(function () {
- *     Route::get('/settings', [StorefrontSettingsController::class, 'show']);
- * });
- * ```
- *
- * So this is deliberately **not** a `CrudApiService`: there is no list, no
- * show-by-id, no create/update/delete, no toggle and no export to inherit. A
- * single `show()` is the whole client.
- *
- * Two contract details this service exists to pin down:
- *
- * 1. **The query param is `tenant_id`, snake_case.** The controller reads
- *    `request()->query('tenant_id')`
- *    (`Controllers/Admin/StorefrontSettingsController.php:40`) — the platform's
- *    usual camelCase filter convention (`?tenantId=`) does **not** apply here,
- *    and sending it would silently fall through to the `<= 0` branch and 422.
- * 2. **A missing/invalid id is a 422, not a 404** (`:42-48`). We refuse to
- *    issue the request at all in that case: the round trip can only produce an
- *    error, and firing it would also let a stray `0` reach the server.
- *
- * No `X-Tenant-ID` header is set anywhere — that header belongs to the vendor
- * and storefront guards (CLAUDE.md hard rule 2), and this app has no
- * interceptor that could add one.
+ * Read-only settings endpoint in `Modules/Storefront/routes/admin-api.php`.
+ * `ShowStorefrontSettingsRequest` normalizes query names and requires one
+ * consistent positive integer. The admin client sends only `tenant_id`.
  */
 @Injectable({ providedIn: 'root' })
 export class StorefrontSettingsApiService {
@@ -43,15 +19,8 @@ export class StorefrontSettingsApiService {
   private readonly resourcePath = 'storefront/settings';
 
   /**
-   * Loads one tenant's storefront settings.
-   *
-   * ⚠️ **Side effect, verified in source:** any *positive* id succeeds, even an
-   * id that belongs to no tenant. `StorefrontSettingsService::get()`
-   * (`App/Services/StorefrontSettingsService.php:27-36`) falls through to
-   * `createForTenant()` when no row exists, so asking about tenant `999`
-   * **creates** a default row for it and answers `200`. Callers must therefore
-   * only ever pass an id the operator picked out of the tenant dropdown — see
-   * the viewer component, which is the only caller.
+   * Only request stores confirmed by the picker. On first access the backend
+   * locks the tenant before creating defaults. A missing tenant returns 404.
    */
   show(tenantId: number | null | undefined): Observable<StorefrontSettings | undefined> {
     if (!isPositiveInteger(tenantId)) {

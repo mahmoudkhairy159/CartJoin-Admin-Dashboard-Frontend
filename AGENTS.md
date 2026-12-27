@@ -60,8 +60,9 @@ npm run gen:types:check
 ```
 
 `scripts/generate-backend-types.mjs` reads **only**
-`Laravel-Multitenancy-Ecommerce-Single-DB/` and emits `src/app/domain/enums/*.ts` (250 generated enums) and
-`src/app/core/authorization/permission-keys.ts` (259 keys). **Committed; never hand-edit.** Re-run
+`Laravel-Multitenancy-Ecommerce-Single-DB/` and emits `src/app/domain/enums/*.ts` and
+`src/app/core/authorization/permission-keys.ts`. Check the enum index and permission catalogue
+for the current inventory. **Committed. Never hand-edit.** Re-run
 after any change in that checkout. If the folder is missing, clone/copy the backend there — do
 not point codegen at another path.
 

@@ -18,8 +18,8 @@ export const STOREFRONT_ASSET_KEYS: readonly StorefrontAssetKey[] = [
  * "this row was almost certainly created by the request we just made".
  *
  * This is a *hint*, not a fact, and the UI labels it as one. It exists because
- * `StorefrontSettingsService::get()` upserts a default row for any positive
- * tenant id (`App/Services/StorefrontSettingsService.php:27-36`), so a 200 can
+ * `StorefrontSettingsService::get()` may create defaults for an existing
+ * tenant on the first read, so a 200 can
  * mean either "here are the tenant's settings" or "there were none, so we made
  * some". The response carries nothing that distinguishes the two — no
  * `created_at`, no `tenant_id` — and `updated_at ≈ request time` is the only

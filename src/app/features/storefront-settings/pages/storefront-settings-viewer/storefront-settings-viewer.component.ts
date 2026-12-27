@@ -16,6 +16,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 import { ImagePreviewComponent } from '@shared/components/image-preview/image-preview.component';
 
 import { I18nService } from '@core/i18n/i18n.service';
@@ -47,27 +48,24 @@ import {
 const localizedSocialPlatforms = new Set(['facebook', 'instagram', 'tiktok', 'whatsapp']);
 
 /** Lifecycle of this screen. Deliberately not `PageStatus`: see `status`. */
-export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'error';
+export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'not-found' | 'error';
 
 /**
  * Read-only oversight of **one tenant's** storefront configuration.
  *
  * ## The tenant picker is the entry point, not a filter
  *
- * `GET /storefront/settings` has no unscoped form: the controller reads
- * `?tenant_id=` and answers **422** when it is missing or `<= 0`
- * (`Modules/Storefront/App/Http/Controllers/Admin/StorefrontSettingsController.php:40-48`).
+ * `ShowStorefrontSettingsRequest` validates the store query parameter.
+ * Missing and invalid ids return **422**.
  * So the screen opens on a picker and issues no request at all until a tenant
  * has been chosen. The choice lands in the URL query (`?tenant=`) so the view
  * is shareable and survives a reload.
  *
  * ## …and the picker is the *only* way in, on purpose
  *
- * `StorefrontSettingsService::get()` **upserts a default row** for any positive
- * tenant id (`App/Services/StorefrontSettingsService.php:27-36` →
- * `Repositories/StorefrontSettingsRepository.php:40-47`). An unknown id does
- * not 404 — it silently creates a `storefront_settings` row and returns it with
- * 200. Merely *looking* therefore writes to the database when the id is wrong.
+ * `StorefrontSettingsService::get()` may create defaults for an existing store.
+ * The repository locks the tenant before creation. A store removed between
+ * selection and the settings read can therefore return **404**.
  *
  * Mitigations, all of them structural:
  *
@@ -94,8 +92,6 @@ export type StorefrontViewerStatus = 'no-tenant' | 'loading' | 'ready' | 'error'
  *   interpolation. It is never bound to `[style]`, `[innerHTML]`, a `<style>`
  *   element or an iframe.
  * - **No export.** The module has no export endpoint on this guard.
- * - **No `not-found` state.** 404 cannot occur here: an unknown id upserts
- *   rather than 404s, and the path carries no id to be wrong about.
  */
 @Component({
   selector: 'app-storefront-settings-viewer',
@@ -129,16 +125,12 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
   private readonly i18n = inject(I18nService);
 
   private readonly picker = viewChild(EntitySelectComponent);
+  private settingsRequest?: Subscription;
 
   readonly permissionsMap = STOREFRONT_SETTINGS_PERMISSIONS;
   readonly assetKeys = STOREFRONT_ASSET_KEYS;
 
-  /**
-   * `no-tenant` is the *initial* state, not an error: nothing has been asked
-   * for yet. That is why this is a local union rather than the shared
-   * `PageStatus` — and `not-found` is absent because it cannot happen (see the
-   * class docblock).
-   */
+  /** The initial prompt is distinct from a store that no longer exists. */
   readonly status = signal<StorefrontViewerStatus>('no-tenant');
   readonly settings = signal<StorefrontSettings | null>(null);
   readonly selectedTenant = signal<DropdownOption | null>(null);
@@ -274,6 +266,7 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
     this.pendingLinkTenantId.set(null);
 
     if (!option || !Number.isInteger(option.id) || option.id <= 0) {
+      this.settingsRequest?.unsubscribe();
       this.selectedTenant.set(null);
       this.settings.set(null);
       this.validationMessage.set(null);
@@ -282,7 +275,10 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
       return;
     }
 
-    if (this.selectedTenant()?.id === option.id && this.status() === 'ready') {
+    if (
+      this.selectedTenant()?.id === option.id &&
+      (this.status() === 'ready' || this.status() === 'loading')
+    ) {
       // Re-emission of the same option (the picker echoes on resolve): the row
       // is already on screen, and re-asking would be another upsert-capable
       // round trip for nothing.
@@ -322,12 +318,15 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
   }
 
   private load(tenantId: number): void {
+    // The response omits tenant_id. Only the latest selection may update this view.
+    this.settingsRequest?.unsubscribe();
+    this.settings.set(null);
     this.status.set('loading');
     this.validationMessage.set(null);
     this.brokenAssets.set(new Set());
     this.requestedAtMs.set(Date.now());
 
-    this.api
+    this.settingsRequest = this.api
       .show(tenantId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -346,8 +345,12 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
         error: (error: ApiError) => {
           this.settings.set(null);
 
-          // 422 — missing/invalid `tenant_id` (controller `:42-48`). Back to
-          // the prompt with an inline message, never a crash or a page error.
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+
+          // The picker can correct a missing or invalid store selection.
           if (error.statusCode === 422) {
             this.validationMessage.set(
               error.errors?.['tenant_id']?.[0] ??
@@ -358,10 +361,7 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
             return;
           }
 
-          // 403 is already toasted globally by the error interceptor
-          // (`core/interceptors/error.interceptor.ts:47`) and must never sign
-          // the operator out; 500 is the controller's catch-all (`:53-59`).
-          // Both render the retryable error state.
+          // The global interceptor also shows a permission alert on 403.
           this.errorMessage.set(error.message || 'errors.generic');
           this.status.set('error');
         },

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
@@ -101,17 +101,50 @@ describe('StorefrontSettingsViewerComponent', () => {
     expect(host().querySelector<HTMLInputElement>('app-entity-select input')?.disabled).toBe(true);
   });
 
+  it('keeps the latest store visible when a previous settings request finishes late', async () => {
+    await configure();
+    const slow = new Subject<StorefrontSettings>();
+    api.show
+      .mockReturnValueOnce(slow)
+      .mockReturnValueOnce(of(storefrontSettings({ announcement_bar_text: 'Nile Bazaar offer' })));
+    selectTenant(tenants[0]!);
+    selectTenant(tenants[0]!);
+    expect(api.show).toHaveBeenCalledTimes(1);
+    selectTenant(tenants[1]!);
+    slow.next(storefrontSettings({ announcement_bar_text: 'Old store offer' }));
+    await fixture.whenStable();
+
+    expect(host().textContent).toContain('Nile Bazaar offer');
+    expect(host().textContent).not.toContain('Old store offer');
+    expect(slow.observed).toBe(false);
+  });
+
+  it('cancels an in-flight request on clear and ignores late errors', async () => {
+    await configure();
+    const slow = new Subject<StorefrontSettings>();
+    api.show.mockReturnValueOnce(slow);
+    selectTenant(tenants[0]!);
+    fixture.componentInstance.onTenantSelected(null);
+    slow.error({ statusCode: 500, message: 'errors.generic' });
+    await fixture.whenStable();
+
+    expect(host().querySelector('[data-testid="storefront-tenant-prompt"]')).not.toBeNull();
+    expect(host().querySelector('[data-testid="storefront-error"]')).toBeNull();
+  });
+
+  it('identifies a store that disappeared after selection without offering retry', async () => {
+    await configure({ error: { statusCode: 404, message: 'Gone' } });
+    selectTenant(tenants[0]!);
+
+    expect(host().querySelector('[data-testid="storefront-not-found"]')).not.toBeNull();
+    expect(host().querySelector('[data-testid="storefront-error"]')).toBeNull();
+  });
+
   describe('before a tenant is selected', () => {
     beforeEach(async () => {
       await configure();
     });
 
-    /**
-     * `GET /storefront/settings` 422s without `tenant_id`
-     * (StorefrontSettingsController.php:42-48) and *upserts a settings row* for
-     * any positive id (StorefrontSettingsService.php:27-36). Both reasons say
-     * the same thing: ask for nothing until a tenant has been chosen.
-     */
     it('issues no request and renders the tenant prompt', () => {
       expect(api.show).not.toHaveBeenCalled();
       expect(host().querySelector('[data-testid="storefront-tenant-prompt"]')).not.toBeNull();
@@ -359,10 +392,6 @@ describe('StorefrontSettingsViewerComponent', () => {
       expect(fixture.componentInstance.selectedTenant()?.name).toBe('Nile Bazaar');
     });
 
-    /**
-     * The upsert side effect made concrete: an id nobody can vouch for must
-     * never reach the endpoint, because asking would *create* a row for it.
-     */
     it('fetches nothing for an id the dropdown does not know, and says why', async () => {
       await configure({ tenantQueryParam: '4242' });
 

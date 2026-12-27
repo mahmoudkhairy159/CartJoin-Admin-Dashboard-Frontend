@@ -96,11 +96,6 @@ describe('StorefrontSettingsApiService', () => {
     request.flush({ success: true, statusCode: 200, data: {} });
   });
 
-  /**
-   * No tenant, no request. The endpoint can only 422 without `tenant_id`
-   * (controller `:42-48`), and firing anyway would let a stray `0` reach a
-   * service that upserts on any positive id.
-   */
   it.each([[null], [undefined], [0], [-1], [1.5], [Number.NaN]])(
     'issues no request for tenant id %p and surfaces a 422 ApiError instead',
     (tenantId) => {

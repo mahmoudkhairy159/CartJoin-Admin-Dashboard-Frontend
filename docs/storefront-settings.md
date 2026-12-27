@@ -5,6 +5,17 @@ The viewer resolves the store through the shared picker before requesting
 `GET /api/admin/v1/storefront/settings?tenant_id=<id>`. The route requires
 `storefront.settings.show`. Store operators make changes in their tenant dashboard.
 
+Changing stores cancels the previous settings request immediately. Editing the current
+store name clears both the displayed record and the store in the URL. A shared link
+stays on the selection prompt until the directory confirms its store. If a store has
+since been removed, the viewer shows a missing record and keeps the admin signed in.
+Choose another store in the picker or change the store selected in the dashboard header.
+
+The response omits `tenant_id`, so the viewer keeps one active request for the selected
+store. The backend can create default settings on the first read of an existing store.
+Missing or conflicting identifiers return 422. If the store no longer exists when
+the backend tries to initialize settings, it returns 404.
+
 ## Presentation
 
 The previous cards let browser defaults indent each value, which was especially visible in Arabic.

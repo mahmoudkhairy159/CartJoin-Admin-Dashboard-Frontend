@@ -82,9 +82,10 @@ npm run gen:types:check    # CI drift gate
 `Laravel-Multitenancy-Ecommerce-Single-DB/` checkout (no `--backend` override, no sibling
 fallback) and emits:
 
-- `src/app/domain/enums/*.ts` — 129 enums, each with a const object, value union, label map, and
-  type guard, preserving int vs string backing
-- `src/app/core/authorization/permission-keys.ts` — the 223-key `PermissionKey` union
+- `src/app/domain/enums/*.ts` — generated enums preserving the PHP backing types.
+  The current inventory is in `src/app/domain/enums/index.ts`.
+- `src/app/core/authorization/permission-keys.ts` — the admin `PermissionKey` union
+  and the generated catalogue count.
 
 **These files are committed and must never be hand-edited.** Re-run after any backend change.
 
@@ -156,7 +157,7 @@ server-to-server endpoints with HMAC signature auth, never called from a browser
 
 ## Stack
 
-- **Angular 22.1**, standalone components, **zoneless**, `bootstrapApplication()`
+- **Angular 22**, standalone components, **zoneless**, `bootstrapApplication()`
 - `@angular/build:application` builder (not Webpack)
 - **Vitest** (`@angular/build:unit-test`) — not Karma/Jasmine
 - **npm** (`packageManager: npm@11.16.0`). The global preference is Bun; **defer to project config

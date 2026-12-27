@@ -24,12 +24,7 @@
   </header>
 
   <div class="storefront-settings__context">
-    <!--
-    The entry point. Not a filter: the endpoint 422s without `tenant_id`
-    (StorefrontSettingsController.php:42-48), and an unknown positive id would
-    make the backend upsert a settings row, so the dropdown is the only way a
-    tenant id can ever reach the request.
-  -->
+    <!-- Resolve the selected store through the directory before loading settings. -->
     <div class="storefront-settings__picker">
       <app-entity-select
         data-testid="storefront-tenant-select"
@@ -83,13 +78,19 @@
     </div>
   }
 
+  @case ('not-found') {
+    <div class="storefront-settings__card storefront-settings__state">
+      <app-empty-state
+        icon="ri-store-2-line"
+        data-testid="storefront-not-found"
+        [title]="'errors.notFound.title' | translate"
+        [description]="'errors.notFound.message' | translate"
+      />
+    </div>
+  }
+
   @case ('error') {
     <div class="storefront-settings__card storefront-settings__state">
-      <!--
-        403 has already been toasted globally and never signs anyone out; 500 is
-        the controller's catch-all. 404 is absent by construction — an unknown
-        tenant id upserts instead of 404ing.
-      -->
       <app-error-state
         data-testid="storefront-error"
         [title]="'storefrontSettings.viewer.error.title' | translate"
