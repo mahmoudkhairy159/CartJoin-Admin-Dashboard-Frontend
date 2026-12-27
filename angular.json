@@ -23,19 +23,11 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public",
+                "ignore": ["**/.*", "**/.*/**"]
               }
             ],
             "styles": [
-              "node_modules/@fontsource/ibm-plex-sans/400.css",
-              "node_modules/@fontsource/ibm-plex-sans/500.css",
-              "node_modules/@fontsource/ibm-plex-sans/600.css",
-              "node_modules/@fontsource/fraunces/500.css",
-              "node_modules/@fontsource/ibm-plex-mono/400.css",
-              "node_modules/@fontsource/ibm-plex-mono/500.css",
-              "node_modules/@fontsource/ibm-plex-sans-arabic/400.css",
-              "node_modules/@fontsource/ibm-plex-sans-arabic/500.css",
-              "node_modules/@fontsource/ibm-plex-sans-arabic/600.css",
               {
                 "input": "src/dashboard-chrome.scss",
                 "bundleName": "dashboard-chrome",

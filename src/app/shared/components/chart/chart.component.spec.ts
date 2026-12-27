@@ -1,7 +1,7 @@
 import { Component, input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import type { ApexOptions } from 'ng-apexcharts';
+import type { ApexOptions } from 'apexcharts';
 import { ChartRendererComponent } from './chart-renderer.component';
 
 import { ThemeService } from '@core/preferences/theme.service';
@@ -10,7 +10,7 @@ import { ChartComponent, ChartSeries, ChartType } from './chart.component';
 
 /**
  * ApexCharts draws SVG through layout APIs jsdom does not implement, so the
- * inner `apx-chart` is stubbed and the specs assert the option object the
+ * inner renderer is stubbed and the specs assert the option object the
  * wrapper derives — which is the whole contract between a page and the chart.
  */
 @Component({
@@ -109,6 +109,29 @@ describe('ChartComponent', () => {
     expect(options().xaxis?.categories).toEqual(categories);
     expect(options().xaxis?.tickAmount).toBe(5);
     expect(options().xaxis?.labels?.hideOverlappingLabels).toBe(true);
+  });
+
+  it('reduces mobile tick density without losing buckets or overriding a lower limit', async () => {
+    configure();
+    const hours = ['12 AM', '1 AM', '2 AM', '3 AM', '4 AM', '5 AM', '6 AM'];
+    const series = [{ name: 'Orders', data: [2, 4, 1, 3, 1, 5, 2] }];
+    fixture.componentInstance.categories.set(hours);
+    fixture.componentInstance.series.set(series);
+    fixture.componentInstance.tickAmount.set(5);
+    await fixture.whenStable();
+
+    const built = options();
+    expect(built.series).toEqual(series);
+    expect(built.xaxis?.categories).toEqual(hours);
+    expect(built.xaxis?.tickAmount).toBe(5);
+    expect(built.responsive).toEqual([
+      { breakpoint: 768, options: { xaxis: { tickAmount: 2 } } },
+      { breakpoint: 390, options: { xaxis: { tickAmount: 1 } } },
+    ]);
+
+    fixture.componentInstance.tickAmount.set(1);
+    await fixture.whenStable();
+    expect(options().responsive).toEqual([]);
   });
 
   it('follows the appearance toggle into dark mode', () => {

@@ -2,7 +2,7 @@ import { Directionality } from '@angular/cdk/bidi';
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateLoader, TranslateService } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Subscription, take } from 'rxjs';
 
 import { notifyDashboardLanguageChange } from '@cartjoin/dashboard-core';
@@ -45,13 +45,11 @@ export const LANGUAGE_SWITCHING_ATTRIBUTE = 'data-lang-switching';
  *    {@link LANGUAGE_SWITCH_SETTLE_CAP_MS}.
  *
  * The first load applies the stored language immediately, without dimming,
- * then preloads the other catalogue at idle so most switches skip step 2's
- * network wait.
+ * and requests the other catalogue only on a switch or recovery.
  */
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   private readonly translate = inject(TranslateService);
-  private readonly loader = inject(TranslateLoader, { optional: true });
   private readonly preferences = inject(PreferenceStorage);
   private readonly document = inject(DOCUMENT);
   private readonly directionality = inject(Directionality);
@@ -70,7 +68,6 @@ export class I18nService {
   private switchToken = 0;
   private catalogueRequest: Subscription | null = null;
   private settleCleanup: (() => void) | null = null;
-  private preloadScheduled = false;
 
   readonly language = this.languageSignal.asReadonly();
   readonly direction = computed<AppDirection>(() => directionForLanguage(this.languageSignal()));
@@ -87,7 +84,6 @@ export class I18nService {
 
   constructor() {
     this.translate.addLangs([...APP_LANGUAGES]);
-    this.translate.setFallbackLang('en').pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
     this.destroyRef.onDestroy(() => this.cancelSwitch());
 
     // Initial boot: apply the stored language straight away (no dimming) —
@@ -98,11 +94,11 @@ export class I18nService {
       .use(initial)
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.bumpCatalogue();
-          this.schedulePreload();
+        next: () => this.bumpCatalogue(),
+        error: () => {
+          if (initial === 'ar' && this.switchToken === 0) this.recoverEnglish();
+          else this.bumpCatalogue();
         },
-        error: () => this.bumpCatalogue(),
       });
   }
 
@@ -114,8 +110,9 @@ export class I18nService {
 
     this.cancelSwitch();
     if (language === this.languageSignal()) {
-      // Clicked back to the language already on screen before the other
-      // catalogue arrived: abandoning the pending switch is enough.
+      // ngx-translate also subscribes internally. Reassert the visible
+      // language so a late response cannot change the text on its own.
+      this.translate.use(language);
       return;
     }
 
@@ -151,16 +148,16 @@ export class I18nService {
   }
 
   /** Step 3: everything that makes the new language visible, in one tick. */
-  private commit(language: AppLanguage): void {
+  private commit(language: AppLanguage, remember = true): void {
     this.pendingSignal.set(null);
     this.languageSignal.set(language);
-    this.applyDocumentLanguage(language);
+    this.applyDocumentLanguage(language, remember);
     this.bumpCatalogue();
     notifyDashboardLanguageChange();
   }
 
-  private applyDocumentLanguage(language: AppLanguage): void {
-    this.preferences.write('language', language);
+  private applyDocumentLanguage(language: AppLanguage, remember = true): void {
+    if (remember) this.preferences.write('language', language);
     this.document.documentElement.lang = language;
 
     const direction = directionForLanguage(language);
@@ -226,41 +223,17 @@ export class I18nService {
     this.catalogueSignal.update((version) => version + 1);
   }
 
-  /**
-   * Fetches the other language's catalogue into the translate store once the
-   * browser is idle, so a later switch resolves from memory. Uses the
-   * configured loader directly: `translate.use()` would switch the UI.
-   */
-  private schedulePreload(): void {
-    const loader = this.loader;
-    const view = this.document.defaultView;
-    if (!loader || !view || this.preloadScheduled) return;
-    this.preloadScheduled = true;
-
-    const preload = (): void => {
-      const other = APP_LANGUAGES.find((language) => language !== this.languageSignal());
-      if (!other || this.pendingSignal() === other) return;
-      loader
-        .getTranslation(other)
-        .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: (translations) => {
-            // A switch that started meanwhile loads (and owns) it already.
-            if (this.pendingSignal() === other || this.languageSignal() === other) return;
-            this.translate.setTranslation(other, translations);
-          },
-          // Best effort: the switch itself fetches and reports failures.
-          error: () => undefined,
-        });
-    };
-
-    if (typeof view.requestIdleCallback === 'function') {
-      const handle = view.requestIdleCallback(preload, { timeout: 5000 });
-      this.destroyRef.onDestroy(() => view.cancelIdleCallback(handle));
-    } else {
-      const handle = view.setTimeout(preload, 1500);
-      this.destroyRef.onDestroy(() => view.clearTimeout(handle));
-    }
+  /** An unavailable Arabic file must not overwrite the saved language preference. */
+  private recoverEnglish(): void {
+    this.translate
+      .use('en')
+      .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          if (this.switchToken === 0) this.commit('en', false);
+        },
+        error: () => this.bumpCatalogue(),
+      });
   }
 }
 

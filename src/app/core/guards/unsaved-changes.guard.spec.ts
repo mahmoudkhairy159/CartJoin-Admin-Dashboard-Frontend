@@ -3,6 +3,7 @@ import { EnvironmentInjector, runInInjectionContext } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, firstValueFrom, of } from 'rxjs';
 
+import { ToastService } from '@core/notifications/toast.service';
 import { unsavedChangesGuard } from './unsaved-changes.guard';
 
 describe('unsavedChangesGuard', () => {
@@ -39,6 +40,17 @@ describe('unsavedChangesGuard', () => {
     expect(result).toBe(true);
     expect(confirmSpy).not.toHaveBeenCalled();
     confirmSpy.mockRestore();
+  });
+
+  it('blocks navigation and reports a failure when the dialog cannot open', async () => {
+    const toast = { error: vi.fn() };
+    TestBed.overrideProvider(ToastService, { useValue: toast });
+    dialog.open.mockImplementationOnce(() => {
+      throw new Error('Dialog unavailable');
+    });
+
+    expect(await firstValueFrom(run(true) as Observable<boolean>)).toBe(false);
+    expect(toast.error).toHaveBeenCalledWith('errors.offline');
   });
 
   it('keeps the administrator on the page when the dialog is dismissed', async () => {

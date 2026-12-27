@@ -9,7 +9,7 @@ import type {
   ApexStroke,
   ApexTooltip,
   ApexYAxis,
-} from 'ng-apexcharts';
+} from 'apexcharts';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { ThemeService } from '@core/preferences/theme.service';
@@ -130,6 +130,7 @@ export class ChartComponent {
         : 0;
     const type = this.type();
     const axisChart = type !== 'donut';
+    const tickAmount = this.tickAmount();
     const series = this.series();
     const legend = this.legend();
     const animate = false; // The route supplies the single entrance; chart updates stay still.
@@ -203,9 +204,18 @@ export class ChartComponent {
             padding: { left: labelPadding, right: labelPadding },
           }
         : { show: false },
+      // ApexCharts skips overlap detection for explicit tick counts. Thin the
+      // mobile labels only, keeping all buckets available to the tooltip.
+      responsive:
+        axisChart && !this.horizontal() && tickAmount !== undefined && tickAmount > 1
+          ? [
+              { breakpoint: 768, options: { xaxis: { tickAmount: 2 } } },
+              { breakpoint: 390, options: { xaxis: { tickAmount: 1 } } },
+            ]
+          : [],
       xaxis: {
         categories: [...this.categories()],
-        tickAmount: this.tickAmount(),
+        tickAmount,
         labels: { style: labelStyle, rotate: 0, hideOverlappingLabels: true },
         axisBorder: { show: false },
         axisTicks: { show: false },

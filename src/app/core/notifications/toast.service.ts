@@ -29,8 +29,13 @@ export class ToastService {
     const fallbackMessage = this.i18n.instant(message);
     const translatedMessage =
       kind === 'success' ? this.apiMessages.consume(fallbackMessage) : fallbackMessage;
-    const { ToastPresenter } = await import('./toast-presenter.service');
-    if (this.lifetime.destroyed) return;
-    this.injector.get(ToastPresenter).open(translatedMessage, kind);
+    try {
+      const { ToastPresenter } = await import('./toast-presenter.service');
+      if (this.lifetime.destroyed) return;
+      this.injector.get(ToastPresenter).open(translatedMessage, kind);
+    } catch {
+      // A missing overlay chunk must not silence an error or a save confirmation.
+      if (!this.lifetime.destroyed) window.alert(translatedMessage);
+    }
   }
 }

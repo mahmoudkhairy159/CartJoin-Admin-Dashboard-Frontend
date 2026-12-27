@@ -135,7 +135,11 @@ The type generator reads the [Laravel backend](https://github.com/mahmoudkhairy1
 
 The Admin return resource sends `refund_progress` as lowercase PHP case names. The generator derives `ReturnRefundProgress` from those names and checks it for drift alongside the backed enums.
 
-After changing icon references in the app or updating dashboard-core, run `npm run gen:icons` and review `src/styles/_remixicon-subset.scss`.
+After changing icon references or updating dashboard-core, run `npm run gen:icons` with `uv` installed. Commit both `src/styles/_remixicon-subset.scss` and `src/styles/remixicon-subset.woff2`. The generator includes icons used by RTL styles. CI checks the source and output hashes without running Python.
+
+## Dashboard loading
+
+Startup loads the selected translation file. If Arabic is unavailable at startup, the app tries English and keeps the saved preference for the next visit. Keep the English and Arabic keys in sync. The browser selects WOFF2 fonts by Unicode range. Charts reserve their layout space and load the renderer when they enter the viewport. Test a cold login and a chart page in each language after changing these paths.
 
 ## Deploy to the Dell
 
